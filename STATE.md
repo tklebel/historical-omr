@@ -377,3 +377,7 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   Round-6 fixes merged to main (6b7271a). Suite on main: 513 passed.
   The earlier worktree "import file mismatch" was stale __pycache__; clearing it fixed it.
   Started round-6 proof run into data/logs/round6_proofs.log. Do not edit live code files until its EXIT. Then send audit6 the merged hash for re-check of the 5 findings.
+- 2026-10-10 20:05Z audit6 FINAL (on 2b968c5): M0 NOT REACHED, 5 must-fix (S1-S5), all fixed and merged in 6b7271a. Record: docs/audit_2026-10-10_round6.md.
+  - Leftover class-1 case: the auditor's 21 same-work pairs link 20 of 21 on merged main. The 21st is a translated title (Four Seasons vs Le quattro stagioni); worker r6b_titles is fixing it in a worktree with an alias table.
+  - Lower findings filed as GitHub issues #5-#16.
+  - Next: round6_proofs EXIT, then merge r6b_titles, then audit 7 (re-check only the S1-S5 fixes and the alias table, by the stop rule).
