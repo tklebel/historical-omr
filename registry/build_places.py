@@ -1,0 +1,116 @@
+"""Build registry/places.jsonl: one row per place (host) that holds digitised notated music, merged from every
+discovery input, with the best status and page estimate known so far and where each came from.
+
+Inputs, strongest evidence first:
+  registry/sweep/measured*.jsonl   counts we queried from the live API (count x median pages per item)
+  registry/sources/*.yaml          full download recipes (laptop + artemis)
+  registry/sweep/candidates.jsonl  drafted rows from the systematic sweep (b1-b6); their page numbers are kept as
+                                   draft_est_pages only, never counted: many are whole-library totals or guesses
+  handoff/registry/group_*.jsonl, handoff/sources_checked.jsonl   laptop discovery lists
+  registry/sweep/rism_new_hosts.jsonl   hosts linked from RISM records (856$u), with their RISM source counts
+  registry/sweep/resolved_prefixes.jsonl   resolver links (nbn-resolving, doi, handle ...) mapped to their holder
+
+usage: python registry/build_places.py   -> registry/places.jsonl + a summary line
+"""
+import glob
+import json
+from pathlib import Path
+from urllib.parse import urlsplit
+
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+SWEEP = ROOT / "registry" / "sweep"
+RESOLVERS = ("nbn-resolving", "purl.org", "doi.org", "handle.net", "resolver.obvsg.at", "permalink.obvsg.at",
+             "permalink.snl.ch", "ark.", "urn.ub.")
+SMALL_RISM = 10   # a host that only RISM knows, linked from fewer sources than this, is too small to matter
+
+
+def host(url: str) -> str:
+    url = (url or "").strip()
+    return urlsplit(url if "://" in url else "https://" + url).netloc.lower().removeprefix("www.")
+
+
+def jsonl(path) -> list[dict]:
+    out = []
+    for line in Path(path).read_text().splitlines():
+        line = line.strip()
+        if line.startswith("{"):
+            out.append(json.loads(line))
+    return out
+
+
+def pages(v):
+    """Integer page estimate, or None when a drafted row put prose or a range there."""
+    if isinstance(v, (int, float)) and not isinstance(v, bool):
+        return int(v)
+    if isinstance(v, str) and v.replace(",", "").strip().isdigit():
+        return int(v.replace(",", ""))
+    return None
+
+
+places: dict[str, dict] = {}
+
+
+def add(h: str, origin: str, **fields):
+    if not h:
+        return
+    p = places.setdefault(h, {"host": h, "origins": []})
+    if origin not in p["origins"]:
+        p["origins"].append(origin)
+    for k, v in fields.items():
+        if v not in (None, "", "unknown") and p.get(k) in (None, "", "unknown"):
+            p[k] = v
+
+
+# strongest first, because add() never overwrites a filled field
+for f in sorted(glob.glob(str(SWEEP / "measured*.jsonl"))):
+    for r in jsonl(f):
+        if r.get("est_pages") is not None:
+            add(host(r.get("host") or r.get("query_url")), "measured", name=r.get("name"), status=r.get("status"),
+                status_reason=r.get("status_reason"), est_pages=r["est_pages"], est_basis=r.get("est_method"),
+                count_items=r.get("count_items"), count_date=r.get("count_query_date"), measured=True)
+        else:
+            add(host(r.get("host") or r.get("query_url")), "measured", name=r.get("name"), status=r.get("status"),
+                status_reason=r.get("status_reason"), count_pending=r.get("est_method") or r.get("notes"))
+for f in sorted(glob.glob(str(ROOT / "registry" / "sources" / "*.yaml"))):
+    y = yaml.safe_load(open(f))
+    en = y.get("enumerate") or {}
+    walled = y.get("walled")
+    add(host(y.get("url")), "recipe", name=y.get("name"), row_file=str(Path(f).relative_to(ROOT)),
+        status="walled" if walled else "usable_now", status_reason=walled or "download recipe written",
+        count_items=en.get("count_measured"), count_date=en.get("count_query_date"))
+for r in jsonl(SWEEP / "candidates.jsonl"):
+    add(r["host"], "sweep:" + r["batch"], name=r.get("name"), url=r.get("url"), kind=r.get("kind"),
+        content=r.get("content"), status=r.get("status"), status_reason=r.get("status_reason"),
+        draft_est_pages=r.get("est_pages"), draft_est_basis=r.get("est_basis"))
+for f in sorted(glob.glob(str(ROOT / "handoff" / "registry" / "group_*.jsonl"))) + [ROOT / "handoff" / "sources_checked.jsonl"]:
+    for r in jsonl(f):
+        add(host(r.get("url")), "laptop:" + Path(f).stem, name=r.get("name"), url=r.get("url"), kind=r.get("kind"),
+            laptop_est_items=r.get("est_items"))
+for r in jsonl(SWEEP / "rism_new_hosts.jsonl"):
+    if any(k in r["host"] for k in RESOLVERS):
+        continue
+    add(r["host"].removeprefix("www."), "rism", rism_sources=r["sources"], url=r["examples"][0])
+if (SWEEP / "resolved_prefixes.jsonl").exists():
+    for r in jsonl(SWEEP / "resolved_prefixes.jsonl"):
+        if r.get("holder_host"):
+            h = r["holder_host"].removeprefix("www.")
+            p = places.get(h)
+            add(h, "rism-resolver", name=r.get("holder_name"), url=r.get("final_url"))
+            places[h]["rism_sources"] = places[h].get("rism_sources", 0) + r["sources"]
+
+for p in places.values():
+    if p.get("status") is None and p["origins"] == ["rism"] and p.get("rism_sources", 0) < SMALL_RISM:
+        p["status"] = "not_worth"
+        p["status_reason"] = f"only {p['rism_sources']} RISM source records link here (< {SMALL_RISM}); too small to set up"
+    p["counted"] = p.get("est_pages") is not None
+
+rows = sorted(places.values(), key=lambda p: (-(p.get("est_pages") or 0), p["host"]))
+(ROOT / "registry" / "places.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False, default=str) + "\n" for r in rows))
+summary = {"places": len(rows), "with_status": sum(1 for r in rows if r.get("status")),
+           "counted": sum(r["counted"] for r in rows),
+           "est_pages_total": sum(r.get("est_pages") or 0 for r in rows),
+           "by_status": {s: sum(1 for r in rows if r.get("status") == s) for s in
+                         ("usable_now", "needs_access", "walled", "not_worth", None)}}
+print(json.dumps(summary))

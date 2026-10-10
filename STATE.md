@@ -66,6 +66,14 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       (nbn-resolving, purl, doi, handle) -> NEXT: resolve one URL per resolver prefix to its holder, then draft
       rows for the top new hosts. Not all 856 links are scans (catalogues, card catalogues, watermark DB).
       List: registry/sweep/rism_new_hosts.jsonl.
+      DEADLINE (Ruggero via manager 14:40Z: "they should be done with sources by tonight") = 22:00Z 2026-10-10.
+      14:45Z: registry/build_places.py merges every input into registry/places.jsonl, one row per host: 783
+      places; 301 not_worth (RISM-only hosts linked from <10 sources); only measured counts go into the total
+      (draft page numbers from the sweep are kept as draft_est_pages, never summed: HathiTrust's 17M was all
+      volumes). Resolver links: 41 prefixes resolved to holders (registry/sweep/resolved_prefixes.jsonl).
+      Measuring pass: 29 batches x 16 places (data/sweep/measure/q_*.jsonl, brief registry/sweep/brief_measure.md),
+      5 pi workers at a time, started 14:44Z; q_29/q_30 (19 new resolver holders) run after. Every place in the
+      sweep (incl. the weak b4 rows) is re-measured. I re-run a sample of each batch before it is merged.
 - [~] M0: first audit (2026-10-10 ~01:50Z, docs/audit_2026-10-10_guarantees.md) said NOT reached (22 missed
       breaks, real bugs, unbuilt parts). Fix round done: 7 sonnet workers + 2 fixes of mine (filter_policy FRR
       bound, budget usage cache dropped on release); commits 2037253, 2587e24. Re-run at 02:50-03:24Z on 2587e24:
