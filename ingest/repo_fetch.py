@@ -122,6 +122,8 @@ def fetch_hf(kind: str, repo_id: str, revision: str = "main", allow_patterns: li
     sha = info["sha"]
     # the same matcher snapshot_download uses, so the files we verify are the files that arrive
     files = list(filter_repo_objects(info["siblings"], allow_patterns=allow_patterns, key=lambda s: s["rfilename"]))
+    if not files:  # a typo'd pattern (case, trailing slash) must not come back as a successful empty fetch
+        raise RuntimeError(f"{repo_id}@{sha[:12]}: allow_patterns {allow_patterns} matches no file of its {len(info['siblings'])}")
     nbytes = sum(s.get("size") or 0 for s in files)
     dest = store.ROOT / "raw" / "hf" / f"{repo_id.replace('/', '__')}@{sha[:12]}-{_patterns_key(allow_patterns)}"  # one folder per file set, so .fetch.json lists all of it
     led = store.Ledger(stage_name(repo_id, sha, allow_patterns), tool_version=sha[:12])

@@ -1,5 +1,6 @@
 """G2 proofs: an over-budget reservation is refused; crossing 80% pauses and mails exactly once."""
 import importlib
+import json
 
 import pytest
 
@@ -252,3 +253,22 @@ def test_fs_free_fraction_uses_what_a_user_may_use_not_root_reserved_blocks(budg
     from types import SimpleNamespace
     monkeypatch.setattr(budget.os, "statvfs", lambda p: SimpleNamespace(f_blocks=1000, f_bavail=20, f_bfree=300))
     assert budget.fs_free_fraction() == 0.02
+
+
+def test_du_that_straddles_a_release_is_not_cached(budget, tmp_path, monkeypatch):
+    """Round 5 B21: a du started before a download wrote and finished after release() used to cache the
+    pre-download number (0 MB vs 500 MB true) for 10 minutes, so the next 450 MB reservation was granted."""
+    rid = budget.reserve("downloader", 500 * 10**6, root=tmp_path)
+    answers = iter([0, 500 * 10**6])      # first du saw the tree before the download; the re-run sees it after
+
+    def slow_du(root):
+        n = next(answers)
+        if n == 0:                        # during the walk the download finishes and the reservation is released
+            (tmp_path / "big.bin").write_bytes(b"")
+            budget.release(rid)
+        return n
+    monkeypatch.setattr(budget, "_du", slow_du)
+    assert budget.measured_usage(tmp_path, force=True) == 500 * 10**6   # the pre-release number is discarded
+    assert json.loads((budget._dir() / "usage.json").read_text())["bytes"] == 500 * 10**6
+    with pytest.raises(budget.BudgetRefused):                            # 500 used + 450 > 800 MB pause line
+        budget.reserve("next", 450 * 10**6, root=tmp_path)

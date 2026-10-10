@@ -1,6 +1,5 @@
 G12	ops/heartbeat.py	s/flat = d\["state"\] == "running" and now - last_progress > flat_after_s/flat = False/	tests/test_g12_heartbeat.py
 G12	ops/heartbeat.py	s/if n > prev),/),/	tests/test_g12_heartbeat.py
-G12	ops/heartbeat.py	s/in_window = round(total - _total_at(points, now - window_s))/in_window = total/	tests/test_g12_heartbeat.py
 G12	ops/heartbeat.py	s/    return d \/ f"{stage}.{worker}.json"/    return d \/ f"{stage}.json"/	tests/test_g12_heartbeat.py
 G12	ops/heartbeat.py	s/worker or f"{socket.gethostname()}-{os.getpid()}"/worker or "w"/	tests/test_g12_heartbeat.py
 G12	ops/heartbeat.py	s/ and r\["last_progress_age_s"\] >= flat_hours \* 3600/ and True/	tests/test_g12_heartbeat.py
@@ -18,3 +17,11 @@ G12	ops/heartbeat.py	s/        while len(self.checkpoints) > 1 and self.checkpoi
 G12	ops/heartbeat.py	s/max(now - window_s, points\[0\]\[0\] if points else 0)/now - window_s/	tests/test_g12_heartbeat.py
 G12	ops/heartbeat.py	s/    if window_s > MAX_WINDOW_S:/    if False:/	tests/test_g12_heartbeat.py
 G12	ops/heartbeat.py	s/{threading.get_ident()}.{uuid.uuid4().hex\[:6\]}.tmp/0.tmp/	tests/test_g12_heartbeat.py
+G12	ops/heartbeat.py	s/^CHECKPOINT_EVERY_S = 60 /CHECKPOINT_EVERY_S = 3600 /	tests/test_g12_heartbeat.py
+G12	ops/heartbeat.py	s/        if self.path.exists():/        if False:/	tests/test_g12_heartbeat.py
+G12	ops/heartbeat.py	s/            retire(stage, old, superseded_by=self.worker)/            pass/	tests/test_g12_heartbeat.py
+G12	ops/heartbeat.py	s/d.update(state="superseded", superseded_by=superseded_by)/d.update(superseded_by=superseded_by)/	tests/test_g12_heartbeat.py
+G12	ops/heartbeat.py	s/        retire(args\[1\], args\[2\])/        pass/	tests/test_g12_heartbeat.py
+G12	ops/heartbeat.py	s/            self.started, self.last_progress = d\["started"\], d\["last_progress"\]/            pass/	tests/test_g12_heartbeat.py
+G12	ops/heartbeat.py	s/            self.samples, self.checkpoints = d\["samples"\], d\["checkpoints"\]/            pass/	tests/test_g12_heartbeat.py
+G12	ops/heartbeat.py	s/in_window = round(total - _total_at(points, max(now - window_s, points\[0\]\[0\] if points else 0)))/in_window = total/	tests/test_g12_heartbeat.py

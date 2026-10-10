@@ -293,3 +293,75 @@ def test_threads_writing_the_same_heartbeat_file_do_not_collide_on_the_temp(hb):
     ts = [threading.Thread(target=go) for _ in range(8)]
     [t.start() for t in ts]; [t.join() for t in ts]
     assert not errors, errors[:2]
+
+
+# ---- B11/B12 (audit round 5): resume under the same id, resume under a new id, checkpoint resolution ----
+
+def test_resume_under_the_same_worker_id_keeps_the_earlier_history(hb, monkeypatch):
+    clock = [1_000_000.0]
+    monkeypatch.setattr(hb.time, "time", lambda: clock[0])
+    h = hb.Heartbeat("ocr", worker="w")
+    for i in range(1, 180):          # first run: 179 items, then it is killed
+        clock[0] += 5
+        h.beat(i)
+    clock[0] += 60
+    h = hb.Heartbeat("ocr", worker="w")   # restarted under the same id, continues the cumulative count
+    for i in range(180, 660):
+        clock[0] += 5
+        h.beat(i)
+    r = hb.report(window_s=3600, flat_after_s=3600, now=clock[0])[0]
+    assert r["total"] == 659 and r["done_in_window"] == 658, r   # counted from the very first beat, not from the restart
+
+
+def test_resume_under_a_new_id_can_retire_the_old_worker_so_it_is_not_flat(hb):
+    now = time.time()
+    old = hb.Heartbeat("ocr", worker="old")
+    old.samples = [[now - 4 * 3600, 5], [now - 4 * 3600 + 10, 5]]
+    old._write("running")                                   # killed 4 h ago, no clean end
+    assert hb.escalations(hb.report(window_s=600, flat_after_s=900, now=now), flat_hours=2)   # the false alarm
+    hb.Heartbeat("ocr", worker="new", supersedes=["old"]).beat(5)
+    rep = {r["worker"]: r for r in hb.report(window_s=600, flat_after_s=900, now=now)}
+    assert rep["old"]["state"] == "superseded" and rep["new"]["state"] == "running"
+    assert hb.escalations(list(rep.values()), flat_hours=2) == []
+
+
+def test_retire_command_marks_a_dead_worker_and_refuses_a_missing_one(hb, tmp_path):
+    repo = str(Path(__file__).resolve().parent.parent)
+    now = time.time()
+    h = hb.Heartbeat("ocr", worker="dead")
+    h.samples = [[now - 4 * 3600, 1], [now - 4 * 3600 + 10, 1]]
+    h._write("running")
+    env = dict(os.environ, OMR_DATA=str(tmp_path))
+    subprocess.run([sys.executable, f"{repo}/ops/heartbeat.py", "--retire", "ocr", "dead"], env=env, check=True)
+    assert hb.report(window_s=600, flat_after_s=900, now=now)[0]["state"] == "superseded"
+    bad = subprocess.run([sys.executable, f"{repo}/ops/heartbeat.py", "--retire", "ocr", "nobody"], env=env, capture_output=True)
+    assert bad.returncode != 0
+
+
+def test_window_edge_is_exact_when_the_samples_no_longer_reach_it(hb, monkeypatch):
+    """Beats every 60 s for 10 h, all 600 items in minutes 60-70. A window edge at 1.5 h is past the sample history
+    (500 beats), so it is read from the checkpoints: with checkpoints 1 h apart the burst is smeared over the hour (~300 counted)."""
+    clock = [1_000_000.0]
+    monkeypatch.setattr(hb.time, "time", lambda: clock[0])
+    h = hb.Heartbeat("ocr", worker="burst")
+    for minute in range(1, 601):
+        clock[0] += 60
+        h.beat(min(max(minute - 60, 0), 10) * 60)
+    r = hb.report(window_s=8.5 * 3600, flat_after_s=10**9, now=clock[0])[0]
+    assert r["total"] == 600 and r["done_in_window"] == 0, r
+
+
+def test_resume_under_the_same_id_keeps_the_true_age_of_the_last_progress(hb, monkeypatch):
+    clock = [1_000_000.0]
+    monkeypatch.setattr(hb.time, "time", lambda: clock[0])
+    h = hb.Heartbeat("ocr", worker="w")
+    h.beat(1)
+    clock[0] += 5
+    h.beat(2)
+    for _ in range(3 * 3600 // 5):     # stuck 3 h, beating: far more beats than KEEP
+        clock[0] += 5
+        h.beat(2)
+    h = hb.Heartbeat("ocr", worker="w")   # restarted, still no new item
+    clock[0] += 5
+    h.beat(2)
+    assert hb.report(window_s=600, flat_after_s=900, now=clock[0])[0]["last_progress_age_s"] > 10000

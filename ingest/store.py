@@ -12,6 +12,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import threading
 import time
 import uuid
@@ -97,8 +98,15 @@ def verify(data: bytes, expected_kind: str | None, content_length: int | None) -
     return kind
 
 
-MESSAGE_KEYS = {"message", "msg", "detail", "documentation_url", "errormessage", "reason", "__type"}
+MESSAGE_KEYS = {"message", "msg", "detail", "documentation_url", "errormessage", "reason", "__type", "error_description"}
+# keys that only an error answer carries: with a message they settle it, whatever the message says
+STRONG_KEYS = {"documentation_url", "errormessage", "__type", "detail", "error_description", "retry_after", "retryafter",
+               "requestid", "request_id", "traceid", "trace_id"}
+STATUS_KEYS = {"code", "status", "statuscode", "status_code", "httpstatus", "http_status"}
 ERROR_WORDS = {"error", "fail", "failed", "failure"}
+ERROR_TEXT = re.compile(r"\b(error|fail(ed|ure)?|not found|denied|(un|not )authori[sz]ed|forbidden|invalid|expired|exceeded|"
+                        r"rate.?limit|too many|unavailable|time[sd]? ?out|bad (request|gateway)|quota|throttl\w*|not allowed|"
+                        r"no such|internal server|slow down|try again)\b", re.I)
 
 
 def _error_status(v) -> bool:
@@ -111,11 +119,12 @@ def _error_status(v) -> bool:
 
 
 def _is_error_envelope(doc) -> bool:
-    """The body says it is an error if: an "error"/"errors"/Apigee "fault" field is FILLED, "success"/"ok" is false,
-    it is `{}` (Internet Archive's answer for a missing item), or the whole object is nothing but message-style keys,
-    or message-style keys plus a code/status that says failure (>= 400 or "error"). A status that is not a failure
-    ({"title": "Sonata in C", "status": "published"}) is data. A list is an error if every element is an error object.
-    An empty "errors": [] or "error": null inside a data payload is a valid answer, not a failure."""
+    """The body says it is an error if: an "error"/"errors"/Apigee "fault" field is FILLED, or `{}` (Internet Archive's
+    answer for a missing item), or it carries NO data of its own (every other key is empty, a message, a status, an "ok"
+    flag or a request id) and one of: "success"/"ok" is false, a status/code (also meta.status) is >= 400 or "error",
+    a key only error answers have (documentation_url, retry_after, requestId, ...), or a message that reads like a failure.
+    Anything with a real data field ({"id": 1, "ok": false, "title": ...}, {"message": "Allegro con brio"}) is data.
+    A list is an error if every element is an error object. An empty "errors": [] or "error": null is a valid answer."""
     if isinstance(doc, list):
         return bool(doc) and all(isinstance(d, dict) and bool(d.get("error")) for d in doc)
     if not isinstance(doc, dict):
@@ -125,12 +134,16 @@ def _is_error_envelope(doc) -> bool:
     keys = {k.lower(): v for k, v in doc.items()}
     if keys.get("error") or keys.get("errors") or keys.get("fault"):
         return True
-    if keys.get("success") is False or keys.get("ok") is False:
+    meta = keys.get("meta") if isinstance(keys.get("meta"), dict) else {}
+    statuses = [v for k, v in keys.items() if k in STATUS_KEYS] + [v for k, v in meta.items() if k.lower() in STATUS_KEYS]
+    failing = any(_error_status(v) for v in statuses)
+    flagged = keys.get("success") is False or keys.get("ok") is False
+    quiet = MESSAGE_KEYS | STRONG_KEYS | STATUS_KEYS | {"ok", "success", "meta"} | ({"title", "type", "instance", "path", "timestamp"} if failing else set())
+    if any(k not in quiet and v not in (None, "", [], {}) for k, v in keys.items()):
+        return False
+    if flagged or failing or STRONG_KEYS & keys.keys():
         return True
-    if set(keys) <= MESSAGE_KEYS:
-        return True
-    codes = [v for k, v in keys.items() if k in {"code", "status", "statuscode"}]
-    return set(keys) <= MESSAGE_KEYS | {"code", "status", "statuscode", "title"} and any(_error_status(v) for v in codes)
+    return any(isinstance(v, str) and ERROR_TEXT.search(v) for k, v in keys.items() if k in MESSAGE_KEYS)
 
 
 def path_for(sha: str) -> Path:
