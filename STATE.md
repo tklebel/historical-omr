@@ -46,7 +46,9 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       manager (my tick runs `ops/heartbeat.py --escalate`).
 - [~] Phase 1 first step (issue #4). 06:3xZ: polish-scores @5542822 (112 pages, kern + MusicXML GT) and
       transcoda-59M @b529f8a fetched via repo_fetch, all files verified. HF .ckpt sha256 3ce7387b... does NOT match
-      the 65512df8... in the transcoda README; tracked on #4. Next: pin transcoda code commit, CPU inference.: reproduce Transcoda-59M greedy on btrkeks/polish-scores, published 65.76
+      the 65512df8... in the transcoda README; tracked on #4. 07:35Z: code cloned at d4e2e68. Their benchmark
+      scores via hum2xml (kern->MusicXML), not converter21, so two numbers: their scorer (checks we run the model
+      right) and our frozen harness. Sonnet worker running both on CPU (data/runs/issue4, logs data/logs/issue4_*).: reproduce Transcoda-59M greedy on btrkeks/polish-scores, published 65.76
       OMR-NED (paper Table 3b + repo scripts/benchmark/README; checkpoint sha256 65512df8...), tolerance 3.0.
       Fetch with ingest/repo_fetch.py (allowlist + budget + verify), run on CPU.
 
