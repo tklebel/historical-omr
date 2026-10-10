@@ -21,13 +21,15 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       re-checked through ingest/polite.py before it moves to registry/sources/.
       Eval landscape research: docs/eval_landscape.md (sonnet agent; numbers to be re-read at source before use).
 - [ ] canaries: IA, BSB, Polona, NB Norway, NDL (only after G1/G2/G3/G4 proven)
-- [~] M0 NOT reached (audit 2026-10-10 ~01:50Z, docs/audit_2026-10-10_guarantees.md): 22 breaks the tests miss,
-      real bugs (redirects walk around the allowlist, claim restorable by deleting a competitor row, ledger
-      unreadable after a torn line, sealed look burned by a scorer crash), unbuilt parts (RISM discovery, image
-      embedding key, more error types). 7 sonnet workers fixing per guarantee (rules: docs/worker_rules.md),
-      started ~01:55Z, no commits by them. Then: I re-run ops/run_proofs.sh, re-audit, and only then M0.
-      Still open after this round by design: real calibration set (needs Phase 1 data), real eval sets,
-      heartbeat check by the manager (my tick runs `ops/heartbeat.py --escalate`).
+- [~] M0: first audit (2026-10-10 ~01:50Z, docs/audit_2026-10-10_guarantees.md) said NOT reached (22 missed
+      breaks, real bugs, unbuilt parts). Fix round done: 7 sonnet workers + 2 fixes of mine (filter_policy FRR
+      bound, budget usage cache dropped on release); commits 2037253, 2587e24. Re-run at 02:50-03:24Z on 2587e24:
+      suite 165 passed; deliberate breaks 157/157 caught, 0 blind (data/proofs/PROOFS.md). G6 page embedding
+      (resnet18, CPU) measured with NO gap (different works 0.70-0.98 cosine, n=406 pairs); threshold 0.98 gives
+      0 false links, catches 90% of mild copies; the 256-bit hash (gap 38 vs 82, threshold 60) does the real work.
+      Second audit (opus) running since ~03:25Z -> docs/audit_2026-10-10_round2.md. M0 email only if it agrees.
+      Still open by design: real calibration set (needs Phase 1 data), real eval sets, heartbeat check by the
+      manager (my tick runs `ops/heartbeat.py --escalate`).
 - [ ] Phase 1 first step (issue #4): reproduce Transcoda-59M greedy on btrkeks/polish-scores, published 65.76
       OMR-NED (paper Table 3b + repo scripts/benchmark/README; checkpoint sha256 65512df8...), tolerance 3.0.
       Fetch with ingest/repo_fetch.py (allowlist + budget + verify), run on CPU.
