@@ -185,3 +185,34 @@ def test_needs_more_seeds_returns_two_closest_arms_when_ci_is_near_zero(dc):
     assert dc.needs_more_seeds(dict(base, gap_ci95=[-0.05, 0.02])) == ["a", "b"]  # straddles 0
     assert dc.needs_more_seeds(dict(base, gap_ci95=[-0.05, -0.005]), margin=0.01) == ["a", "b"]  # within margin
     assert dc.needs_more_seeds(dict(base, gap_ci95=[-0.05, -0.03]), margin=0.01) == []  # clear gap
+
+
+@pytest.mark.parametrize("tier", ["test", "confirm", None])
+def test_prereg_selecting_on_sealed_or_confirm_tier_is_refused(dc, tmp_path, monkeypatch, tier):
+    pr = {k: v for k, v in dc._pr.items() if k != "tier"}
+    if tier:
+        pr["tier"] = tier
+    dc._pr = pr
+    repo = _repo_with_prereg(dc, tmp_path, "2025-01-01T00:00:00Z")  # committed long before any result
+    monkeypatch.setattr(dc, "PROJECT", repo)
+    with pytest.raises(dc.RuleViolation, match="tuning"):
+        dc.load_prereg("s1", repo / "train" / "prereg")
+
+
+def test_decide_itself_refuses_a_non_tuning_tier(dc):
+    for n, v in ((1000, 0.5), (3000, 0.4), (10000, 0.32)):
+        put(dc._tmp, "s1", "big", n, v)
+        put(dc._tmp, "s1", "cheap", n, v)
+    with pytest.raises(dc.RuleViolation, match="tuning"):
+        dc.decide(dict(dc._pr, tier="test"))
+
+
+def test_three_arms_compared_against_the_runner_up_not_the_worst(dc):
+    dc._pr["arms"]["awful"] = {"budget_flops": 1e18, "cost_at_target": 0.1}
+    for n, v in ((1000, 0.5), (3000, 0.4), (10000, 0.32)):
+        put(dc._tmp, "s1", "big", n, v - 0.002, spread=0.15)   # best by a hair
+        put(dc._tmp, "s1", "cheap", n, v, spread=0.15)         # runner-up, statistically tied with 'big'
+        put(dc._tmp, "s1", "awful", n, v + 0.3, spread=0.01)   # far worse and cheapest
+    r = dc.decide(dc._pr)
+    assert r["winner"] == "cheap" and "tie-break" in r["why"], r
+    assert r["gap_ci95"][0] < 0 < r["gap_ci95"][1], r["gap_ci95"]

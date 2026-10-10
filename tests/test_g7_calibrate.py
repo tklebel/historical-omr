@@ -200,3 +200,17 @@ def test_reject_everything_checker_is_refused_for_every_type(clean):
 def test_no_calibration_samples_is_refused():
     m = {"voice": {"far": None, "far_ci": (0.0, 1.0), "n": 0}, "_clean": {"frr": 0.0, "frr_ci": (0.0, 0.05), "n": 50}}
     assert cal.filter_policy(m, far_bound=0.3)["voice"][0] == "refuse"
+
+
+def _rounds(proxies, ned=0.30):
+    return [{"proxy": p, "calib_ned": ned, "calib_ci": [ned - 0.02, ned + 0.02]} for p in proxies]
+
+
+def test_tripwire_patience_sets_the_comparison_window():
+    slow_climb = _rounds([0.50, 0.55, 0.56])   # +0.06 over 2 rounds, only +0.01 over the last 1
+    assert cal.proxy_tripwire(slow_climb)                                  # default patience 2 trips
+    assert not cal.proxy_tripwire(slow_climb, patience=1)                  # window of 1 round does not
+    assert cal.proxy_tripwire(_rounds([0.50, 0.50, 0.50, 0.55]), patience=3)
+    assert cal.proxy_tripwire(_rounds([0.50, 0.55, 0.60, 0.60]), patience=3)  # +0.10 over 3 rounds
+    assert not cal.proxy_tripwire(_rounds([0.50, 0.55]))                   # fewer rounds than patience+1: never trips
+    assert not cal.proxy_tripwire(_rounds([0.50, 0.50, 0.50]))             # no proxy gain: no trip

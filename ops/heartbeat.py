@@ -33,9 +33,15 @@ class Heartbeat:
         self.worker = worker or f"{socket.gethostname()}-{os.getpid()}"
         self.path = _path(stage, self.worker)
         self.samples: list = []
+        self.started = None        # first beat time and last progress time are kept apart from the capped samples
+        self.last_progress = None
         self._write("running")
 
     def beat(self, total_done: int):
+        now = time.time()
+        if self.samples and total_done > self.samples[-1][1]:
+            self.last_progress = now
+        self.started = self.started or now
         self.samples = (self.samples + [[time.time(), total_done]])[-KEEP:]
         self._write("running")
 
@@ -44,7 +50,8 @@ class Heartbeat:
 
     def _write(self, state: str):
         doc = {"stage": self.stage, "worker": self.worker, "state": state, "pid": os.getpid(), "host": socket.gethostname(),
-               "started": self.samples[0][0] if self.samples else time.time(), "samples": self.samples}
+               "started": min([t for t in (self.started, self.samples[0][0] if self.samples else None) if t] or [time.time()]),
+               "last_progress": self.last_progress, "samples": self.samples}
         tmp = self.path.with_name(f".{self.path.name}.{os.getpid()}.tmp")
         tmp.write_text(json.dumps(doc))
         os.replace(tmp, self.path)
@@ -59,8 +66,8 @@ def report(window_s: float = 3600, flat_after_s: float = 3600, now: float | None
         total = s[-1][1] if s else 0
         before = [n for t, n in s if t <= now - window_s]
         in_window = total - (before[-1] if before else 0)
-        last_progress = max((t for (t, n), (_, prev) in zip(s[1:], s[:-1]) if n > prev),
-                            default=s[0][0] if s else d["started"])
+        from_samples = max((t for (t, n), (_, prev) in zip(s[1:], s[:-1]) if n > prev), default=d["started"])
+        last_progress = max(from_samples, d.get("last_progress") or 0)
         flat = d["state"] == "running" and now - last_progress > flat_after_s
         out.append({"stage": d["stage"], "worker": d["worker"], "state": "FLAT" if flat else d["state"], "total": total,
                     "done_in_window": in_window, "last_progress_age_s": round(now - last_progress),

@@ -16,8 +16,17 @@ class Handler(BaseHTTPRequestHandler):
         HITS.append((self.path, time.time()))
         UAS.append(self.headers.get("User-Agent"))
         extra = {}
-        if self.path == "/robots.txt":
+        if len([1 for p, _ in HITS if p == self.path]) > 12 and self.path != "/robots.txt":
+            body, code = b"runaway client", 200  # a client that never stops retrying fails by assertion, not by timeout
+        elif self.path == "/robots.txt" and getattr(Handler, "robots_redirect", False):
+            body, code, extra = b"", 302, {"Location": "/robots-real.txt"}
+        elif self.path == "/robots-real.txt":
+            body, code = b"User-agent: *\nDisallow: /\n", 200
+        elif self.path == "/robots.txt":
             body, code = getattr(Handler, "robots", b"User-agent: *\nDisallow: /private\n"), 200
+        elif self.path == "/ra":  # 429 with Retry-After on the first hit only
+            first = len([1 for p, _ in HITS if p == "/ra"]) == 1
+            body, code, extra = (b"wait", 429, {"Retry-After": "7"}) if first else (b"ok", 200, {})
         elif self.path.startswith("/limited"):
             body, code = b"slow down", 429
         elif self.path == "/forbidden":
@@ -185,3 +194,41 @@ def test_robots_crawl_delay_raises_interval(polite, server, monkeypatch):
     c.get(f"http://{server}/fine")
     times = [t for path, t in HITS if path == "/fine"]
     assert times[1] - times[0] >= 0.95
+
+
+def test_retry_after_is_honoured(polite, server, monkeypatch):
+    sleeps = []
+    monkeypatch.setattr(polite.time, "sleep", sleeps.append)
+    assert polite.Polite(min_interval_s=0).get(f"http://{server}/ra").text == "ok"
+    assert max(sleeps) >= 7  # backoff base is 0.01 s here: only Retry-After can produce 7
+
+
+def test_robots_redirect_is_not_followed(polite, server, monkeypatch):
+    monkeypatch.setattr(Handler, "robots_redirect", True, raising=False)
+    assert polite.Polite(min_interval_s=0).get(f"http://{server}/fine").text == "ok"  # redirect = unreachable = proceed
+    assert "/robots-real.txt" not in [p for p, _ in HITS]
+
+
+CHILD = '''
+import sys, time
+sys.path.insert(0, sys.argv[1])
+import ingest.polite as p
+c = p.Polite(min_interval_s=0.2)
+while time.time() < float(sys.argv[3]):
+    time.sleep(0.005)
+for _ in range(3):
+    c.get(f"http://{sys.argv[2]}/fine")
+'''
+
+
+def test_interval_holds_across_processes(polite, server, tmp_path):
+    import os, subprocess, sys
+    from pathlib import Path
+    root = str(Path(polite.__file__).parent.parent)
+    start = time.time() + 4
+    procs = [subprocess.Popen([sys.executable, "-c", CHILD, root, server, str(start)], env=os.environ.copy())
+             for _ in range(5)]
+    assert all(p.wait() == 0 for p in procs)
+    times = sorted(t for _, t in HITS)  # server-side timestamps, robots.txt included
+    assert len(times) >= 15
+    assert min(y - x for x, y in zip(times, times[1:])) >= 0.15

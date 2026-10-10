@@ -29,11 +29,30 @@ MIN_GRAMS = 20  # a containment verdict needs at least this many n-grams in the 
 # only BWV (Bach), RV (Vivaldi) and Hob (Haydn, always "Hob.") are safe. WoO is Beethoven's but also others': skipped.
 COMPOSER_OF_CATALOGUE = {"bwv": "bach", "rv": "vivaldi", "hob": "haydn"}
 IMG_THRESHOLD = 60  # measured: re-scan/re-crop <= 38, 406 different-work pairs >= 82 (29 works, 3 fonts)
-SYM_THRESHOLD = 0.5
+SYM_N = 6  # n-gram length the threshold below was measured at; callers must use the same n
+# Containment of interval 6-grams, measured 2026-10-10 on corpus works (3 seeds per work, noise = per-note substitution,
+# deletion or stray insertion in equal parts). 26 works, 325 different-work pairs: max 0.182 (p99 0.164). Noisy copies:
+# 5% errors min 0.54, 10% errors min 0.40 (median 0.55), 20% errors min 0.16 (median 0.32), n=78 each. So 0.3 links every
+# 5% and 10% copy with 0.12 to spare on the negatives; 20% copies overlap the negatives and are only partly caught.
+# Other n do not separate better (n=5: negatives to 0.43 vs 10% min 0.45; n=4: negatives to 0.71). The old 0.5 missed
+# ~half of the 10% copies. Real different-work pools will have a higher maximum than 26 works: recheck on real scans.
+SYM_THRESHOLD = 0.3
 ARRANGEMENT_WORDS = {"arr", "arranged", "arrangement", "transcription", "transcribed", "for", "piano", "guitar",
                      "solo", "version", "edition", "ed", "reduction", "vocal", "score", "the", "a", "in", "of",
                      "major", "minor", "no", "nr", "op", "opus", "and", "und", "pour", "per", "fur", "flat",
                      "sharp", "dur", "moll"}
+
+
+# Spelling variants of one composer (after accent folding, lower case) -> the form used in the work key.
+# The last name token is looked up, so "Mendelssohn Bartholdy" and "Felix Mendelssohn-Bartholdy" both become mendelssohn.
+CANONICAL_SURNAME = {
+    "bartholdy": "mendelssohn", "tschaikowsky": "tchaikovsky", "tschaikowski": "tchaikovsky", "tchaikowsky": "tchaikovsky",
+    "chaikovsky": "tchaikovsky", "chaikovskiy": "tchaikovsky", "czajkowski": "tchaikovsky", "haendel": "handel",
+    "hendel": "handel", "rachmaninoff": "rachmaninov", "rachmaninow": "rachmaninov", "rakhmaninov": "rachmaninov",
+    "schonberg": "schoenberg", "shoenberg": "schoenberg", "moussorgsky": "mussorgsky",
+    "musorgsky": "mussorgsky", "prokofieff": "prokofiev", "prokofjew": "prokofiev", "schostakowitsch": "shostakovich",
+    "chostakovitch": "shostakovich",
+}
 
 
 def _fold(s: str) -> str:
@@ -43,10 +62,8 @@ def _fold(s: str) -> str:
 
 def surname(composer: str) -> str:
     c = _fold(composer).replace(",", " , ")
-    if "," in c:  # "Chopin, Frédéric"
-        return c.split(",")[0].split()[-1] if c.split(",")[0].split() else ""
-    toks = c.split()
-    return toks[-1] if toks else ""
+    toks = (c.split(",")[0] if "," in c else c).split()  # "Chopin, Frédéric": the part before the comma
+    return CANONICAL_SURNAME.get(toks[-1], toks[-1]) if toks else ""
 
 
 def work_keys(meta: dict) -> set[str]:
@@ -85,7 +102,7 @@ def melodic_lines(score) -> list[list[int]]:
     return lines
 
 
-def interval_ngrams(score, n: int = 6) -> set[tuple]:
+def interval_ngrams(score, n: int = SYM_N) -> set[tuple]:
     grams = set()
     for line in melodic_lines(score):
         iv = [b - a for a, b in zip(line, line[1:])]

@@ -10,3 +10,22 @@ G1	ingest/store.py	s/                except (ValueError, KeyError, TypeError):/ 
 G1	ingest/store.py	s/    if sidecar.exists():/    if final.exists():/	tests/test_g1_store.py
 G1	ingest/store.py	s/f.tell() and (f.seek/False and (f.seek/	tests/test_g1_store.py
 G1	ingest/store.py	s/\*\*{k: v for k, v in meta.items() if k not in reserved}/**{}/	tests/test_g1_store.py
+G1	ingest/store.py	s/            rows\[item\] = r$/            rows.setdefault(item, r)/	tests/test_g1_store.py
+G1	ingest/store.py	s/    _atomic_write(q \/ sha, data)/    pass/	tests/test_g1_store.py
+G1	ingest/store.py	s/    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")/    tmp = path/	tests/test_g1_store.py
+G1	ingest/store.py	s/        if missing or extra or sum/        if missing or sum/	tests/test_g1_store.py
+G1	ingest/store.py	s/sorted(parsed, key=lambda t: t\[0\])/parsed/	tests/test_g1_store.py
+G1	ingest/store.py	s/(r\["at"\], r.get("ts_ns", 0))/(r["at"], 0)/	tests/test_g1_store.py
+G1	ingest/store.py	s/        if _is_error_envelope(doc):/        if False:/	tests/test_g1_store.py
+G1	ingest/store.py	s/"error" in doc or "errors" in doc or //	tests/test_g1_store.py
+G1	ingest/store.py	s/ or set(doc) <= ERROR_ONLY_KEYS//	tests/test_g1_store.py
+G1	ingest/store.py	s/if el.tag.rsplit("}", 1)\[-1\] == "error" and "code" in el.attrib:/if False:/	tests/test_g1_store.py
+G1	ingest/store.py	s/"seconds": time.perf_counter() - t0})/"seconds": 0.0})/	tests/test_g3_canary.py
+G1	ingest/store.py	s/extra = {"sha": out, "bytes": path_for(out).stat().st_size}/extra = {}/	tests/test_g3_canary.py
+G1	ingest/store.py	s/    if kind == "parquet" and not data.endswith(b"PAR1"):/    if False:/	tests/test_repo_fetch.py
+G1	ingest/repo_fetch.py	s/checked = verify_file(p, size)/checked = "png"/	tests/test_repo_fetch.py
+G1	ingest/repo_fetch.py	s/    store.verify(p.read_bytes(), kind, nbytes)/    pass/	tests/test_repo_fetch.py
+G1	ingest/repo_fetch.py	s/        except zipfile.BadZipFile as e:/        except ZeroDivisionError as e:/	tests/test_repo_fetch.py
+G1	ingest/repo_fetch.py	s/    if size is not None and nbytes != size:/    if False:/	tests/test_repo_fetch.py
+G1	ingest/repo_fetch.py	s/verified=checked/verified="x"/	tests/test_repo_fetch.py
+G1	ingest/repo_fetch.py	s/    budget.release(rid)/    pass/	tests/test_repo_fetch.py

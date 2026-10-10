@@ -1,8 +1,14 @@
 G11	eval/claims.py	s/    elif cs and all(v == "win" for v in verdicts):/    elif cs and all(v != "loss" for v in verdicts):/	tests/test_g11_claims.py
-G11	eval/claims.py	s/if u\["date"\] < first_run\[:10\] and/if/	tests/test_g11_claims.py
 G11	eval/claims.py	s/verdict="win" if hi < 0 else/verdict="win" if lo < 0 else/	tests/test_g11_claims.py
 G11	eval/claims.py	s/        cell = dict(c, ours=None, verdict="not run")/        cell = dict(c, ours=None, verdict="win")/	tests/test_g11_claims.py
-G11	eval/claims.py	s/    if removed:/    if False:/	tests/test_g11_claims.py
+G11	eval/claims.py	s/    elif removed:/    elif False:/	tests/test_g11_claims.py
 G11	eval/claims.py	s/    return sorted(ever - now)/    return []/	tests/test_g11_claims.py
 G11	eval/claims.py	s/ and e\["eval_set"\] not in listed\]/ and False]/	tests/test_g11_claims.py
-G11	eval/claims.py	s/    if not runs:/    if False:/;s/min(r\["at"\] for r in runs)/min((r["at"] for r in runs), default="9999")/	tests/test_g11_claims.py
+G11	eval/claims.py	s/    if not runs or not _jsonl(UNUSABLE):/    if False:/	tests/test_g11_claims.py
+G11	eval/claims.py	s/    return sorted(k for k, v in seen.items() if len(v) > 1)/    return []/	tests/test_g11_claims.py
+G11	eval/claims.py	s/    if edited:/    if False:/	tests/test_g11_claims.py
+G11	eval/claims.py	s/ + _jsonl(COMPETITORS):/:/	tests/test_g11_claims.py
+G11	eval/claims.py	s/for row in \[r for _, r in _git_added_rows(COMPETITORS)\] + /for row in /	tests/test_g11_claims.py
+G11	eval/claims.py	s/first_commit\[u\["eval_set"\]\] < first_run/True/	tests/test_g11_claims.py
+G11	eval/claims.py	s/u\["eval_set"\] in first_commit and first_commit\[u\["eval_set"\]\] < first_run/True/	tests/test_g11_claims.py
+G11	eval/claims.py	s/first_commit.setdefault(row\["eval_set"\], when)/first_commit.setdefault(row["eval_set"], datetime.fromisoformat(row["date"] + "T00:00:00+00:00"))/	tests/test_g11_claims.py

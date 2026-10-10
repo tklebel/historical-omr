@@ -7,9 +7,11 @@ Inputs
 - eval/eval_sets.jsonl {"eval_set"} — every usable eval set; one with no competitor row is a
   "no competitor listed" cell and blocks the claim.
 - A claim is refused if any (eval_set, competitor) row that ever existed in the git history of
-  eval/competitors.jsonl is now missing.
-- eval/unusable_sets.jsonl {"eval_set", "date", "reason"} — valid only if dated before the first baseline
-  run recorded in data/eval/baselines.jsonl; with no baselines.jsonl none is accepted.
+  eval/competitors.jsonl is now missing, or if its published number or kind was ever different (edited),
+  committed or not.
+- eval/unusable_sets.jsonl {"eval_set", "date", "reason"} — valid only if the git commit that first added
+  the entry predates the first baseline run recorded in data/eval/baselines.jsonl. The "date" text is
+  ignored; an uncommitted entry, or no baselines.jsonl, means none is accepted.
 
 Per (eval set x competitor): win if the 95% CI of our NED minus theirs is entirely below 0, loss if entirely
 above, tie otherwise, "not run" if we have no result. "Beats every competitor on every set" is printed only
@@ -21,6 +23,7 @@ import json
 import os
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -41,25 +44,44 @@ def _result(model: str, eval_set: str, tier: str) -> dict | None:
     return json.loads(p.read_text()) if p.exists() else None
 
 
+def _git_added_rows(path: Path) -> list[tuple[datetime, dict]]:
+    """(commit time, row) for every jsonl line ever added to `path` in git, oldest commit first."""
+    log = subprocess.run(["git", "log", "--reverse", "-p", "--format=COMMIT %cI", "--no-color", "--", path.name],
+                         cwd=path.parent, capture_output=True, text=True, check=True).stdout
+    out, when = [], None
+    for line in log.splitlines():
+        if line.startswith("COMMIT "):
+            when = datetime.fromisoformat(line[7:])
+        elif line.startswith("+") and not line.startswith("+++") and line[1:].strip():
+            out.append((when, json.loads(line[1:])))
+    return out
+
+
 def valid_unusable() -> dict[str, dict]:
     runs = _jsonl(DATA / "eval" / "baselines.jsonl")
-    if not runs:
+    if not runs or not _jsonl(UNUSABLE):
         return {}
-    first_run = min(r["at"] for r in runs)
-    return {u["eval_set"]: u for u in _jsonl(UNUSABLE) if u["date"] < first_run[:10] and u.get("reason")}
+    first_run = min(datetime.fromisoformat(r["at"]) for r in runs)
+    first_commit = {}
+    for when, row in _git_added_rows(UNUSABLE):
+        first_commit.setdefault(row["eval_set"], when)
+    return {u["eval_set"]: u for u in _jsonl(UNUSABLE)
+            if u["eval_set"] in first_commit and first_commit[u["eval_set"]] < first_run and u.get("reason")}
 
 
 def removed_rows() -> list[tuple[str, str]]:
     """(eval_set, competitor) pairs that were ever added to competitors.jsonl in git and are now missing."""
-    log = subprocess.run(["git", "log", "-p", "--format=", "--no-color", "--", COMPETITORS.name],
-                         cwd=COMPETITORS.parent, capture_output=True, text=True, check=True).stdout
-    ever = set()
-    for line in log.splitlines():
-        if line.startswith("+") and not line.startswith("+++") and line[1:].strip():
-            row = json.loads(line[1:])
-            ever.add((row["eval_set"], row["competitor"]))
+    ever = {(row["eval_set"], row["competitor"]) for _, row in _git_added_rows(COMPETITORS)}
     now = {(c["eval_set"], c["competitor"]) for c in _jsonl(COMPETITORS)}
     return sorted(ever - now)
+
+
+def edited_rows() -> list[tuple[str, str]]:
+    """Pairs whose published ned or kind was ever different, in any commit or in the working file."""
+    seen: dict[tuple[str, str], set] = {}
+    for row in [r for _, r in _git_added_rows(COMPETITORS)] + _jsonl(COMPETITORS):
+        seen.setdefault((row["eval_set"], row["competitor"]), set()).add((row["ned"], row["kind"]))
+    return sorted(k for k, v in seen.items() if len(v) > 1)
 
 
 def cells(model: str, tier: str) -> list[dict]:
@@ -95,8 +117,11 @@ def render(model: str, tier: str) -> str:
         lines.append(f"| {c['eval_set']} | {c['competitor']} | {c['kind']} | {'-' if c['ned'] is None else format(c['ned'], '.4f')} | {ours} | "
                      f"{c.get('n_pages', '-')} | {c.get('n_seeds', '-')} | {c['verdict']} | {c['source']} |")
     verdicts = [c["verdict"] for c in cs]
-    removed = removed_rows()
-    if removed:
+    removed, edited = removed_rows(), edited_rows()
+    if edited:
+        claim = ("NO CLAIM: published competitor numbers edited (git history or working file): " +
+                 ", ".join(f"{e}/{c}" for e, c in edited))
+    elif removed:
         claim = ("NO CLAIM: competitor rows removed from git history of competitors.jsonl: " +
                  ", ".join(f"{e}/{c}" for e, c in removed))
     elif cs and all(v == "win" for v in verdicts):
@@ -106,7 +131,7 @@ def render(model: str, tier: str) -> str:
                  f"{verdicts.count('loss')} loss, {verdicts.count('not run')} not run, "
                  f"{verdicts.count('no competitor listed')} no competitor listed, of {len(cs)} cells.")
     excluded = valid_unusable()
-    lines += ["", claim, "", "Sets excluded as unusable (dated before the first baseline run): " +
+    lines += ["", claim, "", "Sets excluded as unusable (committed before the first baseline run): " +
               (", ".join(f"{k} ({v['date']}: {v['reason']})" for k, v in excluded.items()) or "none")]
     return "\n".join(lines) + "\n"
 

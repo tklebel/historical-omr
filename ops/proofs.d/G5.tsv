@@ -14,3 +14,10 @@ G5	ir/score_ir.py	s/if ma\["attrs"\] != mb\["attrs"\]:/if False:/	tests/test_g5_
 G5	ir/score_ir.py	s/attrs.setdefault("key", \[\]).append(\[_frac(k.offset), k.sharps\])/pass/	tests/test_g5_ir.py
 G5	ir/score_ir.py	s/attrs.setdefault("time", \[\]).append(\[_frac(t.offset), t.ratioString\])/pass/	tests/test_g5_ir.py
 G5	ir/score_ir.py	s/attrs.setdefault("clef", \[\]).append(\[_frac(c.offset), _clef(c)\])/pass/	tests/test_g5_ir.py
+G5	ir/score_ir.py	s/"artic": sorted(a.name for a in el.articulations),/"artic": [],/	tests/test_g5_ir.py
+G5	ir/score_ir.py	s/        if len(pa\["measures"\]) != len(pb\["measures"\]):/        if False:/	tests/test_g5_ir.py
+G5	ir/score_ir.py	s/            out\["measure_count"\] += 1/            pass/	tests/test_g5_ir.py
+G5	ir/score_ir.py	s/"artic": sorted(a.name for a in el.articulations),/"artic": sorted(a.name for a in el.articulations)[:1],/	tests/test_g5_ir.py
+G5	ir/roundtrip_report.py	s/        total.update(c)/        total = Counter(c)/	tests/test_g5_report.py
+G5	ir/roundtrip_report.py	s/^    s\["top_unrepresentable"\] = _summed(r\["unrepresentable"\] for r in tried)/    s["top_unrepresentable"] = Counter(list(r["unrepresentable"] for r in tried)[-1])/	tests/test_g5_report.py
+G5	ir/roundtrip_report.py	s/        s\[f"{v}_identical"\] = sum(1 for x in ok if x.get("diff") == {})/        s[f"{v}_identical"] = 0/	tests/test_g5_report.py

@@ -45,7 +45,7 @@ def cl(tmp_path, monkeypatch):
     monkeypatch.setenv("OMR_COMPETITORS", str(comp))
     git(cfg, "add", "-A")
     git(cfg, "commit", "-qm", "rows")
-    monkeypatch.setenv("OMR_UNUSABLE", str(tmp_path / "unusable.jsonl"))
+    monkeypatch.setenv("OMR_UNUSABLE", str(cfg / "unusable_sets.jsonl"))
     import eval.harness as h
     importlib.reload(h)
     import eval.claims as c
@@ -67,15 +67,42 @@ def test_deleting_a_result_downgrades_the_claim(cl):
     assert "NO SOTA CLAIM" in text and "1 not run" in text
 
 
-def test_late_unusable_entry_is_ignored(cl):
+def commit_at(cfg, date, msg="c"):
+    import os
+    env = dict(os.environ, GIT_COMMITTER_DATE=date, GIT_AUTHOR_DATE=date)
+    subprocess.run(["git", "add", "-A"], cwd=cfg, check=True)
+    subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", msg], cwd=cfg, check=True, env=env)
+
+
+def mark_unusable(cl, declared_date, committed_at, commit=True):
+    cfg = cl._tmp / "cfg"
+    (cfg / "unusable_sets.jsonl").write_text(json.dumps({"eval_set": "setB", "date": declared_date,
+                                                         "reason": "ground truth not released"}))
+    if commit:
+        commit_at(cfg, committed_at)
+    (cl._tmp / "eval" / "results" / "ours" / "setB.confirm.json").unlink()  # we have no result on setB
+
+
+def first_baseline(cl):
     (cl._tmp / "eval" / "baselines.jsonl").write_text(json.dumps({"at": "2026-10-10T00:00:00Z"}) + "\n")
-    (cl._tmp / "unusable.jsonl").write_text(json.dumps({"eval_set": "setB", "date": "2026-11-01",
-                                                        "reason": "we lost on it"}))
-    (cl._tmp / "eval" / "results" / "ours" / "setB.confirm.json").unlink()
-    assert "NO SOTA CLAIM" in cl.render("ours", "confirm")  # cannot hide a set after seeing results
-    (cl._tmp / "unusable.jsonl").write_text(json.dumps({"eval_set": "setB", "date": "2026-10-09",
-                                                        "reason": "ground truth not released"}))
+
+
+def test_unusable_mark_committed_after_first_baseline_is_ignored_even_if_backdated(cl):
+    first_baseline(cl)
+    mark_unusable(cl, declared_date="2026-10-01", committed_at="2026-11-01T00:00:00Z")  # text says before, git says after
+    assert "NO SOTA CLAIM" in cl.render("ours", "confirm")
+
+
+def test_unusable_mark_committed_before_first_baseline_is_accepted(cl):
+    first_baseline(cl)
+    mark_unusable(cl, declared_date="2099-01-01", committed_at="2026-10-09T00:00:00Z")  # text says 2099, git says before
     assert "CLAIM: beats every" in cl.render("ours", "confirm")
+
+
+def test_uncommitted_unusable_mark_is_ignored(cl):
+    first_baseline(cl)
+    mark_unusable(cl, declared_date="2026-10-01", committed_at="", commit=False)
+    assert "NO SOTA CLAIM" in cl.render("ours", "confirm")
 
 
 def test_tie_is_not_a_win(cl):
@@ -109,17 +136,33 @@ def test_deleting_a_competitor_row_cannot_restore_the_claim(cl):
     assert "CLAIM: beats every" not in text and "removed from git history" in text and "transcoda" in text
 
 
-def test_competitor_row_edit_with_same_key_is_fine(cl):
+def _edit_ned(cl):
     cfg = cl._tmp / "cfg"
     rows = [json.loads(l) for l in (cfg / "competitors.jsonl").read_text().splitlines()]
-    rows[0]["ned"] = 0.45
+    rows[0]["ned"] = 0.60  # make the competitor weaker so we look better
     (cfg / "competitors.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
-    assert "CLAIM: beats every" in cl.render("ours", "confirm")
+    return cfg
+
+
+def test_editing_a_published_competitor_number_uncommitted_is_detected(cl):
+    _edit_ned(cl)
+    text = cl.render("ours", "confirm")
+    assert "CLAIM: beats every" not in text and "edited" in text and "setA/legato" in text
+
+
+def test_editing_a_published_competitor_number_and_committing_it_is_detected(cl):
+    commit_at(_edit_ned(cl), "2026-10-02T00:00:00Z", "tidy")
+    text = cl.render("ours", "confirm")
+    assert "CLAIM: beats every" not in text and "edited" in text and "setA/legato" in text
+
+
+def test_untouched_competitor_rows_still_allow_the_claim(cl):
+    assert "edited" not in cl.render("ours", "confirm")
 
 
 def test_no_baselines_file_accepts_no_unusable_entry(cl):
-    (cl._tmp / "unusable.jsonl").write_text(json.dumps({"eval_set": "setB", "date": "2099-01-01",
-                                                        "reason": "hide it"}))
+    (cl._tmp / "cfg" / "unusable_sets.jsonl").write_text(json.dumps({"eval_set": "setB", "date": "2099-01-01",
+                                                                  "reason": "hide it"}))
     (cl._tmp / "eval" / "results" / "ours" / "setB.confirm.json").unlink()
     assert not (cl._tmp / "eval" / "baselines.jsonl").exists()
     assert cl.valid_unusable() == {}

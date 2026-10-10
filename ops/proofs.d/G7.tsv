@@ -12,3 +12,6 @@ G7	eval/calibrate.py	s/    rejected = sum(not checker(s) for s in clean_scores)/
 G7	eval/calibrate.py	s/            accepted += bool(checker(bad))/            accepted += 0/	tests/test_g7_calibrate.py
 G7	eval/calibrate.py	s/        if frr_hi > frr_bound:/        if False:/	tests/test_g7_calibrate.py
 G7	eval/calibrate.py	s/        elif v\["n"\] == 0:/        elif False:/	tests/test_g7_calibrate.py
+G7	eval/calibrate.py	s/    a, b = rounds\[-patience - 1\], rounds\[-1\]/    a, b = rounds[-2], rounds[-1]/	tests/test_g7_calibrate.py
+G7	eval/calibrate.py	s/    if len(rounds) <= patience:/    if len(rounds) < patience:/	tests/test_g7_calibrate.py
+G7	eval/calibrate.py	s/    proxy_up = b\["proxy"\] - a\["proxy"\] >= min_proxy_gain/    proxy_up = True/	tests/test_g7_calibrate.py

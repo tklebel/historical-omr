@@ -27,6 +27,9 @@ def h(tmp_path, monkeypatch):
             rows.append({"page_id": f"p{i}", "gt": str(gt), "archive": "A" if i < 2 else "B", "tier": tier})
     (d / "manifest.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
     hm._tmp = tmp_path
+    hm._ck1, hm._ck2 = tmp_path / "w1.bin", tmp_path / "w2.bin"
+    hm._ck1.write_bytes(b"weights one")
+    hm._ck2.write_bytes(b"weights two")
     return hm
 
 
@@ -34,46 +37,42 @@ def perfect(h):
     return {pid: gt for pid, (gt, _) in h._gt.items()}
 
 
-SHA = "a" * 64
-SHA2 = "b" * 64
-
-
 def test_sealed_test_refuses_second_look(h):
-    h.score("m1", "toy", "test", perfect(h), checkpoint_sha256=SHA)
+    h.score("m1", "toy", "test", perfect(h), checkpoint=h._ck1)
     with pytest.raises(h.HarnessRefused, match="already opened"):
-        h.score("m1", "toy", "test", perfect(h), checkpoint_sha256=SHA)
+        h.score("m1", "toy", "test", perfect(h), checkpoint=h._ck1)
     h.score("m1", "toy", "tuning", perfect(h))  # dev tiers can be scored any number of times
     h.score("m1", "toy", "tuning", perfect(h))
 
 
 def test_renamed_model_same_weights_gets_no_second_look(h):
-    h.score("m1", "toy", "test", perfect(h), checkpoint_sha256=SHA)
+    h.score("m1", "toy", "test", perfect(h), checkpoint=h._ck1)
     with pytest.raises(h.HarnessRefused, match="already opened"):
-        h.score("m1-renamed", "toy", "test", perfect(h), checkpoint_sha256=SHA)
-    h.score("m1", "toy", "test", perfect(h), checkpoint_sha256=SHA2)  # different weights: its own look
+        h.score("m1-renamed", "toy", "test", perfect(h), checkpoint=h._ck1)
+    h.score("m1", "toy", "test", perfect(h), checkpoint=h._ck2)  # different weights: its own look
 
 
 def test_test_and_confirm_need_their_keys(h):
-    with pytest.raises(h.HarnessRefused, match="checkpoint_sha256"):
+    with pytest.raises(h.HarnessRefused, match="checkpoint"):
         h.score("m", "toy", "test", perfect(h))
-    with pytest.raises(h.HarnessRefused, match="checkpoint_sha256"):
-        h.score("m", "toy", "test", perfect(h), checkpoint_sha256="notahash")
+    with pytest.raises(h.HarnessRefused, match="checkpoint"):
+        h.score("m", "toy", "test", perfect(h), checkpoint=h._tmp / "no_such_weights.bin")
     with pytest.raises(h.HarnessRefused, match="stage"):
-        h.score("m", "toy", "confirm", perfect(h), checkpoint_sha256=SHA)
+        h.score("m", "toy", "confirm", perfect(h), checkpoint=h._ck1)
 
 
 def test_crash_inside_scoring_does_not_consume_the_look_but_is_visible(h, monkeypatch):
     real = h._parse_csv
     monkeypatch.setattr(h, "_parse_csv", lambda p: {k: v for k, v in real(p).items() if k != 2})
     with pytest.raises(h.HarnessRefused, match="no number emitted"):
-        h.score("m", "toy", "test", perfect(h), checkpoint_sha256=SHA)
+        h.score("m", "toy", "test", perfect(h), checkpoint=h._ck1)
     events = [r["event"] for r in h._read_ledger("test")]
     assert events == ["attempted", "failed"]
     monkeypatch.setattr(h, "_parse_csv", real)
-    h.score("m", "toy", "test", perfect(h), checkpoint_sha256=SHA)  # the look was not burned
+    h.score("m", "toy", "test", perfect(h), checkpoint=h._ck1)  # the look was not burned
     assert [r["event"] for r in h._read_ledger("test")][-2:] == ["attempted", "scored"]
     with pytest.raises(h.HarnessRefused, match="already opened"):
-        h.score("m", "toy", "test", perfect(h), checkpoint_sha256=SHA)
+        h.score("m", "toy", "test", perfect(h), checkpoint=h._ck1)
 
 
 def test_concurrent_sealed_calls_only_one_gets_the_look(h):
@@ -83,7 +82,7 @@ def test_concurrent_sealed_calls_only_one_gets_the_look(h):
 
     def go():
         try:
-            h.score("m", "toy", "test", perfect(h), checkpoint_sha256=SHA)
+            h.score("m", "toy", "test", perfect(h), checkpoint=h._ck1)
             q.put("ok")
         except h.HarnessRefused:
             q.put("refused")
@@ -98,11 +97,11 @@ def test_confirm_once_per_set_stage_checkpoint(h):
     rows = [json.loads(l) for l in (h._tmp / "eval" / "toy" / "manifest.jsonl").read_text().splitlines()]
     rows += [dict(r, tier="confirm") for r in rows if r["tier"] == "tuning"]
     (h._tmp / "eval" / "toy" / "manifest.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
-    h.score("m", "toy", "confirm", perfect(h), checkpoint_sha256=SHA, stage="s1")
+    h.score("m", "toy", "confirm", perfect(h), checkpoint=h._ck1, stage="s1")
     with pytest.raises(h.HarnessRefused, match="already opened"):
-        h.score("m", "toy", "confirm", perfect(h), checkpoint_sha256=SHA, stage="s1")
-    h.score("m", "toy", "confirm", perfect(h), checkpoint_sha256=SHA, stage="s2")
-    h.score("m", "toy", "confirm", perfect(h), checkpoint_sha256=SHA2, stage="s1")
+        h.score("m", "toy", "confirm", perfect(h), checkpoint=h._ck1, stage="s1")
+    h.score("m", "toy", "confirm", perfect(h), checkpoint=h._ck1, stage="s2")
+    h.score("m", "toy", "confirm", perfect(h), checkpoint=h._ck2, stage="s1")
 
 
 def _fake(ned_per_page, ids):
@@ -188,3 +187,97 @@ def test_wrong_scorer_commit_refused(h, monkeypatch):
     monkeypatch.setattr(h, "SCORER_COMMIT", "0" * 40)
     with pytest.raises(h.HarnessRefused, match="pinned"):
         h.score("m5", "toy", "tuning", perfect(h))
+
+
+def _octave_shifted(h, tag):
+    out = {}
+    for pid, (gt, s) in h._gt.items():
+        t = copy.deepcopy(s)
+        for n in list(t.recurse().notes)[::2]:
+            for x in (n.notes if n.isChord else [n]):
+                x.pitch.octave += 1
+        p = h._tmp / f"{tag}_{pid}.musicxml"
+        t.write("musicxml", fp=str(p), makeNotation=False)
+        out[pid] = p
+    return out
+
+
+def _musicdiff_total_row(h, preds):
+    """Run the pinned musicdiff ourselves on the same files and read its own Total row (ed, numsyms)."""
+    import csv
+    import subprocess
+    import sys
+    work = h._tmp / "md_direct"
+    for sub in ("gt", "pred", "out"):
+        (work / sub).mkdir(parents=True)
+    for i, pid in enumerate(sorted(h._gt)):
+        (work / "gt" / f"{i}.musicxml").write_bytes(h._gt[pid][0].read_bytes())
+        (work / "pred" / f"{i}.musicxml").write_bytes(preds[pid].read_bytes())
+    subprocess.run([sys.executable, "-m", "musicdiff", "--ml_training_evaluation", "--ground_truth_folder", "gt",
+                    "--predicted_folder", "pred", "--output_folder", "out"], cwd=work, check=True, capture_output=True)
+    rows = list(csv.reader(open(work / "out" / "output.csv"), skipinitialspace=True))
+    header = rows[0]
+    total = next(r for r in rows[1:] if r and r[0] == "Total:")
+    d = dict(zip(header, total))
+    return int(d["OMR-ED (OMR Edit Distance)"]), int(d["total numsyms (in both scores)"])
+
+
+def test_headline_is_pooled_and_equals_musicdiffs_own_total_row(h):
+    preds = _octave_shifted(h, "oct")
+    ed, numsyms = _musicdiff_total_row(h, preds)
+    r = h.score("m", "toy", "tuning", preds)
+    assert 0 < ed < numsyms
+    assert r["omr_ned"] == pytest.approx(ed / numsyms, abs=1e-12)
+    per_page_mean = sum(p["ed"] / p["numsyms"] for p in r["pages"]) / len(r["pages"])
+    assert abs(per_page_mean - ed / numsyms) > 0.003, "test data must separate pooled from per-page mean"
+
+
+def test_harness_hash_changes_when_any_scoring_code_or_version_changes(h, monkeypatch, tmp_path):
+    base = h.harness_hash()
+    assert base == h.harness_hash() and len(base) == 16
+    fake_root = tmp_path / "root"
+    (fake_root / "ir").mkdir(parents=True)
+    real_ir = (h.PROJECT / "ir" / "score_ir.py").read_bytes()
+    (fake_root / "ir" / "score_ir.py").write_bytes(real_ir)
+    monkeypatch.setattr(h, "PROJECT", fake_root)
+    assert h.harness_hash() == base  # identical copy -> identical stamp
+    (fake_root / "ir" / "score_ir.py").write_bytes(real_ir + b"\n# changed\n")
+    assert h.harness_hash() != base
+    (fake_root / "ir" / "score_ir.py").write_bytes(real_ir)
+    other = tmp_path / "harness_copy.py"
+    other.write_bytes(open(h.__file__, "rb").read() + b"\n# changed\n")
+    monkeypatch.setattr(h, "__file__", str(other))
+    assert h.harness_hash() != base
+    monkeypatch.undo()
+    monkeypatch.setattr(h, "_installed_scorer_commit", lambda: "f" * 40)
+    assert h.harness_hash() != base
+    monkeypatch.undo()
+    monkeypatch.setattr(h.md, "version", lambda name: "0.0.0")
+    assert h.harness_hash() != base
+
+
+def test_result_carries_the_current_harness_hash(h):
+    assert h.score("m", "toy", "tuning", perfect(h))["harness_hash"] == h.harness_hash()
+
+
+def test_per_archive_scores_differ_and_headline_is_the_worst(h):
+    preds = perfect(h)
+    shifted = _octave_shifted(h, "arch")
+    preds.update(p0=shifted["p0"], p1=shifted["p1"])  # archive A broken, archive B perfect
+    r = h.score("m", "toy", "tuning", preds)
+    assert r["per_archive"]["B"] == 0.0
+    assert r["per_archive"]["A"] > r["omr_ned"] > 0
+    assert r["headline_worst_archive"][0] == "A" and r["headline_worst_archive"][1] == r["per_archive"]["A"]
+
+
+def test_sealed_look_is_keyed_on_weight_bytes_not_path_or_caller_string(h):
+    same_bytes_elsewhere = h._tmp / "renamed_copy.bin"
+    same_bytes_elsewhere.write_bytes(h._ck1.read_bytes())
+    h.score("m", "toy", "test", perfect(h), checkpoint=h._ck1)
+    with pytest.raises(h.HarnessRefused, match="already opened"):
+        h.score("m", "toy", "test", perfect(h), checkpoint=same_bytes_elsewhere)
+    row = [r for r in h._read_ledger("test") if r["event"] == "scored"][0]
+    import hashlib
+    assert row["checkpoint_sha256"] == hashlib.sha256(b"weights one").hexdigest()
+    with pytest.raises(TypeError):  # the old caller-supplied hash string is gone
+        h.score("m", "toy", "test", perfect(h), checkpoint_sha256="c" * 64)

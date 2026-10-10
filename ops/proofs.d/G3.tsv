@@ -14,3 +14,7 @@ G3	ingest/canary.py	s/rows\[-1\]\["verdict"\] == "PASS" and/True and/	tests/test
 G3	ingest/discover_rism.py	s/by_host\[urlsplit(u).netloc\].add(u)/by_host["x"].add(u)/	tests/test_g3_discover.py
 G3	ingest/discover_rism.py	s/url = (d.get("view") or {}).get("next")/url = None/	tests/test_g3_discover.py
 G3	ingest/discover_rism.py	s/HEADERS = {"Accept": "application\/ld+json"}/HEADERS = {}/	tests/test_g3_discover.py
+G3	ingest/canary.py	s/    keys = \[i.get("phash_cluster") or i\["sha"\] for i in decoded\]/    keys = [i["sha"] for i in decoded]/	tests/test_g3_canary.py
+G3	ingest/canary.py	s/        if row.get("status") == "done" and not sha:/        if False:/	tests/test_g3_canary.py
+G3	ingest/canary.py	s/Every ingest adapter.s bulk path must call/Adapters may call/	tests/test_g3_canary.py
+G3	ingest/canary.py	s/"seconds": d.get("seconds", 0.0)/"seconds": 0.0/	tests/test_g3_canary.py

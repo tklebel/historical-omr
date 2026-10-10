@@ -14,3 +14,7 @@ G10	train/decide.py	s/random.Random(seed \* 1_000_003 + epoch)/random.Random()/	
 G10	train/decide.py	s/    os.replace(tmp, path)/    path.write_bytes(obj_bytes)/	tests/test_g10_decide.py
 G10	train/decide.py	s/    if decision\["gap_ci95"\]\[1\] < -margin:/    if True:/	tests/test_g10_decide.py
 G10	train/decide.py	s/\[1\] < -margin:/[1] < 0:/	tests/test_g10_decide.py
+G10	train/decide.py	s/    best, second = ranked\[0\], ranked\[1\]/    best, second = ranked[0], ranked[-1]/	tests/test_g10_decide.py
+G10	train/decide.py	s/    if pr.get("tier") != "tuning":/    if False:/	tests/test_g10_decide.py
+G10	train/decide.py	/^    pr = json.loads/{n;s/_require_tuning_tier(pr)/pass/}	tests/test_g10_decide.py
+G10	train/decide.py	/^def decide/{n;s/_require_tuning_tier(pr)/pass/}	tests/test_g10_decide.py
