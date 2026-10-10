@@ -87,6 +87,10 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       per item 12-486, n=5, so its 399k pages is rough); HAAB Weimar 'Musikalie' 5934 exact BUT the agent missed
       'Notenblatt' 54729 + 'Musikalienband' 1499 (undercount, fix at merge); UNT VRBR 360 records / 255 scores
       exact; Kassel 950 + first manifest 77 canvases exact. Storage 20.1 GB of 1 TB (2%).
+      15:34Z ROBOTS SLIPS by agent measure4 (self-reported, in each row's notes; no number comes from them):
+      iss.ndl.go.jp 4 API calls before reading robots (disallows /api); weber-gesamtausgabe.de 2 requests (robots
+      disallows all for generic agents); zenodo.org 1 HEAD to /api (timed out); libris.kb.se 1 disallowed request,
+      answer discarded. Other agents reminded at 15:35Z: robots.txt first, always.
 - [~] M0 round 4: 4th audit (docs/audit_2026-10-10_round4.md) NOT reached: 8 new bugs (B11-B18, B19 = B9 rest),
       16/44 new breaks blind. 4 sonnet workers running (r4_polite, r4_claims, r4_storage, r4_firewall), split by file.
       Stale G6 proof row replaced (both RED).
