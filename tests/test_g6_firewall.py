@@ -2,12 +2,14 @@
 key meant for it; arrangements/reprints are caught by work identity; different works are NOT merged."""
 import io
 import random
+import tempfile
+from pathlib import Path
 
 import music21 as m21
 import pytest
 from PIL import Image, ImageFilter
 
-from firewall import keys as fw
+from firewall import embed, keys as fw
 
 WORKS = ["bach/bwv66.6", "bach/bwv7.7", "bach/bwv10.7", "bach/bwv11.6", "bach/bwv14.5",
          "bach/bwv17.7", "bach/bwv18.5-lz", "bach/bwv19.7", "bach/bwv20.11", "bach/bwv20.7"]
@@ -101,8 +103,144 @@ def test_cluster_is_transitive():
      {"composer": "Johann Sebastian Bach", "title": "Wohltemperiertes Klavier I: Praeludium BWV846"}, True),
     ({"composer": "Mozart", "title": "Sonata K. 331"}, {"composer": "Mozart", "title": "Sonata KV 330"}, False),
     ({"composer": "W. A. Mozart", "title": "Piano Sonata K. 331"}, {"composer": "Mozart", "title": "Sonate KV 331 (Rondo alla turca)"}, True),
-    ({"composer": "Beethoven", "title": "Sonata Op. 27 No. 1"}, {"composer": "Beethoven", "title": "Sonata Op. 27 No. 2"}, False),
+    # True on purpose: a whole-opus item ("Op. 27") must meet any piece of it, so the opus-level key also links
+    # Op.27 No.1 with No.2. A firewall prefers removing extra training data to leaking a test piece.
+    ({"composer": "Beethoven", "title": "Sonata Op. 27 No. 1"}, {"composer": "Beethoven", "title": "Sonata Op. 27 No. 2"}, True),
+    ({"composer": "Chopin", "title": "24 Preludes, Op. 28"}, {"composer": "Chopin", "title": "Prelude Op. 28 No. 4"}, True),
+    ({"composer": "Chopin", "title": "24 Preludes, Op. 28"}, {"composer": "Chopin", "title": "Nocturne Op. 9 No. 2"}, False),
+    ({"title": "Cantata BWV 140"}, {"composer": "J.S. Bach", "title": "Wachet auf, BWV 140"}, True),  # no composer
+    ({"composer": "Haydn", "title": "Sonata Hob. XVI:35"}, {"composer": "Haydn", "title": "Sonata Hob. XVI:36"}, False),
+    ({"title": "Concerto RV 269"}, {"composer": "Antonio Vivaldi", "title": "Spring, RV 269"}, True),
+    ({"title": "Sonata K. 331"}, {"composer": "Mozart", "title": "Sonata K. 331"}, False),  # bare K. is ambiguous: no key
     ({"composer": "Schubert", "title": "Sonata in A major, D 959"}, {"composer": "Haydn", "title": "Sonata D 959"}, False),
 ])
 def test_work_identity(a, b, same):
     assert bool(fw.work_keys(a) & fw.work_keys(b)) == same, (fw.work_keys(a), fw.work_keys(b))
+
+
+def test_items_with_no_work_key_are_reported():
+    items = {"a": {"split": "train", "meta": {"title": "Sonata K. 331"}},
+             "b": {"split": "train", "meta": {"composer": "Bach", "title": "BWV 846"}},
+             "c": {"split": "train", "meta": {"title": "Cantata BWV 140"}}}
+    assert fw.unkeyed(items) == ["a"]
+
+
+# ---- symbolic containment needs enough n-grams ---------------------------------------------------------
+
+def test_short_repeated_note_excerpt_does_not_match_an_unrelated_score(pages):
+    rep = m21.stream.Score()
+    part = m21.stream.Part()
+    for _ in range(60):
+        part.append(m21.note.Note("C4"))
+    rep.insert(0, part)
+    g = fw.interval_ngrams(rep)  # one n-gram (0,0,0,0,0,0); a repeated-note chorale line contains it
+    assert len(g) < fw.MIN_GRAMS
+    assert fw.containment(g, {(0,) * 6} | fw.interval_ngrams(pages[WORKS[0]][0])) == 0.0
+    items = {"T": {"split": "test", "grams": g}, "X": {"split": "train", "grams": {(0,) * 6} | fw.interval_ngrams(pages[WORKS[0]][0])}}
+    assert fw.find_links(items, fw.IMG_THRESHOLD, fw.SYM_THRESHOLD) == []
+
+
+def test_real_excerpt_of_a_chorale_still_matches_the_full_chorale(pages):
+    full = pages[WORKS[0]][0]
+    excerpt = full.measures(1, 6)
+    ex_grams = fw.interval_ngrams(excerpt)
+    assert fw.MIN_GRAMS <= len(ex_grams) < len(fw.interval_ngrams(full))
+    assert fw.containment(ex_grams, fw.interval_ngrams(full)) == 1.0
+    items = {"T": {"split": "test", "grams": ex_grams}, "X": {"split": "train", "grams": fw.interval_ngrams(full)}}
+    assert [k for _, _, k, _ in fw.find_links(items, fw.IMG_THRESHOLD, fw.SYM_THRESHOLD)] == ["symbolic"]
+
+
+# ---- wide negatives: >= 25 works, several composers, 3 Verovio fonts --------------------------------------
+
+WIDE = [("bach", 4), ("mozart", 3), ("beethoven", 3), ("haydn", 3), ("monteverdi", 3), ("trecento", 2),
+        ("palestrina", 2), ("handel", 1), ("joplin", 1), ("schoenberg", 2), ("verdi", 1), ("schubert", 1),
+        ("corelli", 1), ("cpebach", 1), ("chopin", 1), ("johnson_j_r", 1)]
+FONTS = ["Leipzig", "Bravura", "Petaluma"]
+CACHE = Path(tempfile.gettempdir()) / "omr_g6_wide_pages"  # regenerable render cache: first run is slow
+
+
+@pytest.fixture(scope="module")
+def wide_pages():
+    from synth.render import render_pages
+    CACHE.mkdir(exist_ok=True)
+    out, k = {}, 0
+    for c, n in WIDE:
+        files = m21.corpus.getComposer(c)
+        for i, p in enumerate(files[::max(1, len(files) // n)][:n]):
+            name, png = f"{c}{i}", CACHE / f"{c}{i}.png"
+            if not png.exists():
+                try:
+                    s = m21.converter.parse(p)
+                    xml = CACHE / f"{name}.musicxml"
+                    s.write("musicxml", fp=str(xml), makeNotation=False)
+                    render_pages(xml, options={"font": FONTS[k % 3]})[0].save(png)
+                except Exception:  # a few corpus files music21 cannot export; the list below must still be wide
+                    continue
+            out[name] = Image.open(png).convert("L")
+            k += 1
+    assert len(out) >= 25 and len({n.rstrip("0123456789") for n in out}) >= 8, sorted(out)
+    return out
+
+
+def test_image_hash_threshold_sits_in_the_measured_gap(wide_pages):
+    names = sorted(wide_pages)
+    H = {n: fw.image_hashes(wide_pages[n]) for n in names}
+    pos = [fw.hash_distance(H[n], fw.image_hashes(v)) for n in names[::3] for v in (rescan(wide_pages[n]), recrop(wide_pages[n]))]
+    neg = [fw.hash_distance(H[a], H[b]) for i, a in enumerate(names) for b in names[i + 1:]]
+    print(f"{len(names)} works, {len(neg)} negative pairs: hamming positives {min(pos)}-{max(pos)}, negatives {min(neg)}-{max(neg)}")
+    assert max(pos) < fw.IMG_THRESHOLD < min(neg), (min(pos), max(pos), min(neg), max(neg))
+
+
+def mild_rescan(img):
+    return Image.open(_jpeg(img.rotate(0.3, fillcolor=255, resample=Image.BICUBIC).filter(ImageFilter.GaussianBlur(0.6)), 80))
+
+
+def mild_recrop(img):
+    w, h = img.size
+    return img.crop((int(w * .01), int(h * .01), int(w * .99), int(h * .99)))
+
+
+def _jpeg(img, q):
+    buf = io.BytesIO()
+    img.save(buf, "JPEG", quality=q)
+    buf.seek(0)
+    return buf
+
+
+def test_embedding_threshold_measured_on_wide_negatives(wide_pages):
+    """ImageNet resnet18 features do NOT separate heavy rescans/recrops from other score pages (all pages are
+    black staves on white): measured ranges are printed. The threshold is therefore set ABOVE every negative
+    (precision first), so the embedding key only fires for near-identical re-encodings; the hash key does the rest."""
+    names = sorted(wide_pages)
+    E = {n: embed.embed(wide_pages[n]) for n in names}
+    dot = lambda a, b: sum(x * y for x, y in zip(a, b))
+    neg = [dot(E[a], E[b]) for i, a in enumerate(names) for b in names[i + 1:]]
+    heavy = [dot(E[n], embed.embed(v)) for n in names[::6] for v in (rescan(wide_pages[n]), recrop(wide_pages[n]))]
+    mild = [dot(E[n], embed.embed(v)) for n in names[::6] for v in (mild_rescan(wide_pages[n]), mild_recrop(wide_pages[n]))]
+    print(f"cosine: negatives {min(neg):.3f}-{max(neg):.3f} ({len(neg)} pairs); heavy rescan/recrop {min(heavy):.3f}-{max(heavy):.3f}; "
+          f"mild {min(mild):.3f}-{max(mild):.3f}")
+    recall = sum(c >= embed.EMB_THRESHOLD for c in mild) / len(mild)
+    print(f"embedding recall on mild copies at {embed.EMB_THRESHOLD}: {recall:.2f}; on heavy copies: "
+          f"{sum(c >= embed.EMB_THRESHOLD for c in heavy) / len(heavy):.2f}")
+    assert max(neg) < embed.EMB_THRESHOLD  # no gap exists, so the threshold buys zero false links, not full recall
+    assert recall > 0.5
+
+
+def test_embedding_links_mild_copies_and_not_different_works(pages):
+    items = {}
+    for w in WORKS[:6]:
+        items[w] = {"split": "train", "emb": embed.embed(pages[w][1])}
+    items["T"] = {"split": "test", "emb": embed.embed(pages[WORKS[0]][1])}
+    items["T_rescan"] = {"split": "train", "emb": embed.embed(mild_rescan(pages[WORKS[1]][1]))}
+    items["T_recrop"] = {"split": "train", "emb": embed.embed(mild_recrop(pages[WORKS[2]][1]))}
+    links = fw.find_links(items, fw.IMG_THRESHOLD, fw.SYM_THRESHOLD, emb_threshold=embed.EMB_THRESHOLD)
+    pairs = {frozenset((a, b)) for a, b, k, _ in links if k == "image_emb"}
+    assert pairs == {frozenset((WORKS[0], "T")), frozenset((WORKS[1], "T_rescan")), frozenset((WORKS[2], "T_recrop"))}, pairs
+
+
+def test_rism_id_links_items_with_different_titles():
+    items = {"T": {"split": "test", "meta": {"rism_id": "450012345", "title": "Quartetto"}},
+             "X": {"split": "train", "meta": {"rism_id": "450012345", "title": "Streichquartett"}},
+             "Z": {"split": "train", "meta": {"rism_id": "450099999", "title": "Quartetto"}}}
+    links = fw.find_links(items, fw.IMG_THRESHOLD, fw.SYM_THRESHOLD)
+    assert [(a, b, k) for a, b, k, _ in links] == [("T", "X", "work")]
