@@ -21,6 +21,12 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       re-checked through ingest/polite.py before it moves to registry/sources/.
       Eval landscape research: docs/eval_landscape.md (sonnet agent; numbers to be re-read at source before use).
 - [ ] canaries: IA, BSB, Polona, NB Norway, NDL (only after G1/G2/G3/G4 proven)
+- [~] SOURCE COVERAGE (Ruggero 2026-10-10 via manager: "can u make sure it is using all the sources that exists in
+      the world?"). Registry must be exhaustive, each source with status usable_now / needs_access / walled (route
+      around it) / not_worth + est. pages. 10:30Z: 137 hosts already covered (registry/sweep/covered_hosts.txt).
+      5 pi-worker batches running (registry/sweep/brief_b1..b5.md -> data/sweep/b*.jsonl). Next: OMR-datasets
+      batch (b6), merge by host, spot-check >=10% of rows myself, then report registry size + total pages.
+      Laptop session told via handoff/registry/COVERED_BY_ARTEMIS.md (it was offline).
 - [~] M0: first audit (2026-10-10 ~01:50Z, docs/audit_2026-10-10_guarantees.md) said NOT reached (22 missed
       breaks, real bugs, unbuilt parts). Fix round done: 7 sonnet workers + 2 fixes of mine (filter_policy FRR
       bound, budget usage cache dropped on release); commits 2037253, 2587e24. Re-run at 02:50-03:24Z on 2587e24:
