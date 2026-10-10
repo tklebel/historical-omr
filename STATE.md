@@ -79,6 +79,13 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       (31 verified pids, cwd checked). Re-launched as 6 sonnet agents (measure0..5), 5-6 batches each, brief
       registry/sweep/brief_measure_agent.md, each writes data/sweep/measure/out_NN.jsonl per batch, hard stop
       21:15Z (unreached places get "count pending"). Then: merge outputs into places.jsonl, re-run a sample myself.
+      15:30Z: COVERAGE GRID (Ruggero via manager: "very systematic. every kind of data, every nation, every
+      categorization"): 11 kinds x 249 countries, 48 batches (data/sweep/grid/batches.jsonl, brief
+      registry/sweep/brief_grid.md). Mechanical -> local engine (Qwen3-30B-A3B on hel, manager says ready ~18:30Z),
+      NOT sonnet; one free-model test cell (PT) running. Cells not done by 22:00Z are listed "pending: engine".
+- [~] M0 round 4: 4th audit (docs/audit_2026-10-10_round4.md) NOT reached: 8 new bugs (B11-B18, B19 = B9 rest),
+      16/44 new breaks blind. 4 sonnet workers running (r4_polite, r4_claims, r4_storage, r4_firewall), split by file.
+      Stale G6 proof row replaced (both RED).
 - [~] M0: first audit (2026-10-10 ~01:50Z, docs/audit_2026-10-10_guarantees.md) said NOT reached (22 missed
       breaks, real bugs, unbuilt parts). Fix round done: 7 sonnet workers + 2 fixes of mine (filter_policy FRR
       bound, budget usage cache dropped on release); commits 2037253, 2587e24. Re-run at 02:50-03:24Z on 2587e24:
@@ -108,7 +115,7 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       thread-safe (lockf). Plus repo_fetch ledger keyed by repo only, JSON-Lines .json failed, more API error
       shapes stored. Round 3 started ~14:15Z: 5 sonnet workers by file (G1+repo_fetch; G2/G3/G4; G5+G12; G6;
       G9+G11, incl. refusing a GT that parses to 0 symbols). Then full suite + all proofs + 4th audit.
-      Round 3 done, commit d0b3c68 (~15:20Z). Each worker: suite 296 passed. Incident: one worker ran `git stash`
+      Round 3 done, commit d0b3c68 (~15:20Z). Workers reported suite 296 passed (with uncommitted extras); the proof run on d0b3c68 counted 292. Incident: one worker ran `git stash`
       on the shared tree (13:59Z), popped partially, dropped it; I recovered the dangling commit and diffed all 6
       files: nothing lost. Rule now in memory + every brief: no tree-wide git commands. I re-ran the audit's B7 probe:
       3 h stall now "+0 items" (was +99); busy worker 719 vs true 720 (edge item; test asserts 720 exactly).
