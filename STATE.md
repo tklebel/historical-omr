@@ -139,6 +139,10 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       Quartets 196 listed scores / 174 scans (corpus says 698): pages pending, imslp.org robots disallows /wiki/Special:
       so the id->page lookup is not allowed; needs an IMSLP dump or permission, OLiMPiC scanned (systems), AMNLT/Cantus Ultimus chant (staves), Beethovens Werkstatt, FreiDi, DME, Du Chemin.
       Synthetic renders 262,789 pages (DeepScoresV2 255,385) listed, never counted as scans.
+- [~] 17:52Z round 5 complete: firewall 2b968c5 checked (84 tests pass; audit probe b9new: same-work missed 7/15 was
+      9/15, different works linked 3/18 was 8/18, the 3 left by design; 50 relabelings -> 1 outcome; stale split row
+      rewritten RED). run_proofs on 2b968c5 -> data/logs/round5_proofs.log; 6th audit (opus, "audit6") waits for
+      EXIT and judges by the stop rule, re-probing claims with a complete fixture.
 - [~] 17:30Z round 5 merged, each checked by me (tests rerun + one break each RED): polite 5ddaa39 (B20 BOM, R09),
       storage a1c4450 (B21: audit's own budget5.py now 'cached 500 MB, true 500 MB, next reserve refused'), harness
       51c4385 (G9 blind rows, R21, B22 cache in data/cache/gt_facts, gt_hash), claims e34e839 (all 13 audit cases print
