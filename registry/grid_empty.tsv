@@ -368,6 +368,7 @@ BZ	omr_datasets
 CA	tablature
 CA	machine_readable_scores
 CA	omr_datasets
+CC	printed_scores
 CC	manuscripts
 CC	chant_liturgical
 CC	tablature
@@ -2321,7 +2322,6 @@ UM	publishers_archives
 UM	machine_readable_scores
 UM	omr_datasets
 US	tablature
-US	omr_datasets
 UY	printed_scores
 UY	manuscripts
 UY	chant_liturgical
