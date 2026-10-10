@@ -550,3 +550,10 @@ def test_round7_alias_key_is_composer_scoped_and_work_specific():
     assert _removed({"composer": "Vivaldi", "title": "Four Seasons"}, {"composer": "Beethoven", "title": "The Four Seasons"}) == set()
     # two different aliased works of one composer stay apart
     assert _removed({"composer": "Mozart", "title": "Marriage of Figaro"}, {"composer": "Mozart", "title": "Magic Flute"}) == set()
+
+
+def test_a_shared_article_alone_does_not_link_two_works():
+    # "Die Messe" has no distinctive word once "die" and "messe" are dropped; it must not fall inside "Die Forelle"
+    items = {"a": {"split": "train", "meta": {"composer": "Franz Schubert", "title": "Die Messe in G"}},
+             "b": {"split": "test", "meta": {"composer": "Franz Schubert", "title": "Die Forelle"}}}
+    assert fw.find_links(items, fw.IMG_THRESHOLD, fw.SYM_THRESHOLD) == []
