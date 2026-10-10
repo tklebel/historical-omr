@@ -27,7 +27,13 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       suite 165 passed; deliberate breaks 157/157 caught, 0 blind (data/proofs/PROOFS.md). G6 page embedding
       (resnet18, CPU) measured with NO gap (different works 0.70-0.98 cosine, n=406 pairs); threshold 0.98 gives
       0 false links, catches 90% of mild copies; the 256-bit hash (gap 38 vs 82, threshold 60) does the real work.
-      Second audit (opus) running since ~03:25Z -> docs/audit_2026-10-10_round2.md. M0 email only if it agrees.
+      Second audit (opus, ~04:15Z, docs/audit_2026-10-10_round2.md): M0 NOT reached, close. 157/157 reproduced,
+      but 19 of 24 new bugs it invented were missed, and 6 real bugs: heartbeat history cap hides stalls (B1),
+      source trial run ledger has no sha/size (B2), ledger orders by file name not time (B3), G5 report keeps last
+      file's count not the sum (B4), API error bodies stored as good files (B5), repo_fetch does not verify (B6).
+      mutate.sh now prints RED (timeout) separately (proven: sleep-200 mutation). Round 2: 5 sonnet workers by
+      file ownership (G1/G3/repo_fetch, G2/G4, G9/G10/G11, G12/G5/G7, G6), started ~04:20Z. Then rerun all
+      proofs + a third audit before M0. Issue #4 waits for B6.
       Still open by design: real calibration set (needs Phase 1 data), real eval sets, heartbeat check by the
       manager (my tick runs `ops/heartbeat.py --escalate`).
 - [ ] Phase 1 first step (issue #4): reproduce Transcoda-59M greedy on btrkeks/polish-scores, published 65.76
