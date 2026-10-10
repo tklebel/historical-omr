@@ -128,6 +128,16 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       Grid brief now names it instead of curl. registry/sweep/grid_make_q.py -> data/sweep/grid/q_00..q_47.txt (each country's empty
       kinds listed first); registry/sweep/grid_run_one.sh runs a batch on local/qwen3-30b-local ONLY (no free-model fallback, they invented
       rows). Launch on the manager's go (not when the port answers), at its concurrency limit; check each batch's URLs against probe_log.jsonl.
+- [x] 17:45Z GROUND TRUTH inventory (registry/sweep/ground_truth.jsonl, 50 rows, sonnet gt_inventory; web only via
+      ops/probe.py: 85 logged calls, 14 hosts; zenodo API refused by robots, kern.humdrum.org tripped on 503).
+      Checked myself: MusiCorpus 1,309 pages = arXiv 2605.18436 abstract. Fixed: AudioLabs (940, measure boxes only)
+      -> match boxes_only, not counted; exact-GT datasets on not_worth hosts lifted (lindat, grfia, ufal).
+      (a) real scans with exact ground truth: 4,966 pages (usable now 1,667 / needs access or no download 3,299);
+      348 of them are our own eval sets at imslp.org (Legato OpenScore camera 64+252, IMSLP piano 32): eval-only.
+      (a2) other-edition GT: 0 counted pages (KernScores, Josquin, DCML have no page images). Count pending: OpenScore
+      Lieder + String Quartets corpora (transcribed from named IMSLP scans, piece level: per-score IMSLP table not
+      read), OLiMPiC scanned (systems), AMNLT/Cantus Ultimus chant (staves), Beethovens Werkstatt, FreiDi, DME, Du Chemin.
+      Synthetic renders 262,789 pages (DeepScoresV2 255,385) listed, never counted as scans.
 - [~] M0 round 5 (started ~16:55Z). Proof run on 5f5ca77: caught 319, blind or not applied 13, EXIT 0; suite 384
       passed. 5th audit (docs/audit_2026-10-10_round5.md, probes docs/audit_probes_round5/): QUALIFIED, no M0 email.
       Blockers: B20 robots BOM ignored; claims still print CLAIM in 5 ways (missing result file, percent ned, verdict

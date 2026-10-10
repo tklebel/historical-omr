@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SWEEP = ROOT / "registry" / "sweep"
 RESOLVERS = ("nbn-resolving", "purl.org", "doi.org", "handle.net", "resolver.obvsg.at", "permalink.obvsg.at",
              "permalink.snl.ch", "ark.", "urn.ub.")
-SHARED_HOSTS = ("huggingface.co", "github.com", "zenodo.org", "gitlab.com")
+SHARED_HOSTS = ("huggingface.co", "github.com", "zenodo.org", "gitlab.com", "arxiv.org")
 SMALL_RISM = 10   # a host that only RISM knows, linked from fewer sources than this, is too small to matter
 
 
@@ -132,9 +132,12 @@ for r in jsonl(gt_file) if gt_file.exists() else []:
     h = host(r["host"])
     if h in SHARED_HOSTS:   # one place per dataset repo, not one for all of huggingface.co
         h = h + "/" + "/".join(urlsplit(r.get("url") or "https://" + r["host"]).path.strip("/").split("/")[:3])
-    add(h, "ground_truth", name=r.get("name"), url=r.get("url"), status="needs_access" if r.get("access") in ("gated", "on_request") else
+    add(h, "ground_truth", name=r.get("name"), url=r.get("url"), status="needs_access" if r.get("access") in ("gated", "on_request", "none") else
         "usable_now" if r.get("access") == "open" else None)
     p = places[h]
+    if p.get("status") == "not_worth" and r.get("real_scan") and r.get("match") == "exact_scan":
+        p["status"] = "usable_now" if r.get("access") == "open" else "needs_access"
+        p["status_reason"] = f"real scans with exact ground truth ({r.get('name')}); was not_worth as a scan host"
     p.setdefault("ground_truth", []).append({k: r.get(k) for k in ("name", "gt_format", "gt_source", "alignment", "match",
                                                                     "real_scan", "pages", "notation", "licence", "access")})
     if r.get("real_scan") and r.get("pages") and r.get("match") in ("exact_scan", "same_work_other_edition"):
