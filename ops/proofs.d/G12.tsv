@@ -14,3 +14,7 @@ G12	ops/heartbeat.py	s/points = sorted(d.get("checkpoints", \[\]) + s)/points = 
 G12	ops/heartbeat.py	s/        if not self.checkpoints or now - self.checkpoints\[-1\]\[0\] >= CHECKPOINT_EVERY_S:/        if not self.checkpoints:/	tests/test_g12_heartbeat.py
 G12	ops/heartbeat.py	s/    return n0 + (n1 - n0) \* (x - t0) \/ (t1 - t0)/    return n0/	tests/test_g12_heartbeat.py
 G12	ops/heartbeat.py	s/                self.checkpoints.append(prev)/                pass/	tests/test_g12_heartbeat.py
+G12	ops/heartbeat.py	s/        while len(self.checkpoints) > 1 and self.checkpoints\[1\]\[0\] <= cutoff:/        while self.checkpoints and self.checkpoints[0][0] <= cutoff:/	tests/test_g12_heartbeat.py
+G12	ops/heartbeat.py	s/max(now - window_s, points\[0\]\[0\] if points else 0)/now - window_s/	tests/test_g12_heartbeat.py
+G12	ops/heartbeat.py	s/    if window_s > MAX_WINDOW_S:/    if False:/	tests/test_g12_heartbeat.py
+G12	ops/heartbeat.py	s/{threading.get_ident()}.{uuid.uuid4().hex\[:6\]}.tmp/0.tmp/	tests/test_g12_heartbeat.py

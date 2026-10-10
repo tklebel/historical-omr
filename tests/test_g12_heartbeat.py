@@ -238,3 +238,58 @@ def test_short_window_after_a_burst_counts_zero_not_an_interpolated_share(hb, mo
         h.beat(100)
     r = hb.report(window_s=30, flat_after_s=3600, now=clock[0])[0]
     assert r["done_in_window"] == 0 and r["total"] == 100, r
+
+
+# ---- B11 (audit round 4): resumed workers, over-long windows -----------------------------------------
+
+def test_resumed_worker_is_credited_only_from_its_first_beat(hb, monkeypatch):
+    clock = [1_000_000.0]
+    monkeypatch.setattr(hb.time, "time", lambda: clock[0])
+    h = hb.Heartbeat("ocr", worker="resumed")
+    for i in range(360):             # resumes at a cumulative 5000, then 1 item per 5 s for 30 min
+        h.beat(5000 + i)
+        clock[0] += 5
+    r = hb.report(window_s=3600, flat_after_s=3600, now=clock[0])[0]
+    assert r["done_in_window"] == 359 and r["total"] == 5359, r
+
+
+def test_window_longer_than_max_is_refused_not_overstated(hb, monkeypatch):
+    clock = [1_000_000.0]
+    monkeypatch.setattr(hb.time, "time", lambda: clock[0])
+    h = hb.Heartbeat("ocr", worker="long")
+    for i in range(1, 30 * 60):      # 30 h, 1 item per minute
+        clock[0] += 60
+        h.beat(i)
+    assert hb.report(window_s=hb.MAX_WINDOW_S, now=clock[0])[0]["done_in_window"] == 1440
+    with pytest.raises(ValueError, match="window"):
+        hb.report(window_s=hb.MAX_WINDOW_S + 1, now=clock[0])
+
+
+def test_checkpoints_older_than_max_window_are_dropped_but_one_edge_is_kept(hb, monkeypatch):
+    """N42: the trim must keep the newest checkpoint at or before the cutoff as the window's left edge."""
+    clock = [1_000_000.0]
+    monkeypatch.setattr(hb.time, "time", lambda: clock[0])
+    h = hb.Heartbeat("ocr", worker="trim")
+    for i in range(1, 26 * 60):      # 26 h, one beat and one item per minute
+        clock[0] += 60
+        h.beat(i)
+    cutoff = clock[0] - hb.MAX_WINDOW_S
+    assert h.checkpoints[0][0] <= cutoff < h.checkpoints[1][0]
+    assert hb.report(window_s=hb.MAX_WINDOW_S, now=clock[0])[0]["done_in_window"] == 1440
+
+
+def test_threads_writing_the_same_heartbeat_file_do_not_collide_on_the_temp(hb):
+    """B18: the temp name was per process, so two threads' renames raced (FileNotFoundError)."""
+    import threading
+    errors = []
+
+    def go():
+        try:
+            h = hb.Heartbeat("ocr", worker="shared")
+            for i in range(200):
+                h.beat(i)
+        except Exception as e:
+            errors.append(e)
+    ts = [threading.Thread(target=go) for _ in range(8)]
+    [t.start() for t in ts]; [t.join() for t in ts]
+    assert not errors, errors[:2]

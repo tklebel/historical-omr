@@ -307,3 +307,58 @@ def test_remaining_error_bodies_rejected(store, body, kind):
 ])
 def test_valid_json_with_empty_error_fields_kept(store, body):
     store.put(body, {"source": "api"}, expected_kind="json")
+
+
+def test_threads_writing_the_same_path_do_not_collide_on_the_temp(tmp_path):
+    """B18: the temp name was per process, so two threads' renames raced (FileNotFoundError)."""
+    import threading
+    from ingest import store
+    errors = []
+
+    def go(k):
+        try:
+            for i in range(200):
+                store._atomic_write(tmp_path / "same.json", json.dumps({"k": k, "i": i}))
+        except Exception as e:
+            errors.append(e)
+    ts = [threading.Thread(target=go, args=(k,)) for k in range(8)]
+    [t.start() for t in ts]; [t.join() for t in ts]
+    assert not errors, errors[:2]
+
+
+@pytest.mark.parametrize("body,kind", [
+    (b'{}', "json"),                                                                  # Internet Archive: missing item
+    (b'{"success": false, "data": []}', "json"),
+    (b'{"code": 429, "msg": "too many requests"}', "json"),
+    (b'{"fault": {"faultstring": "Invalid ApiKey", "detail": {"errorcode": "oauth.v2.InvalidApiKey"}}}', "json"),
+    (b'{"Message": "User is not authorized to access this resource"}', "json"),       # AWS API gateway
+    (b'{"title": "Not Found", "status": 404}', "json"),
+    (b'<?xml version="1.0"?><response><error>rate limit exceeded</error></response>', "xml"),   # no code attribute
+    (b'<?xml version="1.0"?><error><reason>nope</reason></error>', "xml"),
+])
+def test_more_error_body_shapes_rejected(store, body, kind):
+    for k in (None, kind):
+        with pytest.raises(store.Rejected, match="error"):
+            store.put(body, {"source": "api"}, expected_kind=k)
+
+
+@pytest.mark.parametrize("body", [
+    b'{"title": "Sonata in C", "status": "published"}',
+    b'{"title": "Sonata in C", "status": 200, "message": "ok"}',
+    b'{"success": true, "data": [1]}',
+    b'{"fault_lines": 3, "name": "x"}',
+])
+def test_data_that_looks_a_little_like_an_error_is_kept(store, body):
+    store.put(body, {"source": "api"}, expected_kind="json")
+
+
+def test_empty_error_element_in_xml_data_is_kept(store):
+    store.put(b'<?xml version="1.0"?><score-partwise><part><error/></part></score-partwise>', {"source": "x"}, expected_kind="xml")
+
+
+def test_a_later_failed_row_replaces_an_earlier_done_row(store):
+    """N06: the latest row wins whichever status it has; a re-check that fails must not be hidden by an old done."""
+    led = store.Ledger("s")
+    led.record("a", "done")
+    led.record("a", "failed", "later check failed")
+    assert led.latest()["a"]["status"] == "failed" and led.done() == set()

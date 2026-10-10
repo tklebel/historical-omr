@@ -18,7 +18,7 @@ CATALOGUE = [
     (r"\bop(?:us)?\.?\s*(\d+)[a-z]?(?:\s*(?:,\s*)?(?:no|nr|n°|#|/)\.?\s*(\d+))?", "op"),
     (r"\bbwv\s*(\d+)", "bwv"),
     (r"\bkv?\.?\s*(\d+)[a-z]?\b", "k"),
-    (r"\bhob\.?\s*([ivxl]+[a-z]?)\s*[:/]\s*(\d+)", "hob"),
+    (r"\bhob\.?\s*([ivxl]+[a-z]?)[\s:/.]*(\d+)", "hob"),  # Hob. XVI:52, Hob XVI 52, Hob.XVI/52
     (r"\bd\.?\s*(\d{2,3})\b", "d"),
     (r"\brv\s*(\d+)", "rv"),
     (r"\bwoo\s*(\d+)", "woo"),
@@ -40,7 +40,12 @@ SYM_THRESHOLD = 0.3
 ARRANGEMENT_WORDS = {"arr", "arranged", "arrangement", "transcription", "transcribed", "for", "piano", "guitar",
                      "solo", "version", "edition", "ed", "reduction", "vocal", "score", "the", "a", "in", "of",
                      "major", "minor", "no", "nr", "op", "opus", "and", "und", "pour", "per", "fur", "flat",
-                     "sharp", "dur", "moll"}
+                     "sharp", "dur", "moll",
+                     # articles and small words in the languages of the catalogues (2-letter ones fall under len > 2)
+                     "die", "der", "das", "den", "dem", "des", "ein", "eine", "les", "gli", "una", "uno", "los", "las",
+                     "del", "della", "dei", "from", "aus", "von", "avec", "con", "mit", "with",
+                     # size and edition modifiers that decorate one title ("Grande sonate pathétique")
+                     "grande", "grand", "grosse", "große", "kleine", "petite", "piccola", "great", "little"}
 # Generic words (genre, instrument, tempo, volume, in several languages) that many different works share: a title
 # made only of these says nothing about which work it is, so it never makes a title key beside a catalogue number.
 GENERIC_TITLE_WORDS = {
@@ -54,6 +59,7 @@ GENERIC_TITLE_WORDS = {
     "piece", "pieces", "stuck", "album", "songs", "song", "works", "violin", "violine", "violon", "cello", "flute",
     "organ", "orgel", "orchestra", "klavier", "pianoforte", "allegro", "adagio", "andante", "presto", "largo",
     "movement", "mvt", "vol", "volume", "book", "part", "complete", "selected",
+    "klaviersonate", "klaviersonaten", "pianosonata", "pianosonate", "sonates", "sonatas", "sonaten", "klavierstucke",
 }
 
 
@@ -78,6 +84,17 @@ def surname(composer: str) -> str:
     c = _fold(composer).replace(",", " , ")
     toks = (c.split(",")[0] if "," in c else c).split()  # "Chopin, Frédéric": the part before the comma
     return CANONICAL_SURNAME.get(toks[-1], toks[-1]) if toks else ""
+
+
+def distinctive_title_words(meta: dict) -> frozenset:
+    """Title words that identify a work (no catalogue tokens, arrangement words or genre words); empty without a composer."""
+    if not surname(meta.get("composer", "")):
+        return frozenset()
+    bare = _fold(meta.get("title", ""))
+    for pat, _ in CATALOGUE:
+        bare = re.sub(pat, " ", bare)
+    return frozenset(w for w in re.findall(r"[a-z]+", bare)
+                     if w not in ARRANGEMENT_WORDS and w not in GENERIC_TITLE_WORDS and len(w) > 2)
 
 
 def work_keys(meta: dict) -> set[str]:
@@ -196,6 +213,19 @@ def find_links(items: dict[str, dict], img_threshold: int, sym_threshold: float,
             if (m[0], x) not in seen:
                 seen.add((m[0], x))
                 links.append((m[0], x, "work", k))
+    # One title's distinctive words inside the other's ("Grande sonate pathetique" / "Sonate pathetique", "Kinderszenen" /
+    # "Kinderszenen: Traumerei") is the same work; only within one composer, never from generic words alone.
+    by_word = defaultdict(list)
+    for i in ids:
+        sn, words = surname(items[i].get("meta", {}).get("composer", "")), distinctive_title_words(items[i].get("meta", {}))
+        for w in words:
+            by_word[(sn, w)].append((i, words))
+    for members in by_word.values():
+        for ai, (a, wa) in enumerate(members):
+            for b, wb in members[ai + 1:]:
+                if (wa <= wb or wb <= wa) and (min(a, b), max(a, b)) not in seen:
+                    seen.add((min(a, b), max(a, b)))
+                    links.append((min(a, b), max(a, b), "work", "title words " + " ".join(sorted(wa & wb))))
     for ai, a in enumerate(ids):
         da = items[a]
         for b in ids[ai + 1:]:
@@ -218,15 +248,20 @@ def find_links(items: dict[str, dict], img_threshold: int, sym_threshold: float,
 def clean_split(items: dict[str, dict], links: list) -> tuple[set, set, dict]:
     """Union all links into clusters; any cluster touching a held-out item (any split that is not "train": test,
     confirm, dev, tuning, calibration) leaves training entirely.
-    per_key counts links that cross the split, per key: the number of real leaks each key found."""
+    per_key counts removed training items per key kind: an item is counted under every kind it has a link of, so the
+    number does not depend on page ids or on which side of a link an id sorts to."""
     uf = UnionFind()
     for a, b, _, _ in links:
         uf.union(a, b)
     held_out_roots = {uf.find(i) for i, d in items.items() if d["split"] != "train"}
     train = {i for i, d in items.items() if d["split"] == "train" and uf.find(i) not in held_out_roots}
     removed = {i for i, d in items.items() if d["split"] == "train"} - train
-    per_key = defaultdict(int)
+    kinds_of = defaultdict(set)
     for a, b, k, _ in links:
-        if items[a]["split"] != items[b]["split"]:
+        kinds_of[a].add(k)
+        kinds_of[b].add(k)
+    per_key = defaultdict(int)
+    for i in removed:
+        for k in kinds_of[i]:
             per_key[k] += 1
     return train, removed, dict(per_key)

@@ -315,3 +315,38 @@ def test_diff_counts_one_dropped_event():
     b = copy.deepcopy(a)
     b["parts"][0]["measures"][0]["voices"]["1"].pop(2)
     assert dict(ir.diff(a, b)) == {"event_count": 1}
+
+
+# ---- round 4: N21 (a tie belongs to one pitch of a chord), N24 (kern may lose ornaments only) -----------
+
+def _chord_with_tie_on_second_note(tie_type):
+    c = m21.chord.Chord(["C4", "E4"], quarterLength=1)
+    if tie_type:
+        c.notes[1].tie = m21.tie.Tie(tie_type)
+    m = m21.stream.Measure(number=1)
+    m.append(c)
+    return m21.stream.Score([m21.stream.Part([m])])
+
+
+def test_tie_is_recorded_per_pitch_of_a_chord():
+    ev = ir.from_score(_chord_with_tie_on_second_note("start"))["parts"][0]["measures"][0]["voices"]["1"][0]
+    assert ev["tie"] == ["", "start"], ev
+
+
+def test_tie_on_a_later_chord_pitch_only_is_a_difference():
+    a = ir.from_score(_chord_with_tie_on_second_note("start"))
+    b = ir.from_score(_chord_with_tie_on_second_note(None))
+    assert ir.diff(a, b)["tie"] == 1
+
+
+def test_only_ornaments_are_declared_lost_in_kern():
+    assert ir.DECLARED_LOSSES == {"musicxml": set(), "kern": {"orn"}}
+
+
+@pytest.mark.parametrize("fault,expect,name", [(_drop_ties, "tie", "schoenberg/opus19/movement2"),
+                                              (_drop_articulations, "artic", "bach/bwv66.6")])
+def test_kern_converter_dropping_ties_or_articulations_is_caught(fault, expect, name, tmp_path, monkeypatch):
+    src = _articulated(tmp_path) if expect == "artic" else path(name)
+    real = ir.write_view
+    monkeypatch.setattr(ir, "write_view", lambda s, v, o: real(fault(s), v, o))
+    assert ir.roundtrip(src, "kern", tmp_path)[expect] > 0

@@ -162,7 +162,7 @@ def test_stale_du_runs_outside_the_global_lock(budget, tmp_path, monkeypatch):
     import sys
     marker = tmp_path / "du_lock_probe"
     probe = (f"import fcntl; f = open('{budget._dir() / 'lock'}', 'a')\n"
-             f"try:\n fcntl.lockf(f, fcntl.LOCK_EX | fcntl.LOCK_NB); r = 'free'\n"
+             f"try:\n fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB); r = 'free'\n"
              f"except OSError:\n r = 'held'\n"
              f"open('{marker}', 'a').write(r + '\\n')\n")
     (tmp_path / "probe.py").write_text(probe)
@@ -192,3 +192,63 @@ def test_usage_cache_is_tied_to_the_measured_root(budget, tmp_path):
         f.truncate(300 * 10**6)
     assert budget.measured_usage(a) >= 300 * 10**6
     assert budget.measured_usage(b) < 10**6
+
+
+def test_threads_in_one_process_lose_no_reservation(budget, tmp_path):
+    """B18: lockf is per process and the temp name was per pid, so threads overwrote each other's saves."""
+    import threading
+    budget.measured_usage(root=tmp_path, force=True)
+    for _ in range(5):
+        budget.status(root=tmp_path)
+        for p in budget._dir().glob("reservations.json"):
+            p.unlink()
+        granted, errors = [], []
+
+        def go(i):
+            try:
+                granted.append(budget.reserve(f"t{i}", 90 * 10**6, root=tmp_path))
+            except budget.BudgetRefused:
+                pass
+            except Exception as e:  # a crashed thread is also a failure
+                errors.append(e)
+        ts = [threading.Thread(target=go, args=(i,)) for i in range(8)]
+        [t.start() for t in ts]; [t.join() for t in ts]
+        assert not errors, errors
+        assert len(granted) == 8 and set(budget._load()) == set(granted)  # 8 x 90 MB fits under the 800 MB line
+        for rid in granted:
+            budget.release(rid)
+
+
+def test_threads_measuring_at_once_do_not_collide_on_the_cache_temp(budget, tmp_path):
+    """B18: measured_usage writes its cache outside the lock; the temp name must differ per thread."""
+    import threading
+    errors = []
+
+    def go():
+        try:
+            for _ in range(15):
+                budget.measured_usage(root=tmp_path, force=True)
+        except Exception as e:
+            errors.append(e)
+    ts = [threading.Thread(target=go) for _ in range(8)]
+    [t.start() for t in ts]; [t.join() for t in ts]
+    assert not errors, errors[:2]
+
+
+def test_purge_of_expired_holds_is_saved_even_when_the_request_is_refused(budget, tmp_path, monkeypatch):
+    """N09: a refused reserve must still persist the purge, or the same hold is logged as expired on every call."""
+    budget.reserve("crashed", 10**6, root=tmp_path)
+    monkeypatch.setenv("OMR_RESERVATION_MAX_AGE_S", "0")
+    import time; time.sleep(0.01)
+    for _ in range(2):
+        with pytest.raises(budget.BudgetRefused):
+            budget.reserve("huge", 2 * 10**9, root=tmp_path)  # refused after the purge step
+    assert budget._load() == {}
+    assert len((budget._dir() / "expired.jsonl").read_text().splitlines()) == 1
+
+
+def test_fs_free_fraction_uses_what_a_user_may_use_not_root_reserved_blocks(budget, monkeypatch):
+    """N10: f_bavail (non-root) is the number that binds us; f_bfree includes blocks reserved for root."""
+    from types import SimpleNamespace
+    monkeypatch.setattr(budget.os, "statvfs", lambda p: SimpleNamespace(f_blocks=1000, f_bavail=20, f_bfree=300))
+    assert budget.fs_free_fraction() == 0.02

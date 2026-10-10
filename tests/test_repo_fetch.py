@@ -18,6 +18,7 @@ def rf(tmp_path, monkeypatch):
     import ingest.store, ingest.budget, ingest.polite, ingest.repo_fetch
     for m in (ingest.store, ingest.budget, ingest.polite, ingest.repo_fetch):
         importlib.reload(m)
+    monkeypatch.setattr(ingest.budget, "measured_usage", lambda root=None, force=False: 0)  # du of the whole project takes ~10 s a call
     return ingest.repo_fetch
 
 
@@ -132,3 +133,98 @@ def test_jsonl_rows_shaped_like_messages_are_data(rf, monkeypatch):
     fake_repo(rf, monkeypatch, {"chat.json": b'{"message": "hi"}\n{"message": "yo"}\n'})
     rf.fetch_hf("hf-dataset", "o/ch")
     assert rf.store.Ledger(rf.stage_name("o/ch", "a" * 40, None)).latest()["chat.json"]["status"] == "done"
+
+
+# ---- B15 (audit round 4): the expected file set must be the one huggingface_hub downloads --------------
+
+NESTED = {"images/a/ok.png": GOOD, "images/a/cut.png": GOOD[: len(GOOD) // 2], "data/train/x.parquet": b"PAR1" + b"x" * 40,
+          "data/y.parquet": b"PAR1" + b"x" * 40, "train.json": b'{"a": [1]}', "train/z.json": b'{"a": [2]}',
+          "other/train.json": b'{"a": [3]}', "README.md": b"#"}
+
+
+def hub_like_repo(rf, monkeypatch, files):
+    from huggingface_hub.utils import filter_repo_objects
+    monkeypatch.setattr(rf, "hf_info", lambda kind, rid, rev="main": {
+        "sha": "b" * 40, "gated": False, "siblings": [{"rfilename": n, "size": len(b)} for n, b in files.items()]})
+
+    def snapshot(repo_id, repo_type, revision, local_dir, allow_patterns):
+        for n in filter_repo_objects(list(files), allow_patterns=allow_patterns):   # what huggingface_hub really downloads
+            (local_dir / n).parent.mkdir(parents=True, exist_ok=True)
+            (local_dir / n).write_bytes(files[n])
+    monkeypatch.setattr(rf, "_snapshot_download", snapshot)
+
+
+@pytest.mark.parametrize("pats", [["images/"], ["data/*.parquet"], ["train*"], ["*.json", "images/a/ok.png"]])
+def test_expected_files_are_exactly_those_hub_downloads(rf, monkeypatch, pats):
+    from huggingface_hub.utils import filter_repo_objects
+    hub_like_repo(rf, monkeypatch, NESTED)
+    reserved = []
+    real = rf.budget.reserve
+    monkeypatch.setattr(rf.budget, "reserve", lambda who, n: (reserved.append(n), real(who, n))[1])
+    dest = rf.fetch_hf("hf-dataset", "o/p", allow_patterns=pats)
+    want = set(filter_repo_objects(list(NESTED), allow_patterns=pats))
+    on_disk = {str(p.relative_to(dest)) for p in dest.rglob("*") if p.is_file() and p.name != ".fetch.json"}
+    ledger = rf.store.Ledger(rf.stage_name("o/p", "b" * 40, pats)).latest()
+    assert on_disk == want == set(ledger), (pats, on_disk, want, set(ledger))
+    assert reserved[0] >= sum(len(NESTED[n]) for n in want)
+
+
+def test_truncated_image_under_a_directory_pattern_is_caught(rf, monkeypatch):
+    hub_like_repo(rf, monkeypatch, NESTED)
+    rf.fetch_hf("hf-dataset", "o/q", allow_patterns=["images/"])
+    ledger = rf.store.Ledger(rf.stage_name("o/q", "b" * 40, ["images/"])).latest()
+    assert ledger["images/a/cut.png"]["status"] == "failed" and ledger["images/a/ok.png"]["status"] == "done"
+
+
+def test_a_downloaded_file_that_was_not_listed_or_verified_fails_the_fetch(rf, monkeypatch):
+    fake_repo(rf, monkeypatch, {"a.png": GOOD})
+    real = rf._snapshot_download
+
+    def snapshot(**kw):
+        real(**kw)
+        (kw["local_dir"] / "sneaky.png").write_bytes(GOOD[:10])
+    monkeypatch.setattr(rf, "_snapshot_download", snapshot)
+    with pytest.raises(RuntimeError, match="sneaky.png"):
+        rf.fetch_hf("hf-dataset", "o/sn")
+    assert rf.budget.status()["reserved"] == 0
+
+
+def test_hub_bookkeeping_files_are_not_mistaken_for_unverified_downloads(rf, monkeypatch):
+    fake_repo(rf, monkeypatch, {"a.png": GOOD})
+    real = rf._snapshot_download
+
+    def snapshot(**kw):
+        real(**kw)
+        (kw["local_dir"] / ".cache" / "huggingface" / "download").mkdir(parents=True)
+        (kw["local_dir"] / ".cache" / "huggingface" / "download" / "a.png.metadata").write_text("x")
+    monkeypatch.setattr(rf, "_snapshot_download", snapshot)
+    rf.fetch_hf("hf-dataset", "o/bk")
+
+
+# ---- N03: files over BIG are checked by magic bytes only ---------------------------------------------
+
+def test_big_file_with_wrong_magic_fails(rf, monkeypatch, tmp_path):
+    monkeypatch.setattr(rf, "BIG", 100)
+    p = tmp_path / "x.png"
+    p.write_bytes(b"<html><body>" + b"x" * 500)
+    with pytest.raises(rf.store.Rejected, match="expected png"):
+        rf.verify_file(p, None)
+    p.write_bytes(GOOD + b"x" * 500)   # right magic: accepted without a full decode
+    assert rf.verify_file(p, None) == "png"
+    q = tmp_path / "x.parquet"
+    q.write_bytes(b"PAR1" + b"x" * 500)
+    with pytest.raises(rf.store.Rejected, match="PAR1"):
+        rf.verify_file(q, None)
+
+
+def test_two_pattern_sets_on_one_revision_each_get_their_own_folder_and_manifest(rf, monkeypatch):
+    """Follow-up to B15: .fetch.json must describe every file in its folder."""
+    hub_like_repo(rf, monkeypatch, NESTED)
+    a = rf.fetch_hf("hf-dataset", "o/two", allow_patterns=["images/"])
+    b = rf.fetch_hf("hf-dataset", "o/two", allow_patterns=["data/*.parquet"])
+    assert a != b
+    for dest in (a, b):
+        meta = json.loads((dest / ".fetch.json").read_text())
+        on_disk = {str(p.relative_to(dest)) for p in dest.rglob("*") if p.is_file() and p.name != ".fetch.json"}
+        assert meta["files"] == len(on_disk) and on_disk, (dest, meta, on_disk)
+    assert rf.fetch_hf("hf-dataset", "o/two", allow_patterns=["images/"]) == a   # same patterns: same folder

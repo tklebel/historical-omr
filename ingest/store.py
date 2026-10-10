@@ -12,7 +12,9 @@ import hashlib
 import io
 import json
 import os
+import threading
 import time
+import uuid
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -73,8 +75,8 @@ def verify(data: bytes, expected_kind: str | None, content_length: int | None) -
         for el in root.iter():  # OAI-PMH reports failures as <error code="..."> inside a 200 response
             if el.tag.rsplit("}", 1)[-1] == "Error" and el.find("Code") is not None:  # S3/CloudFront
                 raise Rejected(f"xml error response (<Error><Code>{el.findtext('Code')}</Code>)")
-            if el.tag.rsplit("}", 1)[-1] == "error" and "code" in el.attrib:
-                raise Rejected(f"xml error response (code {el.attrib['code']}): {(el.text or '')[:60]}")
+            if el.tag.rsplit("}", 1)[-1].lower() == "error" and ("code" in el.attrib or (el.text or "").strip() or len(el)):
+                raise Rejected(f"xml error response (code {el.attrib.get('code', 'none')}): {(el.text or '')[:60]}")
     if kind == "json":
         try:
             doc = json.loads(data)
@@ -95,18 +97,40 @@ def verify(data: bytes, expected_kind: str | None, content_length: int | None) -
     return kind
 
 
-ERROR_ONLY_KEYS = {"message", "status", "code", "detail", "statusCode", "title", "documentation_url"}
+MESSAGE_KEYS = {"message", "msg", "detail", "documentation_url", "errormessage", "reason", "__type"}
+ERROR_WORDS = {"error", "fail", "failed", "failure"}
+
+
+def _error_status(v) -> bool:
+    """A status/code that says failure: a number >= 400 (also as text) or the word error/fail."""
+    if isinstance(v, bool):
+        return False
+    if isinstance(v, (int, float)) or (isinstance(v, str) and v.isdigit()):
+        return int(v) >= 400
+    return isinstance(v, str) and v.lower() in ERROR_WORDS
 
 
 def _is_error_envelope(doc) -> bool:
-    """One rule: the body says it is an error only if an error field is FILLED (non-empty "error"/"errors"),
-    or the whole object is nothing but message/status/code-style keys, or it is a list of such error objects.
+    """The body says it is an error if: an "error"/"errors"/Apigee "fault" field is FILLED, "success"/"ok" is false,
+    it is `{}` (Internet Archive's answer for a missing item), or the whole object is nothing but message-style keys,
+    or message-style keys plus a code/status that says failure (>= 400 or "error"). A status that is not a failure
+    ({"title": "Sonata in C", "status": "published"}) is data. A list is an error if every element is an error object.
     An empty "errors": [] or "error": null inside a data payload is a valid answer, not a failure."""
     if isinstance(doc, list):
         return bool(doc) and all(isinstance(d, dict) and bool(d.get("error")) for d in doc)
-    if not isinstance(doc, dict) or not doc:
+    if not isinstance(doc, dict):
         return False
-    return bool(doc.get("error")) or bool(doc.get("errors")) or set(doc) <= ERROR_ONLY_KEYS
+    if not doc:
+        return True
+    keys = {k.lower(): v for k, v in doc.items()}
+    if keys.get("error") or keys.get("errors") or keys.get("fault"):
+        return True
+    if keys.get("success") is False or keys.get("ok") is False:
+        return True
+    if set(keys) <= MESSAGE_KEYS:
+        return True
+    codes = [v for k, v in keys.items() if k in {"code", "status", "statuscode"}]
+    return set(keys) <= MESSAGE_KEYS | {"code", "status", "statuscode", "title"} and any(_error_status(v) for v in codes)
 
 
 def path_for(sha: str) -> Path:
@@ -143,7 +167,7 @@ def _quarantine(data: bytes, sha: str, record: dict, reason: str):
 
 
 def _atomic_write(path: Path, content):
-    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.{threading.get_ident()}.{uuid.uuid4().hex[:6]}.tmp")
     if isinstance(content, str):
         tmp.write_text(content)
     else:

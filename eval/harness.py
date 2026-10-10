@@ -18,10 +18,11 @@ Guards musicdiff does not have:
 - the confirm tier is scored once per (eval_set, stage, checkpoint_sha256): `stage` and `checkpoint`
   are required, and a second confirm scoring of the same triple is refused (same lock/ledger scheme,
   confirm_access.jsonl). Tuning is unlimited.
-- a manifest listing the same page (id, ground-truth path or bytes, image sha) twice, in any tiers, is refused
-  at load. A ground truth that is an empty file, that musicdiff drops, or that parses to 0 symbols is refused
-  naming the page; it is never scored (Transcoda's own scorer read 33 of 112 valid GT pages as empty and
-  scored them NED 100).
+- a manifest listing the same page (id, ground-truth path, bytes, image sha, or parsed music content) twice,
+  in any tiers, is refused at load; the content key survives comments, CRLF, dates and MusicXML/.mxl re-exports.
+  A ground truth that is an empty file, that musicdiff drops, or that has no notes once parsed (any
+  format) is refused naming the page; it is never scored (Transcoda's own scorer read 33 of 112 valid GT
+  pages as empty and scored them NED 100).
 - results carry per-archive scores (headline = worst archive), n_seeds, and a bootstrap CI over pages.
 
 A manifest is data/eval/<set>/manifest.jsonl with rows {"page_id", "gt", "archive", "tier"};
@@ -79,15 +80,54 @@ def load_manifest(eval_set: str, tier: str) -> list[dict]:
     return rows
 
 
+def _parsed_gt(path: Path):
+    import converter21
+    import music21
+    converter21.register()
+    return music21.converter.parse(str(path), forceSource=True)
+
+
+def _gt_facts(path: Path) -> dict:
+    """{"key", "notes"} of a ground truth, parsed once and cached by file bytes in a sidecar next to the file.
+    key: hash of the music itself (per part: offset, duration, pitches of every note and rest), so a comment,
+    line endings, an encoding date or a .mxl re-export of the same page give the same key.
+    notes: number of notes and chords. Rests are not counted: music21 invents a whole rest for an empty
+    measure, so a score with rests only (or nothing) is not a page we can score."""
+    sha = hashlib.sha256(path.read_bytes()).hexdigest()
+    cache_file = path.parent / ".gt_facts.json"
+    cache = json.loads(cache_file.read_text()) if cache_file.exists() else {}
+    if sha not in cache:
+        score = _parsed_gt(path)
+        h = hashlib.sha256()
+        for part in list(score.parts) or [score]:
+            h.update(b"|part|")
+            for n in part.recurse().notesAndRests:
+                pitches = ",".join(p.nameWithOctave for p in n.pitches) if n.isNote or n.isChord else "rest"
+                h.update(f"{float(n.getOffsetInHierarchy(part)):.4f}:{float(n.quarterLength):.4f}:{pitches};".encode())
+        cache[sha] = {"key": h.hexdigest(), "notes": len(score.recurse().notes)}
+        tmp = cache_file.with_name(f".gt_facts.{os.getpid()}.tmp")
+        tmp.write_text(json.dumps(cache))
+        os.replace(tmp, cache_file)
+    return cache[sha]
+
+
 def _refuse_shared_pages(rows: list[dict], eval_set: str):
-    """The same page (id, ground-truth file or bytes, image sha) must not sit in two rows of a manifest: a page
-    in tuning and in test would leak the sealed set into tuning. Checked over ALL tiers at every load."""
+    """The same page (id, ground-truth file, bytes or parsed music, image sha) must not sit in two rows of a
+    manifest: a page in tuning and in test would leak the sealed set into tuning. Checked over ALL tiers at every load."""
     seen = {}
     for r in rows:
         keys = [("page_id", r["page_id"]), ("gt path", str(Path(r["gt"]).resolve())),
                 ("gt bytes", hashlib.sha256(Path(r["gt"]).read_bytes()).hexdigest())]
         if r.get("image_sha256"):
             keys.append(("image sha256", r["image_sha256"]))
+        if Path(r["gt"]).stat().st_size:  # an empty file is refused with its own message at scoring time
+            try:
+                facts = _gt_facts(Path(r["gt"]))
+            except Exception as e:
+                raise HarnessRefused(f"ground truth of page {r['page_id']!r} cannot be parsed ({r['gt']}): "
+                                     f"{e!r}"[:400]) from e
+            if facts["notes"]:  # note-less ground truths are refused at scoring, not as duplicates of each other
+                keys.append(("gt music content", facts["key"]))
         for k in keys:
             if k in seen:
                 raise HarnessRefused(f"{eval_set}: {k[0]} {k[1]!r} appears in two manifest rows "
@@ -182,6 +222,9 @@ def _score(model: str, eval_set: str, tier: str, predictions: dict[str, Path | N
     for r in rows:
         if Path(r["gt"]).stat().st_size == 0:
             raise HarnessRefused(f"ground truth for page {r['page_id']!r} is an empty file: {r['gt']}")
+    no_music = [r["page_id"] for r in rows if _gt_facts(Path(r["gt"]))["notes"] == 0]
+    if no_music:
+        raise HarnessRefused(f"ground truth has no notes for pages {no_music[:10]}: refused, not scored")
     gt_suffix = {Path(r["gt"]).suffix for r in rows}
     bad = [p for p in predictions.values() if _usable(p) and p.suffix not in gt_suffix]
     if bad:
@@ -269,6 +312,13 @@ def bootstrap_ci(pages: list[dict], n: int = 2000, seed: int = 0) -> list[float]
 
 def paired_bootstrap(a: dict, b: dict, n: int = 2000, seed: int = 0) -> dict:
     """CI of NED(a) - NED(b) resampling the same pages for both. Negative = a is better."""
+    if not a.get("harness_hash") or a.get("harness_hash") != b.get("harness_hash"):
+        raise HarnessRefused(f"paired comparison across harness versions: {a.get('model')} scored with "
+                             f"{a.get('harness_hash')!r}, {b.get('model')} with {b.get('harness_hash')!r}")
+    for field in ("eval_set", "tier"):
+        if a.get(field) != b.get(field):
+            raise HarnessRefused(f"paired comparison across different {field.replace('_', ' ')}s: "
+                                 f"{a.get(field)!r} vs {b.get(field)!r}")
     pa, pb = {p["page_id"]: p for p in a["pages"]}, {p["page_id"]: p for p in b["pages"]}
     if pa.keys() != pb.keys():
         raise HarnessRefused("paired comparison needs the same pages")

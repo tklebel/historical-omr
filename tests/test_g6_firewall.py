@@ -93,7 +93,7 @@ def test_cluster_is_transitive():
     links = fw.find_links(items, img_threshold=fw.IMG_THRESHOLD, sym_threshold=fw.SYM_THRESHOLD)
     train, removed, per_key = fw.clean_split(items, links)
     assert removed == {"X", "Y"} and train == {"Z"}  # Y never matches T directly
-    assert per_key == {"work": 1}
+    assert per_key == {"work": 2}  # removed items per kind: X and Y
 
 
 @pytest.mark.parametrize("a,b,same", [
@@ -371,3 +371,68 @@ def test_three_items_sharing_one_key_end_in_one_group():
 ])
 def test_title_key_beside_catalogue_key(a, b, same):
     assert bool(fw.work_keys(a) & fw.work_keys(b)) == same, (fw.work_keys(a), fw.work_keys(b))
+
+
+# ---- round 4: B17 (leak count independent of ids), B9 remaining misses, N27 (symbolic links chain inside training) ----
+
+@pytest.mark.parametrize("test_id", ["aa_test", "zz_test"])
+def test_per_key_counts_do_not_depend_on_page_id_order(test_id):
+    meta = {"composer": "Bach", "title": "Cantata BWV 66"}
+    items = {f"x{i}": {"split": "train", "meta": meta} for i in range(4)}
+    items[test_id] = {"split": "test", "meta": meta}
+    items["other"] = {"split": "train", "meta": {"composer": "Bach", "title": "BWV 1"}}
+    train, removed, per_key = fw.clean_split(items, fw.find_links(items, fw.IMG_THRESHOLD, fw.SYM_THRESHOLD))
+    assert train == {"other"} and len(removed) == 4 and per_key == {"work": 4}
+
+
+def test_per_key_counts_removed_items_per_kind():
+    g = {(i,) * 6 for i in range(30)}
+    items = {"T": {"split": "test", "meta": {"composer": "Bach", "title": "BWV 66"}, "grams": g},
+             "X": {"split": "train", "meta": {"composer": "Bach", "title": "BWV 66"}, "grams": g},
+             "Y": {"split": "train", "grams": g}, "Z": {"split": "train", "meta": {"composer": "Bach", "title": "BWV 1"}}}
+    _, removed, per_key = fw.clean_split(items, fw.find_links(items, fw.IMG_THRESHOLD, fw.SYM_THRESHOLD))
+    assert removed == {"X", "Y"} and per_key == {"work": 1, "symbolic": 2}
+
+
+def test_articles_in_several_languages_do_not_change_the_title_key():
+    base = fw.work_keys({"composer": "Schubert", "title": "Winterreise"})
+    for article in ("Die", "Der", "Das", "Les", "Gli", "Los"):
+        assert base & fw.work_keys({"composer": "Schubert", "title": f"{article} Winterreise"}), article
+
+
+@pytest.mark.parametrize("a,b", [
+    ({"composer": "Schubert", "title": "Winterreise"}, {"composer": "Franz Schubert", "title": "Die Winterreise"}),
+    ({"composer": "Beethoven", "title": "Grande Sonate pathétique"}, {"composer": "Beethoven", "title": "Sonate pathétique"}),
+    ({"composer": "Haydn", "title": "Sonata Hob. XVI:52"}, {"composer": "Haydn", "title": "Sonate Hob XVI 52"}),
+    ({"composer": "Haydn", "title": "Sonata Hob.XVI/52"}, {"composer": "Haydn", "title": "Sonate Hob. XVI:52"}),
+    ({"composer": "Schumann", "title": "Kinderszenen"}, {"composer": "Schumann", "title": "Kinderszenen: Träumerei"}),
+    ({"composer": "Beethoven", "title": "Klaviersonate Pathétique c-moll"}, {"composer": "Beethoven", "title": "Sonate pathétique"}),
+    ({"composer": "Debussy", "title": "La cathédrale engloutie"}, {"composer": "Debussy", "title": "Cathédrale engloutie"}),
+])
+def test_same_work_despite_articles_modifiers_and_hob_spelling(a, b):
+    items = {"t": {"split": "test", "meta": a}, "u": {"split": "train", "meta": b}}
+    assert fw.clean_split(items, fw.find_links(items, fw.IMG_THRESHOLD, fw.SYM_THRESHOLD))[1] == {"u"}
+
+
+@pytest.mark.parametrize("a,b", [
+    ({"composer": "Beethoven", "title": "Pathétique"}, {"composer": "Beethoven", "title": "Appassionata"}),
+    ({"composer": "Haydn", "title": "Sonata Hob. XVI:52"}, {"composer": "Haydn", "title": "Sonata Hob. XVI:50"}),
+    ({"composer": "Beethoven", "title": "Die Sonate Op. 31 No. 2"}, {"composer": "Beethoven", "title": "Grande Sonate Op. 53"}),
+    ({"composer": "Schumann", "title": "Kinderszenen"}, {"composer": "Chopin", "title": "Kinderszenen: Träumerei"}),
+    ({"composer": "Chopin", "title": "Grande Valse brillante"}, {"composer": "Chopin", "title": "Nocturne"}),
+])
+def test_different_works_stay_apart_despite_generic_words(a, b):
+    items = {"t": {"split": "test", "meta": a}, "u": {"split": "train", "meta": b}}
+    assert fw.clean_split(items, fw.find_links(items, fw.IMG_THRESHOLD, fw.SYM_THRESHOLD))[1] == set()
+
+
+def test_symbolic_links_chain_through_training_items():
+    a = {(i, 1, 2, 3, 4, 5) for i in range(100)}
+    t = {(i, 1, 2, 3, 4, 5) for i in range(25)}      # an excerpt of A only
+    b = {(i, 1, 2, 3, 4, 5) for i in range(50, 150)}  # shares half of A, nothing with T
+    items = {"T": {"split": "test", "grams": t}, "A": {"split": "train", "grams": a},
+             "B": {"split": "train", "grams": b}, "C": {"split": "train", "grams": {(9, 9, 9, 9, 9, i) for i in range(100)}}}
+    links = fw.find_links(items, fw.IMG_THRESHOLD, fw.SYM_THRESHOLD)
+    assert ("A", "B") in [(x, y) for x, y, k, _ in links if k == "symbolic"]
+    train, removed, _ = fw.clean_split(items, links)
+    assert removed == {"A", "B"} and train == {"C"}

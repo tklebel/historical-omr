@@ -6,6 +6,11 @@ Inputs
   (reproduced competitors also have their own results/<competitor>/ files; then the comparison is paired)
 - eval/eval_sets.jsonl {"eval_set"} — every usable eval set; one with no competitor row is a
   "no competitor listed" cell and blocks the claim.
+- A competitor of kind "reproduced" is a bar only if data/eval/baselines.jsonl holds a `reproduced` gate verdict
+  for it (the latest one counts); a "quoted" row whose pair has a `reproduced` verdict is a disagreement too.
+  Any disagreement between the two files refuses the claim, naming the pair.
+- Our result, and a reproduced competitor's, must carry the current harness_hash; otherwise the cell is refused
+  and the refusal names the hashes.
 - A claim is refused if any (eval_set, competitor) row that ever existed in the git history of
   eval/competitors.jsonl is now missing, or if its published number or kind was ever different (edited),
   committed or not.
@@ -27,7 +32,7 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from eval.harness import DATA, bootstrap_ci, paired_bootstrap  # noqa: E402
+from eval.harness import DATA, harness_hash, paired_bootstrap  # noqa: E402
 
 PROJECT = Path(__file__).resolve().parent.parent
 COMPETITORS = Path(os.environ.get("OMR_COMPETITORS", PROJECT / "eval" / "competitors.jsonl"))
@@ -84,8 +89,21 @@ def edited_rows() -> list[tuple[str, str]]:
     return sorted(k for k, v in seen.items() if len(v) > 1)
 
 
+def gate_disagreement(c: dict, baselines: list[dict]) -> str | None:
+    verdicts = [b for b in baselines if b.get("model") == c["competitor"] and b.get("eval_set") == c["eval_set"]]
+    status = max(verdicts, key=lambda b: b["at"])["status"] if verdicts else None
+    where = f"{c['eval_set']}/{c['competitor']}"
+    if c["kind"] == "reproduced" and status != "reproduced":
+        return f"{where}: competitors.jsonl says reproduced but baselines.jsonl has {status or 'no verdict'}"
+    if c["kind"] == "quoted" and status == "reproduced":
+        return f"{where}: competitors.jsonl says quoted but baselines.jsonl has a reproduced verdict"
+    return None
+
+
 def cells(model: str, tier: str) -> list[dict]:
     unusable = valid_unusable()
+    baselines = _jsonl(DATA / "eval" / "baselines.jsonl")
+    current = harness_hash()
     competitors = [c for c in _jsonl(COMPETITORS) if c["eval_set"] not in unusable]
     listed = {c["eval_set"] for c in competitors}
     out = [dict(eval_set=e["eval_set"], competitor="(none listed)", kind="-", ned=None, source="-",
@@ -94,8 +112,15 @@ def cells(model: str, tier: str) -> list[dict]:
     for c in competitors:
         ours = _result(model, c["eval_set"], tier)
         cell = dict(c, ours=None, verdict="not run")
-        if ours:
-            theirs = _result(c["competitor"], c["eval_set"], tier) if c["kind"] == "reproduced" else None
+        theirs = _result(c["competitor"], c["eval_set"], tier) if c["kind"] == "reproduced" else None
+        refusal = gate_disagreement(c, baselines)
+        if refusal:
+            cell.update(verdict="refused", refusal=refusal)
+        elif ours and any(r is not None and r.get("harness_hash") != current for r in (ours, theirs)):
+            cell.update(verdict="refused", refusal=f"{c['eval_set']}: harness hash differs: ours "
+                        f"{ours.get('harness_hash')}, {c['competitor']} {theirs and theirs.get('harness_hash')}, "
+                        f"current {current}")
+        elif ours:
             if theirs:
                 pb = paired_bootstrap(ours, theirs)
                 lo, hi = pb["ci95"]
@@ -118,12 +143,15 @@ def render(model: str, tier: str) -> str:
                      f"{c.get('n_pages', '-')} | {c.get('n_seeds', '-')} | {c['verdict']} | {c['source']} |")
     verdicts = [c["verdict"] for c in cs]
     removed, edited = removed_rows(), edited_rows()
+    refusals = [c["refusal"] for c in cs if c.get("refusal")]
     if edited:
         claim = ("NO CLAIM: published competitor numbers edited (git history or working file): " +
                  ", ".join(f"{e}/{c}" for e, c in edited))
     elif removed:
         claim = ("NO CLAIM: competitor rows removed from git history of competitors.jsonl: " +
                  ", ".join(f"{e}/{c}" for e, c in removed))
+    elif refusals:
+        claim = "NO CLAIM: refused: " + "; ".join(refusals)
     elif cs and all(v == "win" for v in verdicts):
         claim = "CLAIM: beats every listed competitor on every usable eval set."
     else:

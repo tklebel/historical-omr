@@ -27,3 +27,8 @@ G6	firewall/keys.py	s/        use = distinctive if has_catalogue or distinctive 
 G6	firewall/keys.py	s/        if use:/        if use and not has_catalogue:/	tests/test_g6_firewall.py
 G6	firewall/keys.py	s/return len(a & b) \/ min(len(a), len(b))/return len(a \& b) \/ max(len(a), len(b))/	tests/test_g6_firewall.py
 G6	firewall/keys.py	s/        if items\[a\]\["split"\] != items\[b\]\["split"\]:/        if True:/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/            if da.get("grams") and db.get("grams"):/            if da.get("grams") and db.get("grams") and da["split"] != db["split"]:/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/if (wa <= wb or wb <= wa) and/if wa == wb and/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/        kinds_of\[b\].add(k)/        pass/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/\[\\s:\/.\]\*(\\d+)", "hob")/\\s*[:\/]\\s*(\\d+)", "hob")/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/"die", "der", "das"/"xdie", "der", "das"/	tests/test_g6_firewall.py

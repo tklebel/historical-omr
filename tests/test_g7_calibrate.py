@@ -214,3 +214,11 @@ def test_tripwire_patience_sets_the_comparison_window():
     assert cal.proxy_tripwire(_rounds([0.50, 0.55, 0.60, 0.60]), patience=3)  # +0.10 over 3 rounds
     assert not cal.proxy_tripwire(_rounds([0.50, 0.55]))                   # fewer rounds than patience+1: never trips
     assert not cal.proxy_tripwire(_rounds([0.50, 0.50, 0.50]))             # no proxy gain: no trip
+
+
+def test_error_correlation_uses_both_teachers_marginals():
+    a = [True, True, False, False, False, False]
+    b = [True, False, False, False, False, False]
+    # n=6, both wrong on 1 page, a wrong on 2, b wrong on 1: (6*1 - 2*1) / sqrt(2*4*1*5)
+    assert cal.error_correlation(a, b) == pytest.approx(4 / 40 ** 0.5)
+    assert cal.error_correlation(a, b) == pytest.approx(cal.error_correlation(b, a))
