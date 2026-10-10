@@ -1,0 +1,8 @@
+# bulk data lives under data/ (store, shards, ledgers' blobs) and is never committed
+data/
+hf-cache/
+.venv/
+__pycache__/
+*.pyc
+*.bak.*
+*.log
