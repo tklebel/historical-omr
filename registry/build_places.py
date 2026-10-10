@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SWEEP = ROOT / "registry" / "sweep"
 RESOLVERS = ("nbn-resolving", "purl.org", "doi.org", "handle.net", "resolver.obvsg.at", "permalink.obvsg.at",
              "permalink.snl.ch", "ark.", "urn.ub.")
+SHARED_HOSTS = ("huggingface.co", "github.com", "zenodo.org", "gitlab.com")
 SMALL_RISM = 10   # a host that only RISM knows, linked from fewer sources than this, is too small to matter
 
 
@@ -123,6 +124,30 @@ if (SWEEP / "overrides.jsonl").exists():
         add(r["host"], "override")
         places[r["host"]].update({k: v for k, v in r.items() if k != "host"})
 
+# ground truth (registry/sweep/ground_truth.jsonl): pages of REAL scans that already have a symbolic transcription.
+# exact_scan = transcribed from / aligned to that very scan (training-grade); same_work_other_edition = same piece from
+# another source (weaker). Rendered images (synthetic_render) are not scans: listed per place, never in page totals.
+gt_file = SWEEP / "ground_truth.jsonl"
+for r in jsonl(gt_file) if gt_file.exists() else []:
+    h = host(r["host"])
+    if h in SHARED_HOSTS:   # one place per dataset repo, not one for all of huggingface.co
+        h = h + "/" + "/".join(urlsplit(r.get("url") or "https://" + r["host"]).path.strip("/").split("/")[:3])
+    add(h, "ground_truth", name=r.get("name"), url=r.get("url"), status="needs_access" if r.get("access") in ("gated", "on_request") else
+        "usable_now" if r.get("access") == "open" else None)
+    p = places[h]
+    p.setdefault("ground_truth", []).append({k: r.get(k) for k in ("name", "gt_format", "gt_source", "alignment", "match",
+                                                                    "real_scan", "pages", "notation", "licence", "access")})
+    if r.get("real_scan") and r.get("pages") and r.get("match") in ("exact_scan", "same_work_other_edition"):
+        key = "gt_exact_pages" if r["match"] == "exact_scan" else "gt_other_edition_pages"
+        p[key] = p.get(key, 0) + int(r["pages"])
+
+for p in places.values():
+    gt = (p.get("gt_exact_pages") or 0) + (p.get("gt_other_edition_pages") or 0)
+    if gt and (p.get("est_pages") or 0) < gt:   # a dataset place: its own GT pages are its page count
+        p["est_pages"], p["est_basis"] = gt, p.get("est_basis") or "pages with ground truth (registry/sweep/ground_truth.jsonl)"
+    if p.get("est_pages") is not None:
+        p["scan_only_pages"] = p["est_pages"] - gt
+
 for p in places.values():
     if p.get("status") is None and p["origins"] == ["rism"] and p.get("rism_sources", 0) < SMALL_RISM:
         p["status"] = "not_worth"
@@ -131,7 +156,14 @@ for p in places.values():
 
 rows = sorted(places.values(), key=lambda p: (-(p.get("est_pages") or 0), p["host"]))
 (ROOT / "registry" / "places.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False, default=str) + "\n" for r in rows))
-summary = {"places": len(rows), "with_status": sum(1 for r in rows if r.get("status")),
+additive = [r for r in rows if not r.get("not_additive")]
+summary = {"a_pages_with_exact_ground_truth_by_status": {s: sum(r.get("gt_exact_pages") or 0 for r in additive if r.get("status") == s)
+                                                        for s in ("usable_now", "needs_access", "walled")},
+           "a2_pages_with_other_edition_ground_truth_by_status": {s: sum(r.get("gt_other_edition_pages") or 0 for r in additive if r.get("status") == s)
+                                                                 for s in ("usable_now", "needs_access", "walled")},
+           "b_scan_only_pages_by_status": {s: sum(r.get("scan_only_pages") or 0 for r in additive if r.get("status") == s)
+                                           for s in ("usable_now", "needs_access", "walled")},
+           "places": len(rows), "with_status": sum(1 for r in rows if r.get("status")),
            "counted": sum(r["counted"] for r in rows),
            "est_pages_total_additive": sum(r.get("est_pages") or 0 for r in rows if not r.get("not_additive")),
            "est_pages_additive_by_status": {s: sum(r.get("est_pages") or 0 for r in rows if r.get("status") == s and not r.get("not_additive"))

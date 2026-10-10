@@ -266,6 +266,12 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   tests use sparse files. Told the manager.
 
 ## Decisions log (date — decision — one-line why)
+2026-10-10 17:20Z — Every page count is split (Ruggero via manager: "distinguish the ones for which we have already a
+  golden transcription and ones for which we don't"): (a) gt_exact_pages = real scans with a transcription made from /
+  aligned to THAT scan (training-grade), (a2) gt_other_edition_pages = same work from another source, (b)
+  scan_only_pages. Synthetic renders are listed but never counted as scans. Source: registry/sweep/ground_truth.jsonl
+  (sonnet worker gt_inventory, robots-aware probe only, due 19:30Z); build_places/build_grid carry the columns;
+  reports give (a) first. Grid brief asks a ground_truth field per row.
 2026-10-10 17:05Z — M0 STOP RULE (manager, on quota: five reviews + fix rounds on Opus/Sonnet with Kimi gone):
   M0 is reached when a review finds NO bug of these four classes: (1) data can cross the test/train line, (2) a
   site's robots rules can be broken, (3) storage can be overrun, (4) a false claim can reach the report (also: a bug
