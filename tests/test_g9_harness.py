@@ -683,3 +683,42 @@ def test_content_key_ignores_rests_but_not_pitches(h, tmp_path):
     assert one_rest == key("two.musicxml", _rest_score(notes, 2))  # same page, the rest written differently
     assert one_rest == key("two.krn", _rest_score(notes, 2), "krn")  # and exported as kern
     assert one_rest != key("other.musicxml", _rest_score(["C4", "D4", "F4", "G4"], 1))  # one pitch changed
+
+
+def _second_set(h, rows):
+    d = h._tmp / "eval" / "other"
+    d.mkdir(exist_ok=True)
+    _write(d / "manifest.jsonl", rows)
+    return d
+
+
+@pytest.mark.parametrize("field", ["gt", "image_sha256"])
+def test_page_in_tuning_of_one_set_and_test_of_another_is_refused(h, field):
+    path, rows = _manifest(h)
+    for r in rows:
+        r["image_sha256"] = f"sha-{r['page_id']}"
+    _write(path, rows)
+    d = h._tmp / "eval" / "other"
+    d.mkdir()
+    other_gt = d / "other.musicxml"
+    other_gt.write_bytes(Path(rows[2]["gt"]).read_bytes() + b"<!-- different bytes -->")
+    stolen = {"page_id": "renamed", "gt": str(other_gt), "archive": "A", "tier": "test", "image_sha256": "sha-unrelated"}
+    if field == "gt":  # same GT bytes as setA's tuning p0, different id/path/image: only the GT sha links them
+        stolen["gt"] = str(d / "copy.musicxml")
+        (d / "copy.musicxml").write_bytes(Path(rows[0]["gt"]).read_bytes())
+    else:  # same image as setA's tuning p0, different ground truth
+        stolen["image_sha256"] = rows[0]["image_sha256"]
+    _second_set(h, [stolen])
+    with pytest.raises(h.HarnessRefused, match="other"):
+        h.load_manifest("toy", "tuning")
+    with pytest.raises(h.HarnessRefused, match="other"):
+        h.load_manifest("other", "test")
+    with pytest.raises(h.HarnessRefused, match="other"):
+        h.score("m", "toy", "test", perfect(h, "test"), checkpoint=h._ck1)
+    assert not [r for r in h._read_ledger("test") if r["event"] == "scored"]
+
+
+def test_same_page_in_the_same_tier_of_two_sets_still_loads(h):
+    _, rows = _manifest(h)
+    _second_set(h, [dict(rows[0], page_id="again")])  # tuning in both: no leak between tiers
+    assert len(h.load_manifest("toy", "tuning")) == 4

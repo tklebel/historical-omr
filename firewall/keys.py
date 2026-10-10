@@ -41,6 +41,8 @@ ARRANGEMENT_WORDS = {"arr", "arranged", "arrangement", "transcription", "transcr
                      "solo", "version", "edition", "ed", "reduction", "vocal", "score", "the", "a", "in", "of",
                      "major", "minor", "no", "nr", "op", "opus", "and", "und", "pour", "per", "fur", "flat",
                      "sharp", "dur", "moll",
+                     # scoring counts and arrangement settings ("2 pianos", "4 hands", "3 violins", "SATB")
+                     "pianos", "hands", "hand", "violins", "voices", "satb",
                      # articles and small words in the languages of the catalogues (2-letter ones fall under len > 2)
                      "die", "der", "das", "den", "dem", "des", "ein", "eine", "les", "gli", "una", "uno", "los", "las",
                      "del", "della", "dei", "from", "aus", "von", "avec", "con", "mit", "with",
@@ -88,15 +90,6 @@ GENERIC_TITLE_WORDS = {_fold(w) for w in GENERIC_TITLE_WORDS}
 CANONICAL_SURNAME = {_fold(k): v for k, v in CANONICAL_SURNAME.items()}
 # "Composers" that name nobody: a title under one of these says nothing about which work it is.
 NO_COMPOSER = {"anonymous", "anonymus", "anonym", "anon", "unknown", "unbekannt", "traditional", "trad", "various"}
-# Words of one genre in several languages. Two titles whose genres differ (Symphony / Variations, Cantata / Chorale)
-# are different works even when the rest of the title is shared.
-GENRE_FAMILIES = [{_fold(w) for w in fam} for fam in (
-    ("sonata", "sonate", "sonates", "sonatas", "sonaten", "klaviersonate", "klaviersonaten", "pianosonata", "pianosonate"),
-    ("symphony", "symphonie", "sinfonie", "sinfonia"), ("variations", "variationen", "variation"),
-    ("cantata", "kantate"), ("choral", "chorale"), ("concerto", "konzert", "concert"), ("overture", "ouverture"),
-    ("quartet", "quartett", "quatuor", "quartetto"), ("mass", "messe", "missa"), ("fugue", "fuge", "fuga"),
-    ("prelude", "preludes", "preludio", "praeludium"), ("nocturne", "nocturno"), ("waltz", "walzer", "valse"),
-    ("rhapsody", "rhapsodie"), ("dance", "tanz"), ("fantasy", "fantasie", "fantasia"), ("suite", "partita"))]
 
 
 def surname(composer: str) -> str:
@@ -119,23 +112,20 @@ def distinctive_title_words(meta: dict) -> frozenset:
 
 
 def _title_numbers(meta: dict) -> frozenset:
-    """Numbers left in the title once catalogue tokens are removed ("Hungarian Rhapsody No. 2" -> {2})."""
+    """Series numbers in the title: only a number after "No."/"Nr."/"Nos." counts ("Hungarian Rhapsody No. 2" -> {2}).
+    Years, "1st movement", "4 hands", "3 violins" and catalogue numbers are not series numbers."""
     bare = _fold(meta.get("title", ""))
     for pat, _ in CATALOGUE:
         bare = re.sub(pat, " ", bare)
-    return frozenset(re.findall(r"\d+", bare))
+    return frozenset(n for m in re.findall(r"\b(?:no|nr|nos|numero|nummer)\b\.?\s*([\d,\s.&-]+|\d+)", bare) for n in re.findall(r"\d+", m))
 
 
 def titles_conflict(a: dict, b: dict) -> bool:
-    """True when two titles by one composer name different works despite sharing title words: both carry a number
-    and the numbers differ, or both name a genre and the genres differ."""
+    """True only when both titles carry a series number ("No. N") and the two sets share none: Hungarian Rhapsody
+    No. 2 and No. 6 are different works. Everything else (years, movements, scoring, arrangement or genre words such
+    as cantata/chorale) never separates two titles: a missed link is a test->train leak, a false link costs some data."""
     na, nb = _title_numbers(a), _title_numbers(b)
-    if na and nb and na != nb:
-        return True
-    wa, wb = set(re.findall(r"[a-z]+", _fold(a.get("title", "")))), set(re.findall(r"[a-z]+", _fold(b.get("title", ""))))
-    ga = {i for i, fam in enumerate(GENRE_FAMILIES) if fam & wa}
-    gb = {i for i, fam in enumerate(GENRE_FAMILIES) if fam & wb}
-    return bool(ga and gb and not ga & gb)
+    return bool(na and nb and not na & nb)
 
 
 def work_keys(meta: dict) -> set[str]:

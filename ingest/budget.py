@@ -93,7 +93,8 @@ def measured_usage(root: Path = PROJECT, force: bool = False) -> int:
     cache = _dir() / "usage.json"
     if not force and cache.exists():
         c = json.loads(cache.read_text())
-        if time.time() - c["at"] < MEASURE_MAX_AGE_S and c["root"] == str(root):
+        # c["at"] > _changed_at(): a du that began before a release must not be served even if written after it
+        if time.time() - c["at"] < MEASURE_MAX_AGE_S and c["root"] == str(root) and c["at"] > _changed_at():
             return c["bytes"]
     for _ in range(5):
         started = time.time()
@@ -158,12 +159,11 @@ def reserve(owner: str, nbytes: int, root: Path = PROJECT) -> str:
 
 def release(rid: str):
     """Call when the job has finished writing; its bytes then show up in measured usage instead.
-    The cached usage is dropped, so the next reservation re-measures rather than undercounting."""
+    The stamp makes any cached usage that began before this release unusable (see measured_usage), so the next reservation re-measures rather than undercounting."""
     with _locked():
         res = _load()
         res.pop(rid, None)
         _save(res)
-        (_dir() / "usage.json").unlink(missing_ok=True)
         _mark_changed()
 
 

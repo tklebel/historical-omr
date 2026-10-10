@@ -9,7 +9,8 @@ Inputs
 - A competitor of kind "reproduced" is a bar only if data/eval/baselines.jsonl holds a `reproduced` gate verdict
   for it (the latest one counts); a "quoted" row whose pair has a `reproduced` verdict is a disagreement too.
   Any disagreement between the two files refuses the claim, naming the pair. Only verdicts that count are
-  considered: made under the current harness hash and, for a reproduced competitor, under the tolerance fixed for
+  considered: tied to what is compared now (its gt_hash, published number, recorded competitor score
+  equal those of the competitors.jsonl row and result files in use; else refused with the reason), made under the current harness hash and, for a reproduced competitor, under the tolerance fixed for
   it in competitors.jsonl ("tolerance"; editing it later is an edit of the row). Among those the latest by the
   verdict's own time ("verdict_at", else "at"; ties: later line) wins.
 - A quoted ned must lie in [0, 1]; anything else (52.40 as a percent, NaN) refuses the claim.
@@ -103,15 +104,38 @@ def _when(b: dict) -> datetime:
     return datetime.fromisoformat((b.get("verdict_at") or b["at"]).replace("Z", "+00:00"))
 
 
-def gate_disagreement(c: dict, baselines: list[dict]) -> str | None:
-    where = f"{c['eval_set']}/{c['competitor']}"
+def verdict_binding_problem(where: str, v: dict, c: dict, ours: dict | None, theirs: dict | None) -> str | None:
+    """A reproduced verdict counts only for exactly what is compared now: same GT, published number and competitor score
+    as the verdict recorded. (Tolerance and harness hash are matched when the verdict is chosen.)"""
+    if theirs is None:
+        return None  # "reproduced but no result file" is refused separately
+    same = lambda a, b: isinstance(a, (int, float)) and isinstance(b, (int, float)) and math.isclose(a, b, abs_tol=1e-9)
+    gts = {v.get("gt_hash"), theirs.get("gt_hash"), *([ours.get("gt_hash")] if ours else [])}
+    if None in gts or len(gts) != 1:
+        return (f"{where}: reproduced verdict was made on gt_hash {v.get('gt_hash')}, result files now have "
+                f"{theirs.get('gt_hash')} (competitor)" + (f" and {ours.get('gt_hash')} (ours)" if ours else "") + "; gate must be rerun")
+    if not same(v.get("published"), c["ned"]):
+        return f"{where}: reproduced verdict was made against published {v.get('published')}, competitors.jsonl now says {c['ned']}"
+    if not same(v.get("ours"), theirs.get("omr_ned")):
+        return (f"{where}: reproduced verdict recorded competitor score {v.get('ours')}, its result file now has "
+                f"{theirs.get('omr_ned')}; gate must be rerun")
+    return None
+
+
+def _latest_verdict(c: dict, baselines: list[dict]) -> dict | None:
     verdicts = [(b, i) for i, b in enumerate(baselines) if b.get("model") == c["competitor"] and b.get("eval_set") == c["eval_set"]]
     if c["kind"] == "reproduced":
-        if c.get("tolerance") is None:
-            return f"{where}: no tolerance fixed for this competitor in competitors.jsonl"
         current = harness_hash()
         verdicts = [(b, i) for b, i in verdicts if b.get("harness_hash") == current and b.get("tolerance") == c["tolerance"]]
-    status = max(verdicts, key=lambda bi: (_when(bi[0]), bi[1]))[0]["status"] if verdicts else None
+    return max(verdicts, key=lambda bi: (_when(bi[0]), bi[1]))[0] if verdicts else None
+
+
+def gate_disagreement(c: dict, baselines: list[dict]) -> str | None:
+    where = f"{c['eval_set']}/{c['competitor']}"
+    if c["kind"] == "reproduced" and c.get("tolerance") is None:
+        return f"{where}: no tolerance fixed for this competitor in competitors.jsonl"
+    latest = _latest_verdict(c, baselines)
+    status = latest["status"] if latest else None
     if c["kind"] == "reproduced" and status != "reproduced":
         return f"{where}: competitors.jsonl says reproduced but baselines.jsonl has {status or 'no verdict at the current harness hash and fixed tolerance'}"
     if c["kind"] == "quoted" and status == "reproduced":
@@ -170,6 +194,9 @@ def cells(model: str, tier: str) -> list[dict]:
         elif ours and theirs and (not ours.get("gt_hash") or ours.get("gt_hash") != theirs.get("gt_hash")):
             cell.update(verdict="refused", refusal=f"{c['eval_set']}/{c['competitor']}: gt_hash missing or different "
                         f"(ours {ours.get('gt_hash')}, theirs {theirs.get('gt_hash')}); scored against different ground truth")
+        elif ours and theirs and (refusal := verdict_binding_problem(
+                f"{c['eval_set']}/{c['competitor']}", _latest_verdict(c, baselines), c, ours, theirs)):
+            cell.update(verdict="refused", refusal=refusal)
         elif ours:
             if theirs:
                 pb = paired_bootstrap(ours, theirs)
