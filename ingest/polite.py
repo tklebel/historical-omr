@@ -155,9 +155,10 @@ class Polite:
             if r.status_code in (404, 410):
                 rp.parse([])
                 return rp, f"robots absent ({r.status_code})", True
-            looks_html = "html" in r.headers.get("Content-Type", "").lower() or r.text.lstrip().startswith("<")
+            body = r.content.decode("utf-8-sig", errors="replace")
+            looks_html = "html" in r.headers.get("Content-Type", "").lower() or body.lstrip().startswith("<")
             if r.status_code == 200 and not looks_html:
-                rp.parse(r.text.splitlines())
+                rp.parse(body.splitlines())  # utf-8-sig above: a BOM would hide the first line
                 return rp, "robots fetched", True
             why = "an HTML page" if r.status_code == 200 else f"status {r.status_code}"
             return None, f"robots unreadable ({why}), refused", False
