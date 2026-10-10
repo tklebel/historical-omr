@@ -369,7 +369,8 @@ def reproduction_gate(result: dict, published_ned: float, tolerance: float, sour
     verdict = {"model": result["model"], "eval_set": result["eval_set"], "ours": result["omr_ned"],
                "published": published_ned, "tolerance": tolerance, "source": source,
                "status": "reproduced" if abs(result["omr_ned"] - published_ned) <= tolerance else "unreproduced",
-               "harness_hash": result["harness_hash"], "at": result["scored_at"]}
+               "harness_hash": result["harness_hash"], "gt_hash": result.get("gt_hash"), "at": result["scored_at"],
+               "verdict_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     with open(DATA / "eval" / "baselines.jsonl", "a") as f:
         f.write(json.dumps(verdict) + "\n")
     return verdict

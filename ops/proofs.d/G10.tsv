@@ -20,3 +20,9 @@ G10	train/decide.py	/^    pr = json.loads/{n;s/_require_tuning_tier(pr)/pass/}	t
 G10	train/decide.py	/^def decide/{n;s/_require_tuning_tier(pr)/pass/}	tests/test_g10_decide.py
 G10	train/decide.py	s|        r = json.loads((d / f"{pr\['dev_set'\]}.{pr\['tier'\]}.json").read_text())|        r = json.loads(sorted(d.glob("*.json"))[-1].read_text())|	tests/test_g10_decide.py
 G10	train/decide.py	s/    if len(pts) < 3:/    if len(pts) < 2:/	tests/test_g10_decide.py
+G10	train/decide.py	s/        winner = min((best, second), key=lambda a: pr\["arms"\]\[a\]\["cost_at_target"\])/        winner = best/	tests/test_g10_decide.py
+G10	train/decide.py	s/^    _require_tuning_tier(pr)$/    pass/	tests/test_g10_decide.py
+G10	train/decide.py	s/    ci = \[gaps\[int(0.025 \* n_boot)\], gaps\[int(0.975 \* n_boot)\]\]/    ci = [gaps[int(0.25 * n_boot)], gaps[int(0.75 * n_boot)]]/	tests/test_g10_decide.py
+G10	train/decide.py	s/    ci = \[gaps\[int(0.025 \* n_boot)\], gaps\[int(0.975 \* n_boot)\]\]/    ci = [gaps[int(0.1 * n_boot)], gaps[int(0.9 * n_boot)]]/	tests/test_g10_decide.py
+G10	train/decide.py	s/    ci = \[gaps\[int(0.025 \* n_boot)\], gaps\[int(0.975 \* n_boot)\]\]/    ci = [gaps[int(0.025 * n_boot)], gaps[int(0.75 * n_boot)]]/	tests/test_g10_decide.py
+G10	train/decide.py	s/    gaps.sort()/    gaps.sort(reverse=True)/	tests/test_g10_decide.py

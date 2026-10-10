@@ -8,7 +8,16 @@ Inputs
   "no competitor listed" cell and blocks the claim.
 - A competitor of kind "reproduced" is a bar only if data/eval/baselines.jsonl holds a `reproduced` gate verdict
   for it (the latest one counts); a "quoted" row whose pair has a `reproduced` verdict is a disagreement too.
-  Any disagreement between the two files refuses the claim, naming the pair.
+  Any disagreement between the two files refuses the claim, naming the pair. Only verdicts that count are
+  considered: made under the current harness hash and, for a reproduced competitor, under the tolerance fixed for
+  it in competitors.jsonl ("tolerance"; editing it later is an edit of the row). Among those the latest by the
+  verdict's own time ("verdict_at", else "at"; ties: later line) wins.
+- A quoted ned must lie in [0, 1]; anything else (52.40 as a percent, NaN) refuses the claim.
+- Result files are checked by content: model, eval_set and tier inside the file, and its page ids, must equal the
+  eval manifest (data/eval/<set>/manifest.jsonl rows of that tier). A test-tier file also needs a "scored" row
+  in sealed_access.jsonl for the same model, set and omr_ned. A reproduced competitor with no result file is
+  refused, never compared by its quoted ned. A paired comparison needs equal `gt_hash` in both files (written by
+  the harness); a file without it is refused.
 - Our result, and a reproduced competitor's, must carry the current harness_hash; otherwise the cell is refused
   and the refusal names the hashes.
 - A claim is refused if any (eval_set, competitor) row that ever existed in the git history of
@@ -25,6 +34,7 @@ when every cell is a win.
 usage: python eval/claims.py <our_model> <tier>   -> prints markdown, writes data/eval/CLAIMS.md
 """
 import json
+import math
 import os
 import subprocess
 import sys
@@ -32,7 +42,7 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from eval.harness import DATA, harness_hash, paired_bootstrap  # noqa: E402
+from eval.harness import DATA, _read_ledger, harness_hash, paired_bootstrap  # noqa: E402
 
 PROJECT = Path(__file__).resolve().parent.parent
 COMPETITORS = Path(os.environ.get("OMR_COMPETITORS", PROJECT / "eval" / "competitors.jsonl"))
@@ -85,18 +95,50 @@ def edited_rows() -> list[tuple[str, str]]:
     """Pairs whose published ned or kind was ever different, in any commit or in the working file."""
     seen: dict[tuple[str, str], set] = {}
     for row in [r for _, r in _git_added_rows(COMPETITORS)] + _jsonl(COMPETITORS):
-        seen.setdefault((row["eval_set"], row["competitor"]), set()).add((row["ned"], row["kind"]))
+        seen.setdefault((row["eval_set"], row["competitor"]), set()).add((row["ned"], row["kind"], row.get("tolerance")))
     return sorted(k for k, v in seen.items() if len(v) > 1)
 
 
+def _when(b: dict) -> datetime:
+    return datetime.fromisoformat((b.get("verdict_at") or b["at"]).replace("Z", "+00:00"))
+
+
 def gate_disagreement(c: dict, baselines: list[dict]) -> str | None:
-    verdicts = [b for b in baselines if b.get("model") == c["competitor"] and b.get("eval_set") == c["eval_set"]]
-    status = max(verdicts, key=lambda b: b["at"])["status"] if verdicts else None
     where = f"{c['eval_set']}/{c['competitor']}"
+    verdicts = [(b, i) for i, b in enumerate(baselines) if b.get("model") == c["competitor"] and b.get("eval_set") == c["eval_set"]]
+    if c["kind"] == "reproduced":
+        if c.get("tolerance") is None:
+            return f"{where}: no tolerance fixed for this competitor in competitors.jsonl"
+        current = harness_hash()
+        verdicts = [(b, i) for b, i in verdicts if b.get("harness_hash") == current and b.get("tolerance") == c["tolerance"]]
+    status = max(verdicts, key=lambda bi: (_when(bi[0]), bi[1]))[0]["status"] if verdicts else None
     if c["kind"] == "reproduced" and status != "reproduced":
-        return f"{where}: competitors.jsonl says reproduced but baselines.jsonl has {status or 'no verdict'}"
+        return f"{where}: competitors.jsonl says reproduced but baselines.jsonl has {status or 'no verdict at the current harness hash and fixed tolerance'}"
     if c["kind"] == "quoted" and status == "reproduced":
         return f"{where}: competitors.jsonl says quoted but baselines.jsonl has a reproduced verdict"
+    return None
+
+
+def ned_problem(c: dict) -> str | None:
+    ned = c["ned"]
+    if not isinstance(ned, (int, float)) or not math.isfinite(ned) or not 0 <= ned <= 1:
+        return f"{c['eval_set']}/{c['competitor']}: ned {ned!r} is not a fraction in [0, 1] (a percent?)"
+    return None
+
+
+def content_problem(r: dict, model: str, eval_set: str, tier: str) -> str | None:
+    """What the file says it is must be what we are claiming: same model, set, tier and exactly the manifest's pages."""
+    who = f"{eval_set}/{model} {tier}"
+    if (r.get("model"), r.get("eval_set"), r.get("tier")) != (model, eval_set, tier):
+        return f"{who}: file holds model {r.get('model')!r}, eval_set {r.get('eval_set')!r}, tier {r.get('tier')!r}"
+    want = sorted(m["page_id"] for m in _jsonl(DATA / "eval" / eval_set / "manifest.jsonl") if m["tier"] == tier)
+    got = sorted(p["page_id"] for p in r.get("pages", []))
+    if not want or got != want or r.get("n_pages") != len(got):
+        return f"{who}: file has {len(got)} pages (n_pages {r.get('n_pages')}), manifest has {len(want)}, or the page ids differ"
+    if tier == "test" and not any(
+            l.get("event") == "scored" and l.get("model") == model and l.get("eval_set") == eval_set
+            and math.isclose(l.get("omr_ned", math.nan), r["omr_ned"], abs_tol=1e-9) for l in _read_ledger("test")):
+        return f"{who}: no matching 'scored' row in sealed_access.jsonl"
     return None
 
 
@@ -113,13 +155,21 @@ def cells(model: str, tier: str) -> list[dict]:
         ours = _result(model, c["eval_set"], tier)
         cell = dict(c, ours=None, verdict="not run")
         theirs = _result(c["competitor"], c["eval_set"], tier) if c["kind"] == "reproduced" else None
-        refusal = gate_disagreement(c, baselines)
+        refusal = ned_problem(c) or gate_disagreement(c, baselines)
+        if not refusal and ours:
+            refusal = content_problem(ours, model, c["eval_set"], tier)
+            if c["kind"] == "reproduced":
+                refusal = refusal or (f"{c['eval_set']}/{c['competitor']}: reproduced but no result file" if theirs is None
+                                      else content_problem(theirs, c["competitor"], c["eval_set"], tier))
         if refusal:
             cell.update(verdict="refused", refusal=refusal)
         elif ours and any(r is not None and r.get("harness_hash") != current for r in (ours, theirs)):
             cell.update(verdict="refused", refusal=f"{c['eval_set']}: harness hash differs: ours "
                         f"{ours.get('harness_hash')}, {c['competitor']} {theirs and theirs.get('harness_hash')}, "
                         f"current {current}")
+        elif ours and theirs and (not ours.get("gt_hash") or ours.get("gt_hash") != theirs.get("gt_hash")):
+            cell.update(verdict="refused", refusal=f"{c['eval_set']}/{c['competitor']}: gt_hash missing or different "
+                        f"(ours {ours.get('gt_hash')}, theirs {theirs.get('gt_hash')}); scored against different ground truth")
         elif ours:
             if theirs:
                 pb = paired_bootstrap(ours, theirs)
