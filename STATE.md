@@ -83,6 +83,10 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       categorization"): 11 kinds x 249 countries, 48 batches (data/sweep/grid/batches.jsonl, brief
       registry/sweep/brief_grid.md). Mechanical -> local engine (Qwen3-30B-A3B on hel, manager says ready ~18:30Z),
       NOT sonnet; one free-model test cell (PT) running. Cells not done by 22:00Z are listed "pending: engine".
+      15:30Z tick: measuring 19/31 batches done. My re-runs (same query, same day): e-rara 1377 items exact (pages
+      per item 12-486, n=5, so its 399k pages is rough); HAAB Weimar 'Musikalie' 5934 exact BUT the agent missed
+      'Notenblatt' 54729 + 'Musikalienband' 1499 (undercount, fix at merge); UNT VRBR 360 records / 255 scores
+      exact; Kassel 950 + first manifest 77 canvases exact. Storage 20.1 GB of 1 TB (2%).
 - [~] M0 round 4: 4th audit (docs/audit_2026-10-10_round4.md) NOT reached: 8 new bugs (B11-B18, B19 = B9 rest),
       16/44 new breaks blind. 4 sonnet workers running (r4_polite, r4_claims, r4_storage, r4_firewall), split by file.
       Stale G6 proof row replaced (both RED).
