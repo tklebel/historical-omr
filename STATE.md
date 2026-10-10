@@ -31,6 +31,15 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       est_pages null on all 67 and most rows are html_only. So the sweep gives the LIST; page counts need a second
       pass that queries each source's API with a music filter (SCHEMA count_measured). b2/b4/b5 fell back from
       Kimi (5 h quota) to free engines, still running; b6 (OMR datasets) started 10:31Z.
+      11:45Z: merged b1, b2 (first try wrote 44 rows to a file before timing out), b3, b4, b6 with
+      registry/sweep/merge.py -> registry/sweep/candidates.jsonl: 191 rows, 20 already covered, 8 duplicates,
+      163 NEW hosts. b5 (aggregators) produced prose, rerun at 11:40Z with "no browser, stdout only" (a free-model
+      worker had started headless Firefox; stopped, 13 verified pids). Workers had left scratch files in registry/;
+      moved to data/sweep/scratch/. My spot check, 17 random rows (10%): 10 URLs answer 200, 5 connection errors,
+      2 x 403/504; 1 wrong URL (TNUA given as tua.ac.jp, b4) and 1 not music (e-periodica, b1). b4 (free model) is
+      low-trust: generic university libraries with no music evidence. Page counts: 13 of 163 rows have a number,
+      all guesses. NEXT: a measuring pass that asks each source's API for its count of music items (by me /
+      sonnet, not pi), starting with the big aggregators; only measured rows move to registry/sources/.
 - [~] M0: first audit (2026-10-10 ~01:50Z, docs/audit_2026-10-10_guarantees.md) said NOT reached (22 missed
       breaks, real bugs, unbuilt parts). Fix round done: 7 sonnet workers + 2 fixes of mine (filter_policy FRR
       bound, budget usage cache dropped on release); commits 2037253, 2587e24. Re-run at 02:50-03:24Z on 2587e24:
