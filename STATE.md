@@ -34,9 +34,16 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       mutate.sh now prints RED (timeout) separately (proven: sleep-200 mutation). Round 2: 5 sonnet workers by
       file ownership (G1/G3/repo_fetch, G2/G4, G9/G10/G11, G12/G5/G7, G6), started ~04:20Z. Then rerun all
       proofs + a third audit before M0. Issue #4 waits for B6.
+      Round 2 done 05:40Z, commit a771549: all 5 workers finished; B1-B6 fixed with tests that failed on the old
+      code (heartbeat 3 h no-progress case; G5 report now sums: e.g. kern offset diffs 10 -> 3748, identical
+      counts unchanged 347/399 MusicXML, 211/399 kern). Full suite on the combined tree first gave 5 failed /
+      225 passed: two test-isolation bugs (repo_fetch picked up an allowlist left by an earlier test; G1 kill test
+      read the ledger file before it existed). Fixed; 51/51 in the failing order. Clean run_proofs.sh on a771549
+      started ~05:40Z (data/logs/round2_proofs.log); third opus audit running in parallel. M0 email only if both agree.
+      Known slow: tests/test_g7_calibrate.py 60 s (one test 21 s), left as is.
       Still open by design: real calibration set (needs Phase 1 data), real eval sets, heartbeat check by the
       manager (my tick runs `ops/heartbeat.py --escalate`).
-- [ ] Phase 1 first step (issue #4): reproduce Transcoda-59M greedy on btrkeks/polish-scores, published 65.76
+- [ ] Phase 1 first step (issue #4, unblocked: B6 fixed in a771549): reproduce Transcoda-59M greedy on btrkeks/polish-scores, published 65.76
       OMR-NED (paper Table 3b + repo scripts/benchmark/README; checkpoint sha256 65512df8...), tolerance 3.0.
       Fetch with ingest/repo_fetch.py (allowlist + budget + verify), run on CPU.
 
