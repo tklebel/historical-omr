@@ -139,6 +139,14 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       Quartets 196 listed scores / 174 scans (corpus says 698): pages pending, imslp.org robots disallows /wiki/Special:
       so the id->page lookup is not allowed; needs an IMSLP dump or permission, OLiMPiC scanned (systems), AMNLT/Cantus Ultimus chant (staves), Beethovens Werkstatt, FreiDi, DME, Du Chemin.
       Synthetic renders 262,789 pages (DeepScoresV2 255,385) listed, never counted as scans.
+- [!] 18:40Z gpt-oss-120b (hel, local/local-engine) also unusable for grid discovery. Ran by accident in my gate test
+      (pi-worker fell back to the engine despite a bogus PI_WORKER_PRIMARY): batches 46+47 came back in ~1 min, 209
+      rows, 208 "none found: searched national library, universities, conservatories..." and 1 named row unprobed;
+      0 probes in the log from it (the 73 calls 18:24-18:40 are grid_c/grid_d). It claims searches it never made;
+      grid_check cannot see that (every row honestly says not_probed). Moved to data/sweep/grid/rejected_engine/.
+      Decision: no self-hosted engine for discovery; batches 31-47 (~199 small countries) stay "pending: engine".
+      The gated runner (registry/sweep/grid_run_one.sh: STOP file on a failed check or a stray root file) is kept,
+      but its STOP branch is NOT yet proven (the bogus-engine test never reached it).
 - [~] 18:30Z GRID batches 00-11 (12 largest countries) done by Sonnet in 14 min, all 12 files pass grid_check (0
       unverified; 191 rows, 50 "none found"). Thin: mostly probed homepages, "music scope not itemised"; probe 200 =
       the URL answered, not proof of holdings. Spot-checked: Schott archive digital (DFG), Ricordi digital archive,
