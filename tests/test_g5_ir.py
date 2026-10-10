@@ -24,10 +24,11 @@ def test_roundtrip_is_identity(name, view, tmp_path):
 
 def _drop_second_voice(score):
     s = copy.deepcopy(score)
-    for m in s.recurse().getElementsByClass(m21.stream.Measure):
-        vs = list(m.voices)
-        if len(vs) > 1:
-            m.remove(vs[-1])
+    targets = [(m, list(m.voices)[-1]) for m in s.recurse().getElementsByClass(m21.stream.Measure)
+               if len(m.voices) > 1]
+    assert targets, "test file has no multi-voice measure; the fault would inject nothing"
+    for m, v in targets:
+        m.remove(v)
     return s
 
 
@@ -54,3 +55,33 @@ def test_unrepresentable_symbols_are_counted():
     s.parts[0].measure(2).insert(0, m21.dynamics.Dynamic("pp"))
     u = ir.from_score(s)["unrepresentable"]
     assert u.get("expr:TextExpression") == 1 and u.get("Dynamic") == 1, u
+
+
+def _octave_up_one_note(score):
+    s = copy.deepcopy(score)
+    n = list(s.recurse().notes)[5]
+    (n.notes[0] if n.isChord else n).pitch.octave += 1
+    return s
+
+
+def _drop_ornaments(score):
+    s = copy.deepcopy(score)
+    for n in s.recurse().notes:
+        n.expressions = [e for e in n.expressions if not isinstance(e, m21.expressions.Ornament)]
+    return s
+
+
+def test_octave_error_is_caught(tmp_path, monkeypatch):
+    real = ir.write_view
+    monkeypatch.setattr(ir, "write_view", lambda s, v, o: real(_octave_up_one_note(s), v, o))
+    assert ir.roundtrip(path("bach/bwv66.6"), "musicxml", tmp_path)["pitches"] == 1
+
+
+def test_dropped_ornament_is_caught(tmp_path, monkeypatch):
+    src = m21.converter.parse(path("bach/bwv66.6"))
+    list(src.recurse().notes)[2].expressions.append(m21.expressions.Trill())
+    with_trill = src.write("musicxml", fp=str(tmp_path / "trill.musicxml"))
+    assert ir.roundtrip(with_trill, "musicxml", tmp_path)["orn"] == 0  # MusicXML keeps the trill
+    real = ir.write_view
+    monkeypatch.setattr(ir, "write_view", lambda s, v, o: real(_drop_ornaments(s), v, o))
+    assert ir.roundtrip(with_trill, "musicxml", tmp_path)["orn"] == 1

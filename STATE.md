@@ -13,7 +13,7 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
 ## Now / next (F0, first 72 h)
 - [x] repo + folders + remote + STATE.md
 - [x] G1 store + ledger, G2 budget, G4 politeness, G12 heartbeat — build + failing proof each (2026-10-10)
-- [ ] G5 IR + converters on PDMX/OpenScore/Polish, round-trip suite
+- [~] G5 IR + converters: unit proofs done; real-corpus run (PDMX/OpenScore/Polish) next
 - [ ] G9 harness, pinned efficient-musicdiff; non-gated eval sets; LEGATO + Transcoda reproduction
 - [~] pi workers: registry rows from scouted candidates; RISM composer enumeration
       paired/eval group: 56 drafts in registry/drafts/ (pi worker, kimi k3, 2026-10-10). UNVERIFIED: the worker
@@ -35,6 +35,13 @@ All proofs run against temp dirs, never real data.
   interval off, unreachable-robots treated as disallow, circuit breaker off -> retries forever, caught by timeout).
 - G12 2026-10-10 — 3/3 caught (FLAT never set, progress = any beat, window count = lifetime total).
   Proof: SIGSTOPped worker flagged FLAT after 2 s with a 1 s window; a beating-but-not-progressing stage too.
+- G5 2026-10-10 (unit level, music21 bundled MusicXML: 2 Bach chorales + Schoenberg op.19/2) — MusicXML and kern
+  round trips identity on all 3. Injected converter faults caught: dropped voice, dropped ties, one note an octave
+  up, dropped trill. Mutations to ir/score_ir.py: 8/8 caught (first pass 4/6: an octave-blind or ornament-blind
+  IR passed because both sides of a round trip lose the same thing -> added direct fault tests).
+  Found on the way: music21 writers pad short measures with rests unless makeNotation=False.
+  STILL TO DO for G5: run the suite over real corpora (PDMX sample, OpenScore, Polish kern) and report per-era
+  unrepresentable counts; ABC and linearised-MusicXML views not built yet.
 
 ## Storage budget
 Budget 1 TB under /data/nfs/ruggsea/historical-omr (Ruggero). Binding measure: `du -sb` of the project
