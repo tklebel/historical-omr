@@ -1,6 +1,6 @@
 #!/bin/bash
 # Regenerate the guarantee proofs: the full suite must pass on the real code, then every mutation in
-# ops/proofs.tsv must turn its tests red. Writes data/proofs/PROOFS.md (generated, not narrated).
+# ops/proofs.d/G*.tsv must turn its tests red. Writes data/proofs/PROOFS.md (generated, not narrated).
 set -u
 cd "$(dirname "$0")/.."
 out=data/proofs/PROOFS.md; mkdir -p data/proofs
@@ -9,7 +9,7 @@ out=data/proofs/PROOFS.md; mkdir -p data/proofs
   echo; echo "## Suite on unmodified code"; echo '```'
   timeout 1800 .venv/bin/python -m pytest -q tests/ 2>&1 | tail -3
   echo '```'; echo; echo "## Deliberate breaks (RED = caught)"; echo '```'
-  grep -v '^#' ops/proofs.tsv | while IFS=$'\t' read -r g file expr tests; do
+  cat ops/proofs.d/*.tsv | grep -v '^#' | while IFS=$'\t' read -r g file expr tests; do
     printf '%-4s ' "$g"; ops/mutate.sh "$file" "$expr" $tests
   done
   echo '```'

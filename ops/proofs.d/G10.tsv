@@ -1,0 +1,7 @@
+G10	train/decide.py	s/            if spent > spec\["budget_flops"\] \* BUDGET_SLACK:/            if False:/	tests/test_g10_decide.py
+G10	train/decide.py	s/    if ci\[1\] < 0:/    if True:/	tests/test_g10_decide.py
+G10	train/decide.py	s/    if len(pts) < 3:/    if False:/	tests/test_g10_decide.py
+G10	train/decide.py	s/    point = {arm: _predict(\[(n, _ned(pages)) for n, pages in p\], pr\["target_size"\]) for arm, p in pts.items()}/    point = {arm: min(_ned(pages) for n, pages in p) for arm, p in pts.items()}/	tests/test_g10_decide.py
+G10	train/decide.py	s/key=lambda a: pr\["arms"\]\[a\]\["cost_at_target"\])/key=lambda a: -pr["arms"][a]["cost_at_target"])/	tests/test_g10_decide.py
+G10	train/decide.py	s/    if not _committed_before_results(p, stage):/    if False:/	tests/test_g10_decide.py
+G10	train/decide.py	s/    return all(datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp() > c for s in scored)/    return True/	tests/test_g10_decide.py

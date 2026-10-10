@@ -1,0 +1,7 @@
+G4	ingest/polite.py	s/if host not in allowed_hosts():/if False:/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/if self.state(host)\["tripped"\]:/if False:/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/if not self._robots_allows(url, host, parts.scheme):/if False:/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/time.sleep(min(wait, BACKOFF_CAP_S))/pass/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/            if delay > 0:/            if False:/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/                rp = None$/                rp = urllib.robotparser.RobotFileParser(); rp.parse(["User-agent: *", "Disallow: \/"])/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/if st\["consecutive_blocks"\] >= TRIP_AFTER:/if False:/	tests/test_g4_polite.py

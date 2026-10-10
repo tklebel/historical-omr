@@ -1,0 +1,6 @@
+G8	train/select.py	s/            if teacher_corr.get(tuple(sorted(pair)), 1.0) < max_corr\]/]/	tests/test_g8_select.py
+G8	train/select.py	s/                if per_work\[p\["work"\]\] >= work_cap:/                if False:/	tests/test_g8_select.py
+G8	train/select.py	s/    quota = max(1, n \/\/ len(strata))/    quota = n/	tests/test_g8_select.py
+G8	train/select.py	s/1.0 if p\["score"\] >= high_bar else 0.3/1.0/	tests/test_g8_select.py
+G8	train/select.py	s/    return ci\[0\] > prev/    return False/	tests/test_g8_select.py
+G8	train/select.py	s/        p = dict(p, score=independent_agreement(p, teacher_corr, max_corr))/        p = dict(p, score=sum(p["agree"].values()) \/ len(p["agree"]))/	tests/test_g8_select.py

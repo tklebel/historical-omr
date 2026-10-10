@@ -1,0 +1,6 @@
+G2	ingest/budget.py	s/if used + held + nbytes > BUDGET \* PAUSE_AT:/if False:/	tests/test_g2_budget.py
+G2	ingest/budget.py	s/held = sum(r\["bytes"\] for r in res.values())$/held = 0/	tests/test_g2_budget.py
+G2	ingest/budget.py	s/    if flag.exists():/    if False:/	tests/test_g2_budget.py
+G2	ingest/budget.py	s/n = int(out.stdout.split()\[0\])/n = 0/	tests/test_g2_budget.py
+G2	ingest/budget.py	s/if fs_free_fraction() < FS_MIN_FREE:/if False:/	tests/test_g2_budget.py
+G2	ingest/budget.py	s/if nbytes > BUDGET:/if False:/	tests/test_g2_budget.py

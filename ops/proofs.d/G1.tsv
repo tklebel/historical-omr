@@ -1,0 +1,5 @@
+G1	ingest/store.py	s/im.load()  # full decode.*/pass/	tests/test_g1_store.py
+G1	ingest/store.py	s/if kind == "html" and expected_kind != "html":/if False:/	tests/test_g1_store.py
+G1	ingest/store.py	s/if missing or extra or/if False and/	tests/test_g1_store.py
+G1	ingest/store.py	s/if item in finished:/if False:/	tests/test_g1_store.py
+G1	ingest/store.py	s/raise Rejected(f"size/pass  # raise Rejected(f"size/	tests/test_g1_store.py

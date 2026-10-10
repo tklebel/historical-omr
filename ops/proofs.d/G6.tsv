@@ -1,0 +1,7 @@
+G6	firewall/keys.py	s/        iv = \[b - a for a, b in zip(line, line\[1:\])\]/        iv = line/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/    for f in (0.9, 0.8):/    for f in ():/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/    return min(x - y for x in a for y in b)/    return a[0] - b[0]/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/    if "," in c:  # "Chopin, Frédéric"/    if False:/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/            keys.add(f"{sn}|{tag}:" + ".".join(g for g in m.groups() if g))/            keys.add(f"{sn}|{tag}:" + m.group(1))/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/    (r"\\bkv?\\.?\\s\*(\\d+)\[a-z\]?\\b", "k"),/    (r"\\bk\\.?\\s*(\\d+)[a-z]?\\b", "k"),/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/        uf.union(a, b)$/        uf.union(a, b) if "test" in (items[a]["split"], items[b]["split"]) else None/	tests/test_g6_firewall.py
