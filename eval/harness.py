@@ -20,6 +20,8 @@ Guards musicdiff does not have:
   confirm_access.jsonl). Tuning is unlimited.
 - a manifest listing the same page (id, ground-truth path, bytes, image sha, or parsed music content) twice,
   in any tiers, is refused at load; the content key survives comments, CRLF, dates and MusicXML/.mxl re-exports.
+  Sole exception: two pages of one score with the same notes (a refrain printed twice), declared with
+  "same_music_as" and in the same tier; their image and ground-truth bytes must still differ.
   A ground truth that is an empty file, that musicdiff drops, or that has no notes once parsed (any
   format) is refused naming the page; it is never scored (Transcoda's own scorer read 33 of 112 valid GT
   pages as empty and scored them NED 100).
@@ -150,11 +152,19 @@ def _refuse_shared_pages(rows: list[dict], eval_set: str):
             keys.append(("image sha256", r["image_sha256"]))
         keys += _music_key(r)
         for k in keys:
+            if k in seen and k[0] == "gt music content" and _declared_repeat(r, seen[k]):
+                continue
             if k in seen:
                 raise HarnessRefused(f"{eval_set}: {k[0]} {k[1]!r} appears in two manifest rows "
                                      f"(pages {seen[k]['page_id']!r} [{seen[k]['tier']}] and "
                                      f"{r['page_id']!r} [{r['tier']}])")
             seen[k] = r
+
+
+def _declared_repeat(a: dict, b: dict) -> bool:
+    """Two different pages of one score with the same notes (a refrain printed twice), declared in the manifest with
+    "same_music_as": <page_id> and in the same tier. Their image and ground-truth bytes must still differ."""
+    return a["tier"] == b["tier"] and (a.get("same_music_as") == b["page_id"] or b.get("same_music_as") == a["page_id"])
 
 
 def _page_keys(r: dict) -> list[tuple]:

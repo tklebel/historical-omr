@@ -728,3 +728,38 @@ def test_same_page_in_the_same_tier_of_two_sets_still_loads(h):
     _, rows = _manifest(h)
     _second_set(h, [dict(rows[0], page_id="again")])  # tuning in both: no leak between tiers
     assert len(h.load_manifest("toy", "tuning")) == 4
+
+
+def _same_music_pair(h, declare_on=2, points_to="p0", tier=None, exact_copy=False, same_image=False):
+    """rows[2] (p1, tuning) gets p0's music as a re-exported file: a real score repeating a refrain on two pages."""
+    path, rows = _manifest(h)
+    src = Path(rows[0]["gt"])
+    copy = h._tmp / "eval" / "toy" / "refrain_again.musicxml"
+    copy.write_bytes(src.read_bytes()) if exact_copy else copy.write_text(src.read_text() + "\n<!-- page 6 -->")
+    rows[declare_on]["gt"] = str(copy)
+    rows[declare_on]["same_music_as"] = points_to
+    if tier:
+        rows[declare_on]["tier"] = tier
+    if same_image:
+        rows[0]["image_sha256"] = rows[declare_on]["image_sha256"] = "ab" * 32
+    _write(path, rows)
+    return rows
+
+
+def test_declared_repeat_of_the_same_music_in_the_same_tier_loads(h):
+    # Satie "Je te veux" (OpenScore Lieder) has the same refrain on pages 4 and 6: two pages, two images, one music
+    _same_music_pair(h)
+    assert len(h.load_manifest("toy", "tuning")) == 4
+
+
+@pytest.mark.parametrize("case,kw,match", [
+    ("undeclared", {"points_to": None}, "gt music content"),
+    ("points at another page", {"points_to": "p3"}, "gt music content"),
+    ("other tier", {"declare_on": 1}, "gt music content"),          # p0@test is test, p0 is tuning: the leak case
+    ("same bytes", {"exact_copy": True}, "gt bytes"),                 # a copied file is the same page, not a repeat
+    ("same image", {"same_image": True}, "image sha256"),
+])
+def test_same_music_without_a_valid_declaration_is_still_refused(h, case, kw, match):
+    _same_music_pair(h, **kw)
+    with pytest.raises(h.HarnessRefused, match=match):
+        h.load_manifest("toy", "tuning")

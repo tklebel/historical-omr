@@ -59,3 +59,6 @@ G9	eval/harness.py	s/^    if r.get("image_sha256"):/    if False:/	tests/test_g9
 # with no notes is refused at scoring, so the cross-set "gt bytes" key is never the only link. Row was:
 #G9	eval/harness.py	s/^    keys = \[("gt path", str(Path(r\["gt"\]).resolve())), ("gt bytes", .*$/    keys = [("gt path", str(Path(r["gt"]).resolve()))]/	tests/test_g9_harness.py
 G9	eval/harness.py	s/    return keys + _music_key(r)  # same music/    return keys  # same music/	tests/test_g9_harness.py
+G9	eval/harness.py	s/    return a\["tier"\] == b\["tier"\] and (/    return (/	tests/test_g9_harness.py
+G9	eval/harness.py	s/(a.get("same_music_as") == b\["page_id"\] or b.get("same_music_as") == a\["page_id"\])/(bool(a.get("same_music_as")) or bool(b.get("same_music_as")))/	tests/test_g9_harness.py
+G9	eval/harness.py	s/            if k in seen and k\[0\] == "gt music content" and _declared_repeat(r, seen\[k\]):/            if k in seen and _declared_repeat(r, seen[k]):/	tests/test_g9_harness.py

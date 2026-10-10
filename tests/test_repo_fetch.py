@@ -97,6 +97,36 @@ def test_gated_repo_refused_before_any_download(rf, monkeypatch):
         rf.fetch_hf("hf-dataset", "o/g")
 
 
+def granted_sources(tmp_path, monkeypatch, rows):
+    d = tmp_path / "sources"
+    d.mkdir()
+    for i, (url, access) in enumerate(rows):
+        (d / f"s{i}.yaml").write_text(f"id: s{i}\nurl: {url}\naccess: \"{access}\"\n")
+    monkeypatch.setenv("OMR_SOURCES", str(d))
+
+
+def test_gated_repo_with_access_granted_in_its_source_row_is_fetched(rf, monkeypatch, tmp_path):
+    # Ruggero signed off the auto-gated eval sets (STATE RUGGERO_ASKS 2); the source row is the record of that
+    granted_sources(tmp_path, monkeypatch, [("https://huggingface.co/datasets/o/g", "auto-gated; ACCESS GRANTED 2026-10-10")])
+    fake_repo(rf, monkeypatch, {"a.png": GOOD}, gated="auto")
+    rf.fetch_hf("hf-dataset", "o/g")
+    assert rf.store.Ledger(rf.stage_name("o/g", "a" * 40, None)).latest()["a.png"]["status"] == "done"
+
+
+@pytest.mark.parametrize("url,access", [
+    ("https://huggingface.co/datasets/o/other", "ACCESS GRANTED 2026-10-10"),   # granted is another repo
+    ("https://huggingface.co/datasets/o/g", "auto-gated; requested, waiting on owner"),  # not granted
+    ("https://huggingface.co/datasets/o/gg", "ACCESS GRANTED"),                 # prefix of the name is not the name
+    ("https://huggingface.co/o/g", "ACCESS GRANTED"),                           # the MODEL o/g, not the dataset
+])
+def test_gated_repo_without_its_own_grant_is_still_refused(rf, monkeypatch, tmp_path, url, access):
+    granted_sources(tmp_path, monkeypatch, [(url, access)])
+    fake_repo(rf, monkeypatch, {"a.png": GOOD}, gated="auto")
+    monkeypatch.setattr(rf, "_snapshot_download", lambda **kw: pytest.fail("downloaded a gated repo"))
+    with pytest.raises(rf.Refused):
+        rf.fetch_hf("hf-dataset", "o/g")
+
+
 def test_reservation_released_even_when_download_fails(rf, monkeypatch):
     fake_repo(rf, monkeypatch, {"a.png": GOOD})
     monkeypatch.setattr(rf, "_snapshot_download", lambda **kw: (_ for _ in ()).throw(OSError("net down")))
