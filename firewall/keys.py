@@ -76,13 +76,34 @@ CANONICAL_SURNAME = {
 
 
 def _fold(s: str) -> str:
-    s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower()
+    """Lower case, accents dropped, and German transliterations collapsed (ö, oe and o all read o; same for ä/ae, ü/ue)."""
+    s = unicodedata.normalize("NFKD", (s or "").replace("ß", "ss")).encode("ascii", "ignore").decode().lower()
+    s = re.sub(r"([aou])e", r"\1", s)
     return re.sub(r"[^a-z0-9:/#,.\s]", " ", s)
+
+
+# The word lists above and the surname table are written in plain spelling; compare them the way titles are compared.
+ARRANGEMENT_WORDS = {_fold(w) for w in ARRANGEMENT_WORDS}
+GENERIC_TITLE_WORDS = {_fold(w) for w in GENERIC_TITLE_WORDS}
+CANONICAL_SURNAME = {_fold(k): v for k, v in CANONICAL_SURNAME.items()}
+# "Composers" that name nobody: a title under one of these says nothing about which work it is.
+NO_COMPOSER = {"anonymous", "anonymus", "anonym", "anon", "unknown", "unbekannt", "traditional", "trad", "various"}
+# Words of one genre in several languages. Two titles whose genres differ (Symphony / Variations, Cantata / Chorale)
+# are different works even when the rest of the title is shared.
+GENRE_FAMILIES = [{_fold(w) for w in fam} for fam in (
+    ("sonata", "sonate", "sonates", "sonatas", "sonaten", "klaviersonate", "klaviersonaten", "pianosonata", "pianosonate"),
+    ("symphony", "symphonie", "sinfonie", "sinfonia"), ("variations", "variationen", "variation"),
+    ("cantata", "kantate"), ("choral", "chorale"), ("concerto", "konzert", "concert"), ("overture", "ouverture"),
+    ("quartet", "quartett", "quatuor", "quartetto"), ("mass", "messe", "missa"), ("fugue", "fuge", "fuga"),
+    ("prelude", "preludes", "preludio", "praeludium"), ("nocturne", "nocturno"), ("waltz", "walzer", "valse"),
+    ("rhapsody", "rhapsodie"), ("dance", "tanz"), ("fantasy", "fantasie", "fantasia"), ("suite", "partita"))]
 
 
 def surname(composer: str) -> str:
     c = _fold(composer).replace(",", " , ")
     toks = (c.split(",")[0] if "," in c else c).split()  # "Chopin, Frédéric": the part before the comma
+    if NO_COMPOSER & {t.strip(".") for t in toks}:
+        return ""
     return CANONICAL_SURNAME.get(toks[-1], toks[-1]) if toks else ""
 
 
@@ -95,6 +116,26 @@ def distinctive_title_words(meta: dict) -> frozenset:
         bare = re.sub(pat, " ", bare)
     return frozenset(w for w in re.findall(r"[a-z]+", bare)
                      if w not in ARRANGEMENT_WORDS and w not in GENERIC_TITLE_WORDS and len(w) > 2)
+
+
+def _title_numbers(meta: dict) -> frozenset:
+    """Numbers left in the title once catalogue tokens are removed ("Hungarian Rhapsody No. 2" -> {2})."""
+    bare = _fold(meta.get("title", ""))
+    for pat, _ in CATALOGUE:
+        bare = re.sub(pat, " ", bare)
+    return frozenset(re.findall(r"\d+", bare))
+
+
+def titles_conflict(a: dict, b: dict) -> bool:
+    """True when two titles by one composer name different works despite sharing title words: both carry a number
+    and the numbers differ, or both name a genre and the genres differ."""
+    na, nb = _title_numbers(a), _title_numbers(b)
+    if na and nb and na != nb:
+        return True
+    wa, wb = set(re.findall(r"[a-z]+", _fold(a.get("title", "")))), set(re.findall(r"[a-z]+", _fold(b.get("title", ""))))
+    ga = {i for i, fam in enumerate(GENRE_FAMILIES) if fam & wa}
+    gb = {i for i, fam in enumerate(GENRE_FAMILIES) if fam & wb}
+    return bool(ga and gb and not ga & gb)
 
 
 def work_keys(meta: dict) -> set[str]:
@@ -209,6 +250,13 @@ def find_links(items: dict[str, dict], img_threshold: int, sym_threshold: float,
     links, seen = [], set()
     for k, members in sorted(by_work.items()):
         m = sorted(members)
+        if "|title:" in k:  # a shared title is weaker than a shared catalogue number: check each pair for a clash
+            for ai, a in enumerate(m):
+                for b in m[ai + 1:]:
+                    if (a, b) not in seen and not titles_conflict(items[a].get("meta", {}), items[b].get("meta", {})):
+                        seen.add((a, b))
+                        links.append((a, b, "work", k))
+            continue
         for x in m[1:]:  # one work link per pair, however many keys the pair shares
             if (m[0], x) not in seen:
                 seen.add((m[0], x))
@@ -223,7 +271,8 @@ def find_links(items: dict[str, dict], img_threshold: int, sym_threshold: float,
     for members in by_word.values():
         for ai, (a, wa) in enumerate(members):
             for b, wb in members[ai + 1:]:
-                if (wa <= wb or wb <= wa) and (min(a, b), max(a, b)) not in seen:
+                if (wa <= wb or wb <= wa) and (min(a, b), max(a, b)) not in seen \
+                        and not titles_conflict(items[a].get("meta", {}), items[b].get("meta", {})):
                     seen.add((min(a, b), max(a, b)))
                     links.append((min(a, b), max(a, b), "work", "title words " + " ".join(sorted(wa & wb))))
     for ai, a in enumerate(ids):
