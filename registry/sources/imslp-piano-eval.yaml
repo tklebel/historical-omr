@@ -1,0 +1,10 @@
+id: imslp-piano-eval
+name: IMSLP Piano Scores (32 pages, Legato eval)
+url: https://huggingface.co/datasets/guangyangmusic/IMSLP-Piano-Scores
+tier: eval
+adapter: repo
+access: "auto-gated; ACCESS GRANTED 2026-10-10 (ruggsea, contact info shared)"
+terms: "CC-BY-4.0. Images only; ground truth is the PRIVATE guangyangmusic/IMSLP-Piano-Scores-private, scorable only via the leaderboard Space (5 submissions/user/day)."
+pages: "32"
+firewall: eval-only. Never in any training pool; its source corpus is checked by firewall/keys.py before training.
+terms_copy: data/registry/gated_terms/ (README saved at access time where readable)

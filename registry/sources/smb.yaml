@@ -1,0 +1,10 @@
+id: smb
+name: Sheet Music Benchmark (PRAIG)
+url: https://huggingface.co/datasets/PRAIG/SMB
+tier: eval
+adapter: repo
+access: "manual-gated; REQUEST FILED 2026-10-10 (affiliation: University of Graz, IDea_Lab, research evaluation of OMR); PENDING owner approval"
+terms: "CC-BY-NC-4.0 (non-commercial)."
+pages: "685"
+firewall: eval-only. Never in any training pool; its source corpus is checked by firewall/keys.py before training.
+terms_copy: data/registry/gated_terms/ (README saved at access time where readable)

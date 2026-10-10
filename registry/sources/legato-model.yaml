@@ -1,0 +1,10 @@
+id: legato-model
+name: LEGATO / legato-small weights (baseline)
+url: https://huggingface.co/guangyangmusic/legato
+tier: eval
+adapter: repo
+access: "auto-gated; ACCESS GRANTED 2026-10-10 for legato and legato-small"
+terms: "Weights MIT. BLOCKER: needs meta-llama/Llama-3.2-11B-Vision. Its Acceptable Use Policy withholds the licence rights for Llama 3.2 multimodal models from individuals domiciled / companies based in the EU. Gate form also asks date of birth and job title (not filled). Decision for Ruggero."
+pages: "-"
+firewall: eval-only. Never in any training pool; its source corpus is checked by firewall/keys.py before training.
+terms_copy: data/registry/gated_terms/ (README saved at access time where readable)

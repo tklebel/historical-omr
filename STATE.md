@@ -100,11 +100,14 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 
 ## RUGGERO_ASKS (waiting on him; the project works around these)
 1. Email the IMSLP admin about a research mirror (until then: IMSLP MediaWiki metadata API + other sources).
-2. Accept Hugging Face terms on gated eval sets: guangyangmusic/* (IMSLP Piano, OpenScore Lieder / Quartets camera
-   eval sets; auto click-through that shares contact info), PRAIG/SMB (manual approval, non-commercial), and the
-   Legato weights (gated). PRAIG/polish-scores is NOT gated (HF API checked 2026-10-10) — no ask needed.
-   Note: IMSLP Piano ground truth is a private dataset; the only scoring route is the leaderboard Space
-   (5 submissions/user/day), so it will be a leaderboard submission, not a local eval.
+2. (HF sign-off: DONE by us, Ruggero 2026-10-10 via manager "make it get hf signoff too".) Granted 10-10: IMSLP
+   Piano, OpenScore Lieder, OpenScore Quartets, legato, legato-small. Filed, waiting on owners: PRAIG/SMB,
+   SMT++ mozarteum, SMT++ polish. Terms in registry/sources/*.yaml.
+   NEW DECISION FOR HIM: Legato needs meta-llama/Llama-3.2-11B-Vision; Meta's Llama 3.2 Acceptable Use Policy
+   withholds the multimodal licence rights from people domiciled / companies based in the EU. Its gate form also
+   asks date of birth + job title, which we must not invent. Options: (a) skip running Legato, compare on the
+   IMSLP leaderboard and the paper's published tables (rescored where outputs are public); (b) ask the Legato
+   authors to run our eval pages; (c) he takes legal advice on the research exception. Recommend (a)+(b).
 3. Storage beyond 1 TB on the `data` server — only when measured survivors-per-TB justify it.
 4. Requests in his name: Mozarteum eval set, Detmold MeasureDetector corpus, licence of Craig Sapp repos.
 

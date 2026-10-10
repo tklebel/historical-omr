@@ -1,0 +1,10 @@
+id: openscore-lieder-eval
+name: OpenScore Lieder OMR eval (camera + rendered, piano-only)
+url: https://huggingface.co/datasets/guangyangmusic/OpenScore-Lieder
+tier: eval
+adapter: repo
+access: "auto-gated; ACCESS GRANTED 2026-10-10"
+terms: "CC-BY-4.0 derived resource; cite both the release and OpenScore Lieder. No ban on training stated; we keep it eval-only and firewall the whole OpenScore Lieder corpus against it (Transcoda trains on OpenScore Lieder). README notes v1.1 camera pages are not comparable across versions: pin the revision."
+pages: "64 camera + 64 rendered"
+firewall: eval-only. Never in any training pool; its source corpus is checked by firewall/keys.py before training.
+terms_copy: data/registry/gated_terms/ (README saved at access time where readable)
