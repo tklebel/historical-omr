@@ -354,3 +354,7 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   4. budget: window between reading changed_at and writing usage.json.
   5. tiers: the shared-page check runs per manifest only.
   Fixes are going to 4 Sonnet workers in git worktrees (r6_robots, r6_firewall, r6_claims, r6_budget_tiers). They merge only after round5_proofs.log EXIT, because mutate.sh edits live files. Until the robots fix is merged: no web-fetching workers.
+- 2026-10-10 19:25Z round-6 fixes ready, waiting for the proof run to finish before merging:
+  - firewall 5ca79b2 (branch worktree-agent-a81d437c67735121d): only a "No. N" series clash blocks a title link; all 11 auditor arrangement pairs link. G6 file 99 passed; my mutation (drop "share none") RED.
+  - claims b94befe (branch worktree-agent-a30d952414237a00b): a reproduced verdict must match the current gt_hash, published number and competitor score. My mutation (drop score check) RED; worker reports suite 474 passed and G9+G11 107/107 RED.
+  - Known effect: the old Transcoda verdicts are now refused until the gate is rerun (intended).
