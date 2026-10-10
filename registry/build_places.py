@@ -9,6 +9,7 @@ Inputs, strongest evidence first:
   handoff/registry/group_*.jsonl, handoff/sources_checked.jsonl   laptop discovery lists
   registry/sweep/rism_new_hosts.jsonl   hosts linked from RISM records (856$u), with their RISM source counts
   registry/sweep/resolved_prefixes.jsonl   resolver links (nbn-resolving, doi, handle ...) mapped to their holder
+  registry/sweep/overrides.jsonl   corrections checked by hand; applied last, they overwrite
 
 usage: python registry/build_places.py   -> registry/places.jsonl + a summary line
 """
@@ -100,6 +101,12 @@ if (SWEEP / "resolved_prefixes.jsonl").exists():
             add(h, "rism-resolver", name=r.get("holder_name"), url=r.get("final_url"))
             places[h]["rism_sources"] = places[h].get("rism_sources", 0) + r["sources"]
 
+# corrections checked by hand overwrite everything above
+if (SWEEP / "overrides.jsonl").exists():
+    for r in jsonl(SWEEP / "overrides.jsonl"):
+        add(r["host"], "override")
+        places[r["host"]].update({k: v for k, v in r.items() if k != "host"})
+
 for p in places.values():
     if p.get("status") is None and p["origins"] == ["rism"] and p.get("rism_sources", 0) < SMALL_RISM:
         p["status"] = "not_worth"
@@ -110,7 +117,9 @@ rows = sorted(places.values(), key=lambda p: (-(p.get("est_pages") or 0), p["hos
 (ROOT / "registry" / "places.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False, default=str) + "\n" for r in rows))
 summary = {"places": len(rows), "with_status": sum(1 for r in rows if r.get("status")),
            "counted": sum(r["counted"] for r in rows),
-           "est_pages_total": sum(r.get("est_pages") or 0 for r in rows),
+           "est_pages_total_additive": sum(r.get("est_pages") or 0 for r in rows if not r.get("not_additive")),
+           "est_pages_additive_by_status": {s: sum(r.get("est_pages") or 0 for r in rows if r.get("status") == s and not r.get("not_additive"))
+                                            for s in ("usable_now", "needs_access", "walled", "not_worth")},
            "by_status": {s: sum(1 for r in rows if r.get("status") == s) for s in
                          ("usable_now", "needs_access", "walled", "not_worth", None)}}
 print(json.dumps(summary))

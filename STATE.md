@@ -95,6 +95,15 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       kept from either); archive.org advancedsearch queried before reading robots (no Disallow there);
       lindat.mff.cuni.cz /repository/server/api checked against only the first 8 lines of robots. All in row notes.
       Lesson: agents doing curl by hand slip on robots; future discovery passes go through ingest/polite.py.
+      15:45Z MY OWN SLIP: e-rara.ch robots.txt is 'User-agent: * Disallow: /' (only Google/Bing allowed); my
+      15:20Z spot check fetched its OAI list + 6 manifests by plain curl before I read it. e-manuscripta.ch same
+      rules. Both laptop recipe rows said usable, now marked walled -> needs_access (ask ETH Library); neither host
+      is on registry/allowed_hosts.txt, so Polite never fetched them. Also: a measuring agent used
+      rism.online/search (robots 'Disallow: /search?') for the RISM IIIF count; marked not additive.
+      Corrections now live in registry/sweep/overrides.jsonl (applied last by build_places.py). Aggregators
+      (DDB, Europeana, RISM) are marked not_additive and never summed.
+      Running total, 56 counted places, aggregators excluded: 4585822 pages usable now; 17114603 needs access
+      (IMSLP's own counter 15962564 of it). Still 2 measuring agents + the grid to go.
 - [~] M0 round 4: 4th audit (docs/audit_2026-10-10_round4.md) NOT reached: 8 new bugs (B11-B18, B19 = B9 rest),
       16/44 new breaks blind. 4 sonnet workers running (r4_polite, r4_claims, r4_storage, r4_firewall), split by file.
       Stale G6 proof row replaced (both RED).
