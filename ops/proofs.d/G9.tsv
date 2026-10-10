@@ -42,3 +42,11 @@ G9	eval/harness.py	s/            if facts\["notes"\]:  # note-less/            i
 G9	eval/harness.py	s/if _gt_facts(Path(r\["gt"\]))\["notes"\] == 0\]/if False]/	tests/test_g9_harness.py
 G9	eval/harness.py	s/    if not a.get("harness_hash") or a.get("harness_hash") != b.get("harness_hash"):/    if False:/	tests/test_g9_harness.py
 G9	eval/harness.py	s/        if a.get(field) != b.get(field):/        if False:/	tests/test_g9_harness.py
+G9	eval/harness.py	s/"ci95": \[diffs\[int(0.025 \* n)\], diffs\[int(0.975 \* n)\]\]}/"ci95": [diffs[int(0.25 * n)], diffs[int(0.75 * n)]]}/	tests/test_g9_harness.py
+G9	eval/harness.py	s/        h.update(part.encode() + b"\\0")/        pass/	tests/test_g9_harness.py
+G9	eval/harness.py	s/cache_file = DATA \/ "cache" \/ "gt_facts" \//cache_file = path.parent \/ ".gt_facts-"/	tests/test_g9_harness.py
+G9	eval/harness.py	s/\.{os.getpid()}\.{threading.get_ident()}\.{secrets.token_hex(4)}\.tmp/.tmp/	tests/test_g9_harness.py
+G9	eval/harness.py	s/"gt_hash": _ground_truth_hash(rows), //	tests/test_g9_harness.py
+G9	eval/harness.py	s/("eval_set", "tier", "gt_hash")/("eval_set", "tier")/	tests/test_g9_harness.py
+G9	eval/harness.py	s/{hashlib.sha256(Path(r\['gt'\]).read_bytes()).hexdigest()};/;/	tests/test_g9_harness.py
+G9	eval/harness.py	s/for n in part.recurse().notes:  # rests/for n in part.recurse().notesAndRests:  # rests/	tests/test_g9_harness.py

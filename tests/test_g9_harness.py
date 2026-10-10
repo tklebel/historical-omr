@@ -3,6 +3,7 @@
 import copy
 import importlib
 import json
+import os
 import shutil
 from pathlib import Path
 
@@ -30,8 +31,10 @@ def template(tmp_path_factory):
     for i in range(4):
         _write_work(SEALED_WORKS[i], d / f"gt{i}.test.musicxml")
         _write_work(CONFIRM_WORKS[i], d / f"gt{i}.confirm.musicxml")
+    real_data, hm.DATA = hm.DATA, d  # warm the facts cache under d/cache, not in the project's data/
     for f in d.glob("*.musicxml"):
         hm._gt_facts(f)
+    hm.DATA = real_data
     return d, scores
 
 
@@ -42,6 +45,7 @@ def h(tmp_path, monkeypatch, template):
     hm = importlib.reload(hm)
     d = tmp_path / "eval" / "toy"
     shutil.copytree(template[0], d)
+    shutil.move(d / "cache", tmp_path / "cache")  # the warmed facts cache lives beside eval/, as in production
     rows, hm._gt, hm._gt_test = [], {}, {}
     for i in range(4):
         gt, tgt = d / f"gt{i}.musicxml", d / f"gt{i}.test.musicxml"  # sealed pages: own id, own file, own music
@@ -180,7 +184,7 @@ def test_crash_truncated_empty_keep_the_denominator(h):
 def test_dropped_page_means_no_number(h, monkeypatch):
     real = h._parse_csv
     monkeypatch.setattr(h, "_parse_csv", lambda p: {k: v for k, v in real(p).items() if k != 2})
-    with pytest.raises(h.HarnessRefused, match="no number emitted"):
+    with pytest.raises(h.HarnessRefused, match=r"no number emitted; musicdiff dropped pages \['p2'\]"):
         h.score("m3", "toy", "tuning", perfect(h))
 
 
@@ -527,3 +531,155 @@ def test_paired_bootstrap_refuses_different_eval_sets_or_tiers(h):
         h.paired_bootstrap(a, b)
     b["tier"] = "tuning"
     assert h.paired_bootstrap(a, b)["delta"] < 0
+
+
+# ---- round 5 -------------------------------------------------------------------------------------------
+
+HIDDEN_NOTES = ('<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>x</part-name>'
+                '</score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions>'
+                '</attributes><note print-object="no"><pitch><step>C</step><octave>4</octave></pitch><duration>2</duration><type>half</type></note>'
+                '<note print-object="no"><pitch><step>D</step><octave>4</octave></pitch><duration>2</duration><type>half</type></note>'
+                '</measure></part></score-partwise>')
+
+
+def test_ground_truth_with_only_unprinted_notes_is_refused_by_the_zero_symbol_guard(h):
+    """music21 counts print-object="no" notes (so the note-count guard passes) but musicdiff sees 0 symbols
+    (no clef or time signature either)."""
+    path, rows = _manifest(h)
+    bad = h._tmp / "eval" / "toy" / "hidden.musicxml"
+    bad.write_text(HIDDEN_NOTES)
+    assert h._gt_facts(bad)["notes"] == 2
+    [r for r in rows if r["page_id"] == "p2"][0]["gt"] = str(bad)
+    _write(path, rows)
+    preds = perfect(h)
+    preds["p2"] = bad
+    with pytest.raises(h.HarnessRefused, match=r"0 symbols for pages \['p2'\]"):
+        h.score("m", "toy", "tuning", preds)
+
+
+def test_paired_bootstrap_interval_is_the_2_5_to_97_5_percentile_of_the_resampled_differences(h):  # R21
+    import random
+    ids = [f"p{i}" for i in range(30)]
+    a = _fake([0.05 * ((i * 7) % 6) for i in range(30)], ids)
+    b = _fake([0.05 * ((i * 5 + 1) % 6) for i in range(30)], ids)
+    out = h.paired_bootstrap(a, b, n=2000, seed=0)
+    pa, pb = {p["page_id"]: p for p in a["pages"]}, {p["page_id"]: p for p in b["pages"]}
+    ids = sorted(ids)
+    rnd, diffs = random.Random(0), []
+    for _ in range(2000):
+        s = [ids[rnd.randrange(30)] for _ in ids]
+        diffs.append(h._ned([pa[i] for i in s]) - h._ned([pb[i] for i in s]))
+    diffs.sort()
+    assert out["ci95"] == [diffs[50], diffs[1950]]
+    lo, hi = out["ci95"]
+    assert 0.94 <= sum(lo <= d <= hi for d in diffs) / 2000 <= 0.96
+    assert lo < 0 < hi  # the verdict: a 50% interval of these differences excludes 0 on one side, the 95% one straddles it
+
+
+def test_result_carries_a_hash_of_the_ground_truth_it_was_scored_against(h):
+    r1 = h.score("m", "toy", "tuning", perfect(h))
+    assert r1["gt_hash"] and h.score("m", "toy", "tuning", perfect(h))["gt_hash"] == r1["gt_hash"]
+    assert h.score("m", "toy", "test", perfect(h, "test"), checkpoint=h._ck1)["gt_hash"] != r1["gt_hash"]
+    gt = h._gt["p3"][0]
+    gt.write_text(gt.read_text() + "\n<!-- ground truth edited -->")  # same page ids, other ground-truth bytes
+    assert h.score("m", "toy", "tuning", perfect(h))["gt_hash"] != r1["gt_hash"]
+
+
+def test_paired_bootstrap_refuses_results_scored_against_different_ground_truth(h):
+    ids = [f"p{i}" for i in range(10)]
+    a, b = _fake([0.1] * 10, ids), _fake([0.2] * 10, ids)
+    a["gt_hash"], b["gt_hash"] = "gggg", "hhhh"
+    with pytest.raises(h.HarnessRefused, match="ground truth.*'gggg'.*'hhhh'"):
+        h.paired_bootstrap(a, b)
+    del b["gt_hash"]
+    with pytest.raises(h.HarnessRefused, match="ground truth"):
+        h.paired_bootstrap(a, b)
+    b["gt_hash"] = "gggg"
+    assert h.paired_bootstrap(a, b)["delta"] < 0
+
+
+def _cache_dir(h):
+    return h.DATA / "cache" / "gt_facts"
+
+
+def test_facts_cache_is_invalidated_by_a_parser_change(h, monkeypatch):  # B22a
+    f = h._gt["p1"][0]
+    real = h._gt_facts(f)
+    assert real["notes"] > 0 and h._gt_facts(f) == real
+    monkeypatch.setattr(h, "_parsed_gt", lambda p: m21.stream.Score())  # a later parser that sees nothing
+    assert h._gt_facts(f)["notes"] == 0
+
+
+def test_facts_cache_is_invalidated_by_a_library_upgrade(h, monkeypatch):  # B22a
+    f = h._gt["p1"][0]
+    h._gt_facts(f)
+    before = len(list(_cache_dir(h).iterdir()))
+    real_version = h.md.version
+    monkeypatch.setattr(h.md, "version", lambda name: "99.0" if name == "music21" else real_version(name))
+    h._gt_facts(f)
+    assert len(list(_cache_dir(h).iterdir())) == before + 1
+
+
+def test_facts_cache_survives_eight_threads_on_eight_files_and_on_one_file(h, tmp_path, monkeypatch):  # B22b
+    import threading
+    d = tmp_path / "gtdir"
+    d.mkdir()
+    for i in range(8):
+        shutil.copy(h._gt[f"p{i % 4}"][0], d / f"g{i}.musicxml")
+        (d / f"g{i}.musicxml").open("a").write(f"<!-- {i} -->")
+    errors = []
+
+    def go(path):
+        try:
+            h._gt_facts(path)
+        except Exception as e:
+            errors.append(repr(e))
+    before = len(list(_cache_dir(h).iterdir()))
+    ts = [threading.Thread(target=go, args=(d / f"g{i}.musicxml",)) for i in range(8)]
+    [t.start() for t in ts]
+    [t.join() for t in ts]
+    assert errors == [] and len(list(_cache_dir(h).iterdir())) == before + 8
+    barrier, real_replace = threading.Barrier(8), os.replace
+    monkeypatch.setattr(h.os, "replace", lambda a, b: (barrier.wait(timeout=30), real_replace(a, b))[1])
+    (d / "g0.musicxml").open("a").write("<!-- new bytes: nothing cached yet -->")  # all 8 write the same entry at once
+    ts = [threading.Thread(target=go, args=(d / "g0.musicxml",)) for _ in range(8)]
+    [t.start() for t in ts]
+    [t.join() for t in ts]
+    assert errors == [] and len(list(_cache_dir(h).iterdir())) == before + 9
+    assert not [f for f in _cache_dir(h).iterdir() if f.suffix == ".tmp"]
+
+
+def test_facts_cache_is_not_written_into_the_ground_truth_folder(h, tmp_path):  # B22c
+    d = tmp_path / "gtdir"
+    d.mkdir()
+    shutil.copy(h._gt["p0"][0], d / "g.musicxml")
+    (d / "g.musicxml").open("a").write("<!-- fresh bytes, not in the warmed cache -->")
+    h._gt_facts(d / "g.musicxml")
+    assert [f.name for f in d.iterdir()] == ["g.musicxml"]
+    assert any(_cache_dir(h).iterdir())
+
+
+def _rest_score(pitches, rest_split):
+    """One note and then a quarter of rest per 2-quarter measure; rest_split=2 writes the rest as two eighths."""
+    part = m21.stream.Part()
+    for i, p in enumerate(pitches):
+        measure = m21.stream.Measure(number=i + 1)
+        measure.insert(0, m21.note.Note(p, quarterLength=1))
+        for j in range(rest_split):
+            measure.insert(1 + j / rest_split, m21.note.Rest(quarterLength=1 / rest_split))
+        part.insert(i * 2.0, measure)
+    s = m21.stream.Score()
+    s.insert(0, part)
+    return s
+
+
+def test_content_key_ignores_rests_but_not_pitches(h, tmp_path):
+    def key(name, score, fmt="musicxml"):
+        f = tmp_path / name
+        score.write(fmt, fp=str(f), makeNotation=False)
+        return h._gt_facts(f)["key"]
+    notes = ["C4", "D4", "E4", "G4"]
+    one_rest = key("one.musicxml", _rest_score(notes, 1))
+    assert one_rest == key("two.musicxml", _rest_score(notes, 2))  # same page, the rest written differently
+    assert one_rest == key("two.krn", _rest_score(notes, 2), "krn")  # and exported as kern
+    assert one_rest != key("other.musicxml", _rest_score(["C4", "D4", "F4", "G4"], 1))  # one pitch changed

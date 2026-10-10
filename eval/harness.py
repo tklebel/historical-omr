@@ -23,6 +23,8 @@ Guards musicdiff does not have:
   A ground truth that is an empty file, that musicdiff drops, or that has no notes once parsed (any
   format) is refused naming the page; it is never scored (Transcoda's own scorer read 33 of 112 valid GT
   pages as empty and scored them NED 100).
+- results carry gt_hash (hash of the ground-truth bytes they were scored against); paired_bootstrap refuses two
+  results with different gt_hash.
 - results carry per-archive scores (headline = worst archive), n_seeds, and a bootstrap CI over pages.
 
 A manifest is data/eval/<set>/manifest.jsonl with rows {"page_id", "gt", "archive", "tier"};
@@ -34,13 +36,16 @@ import csv
 import fcntl
 import hashlib
 import importlib.metadata as md
+import inspect
 import json
 import os
 import random
+import secrets
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -87,28 +92,50 @@ def _parsed_gt(path: Path):
     return music21.converter.parse(str(path), forceSource=True)
 
 
+def _compute_facts(path: Path) -> dict:
+    score = _parsed_gt(path)
+    h = hashlib.sha256()
+    for part in list(score.parts) or [score]:
+        h.update(b"|part|")
+        for n in part.recurse().notes:  # rests are left out: kern and MusicXML exports of one page differ in rests
+            h.update(f"{float(n.getOffsetInHierarchy(part)):.4f}:{float(n.quarterLength):.4f}:"
+                     f"{','.join(p.nameWithOctave for p in n.pitches)};".encode())
+    return {"key": h.hexdigest(), "notes": len(score.recurse().notes)}
+
+
+def _facts_version() -> str:
+    """Changes when the parser libraries or the code that derives the facts change, so a cached fact is never
+    reused after the rule that produced it moved."""
+    h = hashlib.sha256()
+    for part in (md.version("music21"), md.version("converter21"), inspect.getsource(_parsed_gt),
+                 inspect.getsource(_compute_facts)):
+        h.update(part.encode() + b"\0")
+    return h.hexdigest()[:16]
+
+
 def _gt_facts(path: Path) -> dict:
-    """{"key", "notes"} of a ground truth, parsed once and cached by file bytes in a sidecar next to the file.
-    key: hash of the music itself (per part: offset, duration, pitches of every note and rest), so a comment,
-    line endings, an encoding date or a .mxl re-export of the same page give the same key.
+    """{"key", "notes"} of a ground truth, parsed once and cached under DATA/cache/gt_facts/, one file per
+    (file bytes, _facts_version()); never inside the ground-truth folder.
+    key: hash of the music itself (per part: offset, duration, pitches of every note and chord; no rests), so a
+    comment, line endings, an encoding date, a .mxl re-export or a rest difference give the same key.
     notes: number of notes and chords. Rests are not counted: music21 invents a whole rest for an empty
     measure, so a score with rests only (or nothing) is not a page we can score."""
-    sha = hashlib.sha256(path.read_bytes()).hexdigest()
-    cache_file = path.parent / ".gt_facts.json"
-    cache = json.loads(cache_file.read_text()) if cache_file.exists() else {}
-    if sha not in cache:
-        score = _parsed_gt(path)
-        h = hashlib.sha256()
-        for part in list(score.parts) or [score]:
-            h.update(b"|part|")
-            for n in part.recurse().notesAndRests:
-                pitches = ",".join(p.nameWithOctave for p in n.pitches) if n.isNote or n.isChord else "rest"
-                h.update(f"{float(n.getOffsetInHierarchy(part)):.4f}:{float(n.quarterLength):.4f}:{pitches};".encode())
-        cache[sha] = {"key": h.hexdigest(), "notes": len(score.recurse().notes)}
-        tmp = cache_file.with_name(f".gt_facts.{os.getpid()}.tmp")
-        tmp.write_text(json.dumps(cache))
-        os.replace(tmp, cache_file)
-    return cache[sha]
+    cache_file = DATA / "cache" / "gt_facts" / f"{hashlib.sha256(path.read_bytes()).hexdigest()}-{_facts_version()}.json"
+    if cache_file.exists():
+        return json.loads(cache_file.read_text())
+    facts = _compute_facts(path)
+    cache_file.parent.mkdir(parents=True, exist_ok=True)
+    tmp = cache_file.with_name(f".{cache_file.name}.{os.getpid()}.{threading.get_ident()}.{secrets.token_hex(4)}.tmp")
+    tmp.write_text(json.dumps(facts))
+    os.replace(tmp, cache_file)
+    return facts
+
+
+def _ground_truth_hash(rows: list[dict]) -> str:
+    h = hashlib.sha256()
+    for r in sorted(rows, key=lambda r: r["page_id"]):
+        h.update(f"{r['page_id']}:{hashlib.sha256(Path(r['gt']).read_bytes()).hexdigest()};".encode())
+    return h.hexdigest()[:16]
 
 
 def _refuse_shared_pages(rows: list[dict], eval_set: str):
@@ -267,7 +294,7 @@ def _score(model: str, eval_set: str, tier: str, predictions: dict[str, Path | N
     result = {
         "model": model, "eval_set": eval_set, "tier": tier, "n_pages": len(pages),
         "n_replaced_by_placeholder": replaced, "n_seeds": n_seeds, "seed_label": seed_label,
-        "harness_hash": harness_hash(), "scored_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "harness_hash": harness_hash(), "gt_hash": _ground_truth_hash(rows), "scored_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "omr_ned": _ned(pages), "ci95": bootstrap_ci(pages),
         "per_archive": {a: _ned([p for p in pages if p["archive"] == a]) for a in sorted({p["archive"] for p in pages})},
         "pages": pages,
@@ -310,14 +337,17 @@ def bootstrap_ci(pages: list[dict], n: int = 2000, seed: int = 0) -> list[float]
     return [stats[int(0.025 * n)], stats[int(0.975 * n)]]
 
 
+_FIELD_NAMES = {"eval_set": "eval sets", "tier": "tiers", "gt_hash": "ground truths (gt_hash)"}
+
+
 def paired_bootstrap(a: dict, b: dict, n: int = 2000, seed: int = 0) -> dict:
     """CI of NED(a) - NED(b) resampling the same pages for both. Negative = a is better."""
     if not a.get("harness_hash") or a.get("harness_hash") != b.get("harness_hash"):
         raise HarnessRefused(f"paired comparison across harness versions: {a.get('model')} scored with "
                              f"{a.get('harness_hash')!r}, {b.get('model')} with {b.get('harness_hash')!r}")
-    for field in ("eval_set", "tier"):
+    for field in ("eval_set", "tier", "gt_hash"):
         if a.get(field) != b.get(field):
-            raise HarnessRefused(f"paired comparison across different {field.replace('_', ' ')}s: "
+            raise HarnessRefused(f"paired comparison across different {_FIELD_NAMES[field]}: "
                                  f"{a.get(field)!r} vs {b.get(field)!r}")
     pa, pb = {p["page_id"]: p for p in a["pages"]}, {p["page_id"]: p for p in b["pages"]}
     if pa.keys() != pb.keys():
