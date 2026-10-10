@@ -8,7 +8,7 @@ work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 rsync -a --exclude data --exclude .venv --exclude .git --exclude __pycache__ --exclude .pytest_cache "$src/" "$work/"
 before=$(md5sum < "$work/$file"); sed -i "$expr" "$work/$file"
 [ "$before" = "$(md5sum < "$work/$file")" ] && { echo "MUTATION DID NOT APPLY: $expr"; exit 2; }
-if (cd "$work" && "$src/.venv/bin/python" -m pytest -q -x "$@" >/dev/null 2>&1); then
+if (cd "$work" && timeout 120 "$src/.venv/bin/python" -m pytest -q -x "$@" >/dev/null 2>&1); then
   echo "GREEN (blind!)  $file  $expr"; exit 1
 else
   echo "RED (caught)    $file  $expr"
