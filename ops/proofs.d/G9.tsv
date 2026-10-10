@@ -50,3 +50,9 @@ G9	eval/harness.py	s/"gt_hash": _ground_truth_hash(rows), //	tests/test_g9_harne
 G9	eval/harness.py	s/("eval_set", "tier", "gt_hash")/("eval_set", "tier")/	tests/test_g9_harness.py
 G9	eval/harness.py	s/{hashlib.sha256(Path(r\['gt'\]).read_bytes()).hexdigest()};/;/	tests/test_g9_harness.py
 G9	eval/harness.py	s/for n in part.recurse().notes:  # rests/for n in part.recurse().notesAndRests:  # rests/	tests/test_g9_harness.py
+G9	eval/harness.py	s/^    _refuse_pages_in_another_tier_elsewhere(all_rows, eval_set)/    pass/	tests/test_g9_harness.py
+G9	eval/harness.py	s/if k in mine and r\["tier"\] not in mine\[k\]:/if False:/	tests/test_g9_harness.py
+G9	eval/harness.py	s/if k in mine and r\["tier"\] not in mine\[k\]:/if k in mine:/	tests/test_g9_harness.py
+G9	eval/harness.py	s/        if other_set == eval_set:/        if True:/	tests/test_g9_harness.py
+G9	eval/harness.py	s/^    if r.get("image_sha256"):/    if False:/	tests/test_g9_harness.py
+G9	eval/harness.py	s/^    keys = \[("gt path", str(Path(r\["gt"\]).resolve())), ("gt bytes", .*$/    keys = [("gt path", str(Path(r["gt"]).resolve()))]/	tests/test_g9_harness.py
