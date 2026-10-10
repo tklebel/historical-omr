@@ -367,7 +367,6 @@ BZ	machine_readable_scores
 BZ	omr_datasets
 CA	tablature
 CA	machine_readable_scores
-CA	omr_datasets
 CC	printed_scores
 CC	manuscripts
 CC	chant_liturgical
@@ -537,10 +536,7 @@ CY	publishers_archives
 CY	machine_readable_scores
 CY	omr_datasets
 CZ	publishers_archives
-CZ	machine_readable_scores
-CZ	omr_datasets
 DE	publishers_archives
-DE	machine_readable_scores
 DJ	printed_scores
 DJ	manuscripts
 DJ	chant_liturgical
@@ -643,7 +639,6 @@ ER	machine_readable_scores
 ER	omr_datasets
 ES	folk_ethnographic
 ES	publishers_archives
-ES	machine_readable_scores
 ET	printed_scores
 ET	manuscripts
 ET	chant_liturgical
@@ -707,7 +702,6 @@ FO	machine_readable_scores
 FO	omr_datasets
 FR	publishers_archives
 FR	machine_readable_scores
-FR	omr_datasets
 GA	printed_scores
 GA	manuscripts
 GA	chant_liturgical
