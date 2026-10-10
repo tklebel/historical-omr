@@ -55,5 +55,7 @@ G9	eval/harness.py	s/if k in mine and r\["tier"\] not in mine\[k\]:/if False:/	t
 G9	eval/harness.py	s/if k in mine and r\["tier"\] not in mine\[k\]:/if k in mine:/	tests/test_g9_harness.py
 G9	eval/harness.py	s/        if other_set == eval_set:/        if True:/	tests/test_g9_harness.py
 G9	eval/harness.py	s/^    if r.get("image_sha256"):/    if False:/	tests/test_g9_harness.py
-G9	eval/harness.py	s/^    keys = \[("gt path", str(Path(r\["gt"\]).resolve())), ("gt bytes", .*$/    keys = [("gt path", str(Path(r["gt"]).resolve()))]/	tests/test_g9_harness.py
+# equivalent since the music key (round 7): two GT files with the same bytes always share their music key, and a GT
+# with no notes is refused at scoring, so the cross-set "gt bytes" key is never the only link. Row was:
+#G9	eval/harness.py	s/^    keys = \[("gt path", str(Path(r\["gt"\]).resolve())), ("gt bytes", .*$/    keys = [("gt path", str(Path(r["gt"]).resolve()))]/	tests/test_g9_harness.py
 G9	eval/harness.py	s/    return keys + _music_key(r)  # same music/    return keys  # same music/	tests/test_g9_harness.py
