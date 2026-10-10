@@ -32,6 +32,8 @@ class Handler(BaseHTTPRequestHandler):
             body, code = b"User-agent: *\nDisallow: /\n", 200
         elif self.path == "/robots.txt":
             body, code = getattr(Handler, "robots", b"User-agent: *\nDisallow: /private\n"), 200
+            if getattr(Handler, "robots_ct", None):
+                extra = {"Content-Type": Handler.robots_ct}
         elif self.path == "/ra":  # 429 with Retry-After on the first hit only
             first = len([1 for p, _ in HITS if p == "/ra"]) == 1
             body, code, extra = (b"wait", 429, {"Retry-After": "7"}) if first else (b"ok", 200, {})
@@ -297,6 +299,25 @@ def test_robots_rules_naming_our_agent_are_applied(polite, server, monkeypatch):
     monkeypatch.setattr(Handler, "robots_named", True, raising=False)  # our name: Disallow /, everyone else: Allow /
     with pytest.raises(polite.Refused, match="robots"):
         polite.Polite(min_interval_s=0).get(f"http://{server}/fine")
+
+
+@pytest.mark.parametrize("ct", ["text/plain", "text/plain; charset=utf-8"])
+def test_robots_with_utf8_bom_is_still_applied(polite, server, monkeypatch, ct):
+    monkeypatch.setattr(Handler, "robots", b"\xef\xbb\xbfUser-agent: *\nDisallow: /private\n", raising=False)
+    monkeypatch.setattr(Handler, "robots_ct", ct, raising=False)
+    c = polite.Polite(min_interval_s=0)
+    with pytest.raises(polite.Refused, match="robots"):
+        c.get(f"http://{server}/private/x")
+    assert c.get(f"http://{server}/fine").text == "ok"
+
+
+def test_crawl_delay_for_our_agent_beats_the_star_delay(polite, server, monkeypatch):
+    monkeypatch.setattr(Handler, "robots", b"User-agent: historical-omr\nCrawl-delay: 1\n\nUser-agent: *\nCrawl-delay: 0\n", raising=False)
+    c = polite.Polite(min_interval_s=0)
+    c.get(f"http://{server}/fine")
+    c.get(f"http://{server}/fine")
+    times = [t for path, t in HITS if path == "/fine"]
+    assert times[1] - times[0] >= 0.95
 
 
 def test_robots_fetched_once_per_host_across_threads_and_instances(polite, server):

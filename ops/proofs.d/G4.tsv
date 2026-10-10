@@ -27,8 +27,13 @@ G4	ingest/polite.py	s/st\["consecutive_blocks"\] = 0/st["consecutive_blocks"] = 
 G4	ingest/polite.py	s/rp.can_fetch(USER_AGENT, url)/rp.can_fetch("*", url)/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/if r.status_code in (404, 410):/if r.status_code in (404, 410, 401, 403, 429):/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/if r.status_code >= 500:/if r.status_code >= 400:/	tests/test_g4_polite.py
-G4	ingest/polite.py	s/if host not in _ROBOTS:/if True:/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/if not readable:/if False:/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/ttl = ROBOTS_TTL_S if rp is not None else ROBOTS_RETRY_S/ttl = ROBOTS_TTL_S/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/ttl = ROBOTS_TTL_S if rp is not None else ROBOTS_RETRY_S/ttl = ROBOTS_RETRY_S/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/ or _ROBOTS\[host\]\[4\] <= time.time()//	tests/test_g4_polite.py
+G4	ingest/polite.py	s/decode("utf-8-sig"/decode("utf-8"/g	tests/test_g4_polite.py
+G4	ingest/polite.py	s/rp.crawl_delay(USER_AGENT)/rp.crawl_delay("*")/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/if host not in _ROBOTS or _ROBOTS\[host\]\[4\] <= time.time():/if True:/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/_ROBOTS\[host\] = (rp, delay, path, readable, time.time() + ttl)/pass/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/delay = float(rp.crawl_delay(USER_AGENT) or 0) if rp else 0.0/delay = 0.0/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/rp.parse(body.splitlines())/rp.parse([])/	tests/test_g4_polite.py
