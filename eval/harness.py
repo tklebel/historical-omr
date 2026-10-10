@@ -18,6 +18,10 @@ Guards musicdiff does not have:
 - the confirm tier is scored once per (eval_set, stage, checkpoint_sha256): `stage` and `checkpoint`
   are required, and a second confirm scoring of the same triple is refused (same lock/ledger scheme,
   confirm_access.jsonl). Tuning is unlimited.
+- a manifest listing the same page (id, ground-truth path or bytes, image sha) twice, in any tiers, is refused
+  at load. A ground truth that is an empty file, that musicdiff drops, or that parses to 0 symbols is refused
+  naming the page; it is never scored (Transcoda's own scorer read 33 of 112 valid GT pages as empty and
+  scored them NED 100).
 - results carry per-archive scores (headline = worst archive), n_seeds, and a bootstrap CI over pages.
 
 A manifest is data/eval/<set>/manifest.jsonl with rows {"page_id", "gt", "archive", "tier"};
@@ -67,11 +71,29 @@ def harness_hash() -> str:
 
 def load_manifest(eval_set: str, tier: str) -> list[dict]:
     assert tier in TIERS, tier
-    rows = [json.loads(l) for l in (DATA / "eval" / eval_set / "manifest.jsonl").read_text().splitlines() if l]
-    rows = [r for r in rows if r["tier"] == tier]
+    all_rows = [json.loads(l) for l in (DATA / "eval" / eval_set / "manifest.jsonl").read_text().splitlines() if l]
+    rows = [r for r in all_rows if r["tier"] == tier]
     if not rows:
         raise HarnessRefused(f"{eval_set}/{tier}: empty manifest")
+    _refuse_shared_pages(all_rows, eval_set)
     return rows
+
+
+def _refuse_shared_pages(rows: list[dict], eval_set: str):
+    """The same page (id, ground-truth file or bytes, image sha) must not sit in two rows of a manifest: a page
+    in tuning and in test would leak the sealed set into tuning. Checked over ALL tiers at every load."""
+    seen = {}
+    for r in rows:
+        keys = [("page_id", r["page_id"]), ("gt path", str(Path(r["gt"]).resolve())),
+                ("gt bytes", hashlib.sha256(Path(r["gt"]).read_bytes()).hexdigest())]
+        if r.get("image_sha256"):
+            keys.append(("image sha256", r["image_sha256"]))
+        for k in keys:
+            if k in seen:
+                raise HarnessRefused(f"{eval_set}: {k[0]} {k[1]!r} appears in two manifest rows "
+                                     f"(pages {seen[k]['page_id']!r} [{seen[k]['tier']}] and "
+                                     f"{r['page_id']!r} [{r['tier']}])")
+            seen[k] = r
 
 
 _LEDGER = {"test": "sealed_access.jsonl", "confirm": "confirm_access.jsonl"}
@@ -98,12 +120,25 @@ def _look_key(tier: str, eval_set: str, stage: str | None, sha: str) -> dict:
 
 
 def _checkpoint_sha256(checkpoint) -> str:
-    if checkpoint is None or not Path(checkpoint).is_file():
-        raise HarnessRefused(f"needs checkpoint=<path to the weights file>, got {checkpoint!r}")
+    """Hash of a weights file, or of a model directory: every file under it in sorted relative-path order,
+    each contributing its path and its bytes (so renaming, adding, removing or editing any file changes it).
+    LIMIT: this only fixes WHICH checkpoint the look is charged to. Nothing proves the predictions passed
+    to score() were produced by that checkpoint; a caller can hash one model and submit another's output.
+    The sealed look is per distinct checkpoint hash, so that honesty is the caller's."""
+    path = Path(checkpoint) if checkpoint is not None else None
+    if path is None or not (path.is_file() or path.is_dir()):
+        raise HarnessRefused(f"needs checkpoint=<weights file or model directory>, got {checkpoint!r}")
+    files = [path] if path.is_file() else sorted(f for f in path.rglob("*") if f.is_file())
+    if not files:
+        raise HarnessRefused(f"checkpoint directory {path} contains no files")
     h = hashlib.sha256()
-    with open(checkpoint, "rb") as f:
-        while chunk := f.read(1 << 24):
-            h.update(chunk)
+    for f in files:
+        if path.is_dir():
+            rel = f.relative_to(path).as_posix().encode()
+            h.update(len(rel).to_bytes(8, "big") + rel + f.stat().st_size.to_bytes(8, "big"))
+        with open(f, "rb") as fh:
+            while chunk := fh.read(1 << 24):
+                h.update(chunk)
     return h.hexdigest()
 
 
@@ -144,6 +179,9 @@ def _score(model: str, eval_set: str, tier: str, predictions: dict[str, Path | N
     rows = load_manifest(eval_set, tier)
     if set(predictions) - {r["page_id"] for r in rows}:
         raise HarnessRefused("predictions for pages that are not in the manifest")
+    for r in rows:
+        if Path(r["gt"]).stat().st_size == 0:
+            raise HarnessRefused(f"ground truth for page {r['page_id']!r} is an empty file: {r['gt']}")
     gt_suffix = {Path(r["gt"]).suffix for r in rows}
     bad = [p for p in predictions.values() if _usable(p) and p.suffix not in gt_suffix]
     if bad:
@@ -172,7 +210,13 @@ def _score(model: str, eval_set: str, tier: str, predictions: dict[str, Path | N
         per_page = _parse_csv(work / "out" / "output.csv")
 
     if len(per_page) != len(rows):
-        raise HarnessRefused(f"scored {len(per_page)} pages, manifest has {len(rows)}: no number emitted")
+        # musicdiff silently drops a page whose ground truth it cannot parse
+        dropped = [r["page_id"] for i, r in enumerate(rows) if i not in per_page]
+        raise HarnessRefused(f"scored {len(per_page)} pages, manifest has {len(rows)}: no number emitted; "
+                             f"musicdiff dropped pages {dropped[:10]} (ground truth unparseable?)")
+    empty_gt = [r["page_id"] for i, r in enumerate(rows) if per_page[i]["gt_numsyms"] == 0]
+    if empty_gt:
+        raise HarnessRefused(f"ground truth parses to 0 symbols for pages {empty_gt[:10]}: refused, not scored")
     pages = []
     for i, r in enumerate(rows):
         p = per_page[i]
@@ -207,7 +251,7 @@ def _parse_csv(path: Path) -> dict[int, dict]:
         idx = int(Path(d["gtpath"]).stem)
         errors = {k[: -len(" OMR-ED")]: int(v) for k, v in d.items()
                   if k.endswith(" OMR-ED") and not k.startswith("OMR-ED") and v.strip().isdigit() and int(v)}
-        out[idx] = {"ed": int(d["OMR-ED (OMR Edit Distance)"]),
+        out[idx] = {"ed": int(d["OMR-ED (OMR Edit Distance)"]), "gt_numsyms": int(d["gt numsyms"]),
                     "numsyms": int(d["total numsyms (in both scores)"]), "errors": errors}
     return out
 

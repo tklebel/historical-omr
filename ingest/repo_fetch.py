@@ -42,6 +42,27 @@ KIND_BY_EXT = {".png": "png", ".jpg": "jpeg", ".jpeg": "jpeg", ".tif": "tiff", "
 BIG = 256 << 20  # above this a file is not read into memory; only its magic bytes are checked
 
 
+def stage_name(repo_id: str, revision: str, allow_patterns: list[str] | None) -> str:
+    """Ledger stage per repo + revision + patterns: a different file set is a different stage to reconcile."""
+    pats = hashlib.sha256(json.dumps(sorted(allow_patterns or [])).encode()).hexdigest()[:8]
+    return f"fetch-{repo_id.replace('/', '__')}-{revision[:12]}-{pats}"
+
+
+def _verify_json(data: bytes, nbytes: int) -> None:
+    """Whole-file JSON, or JSON Lines under a .json name (common on HF): every non-empty line must parse."""
+    try:
+        store.verify(data, "json", nbytes)
+    except store.Rejected as e:
+        lines = [l for l in data.splitlines() if l.strip()]
+        if "not well-formed" not in str(e) or len(lines) < 2:
+            raise
+        for n, line in enumerate(lines, 1):
+            try:
+                json.loads(line)  # rows may legitimately look like {"message": ...}: parse only, no error-body rule
+            except ValueError as err:
+                raise store.Rejected(f"jsonl line {n} not well-formed: {err}")
+
+
 def verify_file(p: Path, size: int | None) -> str:
     """Raise store.Rejected if the file fails the store's rules; return the kind checked ('size-only' if none)."""
     nbytes = p.stat().st_size
@@ -60,7 +81,10 @@ def verify_file(p: Path, size: int | None) -> str:
         if kind == "parquet" and tail != b"PAR1":
             raise store.Rejected("parquet without trailing PAR1 magic (truncated)")
         return kind
-    store.verify(p.read_bytes(), kind, nbytes)
+    if kind == "json":
+        _verify_json(p.read_bytes(), nbytes)
+    else:
+        store.verify(p.read_bytes(), kind, nbytes)
     if kind == "zip":
         try:
             with zipfile.ZipFile(p) as z:
@@ -94,7 +118,7 @@ def fetch_hf(kind: str, repo_id: str, revision: str = "main", allow_patterns: li
     files = [s for s in info["siblings"] if not allow_patterns or any(Path(s["rfilename"]).match(p) for p in allow_patterns)]
     nbytes = sum(s.get("size") or 0 for s in files)
     dest = store.ROOT / "raw" / "hf" / f"{repo_id.replace('/', '__')}@{sha[:12]}"
-    led = store.Ledger(f"fetch-{repo_id.replace('/', '__')}", tool_version=sha[:12])
+    led = store.Ledger(stage_name(repo_id, sha, allow_patterns), tool_version=sha[:12])
     rid = budget.reserve(f"repo_fetch {repo_id}", int(nbytes * 1.05) + 1)
     try:
         _snapshot_download(repo_id=repo_id, repo_type="dataset" if kind == "hf-dataset" else "model", revision=sha,

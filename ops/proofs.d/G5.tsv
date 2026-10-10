@@ -21,3 +21,7 @@ G5	ir/score_ir.py	s/"artic": sorted(a.name for a in el.articulations),/"artic": 
 G5	ir/roundtrip_report.py	s/        total.update(c)/        total = Counter(c)/	tests/test_g5_report.py
 G5	ir/roundtrip_report.py	s/^    s\["top_unrepresentable"\] = _summed(r\["unrepresentable"\] for r in tried)/    s["top_unrepresentable"] = Counter(list(r["unrepresentable"] for r in tried)[-1])/	tests/test_g5_report.py
 G5	ir/roundtrip_report.py	s/        s\[f"{v}_identical"\] = sum(1 for x in ok if x.get("diff") == {})/        s[f"{v}_identical"] = 0/	tests/test_g5_report.py
+G5	ir/score_ir.py	s/"offset": _frac(el.offset),/"offset": "0\/1",/	tests/test_g5_ir.py
+G5	ir/score_ir.py	s/                    out\["event_count"\] += 1/                    pass/	tests/test_g5_ir.py
+G5	ir/score_ir.py	s/                if len(va) != len(vb):/                if len(va) < len(vb):/	tests/test_g5_ir.py
+G5	ir/score_ir.py	s/"offset": _frac(el.offset),/"offset": _frac(el.offset) if el.offset < 1 else "0\/1",/	tests/test_g5_ir.py

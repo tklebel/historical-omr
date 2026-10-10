@@ -3,6 +3,7 @@
 import copy
 import importlib
 import json
+from pathlib import Path
 
 import music21 as m21
 import pytest
@@ -17,14 +18,17 @@ def h(tmp_path, monkeypatch):
     hm = importlib.reload(hm)
     d = tmp_path / "eval" / "toy"
     d.mkdir(parents=True)
-    rows, hm._gt = [], {}
+    rows, hm._gt, hm._gt_test = [], {}, {}
     for i, w in enumerate(WORKS):
         s = m21.converter.parse(m21.corpus.getWork(w))
         gt = d / f"gt{i}.musicxml"
         s.write("musicxml", fp=str(gt), makeNotation=False)
         hm._gt[f"p{i}"] = (gt, s)
-        for tier in ("tuning", "test"):
-            rows.append({"page_id": f"p{i}", "gt": str(gt), "archive": "A" if i < 2 else "B", "tier": tier})
+        tgt = d / f"gt{i}.test.musicxml"  # the sealed copy of the page: own id, own file, own bytes
+        tgt.write_text(gt.read_text() + "<!-- test -->")
+        hm._gt_test[f"p{i}@test"] = tgt
+        rows.append({"page_id": f"p{i}", "gt": str(gt), "archive": "A" if i < 2 else "B", "tier": "tuning"})
+        rows.append({"page_id": f"p{i}@test", "gt": str(tgt), "archive": "A" if i < 2 else "B", "tier": "test"})
     (d / "manifest.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
     hm._tmp = tmp_path
     hm._ck1, hm._ck2 = tmp_path / "w1.bin", tmp_path / "w2.bin"
@@ -33,46 +37,48 @@ def h(tmp_path, monkeypatch):
     return hm
 
 
-def perfect(h):
-    return {pid: gt for pid, (gt, _) in h._gt.items()}
+def perfect(h, tier="tuning"):
+    if tier == "tuning":
+        return {pid: gt for pid, (gt, _) in h._gt.items()}
+    return dict(h._gt_test)  # sealed tiers use their own page ids
 
 
 def test_sealed_test_refuses_second_look(h):
-    h.score("m1", "toy", "test", perfect(h), checkpoint=h._ck1)
+    h.score("m1", "toy", "test", perfect(h, "test"), checkpoint=h._ck1)
     with pytest.raises(h.HarnessRefused, match="already opened"):
-        h.score("m1", "toy", "test", perfect(h), checkpoint=h._ck1)
+        h.score("m1", "toy", "test", perfect(h, "test"), checkpoint=h._ck1)
     h.score("m1", "toy", "tuning", perfect(h))  # dev tiers can be scored any number of times
     h.score("m1", "toy", "tuning", perfect(h))
 
 
 def test_renamed_model_same_weights_gets_no_second_look(h):
-    h.score("m1", "toy", "test", perfect(h), checkpoint=h._ck1)
+    h.score("m1", "toy", "test", perfect(h, "test"), checkpoint=h._ck1)
     with pytest.raises(h.HarnessRefused, match="already opened"):
-        h.score("m1-renamed", "toy", "test", perfect(h), checkpoint=h._ck1)
-    h.score("m1", "toy", "test", perfect(h), checkpoint=h._ck2)  # different weights: its own look
+        h.score("m1-renamed", "toy", "test", perfect(h, "test"), checkpoint=h._ck1)
+    h.score("m1", "toy", "test", perfect(h, "test"), checkpoint=h._ck2)  # different weights: its own look
 
 
 def test_test_and_confirm_need_their_keys(h):
     with pytest.raises(h.HarnessRefused, match="checkpoint"):
-        h.score("m", "toy", "test", perfect(h))
+        h.score("m", "toy", "test", perfect(h, "test"))
     with pytest.raises(h.HarnessRefused, match="checkpoint"):
-        h.score("m", "toy", "test", perfect(h), checkpoint=h._tmp / "no_such_weights.bin")
+        h.score("m", "toy", "test", perfect(h, "test"), checkpoint=h._tmp / "no_such_weights.bin")
     with pytest.raises(h.HarnessRefused, match="stage"):
-        h.score("m", "toy", "confirm", perfect(h), checkpoint=h._ck1)
+        h.score("m", "toy", "confirm", {}, checkpoint=h._ck1)
 
 
 def test_crash_inside_scoring_does_not_consume_the_look_but_is_visible(h, monkeypatch):
     real = h._parse_csv
     monkeypatch.setattr(h, "_parse_csv", lambda p: {k: v for k, v in real(p).items() if k != 2})
     with pytest.raises(h.HarnessRefused, match="no number emitted"):
-        h.score("m", "toy", "test", perfect(h), checkpoint=h._ck1)
+        h.score("m", "toy", "test", perfect(h, "test"), checkpoint=h._ck1)
     events = [r["event"] for r in h._read_ledger("test")]
     assert events == ["attempted", "failed"]
     monkeypatch.setattr(h, "_parse_csv", real)
-    h.score("m", "toy", "test", perfect(h), checkpoint=h._ck1)  # the look was not burned
+    h.score("m", "toy", "test", perfect(h, "test"), checkpoint=h._ck1)  # the look was not burned
     assert [r["event"] for r in h._read_ledger("test")][-2:] == ["attempted", "scored"]
     with pytest.raises(h.HarnessRefused, match="already opened"):
-        h.score("m", "toy", "test", perfect(h), checkpoint=h._ck1)
+        h.score("m", "toy", "test", perfect(h, "test"), checkpoint=h._ck1)
 
 
 def test_concurrent_sealed_calls_only_one_gets_the_look(h):
@@ -82,7 +88,7 @@ def test_concurrent_sealed_calls_only_one_gets_the_look(h):
 
     def go():
         try:
-            h.score("m", "toy", "test", perfect(h), checkpoint=h._ck1)
+            h.score("m", "toy", "test", perfect(h, "test"), checkpoint=h._ck1)
             q.put("ok")
         except h.HarnessRefused:
             q.put("refused")
@@ -95,13 +101,18 @@ def test_concurrent_sealed_calls_only_one_gets_the_look(h):
 
 def test_confirm_once_per_set_stage_checkpoint(h):
     rows = [json.loads(l) for l in (h._tmp / "eval" / "toy" / "manifest.jsonl").read_text().splitlines()]
-    rows += [dict(r, tier="confirm") for r in rows if r["tier"] == "tuning"]
+    confirm = {}
+    for r in [r for r in rows if r["tier"] == "test"]:
+        pid, gt = r["page_id"].replace("@test", "@confirm"), Path(r["gt"].replace(".test.", ".confirm."))
+        gt.write_text(Path(r["gt"]).read_text().replace("<!-- test -->", "<!-- confirm -->"))
+        rows.append(dict(r, page_id=pid, gt=str(gt), tier="confirm"))
+        confirm[pid] = gt
     (h._tmp / "eval" / "toy" / "manifest.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
-    h.score("m", "toy", "confirm", perfect(h), checkpoint=h._ck1, stage="s1")
+    h.score("m", "toy", "confirm", confirm, checkpoint=h._ck1, stage="s1")
     with pytest.raises(h.HarnessRefused, match="already opened"):
-        h.score("m", "toy", "confirm", perfect(h), checkpoint=h._ck1, stage="s1")
-    h.score("m", "toy", "confirm", perfect(h), checkpoint=h._ck1, stage="s2")
-    h.score("m", "toy", "confirm", perfect(h), checkpoint=h._ck2, stage="s1")
+        h.score("m", "toy", "confirm", confirm, checkpoint=h._ck1, stage="s1")
+    h.score("m", "toy", "confirm", confirm, checkpoint=h._ck1, stage="s2")
+    h.score("m", "toy", "confirm", confirm, checkpoint=h._ck2, stage="s1")
 
 
 def _fake(ned_per_page, ids):
@@ -273,11 +284,149 @@ def test_per_archive_scores_differ_and_headline_is_the_worst(h):
 def test_sealed_look_is_keyed_on_weight_bytes_not_path_or_caller_string(h):
     same_bytes_elsewhere = h._tmp / "renamed_copy.bin"
     same_bytes_elsewhere.write_bytes(h._ck1.read_bytes())
-    h.score("m", "toy", "test", perfect(h), checkpoint=h._ck1)
+    h.score("m", "toy", "test", perfect(h, "test"), checkpoint=h._ck1)
     with pytest.raises(h.HarnessRefused, match="already opened"):
-        h.score("m", "toy", "test", perfect(h), checkpoint=same_bytes_elsewhere)
+        h.score("m", "toy", "test", perfect(h, "test"), checkpoint=same_bytes_elsewhere)
     row = [r for r in h._read_ledger("test") if r["event"] == "scored"][0]
     import hashlib
     assert row["checkpoint_sha256"] == hashlib.sha256(b"weights one").hexdigest()
     with pytest.raises(TypeError):  # the old caller-supplied hash string is gone
-        h.score("m", "toy", "test", perfect(h), checkpoint_sha256="c" * 64)
+        h.score("m", "toy", "test", perfect(h, "test"), checkpoint_sha256="c" * 64)
+
+
+def _manifest(h):
+    path = h._tmp / "eval" / "toy" / "manifest.jsonl"
+    return path, [json.loads(l) for l in path.read_text().splitlines()]
+
+
+def _write(path, rows):
+    path.write_text("\n".join(json.dumps(r) for r in rows))
+
+
+def test_predictions_for_pages_not_in_the_manifest_are_refused(h):  # M31
+    extra = dict(perfect(h), not_in_manifest=h._gt["p0"][0])
+    with pytest.raises(h.HarnessRefused, match="not in the manifest"):
+        h.score("m", "toy", "tuning", extra)
+    with pytest.raises(h.HarnessRefused, match="not in the manifest"):  # a tuning id sent to the test tier
+        h.score("m", "toy", "test", dict(perfect(h, "test"), p0=h._gt["p0"][0]), checkpoint=h._ck1)
+    assert h._read_ledger("test")[-1]["event"] != "scored"
+
+
+def test_paired_comparison_over_different_page_sets_is_refused(h):  # M34
+    ids = [f"p{i}" for i in range(20)]
+    a, b = _fake([0.1] * 20, ids), _fake([0.2] * 19, ids[:19])
+    with pytest.raises(h.HarnessRefused, match="same pages"):
+        h.paired_bootstrap(a, b)
+    with pytest.raises(h.HarnessRefused, match="same pages"):
+        h.paired_bootstrap(b, a)
+    c = _fake([0.2] * 20, ids[:19] + ["other"])  # same count, one different page
+    with pytest.raises(h.HarnessRefused, match="same pages"):
+        h.paired_bootstrap(a, c)
+
+
+@pytest.mark.parametrize("field", ["page_id", "gt", "image_sha256"])
+def test_manifest_listing_one_page_in_two_tiers_is_refused(h, field):
+    path, rows = _manifest(h)
+    for r in rows:
+        r["image_sha256"] = f"sha-{r['page_id']}"
+    tune, test = rows[0], rows[1]
+    test[field] = tune[field]
+    _write(path, rows)
+    with pytest.raises(h.HarnessRefused, match="two manifest rows"):
+        h.load_manifest("toy", "tuning")
+    with pytest.raises(h.HarnessRefused, match="two manifest rows"):
+        h.score("m", "toy", "test", perfect(h, "test"), checkpoint=h._ck1)
+    assert not [r for r in h._read_ledger("test") if r["event"] == "scored"]
+
+
+def test_manifest_with_same_gt_bytes_under_two_paths_is_refused(h):
+    path, rows = _manifest(h)
+    copy = h._tmp / "eval" / "toy" / "copy_of_gt0.musicxml"
+    copy.write_bytes(Path(rows[0]["gt"]).read_bytes())
+    rows[1]["gt"] = str(copy)
+    _write(path, rows)
+    with pytest.raises(h.HarnessRefused, match="gt bytes"):
+        h.load_manifest("toy", "test")
+
+
+def test_clean_manifest_still_loads(h):
+    assert [len(h.load_manifest("toy", t)) for t in ("tuning", "test")] == [4, 4]
+
+
+def _swap_gt(h, content):
+    path, rows = _manifest(h)
+    bad = h._tmp / "eval" / "toy" / "bad_gt.krn"
+    bad.write_text(content)
+    [r for r in rows if r["page_id"] == "p2"][0]["gt"] = str(bad)
+    _write(path, rows)
+    return bad
+
+
+@pytest.mark.parametrize("content", ["", "garbage, not kern", "**kern\n*-\n"])
+def test_ground_truth_with_zero_symbols_is_refused_naming_the_page(h, content):
+    _swap_gt(h, content)
+    preds = perfect(h)
+    preds["p2"] = h._tmp / "pred_p2.krn"
+    preds["p2"].write_text("**kern\n*clefG2\n4c\n4d\n*-\n")
+    with pytest.raises(h.HarnessRefused, match="p2"):
+        h.score("m", "toy", "tuning", preds)
+
+
+def test_empty_ground_truth_in_sealed_tier_does_not_burn_the_look(h):
+    path, rows = _manifest(h)
+    empty = h._tmp / "eval" / "toy" / "empty_gt.musicxml"
+    empty.write_text("")
+    [r for r in rows if r["tier"] == "test"][0]["gt"] = str(empty)
+    _write(path, rows)
+    with pytest.raises(h.HarnessRefused, match="p0@test"):
+        h.score("m", "toy", "test", perfect(h, "test"), checkpoint=h._ck1)
+    assert not [r for r in h._read_ledger("test") if r["event"] == "scored"]
+
+
+def _model_dir(tmp_path):
+    d = tmp_path / "model"
+    (d / "sub").mkdir(parents=True)
+    (d / "config.json").write_text("{}")
+    (d / "model.safetensors").write_bytes(b"weights")
+    (d / "sub" / "tok.json").write_text("tok")
+    return d
+
+
+def test_checkpoint_directory_hash_changes_with_any_file(h, tmp_path):
+    d = _model_dir(tmp_path)
+    base = h._checkpoint_sha256(d)
+    assert base == h._checkpoint_sha256(d) and len(base) == 64
+    seen = {base}
+
+    def changed(label):
+        new = h._checkpoint_sha256(d)
+        assert new not in seen, label
+        seen.add(new)
+    (d / "model.safetensors").write_bytes(b"weightz"); changed("edited weights")
+    (d / "config.json").write_text('{"a":1}'); changed("edited config")
+    (d / "sub" / "tok.json").write_text("tok2"); changed("edited nested file")
+    (d / "extra.txt").write_text("x"); changed("added file")
+    (d / "extra.txt").rename(d / "extra2.txt"); changed("renamed file")
+    (d / "config.json").unlink(); changed("removed file")
+
+
+def test_checkpoint_directory_hash_does_not_depend_on_where_it_lives(h, tmp_path):
+    import shutil
+    d = _model_dir(tmp_path)
+    shutil.copytree(d, tmp_path / "elsewhere")
+    assert h._checkpoint_sha256(d) == h._checkpoint_sha256(tmp_path / "elsewhere")
+
+
+def test_empty_checkpoint_directory_is_refused(h, tmp_path):
+    (tmp_path / "empty_dir").mkdir()
+    with pytest.raises(h.HarnessRefused, match="no files"):
+        h._checkpoint_sha256(tmp_path / "empty_dir")
+
+
+def test_checkpoint_directory_gets_one_sealed_look(h, tmp_path):
+    d = _model_dir(tmp_path)
+    h.score("m", "toy", "test", perfect(h, "test"), checkpoint=d)
+    with pytest.raises(h.HarnessRefused, match="already opened"):
+        h.score("m", "toy", "test", perfect(h, "test"), checkpoint=d)
+    (d / "config.json").write_text('{"changed": true}')
+    h.score("m", "toy", "test", perfect(h, "test"), checkpoint=d)  # a different model dir: its own look

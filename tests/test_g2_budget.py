@@ -169,3 +169,26 @@ def test_stale_du_runs_outside_the_global_lock(budget, tmp_path, monkeypatch):
     fake_du(tmp_path, monkeypatch, f'{sys.executable} {tmp_path}/probe.py\necho "1000\t$2"\n')
     budget.reserve("a", 1, root=tmp_path)   # cache empty: du has to run
     assert marker.read_text().split() == ["free"]
+
+
+def test_reservation_expiry_boundary(budget, tmp_path, monkeypatch):
+    """M07: a hold just past max age is purged, one just under is kept (time frozen, so no flake)."""
+    now = 1_800_000_000.0
+    monkeypatch.setattr(budget.time, "time", lambda: now)
+    monkeypatch.setenv("OMR_RESERVATION_MAX_AGE_S", "100")
+    budget._save({"old": {"owner": "o", "bytes": 1, "at": now - 101},
+                  "young": {"owner": "y", "bytes": 1, "at": now - 99}})
+    st = budget.status(root=tmp_path)
+    assert list(st["expired_open"]) == ["old"] and st["open_reservations"] == 1
+    budget.reserve("next", 1, root=tmp_path)  # purges on write
+    assert {v["owner"] for v in budget._load().values()} == {"y", "next"}
+
+
+def test_usage_cache_is_tied_to_the_measured_root(budget, tmp_path):
+    """M10: a number cached for root A must not be returned for root B."""
+    a, b = tmp_path / "a", tmp_path / "b"
+    a.mkdir(); b.mkdir()
+    with open(a / "big.bin", "wb") as f:
+        f.truncate(300 * 10**6)
+    assert budget.measured_usage(a) >= 300 * 10**6
+    assert budget.measured_usage(b) < 10**6

@@ -10,3 +10,7 @@ G12	ops/heartbeat.py	s/^KEEP = 500/KEEP = 1/	tests/test_g12_heartbeat.py
 G12	ops/heartbeat.py	s/            self.last_progress = now/            pass/	tests/test_g12_heartbeat.py
 G12	ops/heartbeat.py	s/last_progress = max(from_samples, d.get("last_progress") or 0)/last_progress = from_samples/	tests/test_g12_heartbeat.py
 G12	ops/heartbeat.py	s/        self.started = self.started or now/        pass/	tests/test_g12_heartbeat.py
+G12	ops/heartbeat.py	s/points = sorted(d.get("checkpoints", \[\]) + s)/points = sorted(s)/	tests/test_g12_heartbeat.py
+G12	ops/heartbeat.py	s/        if not self.checkpoints or now - self.checkpoints\[-1\]\[0\] >= CHECKPOINT_EVERY_S:/        if not self.checkpoints:/	tests/test_g12_heartbeat.py
+G12	ops/heartbeat.py	s/    return n0 + (n1 - n0) \* (x - t0) \/ (t1 - t0)/    return n0/	tests/test_g12_heartbeat.py
+G12	ops/heartbeat.py	s/                self.checkpoints.append(prev)/                pass/	tests/test_g12_heartbeat.py

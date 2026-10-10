@@ -29,3 +29,12 @@ G1	ingest/repo_fetch.py	s/        except zipfile.BadZipFile as e:/        except
 G1	ingest/repo_fetch.py	s/    if size is not None and nbytes != size:/    if False:/	tests/test_repo_fetch.py
 G1	ingest/repo_fetch.py	s/verified=checked/verified="x"/	tests/test_repo_fetch.py
 G1	ingest/repo_fetch.py	s/    budget.release(rid)/    pass/	tests/test_repo_fetch.py
+G1	ingest/store.py	s/len(data) != content_length/len(data) < content_length/	tests/test_g1_store.py
+G1	ingest/store.py	s/meta = dict(record, sha256=sha/meta = dict(sha256=sha/	tests/test_g1_store.py
+G1	ingest/store.py	/b"MM\\x00\*": "tiff",/d	tests/test_g1_store.py
+G1	ingest/store.py	s/or bool(doc.get("errors"))/or ("errors" in doc)/	tests/test_g1_store.py
+G1	ingest/store.py	s/return bool(doc) and all(/return False and all(/	tests/test_g1_store.py
+G1	ingest/store.py	s/ and el.find("Code") is not None//;s/== "Error"/== "Errorx"/	tests/test_g1_store.py
+G1	ingest/repo_fetch.py	s/return f"fetch-{repo_id.replace(.\/., .__.)}-{revision\[:12\]}-{pats}"/return f"fetch-{repo_id.replace(\x27\/\x27, \x27__\x27)}"/	tests/test_repo_fetch.py
+G1	ingest/repo_fetch.py	s/if "not well-formed" not in str(e) or len(lines) < 2:/if True:/	tests/test_repo_fetch.py
+G1	ingest/repo_fetch.py	s/json.loads(line)  #/pass  #/	tests/test_repo_fetch.py

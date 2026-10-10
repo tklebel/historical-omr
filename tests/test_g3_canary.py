@@ -168,3 +168,17 @@ def test_near_duplicates_by_phash_cluster_count_as_duplicates(cn):
 
 def test_docstring_tells_adapters_to_call_bulk_allowed(cn):
     assert "bulk_allowed" in cn.__doc__ and "must call" in cn.__doc__
+
+
+def test_pages_failing_the_checker_are_not_survivors(cn):
+    """M11: 600 distinct decoded pages, 500 fail the checker -> only 100 survive."""
+    its = [dict(i, checker_pass=(k < 100)) for k, i in enumerate(items(600))]
+    m = cn.measure(its)
+    assert m["survivors_per_gb"] == pytest.approx(100 / (600 * 150_000 / 1e9))
+
+
+def test_pass_for_one_stage_does_not_unlock_another(cn):
+    """M12: same source, different stage."""
+    assert cn.judge("src", "fetch", items(1000))["verdict"] == "PASS"
+    assert cn.bulk_allowed("src", "fetch")
+    assert not cn.bulk_allowed("src", "ocr")

@@ -163,3 +163,62 @@ def test_window_count_survives_history_cap_for_a_busy_worker(hb, monkeypatch):
         h.beat(i)
     r = hb.report(window_s=600, flat_after_s=900, now=clock[0])[0]
     assert r["done_in_window"] == 120 and r["state"] == "running"
+
+
+# ---- B7 (audit round 3): the window count must not depend on the capped sample history -----------
+
+def test_window_count_is_exact_when_window_is_longer_than_the_sample_history(hb, monkeypatch):
+    clock = [1_000_000.0]
+    monkeypatch.setattr(hb.time, "time", lambda: clock[0])
+    h = hb.Heartbeat("ocr", worker="busy")
+    for i in range(1, 2001):         # 1 item per 5 s, 2.8 h: far more beats than KEEP
+        clock[0] += 5
+        h.beat(i)
+    assert 2000 > hb.KEEP
+    r = hb.report(window_s=3600, flat_after_s=3600, now=clock[0])[0]
+    assert r["done_in_window"] == 720 and r["total"] == 2000 and r["state"] == "running"
+
+
+def test_progress_then_3h_stuck_reports_zero_items_flat_and_the_escalation_says_plus_zero(hb, monkeypatch):
+    clock = [1_000_000.0]
+    monkeypatch.setattr(hb.time, "time", lambda: clock[0])
+    h = hb.Heartbeat("ocr", worker="hang")
+    for i in range(100):
+        h.beat(i)
+        clock[0] += 5
+    for _ in range(3 * 3600 // 5):
+        h.beat(99)
+        clock[0] += 5
+    rep = hb.report(window_s=3600, flat_after_s=3600, now=clock[0])
+    assert rep[0]["done_in_window"] == 0 and rep[0]["state"] == "FLAT", rep
+    lines = hb.escalations(rep, flat_hours=2)
+    assert len(lines) == 1 and "+0 items" in lines[0] and "FLAT" in lines[0], lines
+
+
+def test_checkpoint_history_is_bounded(hb, monkeypatch):
+    import json
+    clock = [1_000_000.0]
+    monkeypatch.setattr(hb.time, "time", lambda: clock[0])
+    h = hb.Heartbeat("ocr", worker="long")
+    for i in range(1, 6000):
+        clock[0] += 60
+        h.beat(i)
+    n = len(json.loads(hb._path("ocr", "long").read_text())["checkpoints"])
+    assert n <= hb.MAX_WINDOW_S / hb.CHECKPOINT_EVERY_S + 2, n
+    assert hb.report(window_s=3600, now=clock[0])[0]["done_in_window"] == 60
+
+
+def test_window_edge_just_before_progress_resumes_after_a_stall_is_not_smeared(hb, monkeypatch):
+    clock = [1_000_000.0]
+    monkeypatch.setattr(hb.time, "time", lambda: clock[0])
+    h = hb.Heartbeat("ocr", worker="resumes")
+    h.beat(1)
+    for _ in range(2000):            # long stall, beating every 5 s
+        clock[0] += 5
+        h.beat(1)
+    last_stalled_beat = clock[0]
+    for i in range(2, 1002):         # then 1 item per 5 s: more beats than KEEP
+        clock[0] += 5
+        h.beat(i)
+    r = hb.report(window_s=clock[0] - last_stalled_beat, now=clock[0])[0]
+    assert r["done_in_window"] == 1000, r   # total 1001, and it was still 1 at the edge

@@ -106,7 +106,7 @@ class Polite:
     # -- rate limit across processes ---------------------------------------------------------------
     def _wait_turn(self, host: str):
         with open(self.dir / f"{host.replace(':', '_')}.lock", "a+") as f:
-            fcntl.lockf(f, fcntl.LOCK_EX)
+            fcntl.flock(f, fcntl.LOCK_EX)  # flock is per open file, so it excludes threads too (lockf is per process)
             f.seek(0)
             last = float(f.read() or 0)
             delay = last + max(self.min_interval_s, self.crawl_delay.get(host, 0)) - time.time()
@@ -116,7 +116,7 @@ class Polite:
             f.truncate()
             f.write(str(time.time()))
             f.flush()
-            fcntl.lockf(f, fcntl.LOCK_UN)
+            fcntl.flock(f, fcntl.LOCK_UN)
 
     # -- robots ------------------------------------------------------------------------------------
     def _robots_allows(self, url: str, host: str, scheme: str) -> bool:
