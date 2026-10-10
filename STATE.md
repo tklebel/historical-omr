@@ -125,8 +125,8 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       16:35Z ops/probe.py: the only web access for search/counting workers from now on - one GET through
       ingest/polite.py (robots first, 1 req/s per host, trips), any host allowed (discovery), every call logged to
       data/polite/probe_log.jsonl. Shown: e-rara.ch/ refused exit 3 (robots Disallow: /), digitale-sammlungen.de 200.
-      Grid brief now names it instead of curl. data/sweep/grid/make_q.py -> q_00..q_47.txt (each country's empty
-      kinds listed first); run_one.sh runs a batch on local/qwen3-30b-local ONLY (no free-model fallback, they invented
+      Grid brief now names it instead of curl. registry/sweep/grid_make_q.py -> data/sweep/grid/q_00..q_47.txt (each country's empty
+      kinds listed first); registry/sweep/grid_run_one.sh runs a batch on local/qwen3-30b-local ONLY (no free-model fallback, they invented
       rows). Launch when the hel engine answers on :18765; check each batch's URLs against probe_log.jsonl.
 - [~] M0 round 4 committed 5f5ca77 (suite 384 passed, data/logs/round4_suite.log). Verified myself: robots probe
       (fresh process per mode) REFUSED for None/301/429; budget thread probe 3/3 runs 5 ids = 5 held; repo_fetch
