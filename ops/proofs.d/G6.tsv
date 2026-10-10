@@ -14,7 +14,8 @@ G6	firewall/keys.py	s/^IMG_THRESHOLD = 60/IMG_THRESHOLD = 100/	tests/test_g6_fir
 G6	firewall/embed.py	s/^EMB_THRESHOLD = 0.98/EMB_THRESHOLD = 0.5/	tests/test_g6_firewall.py
 G6	firewall/embed.py	s/    return (v \/ v.norm()).tolist()/    return v.tolist()/	tests/test_g6_firewall.py
 G6	firewall/keys.py	s/^SYM_THRESHOLD = 0.3/SYM_THRESHOLD = 0.99/	tests/test_g6_firewall.py
-G6	firewall/keys.py	s/    if sn and not any(k.startswith(sn + "\|") for k in keys):/    if False:/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/^    if sn:$/    if False:/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/use = distinctive if has_catalogue or distinctive else words/use = words/	tests/test_g6_firewall.py
 G6	firewall/keys.py	s/^CANONICAL_SURNAME = {/CANONICAL_SURNAME = {} if True else {/	tests/test_g6_firewall.py
 G6	firewall/keys.py	s/    return CANONICAL_SURNAME.get(toks\[-1\], toks\[-1\]) if toks else ""/    return toks[-1] if toks else ""/	tests/test_g6_firewall.py
 G6	firewall/keys.py	s/^SYM_THRESHOLD = 0.3/SYM_THRESHOLD = 0.1/	tests/test_g6_firewall.py
