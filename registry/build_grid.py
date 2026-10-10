@@ -100,7 +100,9 @@ for r in (json.loads(l) for l in open(found)) if found.exists() else []:
     if r.get("kind") not in KINDS or r.get("country") not in iso:
         continue
     if r.get("name") is None:
-        searched_none[(r["country"], r["kind"])] = r.get("note") or "none found"
+        note = r.get("note") or ""
+        if "not searched" not in note.lower():   # a null row that says the kind was not searched is no evidence of absence
+            searched_none[(r["country"], r["kind"])] = note or "none found"
     else:
         cells.setdefault((r["country"], r["kind"]), []).append(
             {k: r.get(k) for k in ("name", "url", "ground_truth", "institution_type", "probe", "note")} | {"evidence": "grid search, probe verified against request log"})
@@ -114,8 +116,9 @@ empty = [(c, k) for c in iso for k in KINDS if (c, k) not in cells]
 def why_empty(c, k):
     if (c, k) in searched_none:
         return "searched, none found: " + searched_none[(c, k)].replace("\t", " ").replace("\n", " ")
-    return "searched, nothing new listed for this kind" if c in searched_countries else "pending: engine"
+    return "country searched in general, this kind not specifically: pending" if c in searched_countries else "pending: engine"
 (ROOT / "registry" / "grid_empty.tsv").write_text("".join(f"{c}\t{k}\t{why_empty(c, k)}\n" for c, k in empty))
 print(json.dumps({"countries": len(iso), "kinds": len(KINDS), "cells": len(iso) * len(KINDS), "filled": len(cells),
-                  "empty": len(empty), "empty_searched_none": sum(1 for c, k in empty if c in searched_countries),
+                  "empty": len(empty), "empty_searched_none": sum(1 for c, k in empty if (c, k) in searched_none),
+                  "empty_country_searched_kind_not": sum(1 for c, k in empty if c in searched_countries and (c, k) not in searched_none),
                   "empty_pending_engine": sum(1 for c, k in empty if c not in searched_countries), "countries_with_any": len({c for c, _ in cells}), "unplaced_places": len(unplaced)}))
