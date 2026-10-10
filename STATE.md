@@ -52,6 +52,13 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       datasets / IIIF, Gallica via BnF SRU/IIIF + data.bnf dumps, BNE datos.bne.es dumps, RISM monthly dump.
       Rule slip: Polite emailed Ruggero once per tripped host (5-6 mails 12:34-12:47Z). Fixed: trips now go to the
       outbox at level 'beat' (not emailed); test + break proof added (RED). The tick lists tripped hosts.
+      13:30Z: laptop session added 17 schema rows (handoff/registry/sources, 12:46Z), copied to registry/sources/.
+      Careful work (live counts, sample requests). Cross-check vs ours: IA 14336 identical with the same query
+      (its 15446 = no mediatype filter; broader score subjects 56077); NKP 1231 vs 1167 (we add level:0); IMSLP
+      262415 = WORKS (Category:Scores) vs 886291 score FILES (front-page counter); NB Norway only 274 items are
+      digitised AND public (vs 6695 digitised, mostly Norway-IP only), so NB's ~459k pages are not usable.
+      New counts from it: BLB Karlsruhe Musikalien 13424 (mixed set, filter notated music), e-manuscripta 1461,
+      e-rara 1377, Brown 1554, Oregon 1137, Commons 1295 files.
 - [~] M0: first audit (2026-10-10 ~01:50Z, docs/audit_2026-10-10_guarantees.md) said NOT reached (22 missed
       breaks, real bugs, unbuilt parts). Fix round done: 7 sonnet workers + 2 fixes of mine (filter_policy FRR
       bound, budget usage cache dropped on release); commits 2037253, 2587e24. Re-run at 02:50-03:24Z on 2587e24:

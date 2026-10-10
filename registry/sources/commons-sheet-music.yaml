@@ -1,0 +1,19 @@
+id: commons-sheet-music
+name: "Wikimedia Commons: Category:Sheet music (+Musical manuscripts, by composer, by country)"
+url: https://commons.wikimedia.org/wiki/Category:Sheet_music
+tier: scans
+adapter: mediawiki
+enumerate:
+  endpoint: https://commons.wikimedia.org/w/api.php
+  params: {action: query, list: categorymembers, cmtitle: "Category:Sheet_music", cmtype: file, cmlimit: 500, format: json}
+  pagination: cmcontinue; recurse subcats (62) with cmtype=subcat
+  count_measured: 1295   # files directly in Category:Sheet music; Musical manuscripts 362 files/70 subcats; Sheet music by composer = 193 subcats, 0 files; by country = 48 subcats, 0 files
+  count_query_date: 2026-10-10
+item_to_images: prop=imageinfo&iiprop=url|mime -> original url (PNG/JPG/PDF); PDFs need page render
+image_request: "imageinfo thumburl with iiurlwidth=1500, or original upload.wikimedia.org url"
+metadata: {composer: category name / description, title: page title, date: imageinfo extmetadata, work_id: none}
+rate_limit: "1 req/s serial, UA required (Wikimedia policy)"
+sample_request: https://upload.wikimedia.org/wikipedia/commons/f/f6/%22Augurs_of_Spring%22_chord_from_The_Rite_of_Spring.png
+sample_ok: true  # 200 image/png, 2026-10-10 (note: not IIIF; commons thumb with non-standard width returns 400)
+walled: "registry probe said walled; with a descriptive User-Agent the API works - no wall"
+notes: Category includes music-example snippets and covers; filter. Sheet-music-by-composer/country are subcat-only parents that feed the same files.
