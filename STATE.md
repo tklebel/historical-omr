@@ -424,3 +424,27 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   - First open the GitHub issues for each baseline rerun (no issue = no GPU).
   - Transcoda verdicts need re-gating.
   - Clean up the round6 worktrees and branches.
+
+## 2026-10-10 ~23:40Z M1 step 1: two eval sets ingested (OpenScore Lieder camera 64, String Quartets camera 252)
+- Old round-6 worktrees and 6 branches removed (all merged into main; only a .venv symlink in each; no processes).
+- repo_fetch now fetches a gated HF repo only if its registry/sources row says "ACCESS GRANTED" (Ruggero's sign-off),
+  matched on exact dataset/model id. 5 tests, 5 proof rows in G4.tsv, all RED. HF_TOKEN_PATH defaults to ~/.cache.
+- Downloaded (ledger: 3/3 files done each, reservations released): guangyangmusic/OpenScore-Lieder@23aeec18 (36.6 MB),
+  OpenScore-StringQuartets@c5b16c48 (245.6 MB). Built by eval/ingest_openscore.py -> data/eval/openscore-{lieder,quartets}-camera/.
+- DECISION (mine, 2026-10-10): both sets go WHOLE into tier "test" (sealed). Reason: they are the public sets with
+  published competitor numbers, only 9 and 7 distinct IMSLP scans, so a 3-way split by scan would leave ~2 works
+  per tier; we never select on them. Tuning/confirm pages come from Polish train/val and our own held-out set.
+  Consequence: each competitor checkpoint gets ONE scored look per set, so before that look check outside the
+  harness that its predictions parse (count only, no GT comparison). Rendered column not ingested (same GT).
+- Harness: both manifests load through every guard (64 and 252; all GT parse with notes; no cross-set clash).
+  One real repeat found: Satie "Je te veux" pages 4 and 6 have identical notes (diff: only credit page and measure
+  numbers). Added a declared exception "same_music_as" (same tier, different image and GT bytes still required);
+  6 tests, 3 proof rows in G9.tsv, all RED. Harness hash changes with this (old Transcoda results already stale).
+- Suite: 551 passed (grant change); 86 passed on the two touched files after the harness change.
+- eval/eval_sets.jsonl now lists the two sets. competitors.jsonl still empty: tolerance per competitor must be
+  fixed BEFORE any rerun, from the paper read in full (LEGATO arXiv 2506.19065 Table 1).
+- NEXT: (1) read LEGATO paper Table 1 + setup at source; write competitors.jsonl rows (Legato, Legato-small, SMT++ on
+  both sets) with tolerance fixed now; (2) one GitHub issue per baseline rerun (no issue = no GPU), lane by
+  pick-lane.sh; (3) firewall: extract composer/title of the 316 eval pages so training pools exclude these works
+  (and the OpenScore Lieder/Quartets corpora entirely); (4) Polish set into tuning/confirm/test per its splits;
+  (5) Transcoda re-gate under the new harness hash.

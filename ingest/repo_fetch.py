@@ -20,6 +20,9 @@ import os
 import sys
 import zipfile
 from pathlib import Path
+from urllib.parse import urlsplit
+
+import yaml
 
 from huggingface_hub.utils import filter_repo_objects
 
@@ -29,6 +32,7 @@ from ingest.polite import Polite, Refused, allowed_hosts  # noqa: E402
 
 PROJECT = Path(__file__).resolve().parent.parent
 os.environ.setdefault("HF_HOME", str(store.ROOT / "hf-cache"))
+os.environ.setdefault("HF_TOKEN_PATH", str(Path.home() / ".cache" / "huggingface" / "token"))  # HF_HOME moved; the login token stays in home
 
 
 def _sha256(path: Path) -> str:
@@ -113,11 +117,25 @@ def hf_info(kind: str, repo_id: str, revision: str = "main") -> dict:
     return r.json()
 
 
+def granted(kind: str) -> set[str]:
+    """Gated HF repos whose terms Ruggero signed off: a registry/sources row with "ACCESS GRANTED" in `access`."""
+    sources = Path(os.environ.get("OMR_SOURCES", PROJECT / "registry" / "sources"))
+    out = set()
+    for f in sources.glob("*.yaml"):
+        row = yaml.safe_load(f.read_text())
+        u = urlsplit(row.get("url") or "")
+        if u.netloc == "huggingface.co" and "ACCESS GRANTED" in str(row.get("access")):
+            parts = u.path.strip("/").split("/")
+            if (parts[0] == "datasets") == (kind == "hf-dataset"):
+                out.add("/".join(parts[1:3] if parts[0] == "datasets" else parts[:2]))
+    return out
+
+
 def fetch_hf(kind: str, repo_id: str, revision: str = "main", allow_patterns: list[str] | None = None) -> Path:
     if "huggingface.co" not in allowed_hosts():
         raise Refused("huggingface.co not on the allowlist")
     info = hf_info(kind, repo_id, revision)
-    if info.get("gated"):
+    if info.get("gated") and repo_id not in granted(kind):
         raise Refused(f"{repo_id} is gated ({info['gated']}): accepting terms is Ruggero's call")
     sha = info["sha"]
     # the same matcher snapshot_download uses, so the files we verify are the files that arrive

@@ -49,3 +49,8 @@ G4	ingest/polite.py	s/if field in ("allow", "disallow") and value:/if field in (
 G4	ingest/polite.py	s/\["delay"\] = float(value)/["delay"] = 0.0/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/for p in (raw, unquote(raw)))/for p in (raw,))/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/                if field == "disallow" and unquote(value) != value:/                if False:/	tests/test_g4_polite.py
+G4	ingest/repo_fetch.py	s/    if info.get("gated") and repo_id not in granted(kind):/    if False:/	tests/test_repo_fetch.py
+G4	ingest/repo_fetch.py	s/    if info.get("gated") and repo_id not in granted(kind):/    if info.get("gated"):/	tests/test_repo_fetch.py
+G4	ingest/repo_fetch.py	s/        if u.netloc == "huggingface.co" and "ACCESS GRANTED" in str(row.get("access")):/        if u.netloc == "huggingface.co":/	tests/test_repo_fetch.py
+G4	ingest/repo_fetch.py	s/            if (parts\[0\] == "datasets") == (kind == "hf-dataset"):/            if True:/	tests/test_repo_fetch.py
+G4	ingest/repo_fetch.py	s/repo_id not in granted(kind)/not any(g.startswith(repo_id) for g in granted(kind))/	tests/test_repo_fetch.py
