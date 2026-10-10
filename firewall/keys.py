@@ -1,0 +1,170 @@
+"""G6: leakage firewall with three independent keys, unioned into clusters; splits are made per cluster.
+
+1. work identity: catalogue numbers (Op./BWV/K./Hob./D./RV/WoO) + composer surname, external IDs
+   (IMSLP work page, RISM id), else composer + title words with arrangement words stripped.
+   Arrangements, transpositions and reprints of a work share its key.
+2. image near-duplicates: perceptual hash on the page and on centre crops (survives re-scan and mild
+   re-crop) plus an image embedding; thresholds are measured on known-different pages, not guessed.
+3. symbolic fingerprint: interval n-grams of each part's melodic line (transposition-invariant),
+   compared by containment, so a transposed or excerpted copy in any symbolic source is caught.
+
+Every key reports what it matched, so "how many real leaks were found" is countable per key.
+"""
+import re
+import unicodedata
+from collections import defaultdict
+
+CATALOGUE = [
+    (r"\bop(?:us)?\.?\s*(\d+)[a-z]?(?:\s*(?:,\s*)?(?:no|nr|n°|#|/)\.?\s*(\d+))?", "op"),
+    (r"\bbwv\s*(\d+)", "bwv"),
+    (r"\bkv?\.?\s*(\d+)[a-z]?\b", "k"),
+    (r"\bhob\.?\s*([ivxl]+[a-z]?)\s*[:/]\s*(\d+)", "hob"),
+    (r"\bd\.?\s*(\d{2,3})\b", "d"),
+    (r"\brv\s*(\d+)", "rv"),
+    (r"\bwoo\s*(\d+)", "woo"),
+]
+ARRANGEMENT_WORDS = {"arr", "arranged", "arrangement", "transcription", "transcribed", "for", "piano", "guitar",
+                     "solo", "version", "edition", "ed", "reduction", "vocal", "score", "the", "a", "in", "of",
+                     "major", "minor", "no", "nr", "op", "opus", "and", "und", "pour", "per", "fur", "flat",
+                     "sharp", "dur", "moll"}
+
+
+def _fold(s: str) -> str:
+    s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9:/#,.\s]", " ", s)
+
+
+def surname(composer: str) -> str:
+    c = _fold(composer).replace(",", " , ")
+    if "," in c:  # "Chopin, Frédéric"
+        return c.split(",")[0].split()[-1] if c.split(",")[0].split() else ""
+    toks = c.split()
+    return toks[-1] if toks else ""
+
+
+def work_keys(meta: dict) -> set[str]:
+    """meta: {"composer", "title", "imslp_work"?, "rism_id"?}. Returns every key this item answers to."""
+    keys = set()
+    if meta.get("imslp_work"):
+        keys.add("imslp:" + _fold(meta["imslp_work"]).strip())
+    if meta.get("rism_id"):
+        keys.add("rism:" + str(meta["rism_id"]))
+    sn, title = surname(meta.get("composer", "")), _fold(meta.get("title", ""))
+    for pat, tag in CATALOGUE:
+        m = re.search(pat, title)
+        if m and sn:
+            keys.add(f"{sn}|{tag}:" + ".".join(g for g in m.groups() if g))
+    if sn and not any(k.startswith(sn + "|") for k in keys):
+        words = sorted({w for w in re.findall(r"[a-z]+", title) if w not in ARRANGEMENT_WORDS and len(w) > 2})
+        if words:
+            keys.add(f"{sn}|title:" + " ".join(words))
+    return keys
+
+
+# ---- symbolic fingerprint ------------------------------------------------------------------------------
+
+def melodic_lines(score) -> list[list[int]]:
+    """One MIDI-pitch line per part: the top note of every note/chord, rests skipped."""
+    lines = []
+    for part in score.parts:
+        line = []
+        for n in part.recurse().notes:
+            line.append(max(p.midi for p in n.pitches))
+        if len(line) > 1:
+            lines.append(line)
+    return lines
+
+
+def interval_ngrams(score, n: int = 6) -> set[tuple]:
+    grams = set()
+    for line in melodic_lines(score):
+        iv = [b - a for a, b in zip(line, line[1:])]
+        grams |= {tuple(iv[i:i + n]) for i in range(len(iv) - n + 1)}
+    return grams
+
+
+def containment(a: set, b: set) -> float:
+    return len(a & b) / min(len(a), len(b)) if a and b else 0.0
+
+
+# ---- image keys ----------------------------------------------------------------------------------------
+
+def image_hashes(img) -> list:
+    """pHash of the page and of centre crops at 90% and 80%, all on grayscale."""
+    import imagehash
+    g = img.convert("L")
+    w, h = g.size
+    out = [imagehash.phash(g, hash_size=16)]
+    for f in (0.9, 0.8):
+        dx, dy = int(w * (1 - f) / 2), int(h * (1 - f) / 2)
+        out.append(imagehash.phash(g.crop((dx, dy, w - dx, h - dy)), hash_size=16))
+    return out
+
+
+def hash_distance(a: list, b: list) -> int:
+    """Smallest Hamming distance over all crop pairs (a re-crop of one matches a centre crop of the other)."""
+    return min(x - y for x in a for y in b)
+
+
+# ---- clustering + split --------------------------------------------------------------------------------
+
+class UnionFind:
+    def __init__(self):
+        self.parent = {}
+
+    def find(self, x):
+        self.parent.setdefault(x, x)
+        while self.parent[x] != x:
+            self.parent[x] = self.parent[self.parent[x]]
+            x = self.parent[x]
+        return x
+
+    def union(self, a, b):
+        self.parent[self.find(a)] = self.find(b)
+
+
+def find_leaks(items: dict[str, dict], img_threshold: int, sym_threshold: float,
+               emb_threshold: float | None = None) -> list[tuple[str, str, str, str]]:
+    """items: id -> {"split": train|test, "meta": {...}, "hashes": [...]?, "emb": vector?, "grams": set?}.
+    Returns (test_id, train_id, key, evidence) for every cross-split match; the caller unions them.
+    Brute force over pairs: fine for eval-sized sets; the bulk pool uses LSH on the same keys."""
+    tests = [i for i, d in items.items() if d["split"] == "test"]
+    trains = [i for i, d in items.items() if d["split"] == "train"]
+    by_work = defaultdict(set)
+    for i in trains:
+        for k in work_keys(items[i].get("meta", {})):
+            by_work[k].add(i)
+    leaks = []
+    for t in tests:
+        dt = items[t]
+        for k in work_keys(dt.get("meta", {})):
+            leaks += [(t, i, "work", k) for i in by_work.get(k, ())]
+        for i in trains:
+            di = items[i]
+            if dt.get("hashes") and di.get("hashes"):
+                d = hash_distance(dt["hashes"], di["hashes"])
+                if d <= img_threshold:
+                    leaks.append((t, i, "image_hash", f"hamming {d}"))
+            if emb_threshold is not None and dt.get("emb") is not None and di.get("emb") is not None:
+                cos = float(sum(a * b for a, b in zip(dt["emb"], di["emb"])))
+                if cos >= emb_threshold:
+                    leaks.append((t, i, "image_emb", f"cosine {cos:.3f}"))
+            if dt.get("grams") and di.get("grams"):
+                c = containment(dt["grams"], di["grams"])
+                if c >= sym_threshold:
+                    leaks.append((t, i, "symbolic", f"containment {c:.2f}"))
+    return leaks
+
+
+def clean_split(items: dict[str, dict], leaks: list) -> tuple[set, set, dict]:
+    """Union leaking pairs into clusters; any cluster touching a test item leaves training entirely."""
+    uf = UnionFind()
+    for t, i, _, _ in leaks:
+        uf.union(t, i)
+    test_roots = {uf.find(i) for i, d in items.items() if d["split"] == "test"}
+    train = {i for i, d in items.items() if d["split"] == "train" and uf.find(i) not in test_roots}
+    removed = {i for i, d in items.items() if d["split"] == "train"} - train
+    per_key = defaultdict(int)
+    for _, _, k, _ in leaks:
+        per_key[k] += 1
+    return train, removed, dict(per_key)

@@ -1,0 +1,73 @@
+"""G8: diversity- and hardness-aware selection of machine-labelled (pseudo-labelled) pages.
+
+Unconstrained "take the pages the teachers agree on most" collapses onto easy archives and clean prints.
+Instead:
+- stratified quotas per (archive, era, notation, difficulty) stratum, filled by agreement within a stratum;
+- a per-work cap so one popular work cannot dominate;
+- agreement counts only between teachers whose measured error correlation (G7) is below a bound;
+- pages below the agreement bar are not dropped: they enter a lower-weight tier.
+Round over round the worst archive on tuning-dev is the stop signal.
+"""
+import math
+from collections import Counter, defaultdict
+from itertools import combinations
+
+STRATUM = ("archive", "era", "notation", "difficulty")
+
+
+def independent_agreement(page: dict, teacher_corr: dict[tuple, float], max_corr: float) -> float:
+    """Mean pairwise agreement over teacher pairs whose error correlation is below max_corr.
+    page["agree"]: {(t1, t2): similarity in [0, 1]}."""
+    vals = [v for pair, v in page["agree"].items()
+            if teacher_corr.get(tuple(sorted(pair)), 1.0) < max_corr]
+    return sum(vals) / len(vals) if vals else 0.0
+
+
+def select(pool: list[dict], n: int, teacher_corr: dict, max_corr: float = 0.5, work_cap: int = 20,
+           high_bar: float = 0.8) -> list[dict]:
+    """Return n pages with a "weight": 1.0 for high-agreement pages, 0.3 below the bar."""
+    strata = defaultdict(list)
+    for p in pool:
+        p = dict(p, score=independent_agreement(p, teacher_corr, max_corr))
+        strata[tuple(p[k] for k in STRATUM)].append(p)
+    for s in strata.values():
+        s.sort(key=lambda p: -p["score"])
+    quota = max(1, n // len(strata))
+    chosen, per_work = [], Counter()
+    for _ in range(2):  # second pass redistributes quota left unused by small strata
+        for key, s in strata.items():
+            taken = sum(1 for c in chosen if tuple(c[k] for k in STRATUM) == key)
+            while s and taken < quota and len(chosen) < n:
+                p = s.pop(0)
+                if per_work[p["work"]] >= work_cap:
+                    continue
+                per_work[p["work"]] += 1
+                chosen.append(dict(p, weight=1.0 if p["score"] >= high_bar else 0.3))
+                taken += 1
+        quota *= 2
+    return chosen
+
+
+def top_agreement(pool: list[dict], n: int) -> list[dict]:
+    """The naive policy G8 replaces (kept for the proof): mean agreement over all pairs, top n."""
+    scored = [dict(p, score=sum(p["agree"].values()) / len(p["agree"])) for p in pool]
+    return sorted(scored, key=lambda p: -p["score"])[:n]
+
+
+def entropy(pages: list[dict], key: str = "archive") -> float:
+    c = Counter(p[key] for p in pages)
+    tot = sum(c.values())
+    return -sum(v / tot * math.log2(v / tot) for v in c.values())
+
+
+def stop_rule(worst_archive_by_round: list[tuple[float, list[float]]]) -> bool:
+    """[(worst-archive NED, its 95% CI), ...] per round. Stop when the latest round's worst archive is worse
+    than the previous round's beyond the CI (lower NED is better)."""
+    if len(worst_archive_by_round) < 2:
+        return False
+    (prev, _), (_, ci) = worst_archive_by_round[-2], worst_archive_by_round[-1]
+    return ci[0] > prev
+
+
+def teacher_pairs(teachers: list[str]) -> list[tuple]:
+    return [tuple(sorted(p)) for p in combinations(teachers, 2)]
