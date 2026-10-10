@@ -40,6 +40,9 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       low-trust: generic university libraries with no music evidence. Page counts: 13 of 163 rows have a number,
       all guesses. NEXT: a measuring pass that asks each source's API for its count of music items (by me /
       sonnet, not pi), starting with the big aggregators; only measured rows move to registry/sources/.
+      12:35Z: b5 rerun merged (+18) -> 181 candidate hosts (registry/sweep/candidates.jsonl). Measuring pass
+      started (sonnet worker, through Polite): ~25 largest sources -> registry/sweep/measured.jsonl with query URL,
+      item count, pages/item from 5 sampled manifests, status.
 - [~] M0: first audit (2026-10-10 ~01:50Z, docs/audit_2026-10-10_guarantees.md) said NOT reached (22 missed
       breaks, real bugs, unbuilt parts). Fix round done: 7 sonnet workers + 2 fixes of mine (filter_policy FRR
       bound, budget usage cache dropped on release); commits 2037253, 2587e24. Re-run at 02:50-03:24Z on 2587e24:
