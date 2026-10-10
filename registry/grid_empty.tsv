@@ -360,8 +360,7 @@ BZ	band_military	pending: engine
 BZ	publishers_archives	pending: engine
 BZ	machine_readable_scores	pending: engine
 BZ	omr_datasets	pending: engine
-CA	tablature	pending: engine
-CA	machine_readable_scores	pending: engine
+CA	tablature	searched, none found: none found: nothing surfaced for Canadian tablature
 CC	printed_scores	pending: engine
 CC	manuscripts	pending: engine
 CC	chant_liturgical	pending: engine
@@ -1249,15 +1248,14 @@ LS	band_military	pending: engine
 LS	publishers_archives	pending: engine
 LS	machine_readable_scores	pending: engine
 LS	omr_datasets	pending: engine
-LT	chant_liturgical	pending: engine
-LT	tablature	pending: engine
-LT	early_printed_partbooks	pending: engine
-LT	opera_libretti_scores	pending: engine
-LT	folk_ethnographic	pending: engine
-LT	band_military	pending: engine
-LT	publishers_archives	pending: engine
-LT	machine_readable_scores	pending: engine
-LT	omr_datasets	pending: engine
+LT	chant_liturgical	searched, none found: none found: nothing surfaced
+LT	tablature	searched, none found: none found: nothing surfaced
+LT	early_printed_partbooks	searched, none found: none found: nothing surfaced
+LT	opera_libretti_scores	searched, none found: none found: nothing surfaced
+LT	band_military	searched, none found: none found: nothing surfaced
+LT	publishers_archives	searched, none found: none found: nothing surfaced
+LT	machine_readable_scores	searched, none found: none found: nothing surfaced
+LT	omr_datasets	searched, none found: none found: nothing surfaced
 LU	printed_scores	pending: engine
 LU	manuscripts	pending: engine
 LU	chant_liturgical	pending: engine
