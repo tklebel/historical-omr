@@ -75,6 +75,8 @@ class Robots:
                 continue
             if field in ("allow", "disallow") and value:  # an empty rule matches nothing
                 groups[-1]["rules"].append((field == "allow", self._pattern(value)))
+                if field == "disallow" and unquote(value) != value:  # "Disallow: /wiki/Special%3A" also covers ":"
+                    groups[-1]["rules"].append((False, self._pattern(unquote(value))))
             elif field == "crawl-delay" and re.fullmatch(r"\d+(\.\d+)?", value):
                 groups[-1]["delay"] = float(value)
         ours = [g for g in groups if self.TOKEN in g["agents"]] or [g for g in groups if "*" in g["agents"]]

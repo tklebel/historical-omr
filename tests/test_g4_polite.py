@@ -447,15 +447,17 @@ def test_several_user_agent_lines_share_one_group(polite, server, monkeypatch):
 
 @pytest.mark.parametrize("rule,path,ok", [("/a b", "/a%20b", False), ("/a%20b", "/a b", False),
                                           ("/%7Euser", "/~user/x", False), ("/~user", "/%7euser/x", False),
-                                          ("/a%2Fb", "/a/b", True)])
+                                          ("/a%2Fb", "/a/b", False)])
 def test_percent_encoding_equivalence(polite, server, monkeypatch, rule, path, ok):
-    # unreserved characters and spaces compare equal encoded or not; an encoded slash stays distinct from a slash
+    # unreserved characters and spaces compare equal encoded or not. RFC 9309 keeps %2F distinct from "/", but a
+    # disallow rule is also read decoded (servers often treat them alike), so in doubt we refuse
     allowed = _rules(polite, server, monkeypatch, f"User-agent: *\nDisallow: {rule}\n".encode())
     assert allowed(path) is ok
 
 
 @pytest.mark.parametrize("rule,path", [("/wiki/Special:", "/wiki/Special%3ASearch"), ("/wiki/Special:", "/wiki/Special%3aSearch"),
-                                       ("/search?", "/search%3Fq=1"), ("/a/b", "/a%2Fb")])
+                                       ("/search?", "/search%3Fq=1"), ("/a/b", "/a%2Fb"),
+                                       ("/wiki/Special%3A", "/wiki/Special:Search"), ("/wiki/Special%3a", "/wiki/Special:Search")])
 def test_encoded_reserved_character_does_not_slip_past_a_rule(polite, server, monkeypatch, rule, path):
     # MediaWiki (imslp, cpdl) serves /wiki/Special%3ASearch as /wiki/Special:Search: the decoded form must be checked too
     allowed = _rules(polite, server, monkeypatch, f"User-agent: *\nDisallow: {rule}\n".encode())
