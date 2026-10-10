@@ -5,7 +5,7 @@ tier: scans
 adapter: ia
 enumerate:
   endpoint: https://archive.org/advancedsearch.php
-  params: {q: 'mediatype:texts AND subject:"sheet music"', fl[]: identifier, rows: 100, output: json}
+  params: {q: 'mediatype:texts AND subject:"sheet music"', 'fl[]': identifier, rows: 100, output: json}
   pagination: page=N (or scrape API cursor for >10k)
   count_measured: 15446   # subject:"sheet music" alone; with mediatype:texts 14336; broader (sheet music OR musical scores OR scores, texts) 56077
   count_query_date: 2026-10-10
