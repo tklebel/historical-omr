@@ -1,0 +1,66 @@
+"""RISM export discovery: a download whose sha1 differs from the published one is refused and leaves no file;
+856$u links are grouped by host, counting distinct source records."""
+import gzip
+import hashlib
+
+import pytest
+
+XML = b"""<?xml version="1.0"?><collection xmlns="http://www.loc.gov/MARC21/slim">
+<record><controlfield tag="001">1</controlfield>
+ <datafield tag="856"><subfield code="u">https://digital.slub-dresden.de/a</subfield></datafield>
+ <datafield tag="856"><subfield code="u">https://digital.slub-dresden.de/b</subfield></datafield></record>
+<record><controlfield tag="001">2</controlfield>
+ <datafield tag="856"><subfield code="u">https://www.e-rara.ch/x</subfield></datafield></record>
+<record><controlfield tag="001">3</controlfield><datafield tag="856"><subfield code="z">no url</subfield></datafield></record>
+</collection>"""
+
+
+class FakeResp:
+    def __init__(self, body=b"", js=None):
+        self.body, self.js = body, js
+
+    def json(self):
+        return self.js
+
+    def raise_for_status(self):
+        pass
+
+    def iter_content(self, n):
+        yield self.body
+
+
+@pytest.fixture
+def rd(tmp_path, monkeypatch):
+    monkeypatch.setenv("OMR_DATA", str(tmp_path))
+    monkeypatch.setenv("OMR_BUDGET_BYTES", str(10**14))
+    monkeypatch.setenv("OMR_FS_MIN_FREE", "0")
+    import importlib
+    import ingest.budget, ingest.rism_dump
+    importlib.reload(ingest.budget)
+    return importlib.reload(ingest.rism_dump)
+
+
+def serve(rd, monkeypatch, body, sha1):
+    class P:
+        def get(self, url, **kw):
+            if url.endswith("files.json"):
+                return FakeResp(js=[{"filename": "source-latest.xml.gz", "modified_date": "2026-10-01", "sha1": sha1}])
+            return FakeResp(body)
+    monkeypatch.setattr(rd, "Polite", P)
+
+
+def test_wrong_sha1_is_refused_and_leaves_nothing(rd, monkeypatch, tmp_path):
+    body = gzip.compress(XML)
+    serve(rd, monkeypatch, body, "0" * 40)
+    with pytest.raises(RuntimeError, match="sha1"):
+        rd.fetch()
+    assert not list((tmp_path / "raw" / "rism").iterdir())
+
+
+def test_right_sha1_is_kept_and_hosts_are_grouped(rd, monkeypatch):
+    body = gzip.compress(XML)
+    serve(rd, monkeypatch, body, hashlib.sha1(body).hexdigest())
+    path = rd.fetch()
+    rows, counts = rd.hosts(path)
+    assert counts == {"records": 3, "records_with_856": 2, "hosts": 2}
+    assert {r["host"]: r["sources"] for r in rows} == {"digital.slub-dresden.de": 1, "www.e-rara.ch": 1}

@@ -1,0 +1,2 @@
+G3	ingest/rism_dump.py	s/if h.hexdigest() != entry\["sha1"\]:/if False:/	tests/test_rism_dump.py
+G3	ingest/rism_dump.py	s/sources_by_host\[h\].add(rid)/sources_by_host[h].add(u)/	tests/test_rism_dump.py
