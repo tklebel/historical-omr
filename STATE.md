@@ -368,3 +368,12 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   - All 4 were single discovery page reads (3 KB bodies); no data was stored from them.
   - repo_fetch has only fetched huggingface.co repos (data/ledger: btrkeks polish-scores and transcoda), so no github /raw|/archive|/tarball downloads.
   - Gap: downloads are not URL-logged, so robots_recheck only covers probe.py fetches.
+- 2026-10-10 20:05Z NEXT (for the next tick if notifications are missed):
+  - Branch round6-merge (worktree .claude/worktrees/round6-merge) holds all 4 round-6 fixes, merged with no conflicts. Each fix was verified by me with one mutation RED.
+  - Full suite on it: running, output in task bows0069a.
+  - When data/logs/round5_proofs.log has its EXIT line: fast-forward main to round6-merge, push, then start a new run_proofs.sh into data/logs/round6_proofs.log.
+  - Then get audit6's final verdict, apply the stop rule, and send the 22:00 report to ruggsea-fd.
+- 2026-10-10 19:55Z round 5 proof run (on 2b968c5) EXIT 0: caught 411, not applied 3 (stale sed rows, no blind). Fixed: G1 duplicate row deleted, G1 codes->statuses row retargeted (RED), G2 row retargeted by r6_budget_tiers.
+  Round-6 fixes merged to main (6b7271a). Suite on main: 513 passed.
+  The earlier worktree "import file mismatch" was stale __pycache__; clearing it fixed it.
+  Started round-6 proof run into data/logs/round6_proofs.log. Do not edit live code files until its EXIT. Then send audit6 the merged hash for re-check of the 5 findings.
