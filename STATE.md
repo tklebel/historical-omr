@@ -52,6 +52,14 @@ All proofs run against temp dirs, never real data.
   our reproduction gate against its published rows is the check.
   STILL TO DO for G9: tier split per real eval set (tuning / confirm / test), real eval sets ingested,
   TEDn and LEGATO/Transcoda reruns.
+- G11 2026-10-10 (eval/claims.py) — 5 tests, mutations 4/4 caught after adding an overlapping-CI case (first pass
+  3/4: "win if the CI merely dips below 0" passed because my tie case was two identical runs). Proofs: all wins ->
+  claim printed; one result deleted -> "NO SOTA CLAIM ... 1 not run"; a set declared unusable AFTER the first
+  baseline run is ignored; a tie is not a win.
+- G10 2026-10-10 (train/decide.py) — 6 tests, mutations 7/7 caught after rewriting the curve test (first pass 4/5:
+  "pick the best measured point" passed because my steep arm also had the best point). Proofs: 2x-budget arm
+  flagged; tie -> cheaper arm; clear gap -> better arm; < 3 data sizes refused; curve beats best small point;
+  prereg committed after a result was scored -> refused.
 
 ## Storage budget
 Budget 1 TB under /data/nfs/ruggsea/historical-omr (Ruggero). Binding measure: `du -sb` of the project
