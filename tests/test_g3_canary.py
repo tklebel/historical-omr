@@ -44,3 +44,74 @@ def test_huge_files_fail_survivors_per_gb(cn):
     big = [dict(i, bytes=5_000_000) for i in items(500)]  # 5 MB/page -> 200 pages/GB
     v = cn.judge("tiffs", "fetch", big)
     assert any("survivors/GB" in f for f in v["fails"])
+
+
+# ---- gate is fixed, not a caller argument ----------------------------------------------------------
+def test_caller_cannot_pass_a_gate(cn):
+    with pytest.raises(TypeError):
+        cn.judge("x", "fetch", items(1000, dup_every=10), gate={**cn.GATE, "max_duplicate_rate": 1.0})
+
+
+def test_pass_under_a_looser_gate_is_not_bulk_allowed(cn, monkeypatch):
+    monkeypatch.setattr(cn, "GATE", {**cn.GATE, "max_duplicate_rate": 0.99, "min_survivors_per_gb": 0})
+    assert cn.judge("loose", "fetch", items(1000, dup_every=10))["verdict"] == "PASS"
+    monkeypatch.undo()
+    assert not cn.bulk_allowed("loose", "fetch")  # PASS was earned under a different gate
+
+
+def test_verdict_stores_gate_hash(cn):
+    v = cn.judge("h", "fetch", items(1000))
+    assert v["gate_hash"] == cn.gate_hash() and v["gate"] == cn.GATE
+    assert cn.bulk_allowed("h", "fetch")
+
+
+# ---- each threshold individually bites -------------------------------------------------------------
+def test_too_few_items_blocks(cn):
+    v = cn.judge("small", "fetch", items(cn.GATE["min_items"] - 1))
+    assert v["verdict"] == "FAIL" and any("only" in f for f in v["fails"])
+    assert not cn.bulk_allowed("small", "fetch")
+
+
+def test_low_checker_pass_rate_blocks(cn):
+    its = [dict(i, checker_pass=(k % 4 == 0)) for k, i in enumerate(items(1000))]  # 25% pass
+    v = cn.judge("badcheck", "fetch", its)
+    assert v["verdict"] == "FAIL" and any("checker" in f for f in v["fails"])
+    assert not cn.bulk_allowed("badcheck", "fetch")
+
+
+def test_slow_items_block(cn):
+    v = cn.judge("slow", "fetch", [dict(i, seconds=20.0) for i in items(1000)])
+    assert v["verdict"] == "FAIL" and any("s/item" in f for f in v["fails"])
+    assert not cn.bulk_allowed("slow", "fetch")
+
+
+# ---- numbers from a G1 ledger + sidecars -----------------------------------------------------------
+def test_measure_from_ledger(cn, tmp_path, monkeypatch):
+    import ingest.store as st
+    st = importlib.reload(st)
+    led = st.Ledger("fetch")
+    meta = {}
+    for k in range(10):
+        item = f"it{k}"
+        if k < 8:
+            sha = st.put(_png(k), {"source": "t"}, "png")
+            led.record(item, "done", source="t", seconds=2.0)
+            meta[item] = {"sha": sha, "checker_pass": k != 0}
+        else:
+            led.record(item, "failed", "bad", source="t")
+            meta[item] = {"seconds": 2.0}
+    meta["it7"]["sha"] = meta["it6"]["sha"] = meta["it5"]["sha"]  # three copies of one image
+    m = cn.measure_from_ledger(led, meta)
+    assert m["n"] == 10 and m["decode_rate"] == 0.8
+    assert m["duplicate_rate"] == pytest.approx(1 - 6 / 8)  # keys: it0-4 distinct + one shared
+    assert m["checker_pass_rate"] == pytest.approx(7 / 8)
+    assert m["seconds_per_item"] == pytest.approx(2.0)
+    assert m["survivors_per_gb"] > 0  # bytes came from the stored sidecars
+
+
+def _png(k):
+    import io
+    from PIL import Image
+    b = io.BytesIO()
+    Image.new("RGB", (8, 8), (k * 20, 0, 0)).save(b, "PNG")
+    return b.getvalue()

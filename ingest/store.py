@@ -13,6 +13,7 @@ import io
 import json
 import os
 import time
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from PIL import Image
@@ -30,6 +31,7 @@ MAGIC = {
     b"GIF8": "gif",
 }
 IMAGE_KINDS = {"jpeg", "png", "tiff", "jp2", "gif"}
+BINARY_KINDS = set(MAGIC.values())
 
 
 class Rejected(Exception):
@@ -61,6 +63,18 @@ def verify(data: bytes, expected_kind: str | None, content_length: int | None) -
         raise Rejected("html page where a file was expected")
     if expected_kind and kind != expected_kind:
         raise Rejected(f"expected {expected_kind}, got {kind}")
+    if not expected_kind and kind not in BINARY_KINDS | {"xml", "json"}:
+        raise Rejected(f"unexpected {kind} content with no expected kind")
+    if kind == "xml":
+        try:
+            ET.fromstring(data)
+        except ET.ParseError as e:
+            raise Rejected(f"xml not well-formed: {e}")
+    if kind == "json":
+        try:
+            json.loads(data)
+        except ValueError as e:
+            raise Rejected(f"json not well-formed: {e}")
     if kind in IMAGE_KINDS:
         try:
             with Image.open(io.BytesIO(data)) as im:
@@ -86,14 +100,15 @@ def put(data: bytes, record: dict, expected_kind: str | None = None,
         _quarantine(data, sha, record, str(e))
         raise
     final = path_for(sha)
-    if final.exists():
-        return sha  # write-once: same content already stored
     final.parent.mkdir(parents=True, exist_ok=True)
-    tmp = final.with_name(f".{sha}.{os.getpid()}.tmp")
-    tmp.write_bytes(data)
-    os.replace(tmp, final)
+    if not final.exists():  # write-once: same content already stored is not rewritten
+        _atomic_write(final, data)
+    sidecar = final.with_name(sha + ".json")
+    if sidecar.exists():
+        return sha
+    # new file, or a crash between the data rename and the sidecar write: (re)write the sidecar
     meta = dict(record, sha256=sha, kind=kind, bytes=len(data), stored_at=_now())
-    _atomic_write(final.with_name(sha + ".json"), json.dumps(meta, sort_keys=True))
+    _atomic_write(sidecar, json.dumps(meta, sort_keys=True))
     return sha
 
 
@@ -128,24 +143,33 @@ class Ledger:
         self.dir.mkdir(parents=True, exist_ok=True)
         self.path = self.dir / f"{worker}.jsonl"
         self.stage, self.tool_version = stage, tool_version
+        self.unparseable_lines = 0  # set by latest(): lines skipped (torn writes)
 
     def record(self, item: str, status: str, error: str = "", **extra):
         assert status in STATUSES, status
         row = dict(item=item, stage=self.stage, status=status, error=error,
                    tool_version=self.tool_version, at=_now(), **extra)
+        with open(self.path, "a+b") as f:  # a killed writer may have left a line without its newline
+            f.seek(0, os.SEEK_END)
+            if f.tell() and (f.seek(-1, os.SEEK_END), f.read(1))[1] != b"\n":
+                f.write(b"\n")
         with open(self.path, "a") as f:
             f.write(json.dumps(row) + "\n")
             f.flush()
             os.fsync(f.fileno())
 
     def latest(self) -> dict[str, dict]:
-        rows = {}
+        """Latest row per item. Torn lines (a killed writer, anywhere in the file) are skipped and
+        counted in self.unparseable_lines; the affected item is simply redone."""
+        rows, bad = {}, 0
         for p in sorted(self.dir.glob("*.jsonl")):
-            for line in p.read_text().splitlines():
-                if not line.endswith("}"):
-                    continue  # torn last line from a killed writer; the item is simply redone
-                r = json.loads(line)
-                rows[r["item"]] = r
+            for line in p.read_text(errors="replace").splitlines():
+                try:
+                    r = json.loads(line)
+                    rows[r["item"]] = r
+                except (ValueError, KeyError, TypeError):
+                    bad += 1
+        self.unparseable_lines = bad
         return rows
 
     def done(self) -> set[str]:
@@ -171,6 +195,12 @@ class Ledger:
         return out
 
 
+def _extras(meta: dict) -> dict:
+    """Item metadata (source, era, ...) stored on the row so failure_report can group by any key."""
+    reserved = {"item", "stage", "status", "error", "tool_version", "at"}
+    return {"source": "?", **{k: v for k, v in meta.items() if k not in reserved}}
+
+
 def run_stage(ledger: Ledger, items: dict[str, dict], fn) -> dict:
     """Run fn(item_id, meta) over items not yet done. fn returns None (done) or raises Rejected
     (failed, kept with its reason). Any other exception propagates: a bug should stop the stage."""
@@ -181,7 +211,7 @@ def run_stage(ledger: Ledger, items: dict[str, dict], fn) -> dict:
         try:
             fn(item, meta)
         except Rejected as e:
-            ledger.record(item, "failed", str(e), source=meta.get("source", "?"))
+            ledger.record(item, "failed", str(e), **_extras(meta))
             continue
-        ledger.record(item, "done", source=meta.get("source", "?"))
+        ledger.record(item, "done", **_extras(meta))
     return ledger.reconcile(set(items))

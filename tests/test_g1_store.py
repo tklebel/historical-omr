@@ -105,3 +105,64 @@ def test_reconcile_refuses_missing_items(store):
     led.record("a", "done")
     with pytest.raises(RuntimeError):
         led.reconcile({"a", "b"})
+
+
+def test_no_expected_kind_rejects_text_html_unknown(store):
+    for name, data in {"404": b"404 Not Found", "html": b"<html><body>x</body></html>", "junk": b"\x01\x02\x03"}.items():
+        with pytest.raises(store.Rejected):
+            store.put(data, {"source": name})
+
+
+def test_no_expected_kind_accepts_wellformed_xml_json_only(store):
+    store.put(b'<?xml version="1.0"?><score-partwise/>', {"source": "x"})
+    store.put(b'{"a": 1}', {"source": "j"})
+    with pytest.raises(store.Rejected, match="well-formed"):
+        store.put(b'<?xml version="1.0"?><a><b></a>', {"source": "x2"})
+    with pytest.raises(store.Rejected, match="well-formed"):
+        store.put(b'{"a": ', {"source": "j2"})
+
+
+def test_pdf_without_eof_rejected_with_eof_accepted(store):
+    body = b"%PDF-1.4\n" + b"x" * 500
+    with pytest.raises(store.Rejected, match="EOF"):
+        store.put(body, {"source": "p"}, expected_kind="pdf")
+    store.put(body + b"\n%%EOF\n", {"source": "p"}, expected_kind="pdf")
+
+
+def test_expected_kind_mismatch_rejected(store):
+    from PIL import Image as I
+    buf = io.BytesIO(); I.new("L", (8, 8)).save(buf, "PNG")
+    with pytest.raises(store.Rejected, match="expected jpeg, got png"):
+        store.put(buf.getvalue(), {"source": "m"}, expected_kind="jpeg")
+
+
+def test_ledger_survives_torn_line_in_the_middle(store):
+    led = store.Ledger("torn")
+    led.record("a", "done")
+    with open(led.path, "a") as f:
+        f.write('{"item": "b", "stage": "torn", "stat')  # killed writer, no newline
+    led.record("c", "done")  # the next run appends
+    rows = led.latest()
+    assert set(rows) == {"a", "c"} and led.unparseable_lines == 1
+    led.record("b", "done")
+    assert set(led.latest()) == {"a", "b", "c"}
+
+
+def test_put_repairs_missing_sidecar(store):
+    data = jpeg(5)
+    sha = store.put(data, {"source": "s"}, expected_kind="jpeg")
+    sidecar = store.path_for(sha).with_name(sha + ".json")
+    sidecar.unlink()  # crash between data rename and sidecar write
+    assert store.put(data, {"source": "s2"}, expected_kind="jpeg") == sha
+    assert json.loads(sidecar.read_text())["sha256"] == sha
+    assert not list(sidecar.parent.glob(".*.tmp"))
+
+
+def test_failure_report_groups_by_era(store):
+    items = {f"i{n}": {"source": "s", "era": "1500s" if n < 2 else "1700s"} for n in range(4)}
+    def fn(item, meta):
+        if item != "i3":
+            raise store.Rejected("bad")
+    store.run_stage(store.Ledger("era"), items, fn)
+    report = store.Ledger("era").failure_report("era")
+    assert report == {"1500s: bad": 2, "1700s: bad": 1}, report
