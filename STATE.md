@@ -409,3 +409,18 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   - Since d277223 only tests + STATE changed (a8f6725 adds 14 test lines, which close L15 and L16).
   - Its G4 green row is now RED via the new Allow test. It reports G6 as "probably equivalent", but it was not: that row is caught by the new test.
   - Plan: wait for the round7 EXIT (359/447 at 21:43Z), re-run the G4 rows on the final code, then email Ruggero M0 and tell ruggsea-fd. File L16 as closed; L15 closed.
+
+## 2026-10-10 22:50Z **M0 REACHED** ("guarantees proven"), on 1172648
+- Audit 6 (opus-auditor): no bug in the 5 stop-rule classes, checked on d277223, a8f6725 and 1172648.
+- Round7 proof run (data/logs/round7_proofs.log): "caught: 443 / blind or not applied: 4 / of which caught only by timeout: 0 / EXIT 0". The 4 rows:
+  - G4 and G6: RED since a8f6725.
+  - G9 image sha: RED since 1172648.
+  - G9 cross-set gt-bytes: commented out as equivalent; the auditor agreed.
+- G4 re-run on final polite.py (data/logs/round7_g4_rerun.log): 51/51 RED.
+- Suite: 546 passed.
+- Lower findings are GitHub issues #5-#16.
+- M0 email sent to Ruggero; ruggsea-fd told.
+- NEXT (Part D phase 1, toward M1): ingest the eval sets plus firewall, then rerun the baselines through the reproduction check.
+  - First open the GitHub issues for each baseline rerun (no issue = no GPU).
+  - Transcoda verdicts need re-gating.
+  - Clean up the round6 worktrees and branches.
