@@ -44,7 +44,9 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       Known slow: tests/test_g7_calibrate.py 60 s (one test 21 s), left as is.
       Still open by design: real calibration set (needs Phase 1 data), real eval sets, heartbeat check by the
       manager (my tick runs `ops/heartbeat.py --escalate`).
-- [ ] Phase 1 first step (issue #4, unblocked: B6 fixed in a771549): reproduce Transcoda-59M greedy on btrkeks/polish-scores, published 65.76
+- [~] Phase 1 first step (issue #4). 06:3xZ: polish-scores @5542822 (112 pages, kern + MusicXML GT) and
+      transcoda-59M @b529f8a fetched via repo_fetch, all files verified. HF .ckpt sha256 3ce7387b... does NOT match
+      the 65512df8... in the transcoda README; tracked on #4. Next: pin transcoda code commit, CPU inference.: reproduce Transcoda-59M greedy on btrkeks/polish-scores, published 65.76
       OMR-NED (paper Table 3b + repo scripts/benchmark/README; checkpoint sha256 65512df8...), tolerance 3.0.
       Fetch with ingest/repo_fetch.py (allowlist + budget + verify), run on CPU.
 
@@ -113,7 +115,7 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   leaderboard Space). OMR-NED = (ins+del)/(pred symbols + GT symbols), pooled over pages. musicdiff silently
   drops pages with a missing/unsupported/empty file -> our harness must enforce count = manifest itself.
   OSSQ-OMR bulk not published; no packaged route found for Capitan/SEILS/Mottecta page images (pi worker
-  disagrees for Capitan/SEILS — to resolve). Polish page count conflicts: 102 / 112 / 117.
+  disagrees for Capitan/SEILS — to resolve). Polish page count conflicts: 102 / 112 / 117 (HF rev 5542822 has 112).
 - Python 3.12 venv required (converter21 4.0.2 needs it; 4.0.1 is broken against music21 10.5).
 - music21 MusicXML/kern writers pad short measures with invented rests unless makeNotation=False (caught by G5).
 - 2026-10-10 00:45Z: artemis local disk / is 96% full (614 GB free of 14 TB). Nothing of ours goes there;
