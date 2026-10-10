@@ -135,8 +135,9 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       (a) real scans with exact ground truth: 4,966 pages (usable now 1,667 / needs access or no download 3,299);
       348 of them are our own eval sets at imslp.org (Legato OpenScore camera 64+252, IMSLP piano 32): eval-only.
       (a2) other-edition GT: 0 counted pages (KernScores, Josquin, DCML have no page images). Count pending: OpenScore
-      Lieder + String Quartets corpora (transcribed from named IMSLP scans, piece level: per-score IMSLP table not
-      read), OLiMPiC scanned (systems), AMNLT/Cantus Ultimus chant (staves), Beethovens Werkstatt, FreiDi, DME, Du Chemin.
+      Lieder 1,462 songs from 576 distinct IMSLP scans (re-counted myself from data/scores.yaml via probe.py) and String
+      Quartets 196 listed scores / 174 scans (corpus says 698): pages pending, imslp.org robots disallows /wiki/Special:
+      so the id->page lookup is not allowed; needs an IMSLP dump or permission, OLiMPiC scanned (systems), AMNLT/Cantus Ultimus chant (staves), Beethovens Werkstatt, FreiDi, DME, Du Chemin.
       Synthetic renders 262,789 pages (DeepScoresV2 255,385) listed, never counted as scans.
 - [~] M0 round 5 (started ~16:55Z). Proof run on 5f5ca77: caught 319, blind or not applied 13, EXIT 0; suite 384
       passed. 5th audit (docs/audit_2026-10-10_round5.md, probes docs/audit_probes_round5/): QUALIFIED, no M0 email.
