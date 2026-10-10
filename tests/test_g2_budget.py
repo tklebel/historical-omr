@@ -272,3 +272,25 @@ def test_du_that_straddles_a_release_is_not_cached(budget, tmp_path, monkeypatch
     assert json.loads((budget._dir() / "usage.json").read_text())["bytes"] == 500 * 10**6
     with pytest.raises(budget.BudgetRefused):                            # 500 used + 450 > 800 MB pause line
         budget.reserve("next", 450 * 10**6, root=tmp_path)
+
+
+def test_release_between_changed_at_read_and_cache_write_does_not_leave_stale_cache(budget, tmp_path, monkeypatch):
+    """du starts, reads changed_at (old), then a download finishes and releases, THEN usage.json is written
+    with the pre-download number. The next reserve must not trust that cache (0 MB cached vs 500 MB real)."""
+    rid = budget.reserve("a", 500 * 10**6, root=tmp_path)
+    (budget._dir() / "usage.json").unlink()  # cache expired: the next reserve runs du
+    real_changed_at, fired = budget._changed_at, []
+
+    def changed_at_then_release_in_the_gap():
+        before_release = real_changed_at()
+        if not fired:
+            fired.append(1)
+            with open(tmp_path / "download.bin", "wb") as f:
+                f.truncate(500 * 10**6)
+            budget.release(rid)  # drops usage.json and stamps changed_at, after our read, before our cache write
+        return before_release
+
+    monkeypatch.setattr(budget, "_changed_at", changed_at_then_release_in_the_gap)
+    with pytest.raises(budget.BudgetRefused):  # true usage 500 MB + 450 MB > 800 MB pause line
+        budget.reserve("b", 450 * 10**6, root=tmp_path)
+    assert fired

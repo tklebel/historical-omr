@@ -16,7 +16,7 @@ G4	ingest/polite.py	s/                fcntl.flock(l.f, fcntl.LOCK_EX)/          
 G4	ingest/polite.py	s/            fcntl.flock(f, fcntl.LOCK_EX)  # flock.*$/            pass/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/                wait = max(wait, float(retry_after))/                pass/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/if hop_host not in allowed_hosts() or self.state(hop_host)\["tripped"\]:/if False:/	tests/test_g4_polite.py
-G4	ingest/polite.py	s/NOTIFY, "beat"/NOTIFY, "mail"/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/NOTIFY), "beat"/NOTIFY), "mail"/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/                self._count_ok(host)/                pass/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/        if parts.scheme not in ("http", "https"):/        if False:/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/wait = BACKOFF_BASE_S \* 2 \*\* (st\["consecutive_blocks"\] - 1)/wait = BACKOFF_BASE_S/	tests/test_g4_polite.py
@@ -24,7 +24,6 @@ G4	ingest/polite.py	s/fcntl.flock(f, fcntl.LOCK_EX)  # flock is per open file.*$
 G4	ingest/polite.py	s/if parts.scheme not in ("http", "https"):/if parts.scheme not in ("http", "https", "file", "ftp"):/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/if st\["consecutive_blocks"\] >= TRIP_AFTER:/if st["consecutive_blocks"] >= TRIP_AFTER - 2:/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/st\["consecutive_blocks"\] = 0/st["consecutive_blocks"] = max(0, st["consecutive_blocks"] - 1) + 1/	tests/test_g4_polite.py
-G4	ingest/polite.py	s/rp.can_fetch(USER_AGENT, url)/rp.can_fetch("*", url)/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/if r.status_code in (404, 410):/if r.status_code in (404, 410, 401, 403, 429):/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/if r.status_code >= 500:/if r.status_code >= 400:/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/if not readable:/if False:/	tests/test_g4_polite.py
@@ -32,8 +31,19 @@ G4	ingest/polite.py	s/ttl = ROBOTS_TTL_S if rp is not None else ROBOTS_RETRY_S/t
 G4	ingest/polite.py	s/ttl = ROBOTS_TTL_S if rp is not None else ROBOTS_RETRY_S/ttl = ROBOTS_RETRY_S/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/ or _ROBOTS\[host\]\[4\] <= time.time()//	tests/test_g4_polite.py
 G4	ingest/polite.py	s/decode("utf-8-sig"/decode("utf-8"/g	tests/test_g4_polite.py
-G4	ingest/polite.py	s/rp.crawl_delay(USER_AGENT)/rp.crawl_delay("*")/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/if host not in _ROBOTS or _ROBOTS\[host\]\[4\] <= time.time():/if True:/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/_ROBOTS\[host\] = (rp, delay, path, readable, time.time() + ttl)/pass/	tests/test_g4_polite.py
-G4	ingest/polite.py	s/delay = float(rp.crawl_delay(USER_AGENT) or 0) if rp else 0.0/delay = 0.0/	tests/test_g4_polite.py
-G4	ingest/polite.py	s/rp.parse(body.splitlines())/rp.parse([])/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/delay = rp.delay if rp else 0.0/delay = 0.0/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/return Robots(body), "robots fetched", True/return Robots(""), "robots fetched", True/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/return True if rp is None else rp.allows(url)/return True/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/regex = "\.\*"\.join(re.escape(part)/regex = "".join(re.escape(part)/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/ + ("\$" if anchored else "")//	tests/test_g4_polite.py
+G4	ingest/polite.py	s/(parts.path or "\/") + ("?" + parts.query if parts.query else "")/(parts.path or "\/")/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/else max(hits)\[1\]/else hits[0][1]/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/else max(hits)\[1\]/else max(hits, key=lambda h: (h[0], not h[1]))[1]/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/ours = \[g for g in groups if self.TOKEN in g\["agents"\]\] or \[g for g in groups if "\*" in g\["agents"\]\]/ours = [g for g in groups if "*" in g["agents"]]/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/\["agents"\].append(value.lower())/["agents"].append(value)/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/if not last_was_agent:/if True:/	tests/test_g4_polite.py
+G4	ingest/polite.py	s|return re.sub(r"%(\[0-9A-Fa-f\]{2})", unreserved_decoded, s)|return s|	tests/test_g4_polite.py
+G4	ingest/polite.py	s/if field in ("allow", "disallow") and value:/if field in ("allow", "disallow"):/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/\["delay"\] = float(value)/["delay"] = 0.0/	tests/test_g4_polite.py

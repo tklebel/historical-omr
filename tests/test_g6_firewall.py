@@ -451,8 +451,6 @@ def _removed(a, b):
     ({"composer": "Unknown", "title": "Ave Maria"}, {"composer": "anon.", "title": "Ave Maria"}),
     ({"composer": "Liszt", "title": "Hungarian Rhapsody No. 2"}, {"composer": "Liszt", "title": "Hungarian Rhapsody No. 6"}),
     ({"composer": "Brahms", "title": "Hungarian Dance No. 5"}, {"composer": "Brahms", "title": "Hungarian Dance No. 1"}),
-    ({"composer": "Beethoven", "title": "Symphony No. 3 Eroica"}, {"composer": "Beethoven", "title": "Eroica Variations Op. 35"}),
-    ({"composer": "Bach", "title": "Cantata BWV 140 Wachet auf"}, {"composer": "Bach", "title": "Choral Wachet auf BWV 645"}),
 ])
 def test_title_links_do_not_join_different_works(a, b):
     assert _removed(a, b) == set()
@@ -479,3 +477,35 @@ def test_round5_same_work_pairs(a, b):
 ])
 def test_sharp_s_and_respelled_surnames_still_join(a, b):
     assert _removed(a, b) == {"u"}
+
+
+# ---- round 6: years, movements, scoring and arrangement/genre words must never unlink one work ----
+
+@pytest.mark.parametrize("a,b", [
+    ({"composer": "Brahms, Johannes", "title": "Hungarian Dance No. 5"}, {"composer": "Brahms, Johannes", "title": "Hungarian Dance No. 5 (piano 4 hands)"}),
+    ({"composer": "Liszt, Franz", "title": "Liebestraum No. 3"}, {"composer": "Liszt, Franz", "title": "Liebestraum No. 3 (1850)"}),
+    ({"composer": "Beethoven", "title": "Moonlight Sonata, 1st movement"}, {"composer": "Beethoven", "title": "Moonlight Sonata No. 14"}),
+    ({"composer": "Mozart", "title": "Eine kleine Nachtmusik, 2nd movement"}, {"composer": "Mozart", "title": "Eine kleine Nachtmusik"}),
+    ({"composer": "Handel", "title": "Water Music Suite No. 1"}, {"composer": "Handel", "title": "Water Music, Suite No. 1, 2nd movement"}),
+    ({"composer": "Bach, Johann Sebastian", "title": "Jesu, Joy of Man's Desiring (Cantata)"}, {"composer": "Bach, Johann Sebastian", "title": "Jesu, Joy of Man's Desiring (Chorale)"}),
+    ({"composer": "Beethoven", "title": "Ode to Joy (from Symphony No. 9)"}, {"composer": "Beethoven", "title": "Ode to Joy, chorale for SATB"}),
+    ({"composer": "Bach", "title": "Wachet auf, ruft uns die Stimme (Cantata)"}, {"composer": "Bach", "title": "Wachet auf, ruft uns die Stimme (Chorale prelude, organ)"}),
+    ({"composer": "Pachelbel", "title": "Canon in D (1680)"}, {"composer": "Pachelbel", "title": "Canon in D for 3 violins"}),
+    ({"composer": "Mendelssohn", "title": "Wedding March (Midsummer Night's Dream)"}, {"composer": "Mendelssohn", "title": "Wedding March for organ (1843)"}),
+    ({"composer": "Beethoven", "title": "Symphony No. 9 (arr. for 2 pianos)"}, {"composer": "Beethoven", "title": "Symphony No. 9"}),
+    ({"composer": "Brahms", "title": "Hungarian Dance (1869)"}, {"composer": "Brahms", "title": "Hungarian Dance No. 5"}),  # year is not a series number
+    ({"composer": "Brahms", "title": "Hungarian Dances Nos. 1-2"}, {"composer": "Brahms", "title": "Hungarian Dances No. 2"}),  # overlapping numbers
+    # safe errors, chosen on purpose: different works, but a missed link would be a leak and a false link costs a little data
+    ({"composer": "Bach", "title": "Cantata BWV 140 Wachet auf"}, {"composer": "Bach", "title": "Choral Wachet auf BWV 645"}),
+    ({"composer": "Beethoven", "title": "Symphony No. 3 Eroica"}, {"composer": "Beethoven", "title": "Eroica Variations Op. 35"}),
+])
+def test_round6_arrangements_and_excerpts_link(a, b):
+    assert _removed(a, b) == {"u"}
+
+
+@pytest.mark.parametrize("a,b", [
+    ({"composer": "Liszt", "title": "Hungarian Rhapsody No. 2 (1847)"}, {"composer": "Liszt", "title": "Hungarian Rhapsody Nr. 6"}),
+    ({"composer": "Brahms", "title": "Hungarian Dance No. 5 (piano 4 hands)"}, {"composer": "Brahms", "title": "Hungarian Dance No. 1 (piano 4 hands)"}),
+])
+def test_round6_numbered_series_still_blocks(a, b):
+    assert _removed(a, b) == set()

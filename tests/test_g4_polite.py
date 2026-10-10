@@ -377,3 +377,88 @@ def test_interval_holds_across_processes(polite, server, tmp_path):
     times = sorted(t for _, t in HITS)  # server-side timestamps, robots.txt included
     assert len(times) >= 15
     assert min(y - x for x, y in zip(times, times[1:])) >= 0.15
+
+
+# -- RFC 9309 matching: wildcards, end anchor, longest match, group selection, encoding ------------------------------
+
+def _rules(polite, server, monkeypatch, robots: bytes):
+    monkeypatch.setattr(Handler, "robots", robots, raising=False)
+    c = polite.Polite(min_interval_s=0)
+
+    def allowed(path):
+        try:
+            c.get(f"http://{server}{path}")
+            return True
+        except polite.Refused as e:
+            assert "robots" in str(e)
+            return False
+    return allowed
+
+
+@pytest.mark.parametrize("path,ok", [("/a/b/tree/x", False), ("/a/b/trees/x", True), ("/tree/x", True)])
+def test_star_wildcard_in_the_middle(polite, server, monkeypatch, path, ok):
+    assert _rules(polite, server, monkeypatch, b"User-agent: *\nDisallow: /*/tree/\n")(path) is ok
+
+
+@pytest.mark.parametrize("path,ok", [("/x/y.pdf", False), ("/x/y.pdf?z=1", True), ("/x/y.pdfx", True)])
+def test_dollar_anchors_the_end(polite, server, monkeypatch, path, ok):
+    assert _rules(polite, server, monkeypatch, b"User-agent: *\nDisallow: /*.pdf$\n")(path) is ok
+
+
+def test_query_string_is_part_of_the_matched_path(polite, server, monkeypatch):
+    allowed = _rules(polite, server, monkeypatch, b"User-agent: *\nDisallow: /*?action=\n")
+    assert allowed("/w?action=edit") is False
+    assert allowed("/w?other=1") is True
+    assert allowed("/w") is True
+
+
+def test_longest_match_beats_a_shorter_allow(polite, server, monkeypatch):
+    allowed = _rules(polite, server, monkeypatch, b"User-agent: *\nAllow: /\nDisallow: /p\n")
+    assert allowed("/p/1") is False
+    assert allowed("/q") is True
+
+
+def test_longest_match_beats_a_shorter_disallow(polite, server, monkeypatch):
+    allowed = _rules(polite, server, monkeypatch, b"User-agent: *\nDisallow: /p\nAllow: /p/ok\n")
+    assert allowed("/p/ok") is True
+    assert allowed("/p/no") is False
+
+
+def test_equal_length_allow_beats_disallow(polite, server, monkeypatch):
+    assert _rules(polite, server, monkeypatch, b"User-agent: *\nDisallow: /p\nAllow: /p\n")("/p/1") is True
+
+
+def test_group_naming_our_agent_replaces_the_star_group_case_insensitively(polite, server, monkeypatch):
+    allowed = _rules(polite, server, monkeypatch,
+                     b"User-agent: *\nDisallow: /\n\nUser-agent: Historical-OMR\nDisallow: /secret\n")
+    assert allowed("/fine") is True
+    assert allowed("/secret/x") is False
+
+
+def test_other_agents_group_is_not_ours(polite, server, monkeypatch):
+    allowed = _rules(polite, server, monkeypatch, b"User-agent: googlebot\nDisallow: /\n")
+    assert allowed("/fine") is True
+
+
+def test_several_user_agent_lines_share_one_group(polite, server, monkeypatch):
+    allowed = _rules(polite, server, monkeypatch, b"User-agent: historical-omr\nUser-agent: bingbot\nDisallow: /x\n")
+    assert allowed("/x/1") is False
+
+
+@pytest.mark.parametrize("rule,path,ok", [("/a b", "/a%20b", False), ("/a%20b", "/a b", False),
+                                          ("/%7Euser", "/~user/x", False), ("/~user", "/%7euser/x", False),
+                                          ("/a%2Fb", "/a/b", True)])
+def test_percent_encoding_equivalence(polite, server, monkeypatch, rule, path, ok):
+    # unreserved characters and spaces compare equal encoded or not; an encoded slash stays distinct from a slash
+    allowed = _rules(polite, server, monkeypatch, f"User-agent: *\nDisallow: {rule}\n".encode())
+    assert allowed(path) is ok
+
+
+def test_empty_disallow_allows_everything(polite, server, monkeypatch):
+    assert _rules(polite, server, monkeypatch, b"User-agent: *\nDisallow:\n")("/anything?x=1") is True
+
+
+def test_rule_without_leading_slash_or_wildcard_is_prefix_only(polite, server, monkeypatch):
+    allowed = _rules(polite, server, monkeypatch, b"User-agent: *\nDisallow: /fish\n")
+    assert allowed("/fish.html") is False
+    assert allowed("/Fish") is True  # paths are case sensitive
