@@ -46,10 +46,12 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       manager (my tick runs `ops/heartbeat.py --escalate`).
 - [x] Phase 1 first step (issue #4) 2026-10-10 ~09:40Z, docs/issue4_transcoda_reproduction.md. Transcoda-59M greedy,
       112 Polish pages, CPU, unmodified: their scorer 67.42 OMR-NED vs published 65.76 -> REPRODUCED (tol 3.0).
-      Our frozen harness: 52.40 (CI 48.0-56.6, n=1 run). Gap explained: their stack (music21 9.9.1, musicdiff
-      5.0.2, converter21 3.5.0) parses the GROUND TRUTH of 33/112 pages as empty -> NED 100. Bar to beat on Polish
+      Our frozen harness: 52.40 (CI 48.0-56.6, n=1 run). Gap explained (corrected 09:45Z, first said library
+      versions - wrong): their scorer's _ensure_kern_header writes the *- terminator with the FIRST line's spine
+      count; pages ending in split voices get a wrong terminator and the GROUND TRUTH of 33/112 parses empty ->
+      NED 100. Same under both library stacks. G9 follow-up: refuse a reference that parses to 0 symbols. Bar to beat on Polish
       under our harness is 52.40. Rule from this: rescore every competitor with our harness, never compare to a
-      published number. Open: which library causes the empty parses; page 52 degenerate in both; ckpt sha mismatch.
+      published number. Open: page 52 degenerate in both; ckpt sha mismatch.
       Auditor closes #4, not me.
 
 ## Guarantee proofs (G#, date, what was broken, what went red)

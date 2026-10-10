@@ -21,12 +21,21 @@ CER (their scorer): 31.48 vs published 33.18.
 
 ## Why our harness reads 52.40
 
-Their stack (music21 9.9.1, upstream musicdiff 5.0.2, converter21 3.5.0, from their uv.lock) parses the
-**ground-truth** kern of 33 of the 112 pages to zero symbols. Those pages then score NED 100 whatever the model
-wrote: 33 of the 34 pages clamped at 100 have GT size 0 (one has prediction size 0). Our stack (music21 10.5.0,
-efficient-musicdiff@646bef94, converter21 4.0.2) parses them; e.g. page 101 GT is ordinary 2-spine kern and the
-prediction scores ED 106 over 2461 symbols under our harness, vs 1223/1223 under theirs. 70 of 112 pages give
-identical ED and symbol counts under both stacks.
+**Corrected 2026-10-10 ~09:45Z.** The first version of this note blamed their older library versions. That was
+wrong: tested directly, both stacks behave identically.
+
+The cause is a bug in Transcoda's scorer, `src/evaluation/omr_ned.py::_ensure_kern_header` (line 358). For kern
+without a `**kern` header it builds the header AND the `*-` terminator from the spine count of the FIRST line.
+On pages where voices split (`*^`) and are still split at the end, the terminator has too few spines; the parser
+then returns an empty score. That happens to the **ground truth** of 33 of the 112 pages (and one prediction), so
+those pages score NED 100 whatever the model wrote: 33 of the 34 pages clamped at 100 have GT size 0.
+
+Proof (data/runs/issue4/gtparse2.py, run under BOTH stacks: music21 9.9.1 / musicdiff 5.0.2 / converter21 3.5.0
+and music21 10.5.0 / musicdiff 5.1 (efficient-musicdiff@646bef94) / converter21 4.0.2, same output in both):
+page 1 GT notation size 0 with `_ensure_kern_header`, 1873 with the end-aware `ensure_humdrum_document` from
+their own `src/benchmark/conversion.py`; pages 3, 6, 11, 15 likewise; page 0 (no open split) 2112 either way.
+Across all 34 empty pages: 0 of 34 are empty with the end-aware helper. Our glue (eval/run_issue4.py) uses the
+end-aware helper, which is why our harness parses them. 70 of 112 pages give identical ED and symbol counts.
 
 Page 52 is degenerate in both: theirs reads both sides empty (scores 0), ours scores ED = all 1255 symbols as
 "entire staff insert/delete". Not yet inspected.
@@ -34,10 +43,11 @@ Page 52 is degenerate in both: theirs reads both sides empty (scores 0), ours sc
 ## Consequence
 
 - Published Transcoda numbers on Polish are inflated by about a third of pages counted as total failures by a
-  scorer bug, so the bar to beat on this set under our harness is **52.40**, not 65.76. The same check must be
+  header-completion bug in their scorer, so the bar to beat on this set under our harness is **52.40**, not 65.76. The same check must be
   run for every competitor number we compare against: rescore their outputs with our harness, never compare to
   a published number from a different scorer.
-- Not yet checked: whether the 33 empty GT parses come from music21 9.9.1, musicdiff 5.0.2 or converter21 3.5.0.
+- Worth telling the Transcoda authors (one-line fix: build the terminator from the last line's spine count).
+- Our own harness must refuse a reference that parses to 0 symbols instead of scoring it (G9 follow-up).
 
 Evidence: data/runs/issue4/ (raw predictions, their summary.json, per-page decomposition decompose_rows.json and
 the script decompose.py), data/eval/results/transcoda-59M-greedy-issue4/, eval/run_issue4.py.
