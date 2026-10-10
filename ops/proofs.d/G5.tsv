@@ -1,0 +1,6 @@
+G5	ir/score_ir.py	s/"tie": \[(n.tie.type if n.tie else "") for n in notes\],/"tie": [],/	tests/test_g5_ir.py
+G5	ir/score_ir.py	s/                out\["voice_count"\] += 1/                pass/	tests/test_g5_ir.py
+G5	ir/score_ir.py	s/                unrep\[name\] += 1/                pass/	tests/test_g5_ir.py
+G5	ir/score_ir.py	s/return p.nameWithOctave/return p.name/	tests/test_g5_ir.py
+G5	ir/score_ir.py	s/makeNotation=False))$/))/	tests/test_g5_ir.py
+G5	ir/score_ir.py	s/"orn": sorted(type(e).__name__ for e in el.expressions),/"orn": [],/	tests/test_g5_ir.py

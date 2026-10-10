@@ -1,0 +1,5 @@
+G3	ingest/canary.py	s/    if m\["duplicate_rate"\] > gate\["max_duplicate_rate"\]:/    if False:/	tests/test_g3_canary.py
+G3	ingest/canary.py	s/    return bool(rows) and rows\[-1\]\["verdict"\] == "PASS"/    return any(r["verdict"] == "PASS" for r in rows)/	tests/test_g3_canary.py
+G3	ingest/canary.py	s/    return bool(rows) and rows\[-1\]\["verdict"\] == "PASS"/    return not rows or rows[-1]["verdict"] == "PASS"/	tests/test_g3_canary.py
+G3	ingest/canary.py	s/    if m\["survivors_per_gb"\] < gate\["min_survivors_per_gb"\]:/    if False:/	tests/test_g3_canary.py
+G3	ingest/canary.py	s/    if m\["decode_rate"\] < gate\["min_decode_rate"\]:/    if False:/	tests/test_g3_canary.py

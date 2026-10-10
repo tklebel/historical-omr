@@ -1,0 +1,4 @@
+G11	eval/claims.py	s/    if cs and all(v == "win" for v in verdicts):/    if cs and all(v != "loss" for v in verdicts):/	tests/test_g11_claims.py
+G11	eval/claims.py	s/if u\["date"\] < first_run\[:10\] and/if/	tests/test_g11_claims.py
+G11	eval/claims.py	s/verdict="win" if hi < 0 else/verdict="win" if lo < 0 else/	tests/test_g11_claims.py
+G11	eval/claims.py	s/        cell = dict(c, ours=None, verdict="not run")/        cell = dict(c, ours=None, verdict="win")/	tests/test_g11_claims.py

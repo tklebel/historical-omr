@@ -1,0 +1,8 @@
+G9	eval/harness.py	s/    if any(r\["model"\] == model and r\["eval_set"\] == eval_set for r in seen):/    if False:/	tests/test_g9_harness.py
+G9	eval/harness.py	s/            if _usable(pred):/            if pred is not None:/	tests/test_g9_harness.py
+G9	eval/harness.py	s/                (work \/ "pred" \/ f"{i}{gt.suffix}").write_text(PLACEHOLDER)/                pass/	tests/test_g9_harness.py
+G9	eval/harness.py	s/    if len(per_page) != len(rows):/    if False:/	tests/test_g9_harness.py
+G9	eval/harness.py	s/if abs(result\["omr_ned"\] - published_ned) <= tolerance/if True/	tests/test_g9_harness.py
+G9	eval/harness.py	s/    if bad:/    if False:/	tests/test_g9_harness.py
+G9	eval/harness.py	s/    if SCORER_COMMIT != _installed_scorer_commit():/    if False:/	tests/test_g9_harness.py
+G9	eval/harness.py	s/    result\["headline_worst_archive"\] = max(/    result["headline_worst_archive"] = min(/	tests/test_g9_harness.py
