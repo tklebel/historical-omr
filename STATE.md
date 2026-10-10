@@ -27,6 +27,10 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       5 pi-worker batches running (registry/sweep/brief_b1..b5.md -> data/sweep/b*.jsonl). Next: OMR-datasets
       batch (b6), merge by host, spot-check >=10% of rows myself, then report registry size + total pages.
       Laptop session told via handoff/registry/COVERED_BY_ARTEMIS.md (it was offline).
+      10:30Z: b1 34 rows (3 malformed lines), b3 33 rows; honest (every row probed, no invented numbers) but
+      est_pages null on all 67 and most rows are html_only. So the sweep gives the LIST; page counts need a second
+      pass that queries each source's API with a music filter (SCHEMA count_measured). b2/b4/b5 fell back from
+      Kimi (5 h quota) to free engines, still running; b6 (OMR datasets) started 10:31Z.
 - [~] M0: first audit (2026-10-10 ~01:50Z, docs/audit_2026-10-10_guarantees.md) said NOT reached (22 missed
       breaks, real bugs, unbuilt parts). Fix round done: 7 sonnet workers + 2 fixes of mine (filter_policy FRR
       bound, budget usage cache dropped on release); commits 2037253, 2587e24. Re-run at 02:50-03:24Z on 2587e24:
