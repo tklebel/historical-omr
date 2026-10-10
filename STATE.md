@@ -91,6 +91,10 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       iss.ndl.go.jp 4 API calls before reading robots (disallows /api); weber-gesamtausgabe.de 2 requests (robots
       disallows all for generic agents); zenodo.org 1 HEAD to /api (timed out); libris.kb.se 1 disallowed request,
       answer discarded. Other agents reminded at 15:35Z: robots.txt first, always.
+      measure0 self-audit (15:34Z): dmga.faust-hosting.de and crimproject.org fetched past a Disallow (no count
+      kept from either); archive.org advancedsearch queried before reading robots (no Disallow there);
+      lindat.mff.cuni.cz /repository/server/api checked against only the first 8 lines of robots. All in row notes.
+      Lesson: agents doing curl by hand slip on robots; future discovery passes go through ingest/polite.py.
 - [~] M0 round 4: 4th audit (docs/audit_2026-10-10_round4.md) NOT reached: 8 new bugs (B11-B18, B19 = B9 rest),
       16/44 new breaks blind. 4 sonnet workers running (r4_polite, r4_claims, r4_storage, r4_firewall), split by file.
       Stale G6 proof row replaced (both RED).
