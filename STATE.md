@@ -39,7 +39,8 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       counts unchanged 347/399 MusicXML, 211/399 kern). Full suite on the combined tree first gave 5 failed /
       225 passed: two test-isolation bugs (repo_fetch picked up an allowlist left by an earlier test; G1 kill test
       read the ledger file before it existed). Fixed; 51/51 in the failing order. Clean run_proofs.sh on a771549
-      started ~05:40Z (data/logs/round2_proofs.log); third opus audit running in parallel. M0 email only if both agree.
+      started 05:31Z, finished 06:23Z (data/proofs/PROOFS.md): suite 230 passed; deliberate breaks 225/225 caught,
+      0 blind, 0 caught only by timeout. Third opus audit running. M0 email only if it agrees.
       Known slow: tests/test_g7_calibrate.py 60 s (one test 21 s), left as is.
       Still open by design: real calibration set (needs Phase 1 data), real eval sets, heartbeat check by the
       manager (my tick runs `ops/heartbeat.py --escalate`).
