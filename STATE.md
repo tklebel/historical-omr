@@ -118,6 +118,10 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       have at least one source, 35 places with no country (.org/.com) listed apart. Free-model test (PT,
       nemotron) was unusable: 10 of 11 rows invented collection names on one catalogue URL; discarded. The 2493
       empty cells wait for the hel engine (~18:30Z), searched cell by cell, me checking samples.
+      measure2 slips: api.dasch.swiss (~8 requests, robots Disallow: /; its 3423 count dropped), rism.online
+      /search ~4 (count marked not additive, not used), oregondigital.org /oai x1, oai.hab.de (robots 403 = must
+      not fetch). Total robots slips today across 6 agents + me: ~30 hosts, all recorded in row notes/overrides.
+      All 472 measuring rows merged; RISM extent lower bounds added for 56 uncounted places -> 115 counted.
 - [~] M0 round 4 committed 5f5ca77 (suite 384 passed, data/logs/round4_suite.log). Verified myself: robots probe
       (fresh process per mode) REFUSED for None/301/429; budget thread probe 3/3 runs 5 ids = 5 held; repo_fetch
       probe: truncated PNG failed, reservation right. run_proofs on 5f5ca77 started ~16:00Z
