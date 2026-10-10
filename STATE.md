@@ -80,6 +80,14 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       started 05:31Z, finished 06:23Z (data/proofs/PROOFS.md): suite 230 passed; deliberate breaks 225/225 caught,
       0 blind, 0 caught only by timeout. Third opus audit running. M0 email only if it agrees.
       Known slow: tests/test_g7_calibrate.py 60 s (one test 21 s), left as is.
+      THIRD AUDIT (opus, finished ~14:10Z, docs/audit_2026-10-10_round3.md): M0 NOT reached, close. B1-B6 confirmed
+      fixed by its own cases; 225/225 reproduced; suite order-independent (reversed + 2 shuffles, 230 passed each).
+      But 15 of its 40 new breaks blind, and 4 new real bugs: B7 heartbeat window count wrong past the history cap
+      (reports lifetime total; a 3 h stall shows +99 items), B8 firewall protects only split=="test" (dev/confirm/
+      calibration leak), B9 same work with/without catalogue number gets no shared key, B10 per-host rate limit not
+      thread-safe (lockf). Plus repo_fetch ledger keyed by repo only, JSON-Lines .json failed, more API error
+      shapes stored. Round 3 started ~14:15Z: 5 sonnet workers by file (G1+repo_fetch; G2/G3/G4; G5+G12; G6;
+      G9+G11, incl. refusing a GT that parses to 0 symbols). Then full suite + all proofs + 4th audit.
       Still open by design: real calibration set (needs Phase 1 data), real eval sets, heartbeat check by the
       manager (my tick runs `ops/heartbeat.py --escalate`).
 - [x] Phase 1 first step (issue #4) 2026-10-10 ~09:40Z, docs/issue4_transcoda_reproduction.md. Transcoda-59M greedy,
@@ -170,6 +178,8 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   tests use sparse files. Told the manager.
 
 ## Decisions log (date — decision — one-line why)
+- 2026-10-10 14:15Z — manager relayed the laptop's suggestion to query rism.online/search (JSON-LD). Refused: re-read
+  robots.txt at 14:1xZ, reachable, "User-agent: * Disallow: /search?" -> can_fetch False. Stay on the dump.
 - 2026-10-10 — RISM discovery uses the monthly MARCXML dump (rism.digital/exports, source-latest.xml.gz ~540 MB,
   CC-BY 3.0, sha1 published), NOT rism.online/search — robots.txt there disallows /search? (Crawl-delay 5).
   The 60 KB sample: 65 records, 81 MARC 856 digitisation links incl. direct IIIF manifests
