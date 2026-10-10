@@ -127,6 +127,9 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
    asks date of birth + job title, which we must not invent. Options: (a) skip running Legato, compare on the
    IMSLP leaderboard and the paper's published tables (rescored where outputs are public); (b) ask the Legato
    authors to run our eval pages; (c) he takes legal advice on the research exception. Recommend (a)+(b).
+   ANSWERED 2026-10-10, Ruggero via manager: "it's ok u can use it for research". So LEGATO runs as a research
+   evaluation baseline only (our eval sets, our scorer, no training on its outputs, no redistribution). Still
+   needed from him for the Meta Llama 3.2 Vision form: date of birth and job title (manager is asking).
 3. Storage beyond 1 TB on the `data` server — only when measured survivors-per-TB justify it.
 4. Requests in his name: Mozarteum eval set, Detmold MeasureDetector corpus, licence of Craig Sapp repos.
 
