@@ -710,8 +710,10 @@ def test_page_in_tuning_of_one_set_and_test_of_another_is_refused(h, field):
         stolen["gt"] = str(d / "reexport.musicxml")
         (d / "reexport.musicxml").write_bytes(Path(rows[0]["gt"]).read_bytes() + b"<!-- re-exported -->")
         del stolen["image_sha256"]
-    else:  # same image as setA's tuning p0, different ground truth
+    else:  # same image as setA's tuning p0, ground truth of unrelated music (only the image sha links them)
         stolen["image_sha256"] = rows[0]["image_sha256"]
+        stolen["gt"] = str(d / "unrelated.musicxml")
+        (d / "unrelated.musicxml").write_bytes((h._tmp / "eval" / "toy" / "gt0.confirm.musicxml").read_bytes())
     _second_set(h, [stolen])
     with pytest.raises(h.HarnessRefused, match="other"):
         h.load_manifest("toy", "tuning")
