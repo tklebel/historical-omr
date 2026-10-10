@@ -92,12 +92,100 @@ CANONICAL_SURNAME = {_fold(k): v for k, v in CANONICAL_SURNAME.items()}
 NO_COMPOSER = {"anonymous", "anonymus", "anonym", "anon", "unknown", "unbekannt", "traditional", "trad", "various"}
 
 
+# Hand-written aliases: one work (or work group) under its translated and nicknamed titles. (id, composer, phrases):
+# a title containing any phrase (whole words, folded) gets the key "<surname>|alias:<id>". An item with no usable
+# composer gets the entry's composer instead, so a composer-less "Silent Night" still meets "Gruber, Stille Nacht"
+# without every anonymous item meeting every other. Composer "*" (hymns, carols: arranged by anyone) makes the key
+# "alias:<id>" with no surname. Alias keys never run the "No. N" clash check: the entry names the whole group.
+ALIASES = [
+    ("seasons", "Vivaldi", "four seasons | quattro stagioni | quatre saisons | vier jahreszeiten | cuatro estaciones"),
+    ("magic_flute", "Mozart", "zauberflote | magic flute | flute enchantee | flauto magico"),
+    ("figaro", "Mozart", "figaro | figaros hochzeit | hochzeit des figaro"),
+    ("don_giovanni", "Mozart", "don giovanni | don juan"),
+    ("nachtmusik", "Mozart", "nachtmusik | night music | musique de nuit"),
+    ("turkish_march", "Mozart", "alla turca | turkish march | turkish rondo | marche turque | turkischer marsch"),
+    ("seraglio", "Mozart", "entfuhrung | abduction | enlevement | seraglio | serail"),
+    ("messiah", "Handel", "messiah | messias | le messie | messia"),
+    ("water_music", "Handel", "water music | wassermusik | musique aquatique"),
+    ("fireworks", "Handel", "royal fireworks | feuerwerksmusik | feux d artifice"),
+    ("wtc", "Bach", "wohltemperierte klavier | wohltemperiertes klavier | well tempered clavier | well tempered keyboard | clavier bien tempere"),
+    ("art_of_fugue", "Bach", "kunst der fuge | art of fugue | art of the fugue | art de la fugue"),
+    ("goldberg", "Bach", "goldberg | goldbergvariationen"),
+    ("matthew_passion", "Bach", "matthauspassion | matthaus passion | matthew passion | selon saint matthieu"),
+    ("christmas_oratorio", "Bach", "weihnachtsoratorium | christmas oratorio | oratorio de noel"),
+    ("b_minor_mass", "Bach", "h moll messe | hmoll messe | mass in b minor | messe en si mineur"),
+    ("brandenburg", "Bach", "brandenburg | brandenburgische | brandebourgeois | brandeburghesi"),
+    ("jesu_joy", "Bach", "joy of man s desiring | bleibet meine freude | jesus que ma joie demeure"),
+    ("moonlight", "Beethoven", "moonlight | mondschein | mondscheinsonate | chiaro di luna"),
+    ("fur_elise", "Beethoven", "fur elise | for elise | pour elise | per elisa"),
+    ("eroica", "Beethoven", "eroica | heroic symphony | symphonie heroique"),
+    ("pastoral", "Beethoven", "pastoral | pastorale | pastoral symphony"),
+    ("emperor", "Beethoven", "emperor | kaiserkonzert | empereur | imperatore"),
+    ("unfinished", "Schubert", "unfinished | unvollendete | inachevee | incompiuta"),
+    ("trout", "Schubert", "forelle | trout | la truite"),
+    ("winterreise", "Schubert", "winterreise | winter s journey | winter journey | voyage d hiver"),
+    ("erlkonig", "Schubert", "erlkonig | erl king | erlking | elf king | roi des aulnes"),
+    ("kinderszenen", "Schumann", "kinderszenen | scenes from childhood | scenes d enfants | traumerei"),
+    ("dichterliebe", "Schumann", "dichterliebe | poet s love | poete s love"),
+    ("swan_lake", "Tchaikovsky", "swan lake | schwanensee | lac des cygnes | lago dei cigni | lebedinoe ozero"),
+    ("nutcracker", "Tchaikovsky", "nutcracker | nussknacker | casse noisette | schiaccianoci | shchelkunchik"),
+    ("sleeping_beauty", "Tchaikovsky", "sleeping beauty | dornroschen | belle au bois dormant | bella addormentata"),
+    ("pictures", "Mussorgsky", "pictures at an exhibition | pictures from an exhibition | tableaux d une exposition | kartinki s vystavki | bilder einer ausstellung | quadri di un esposizione"),
+    ("moldau", "Smetana", "vltava | moldau | la moldau"),
+    ("new_world", "Dvorak", "new world | neuen welt | nouveau monde | nuovo mondo"),
+    ("barber", "Rossini", "barber of seville | barbiere di siviglia | barbier von sevilla | barbier de seville"),
+    ("william_tell", "Rossini", "william tell | guillaume tell | wilhelm tell | guglielmo tell"),
+    ("creation", "Haydn", "schopfung | the creation | la creation"),
+    ("peer_gynt", "Grieg", "peer gynt | morgenstimmung | morning mood | mountain king | bergkonig"),
+    ("carnival_animals", "Saint-Saens", "carnival of the animals | karneval der tiere | carnaval des animaux | carnevale degli animali"),
+    ("wedding_march", "Mendelssohn", "wedding march | hochzeitsmarsch | marche nuptiale"),
+    ("midsummer", "Mendelssohn", "midsummer night s dream | sommernachtstraum | songe d une nuit d ete"),
+    ("valkyries", "Wagner", "walkure | valkyrie | valkyries | walkyrie | walkurenritt"),
+    ("blue_danube", "Strauss", "blue danube | schonen blauen donau | danube bleu | blaue donau"),
+    ("german_requiem", "Brahms", "deutsches requiem | german requiem | requiem allemand"),
+    ("lullaby", "Brahms", "wiegenlied | lullaby | berceuse"),
+    ("liebestraum", "Liszt", "liebestraum | liebestraume | dreams of love | songe d amour"),
+    ("firebird", "Stravinsky", "firebird | feuervogel | oiseau de feu | uccello di fuoco | zhar ptitsa"),
+    ("rite_of_spring", "Stravinsky", "rite of spring | sacre du printemps | fruhlingsopfer | sagra della primavera"),
+    ("planets", "Holst", "the planets | planeten | les planetes"),
+    ("faun", "Debussy", "afternoon of a faun | apres midi d un faune | nachmittag eines fauns"),
+    ("mighty_fortress", "*", "ein feste burg | mighty fortress | puissant rempart"),
+    ("silent_night", "*", "stille nacht | silent night | douce nuit | astro del ciel"),
+    ("christmas_tree", "*", "o tannenbaum | christmas tree | mon beau sapin"),
+    ("adeste", "*", "adeste fideles | come all ye faithful | come all you faithful | ihr glaubigen"),
+    ("ode_to_joy", "*", "ode to joy | an die freude | ode an die freude | ode a la joie | inno alla gioia"),
+    ("sleepers_wake", "*", "wachet auf | sleepers wake | sleepers awake"),
+    ("now_thank", "*", "nun danket alle gott | now thank we all our god"),
+    ("praise_lord", "*", "lobe den herren | praise to the lord"),
+    ("rose", "*", "ros entsprungen | how a rose | rose e er blooming"),
+    ("sacred_head", "*", "haupt voll blut | sacred head | passion chorale"),
+]
+
+
+def _words(s: str) -> str:
+    return " ".join(re.findall(r"[a-z0-9]+", _fold(s)))
+
+
+def _alias_table():
+    return [(i, None if c == "*" else surname(c), [f" {_words(p)} " for p in ps.split("|")]) for i, c, ps in ALIASES]
+
+
+
+def alias_keys(meta: dict) -> set[str]:
+    padded, sn = f" {_words(meta.get('title', ''))} ", surname(meta.get("composer", ""))
+    return {f"alias:{i}" if owner is None else f"{sn or owner}|alias:{i}"
+            for i, owner, phrases in _ALIAS_TABLE if any(p in padded for p in phrases)}
+
+
 def surname(composer: str) -> str:
     c = _fold(composer).replace(",", " , ")
     toks = (c.split(",")[0] if "," in c else c).split()  # "Chopin, Frédéric": the part before the comma
     if NO_COMPOSER & {t.strip(".") for t in toks}:
         return ""
     return CANONICAL_SURNAME.get(toks[-1], toks[-1]) if toks else ""
+
+
+_ALIAS_TABLE = _alias_table()
 
 
 def distinctive_title_words(meta: dict) -> frozenset:
@@ -155,7 +243,7 @@ def work_keys(meta: dict) -> set[str]:
         use = distinctive if has_catalogue or distinctive else words
         if use:
             keys.add(f"{sn}|title:" + " ".join(use))
-    return keys
+    return keys | alias_keys(meta)
 
 
 # ---- symbolic fingerprint ------------------------------------------------------------------------------
