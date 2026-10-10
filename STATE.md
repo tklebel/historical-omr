@@ -43,6 +43,15 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       12:35Z: b5 rerun merged (+18) -> 181 candidate hosts (registry/sweep/candidates.jsonl). Measuring pass
       started (sonnet worker, through Polite): ~25 largest sources -> registry/sweep/measured.jsonl with query URL,
       item count, pages/item from 5 sampled manifests, status.
+      13:00Z RESULT (registry/sweep/measured.jsonl, 23 rows, 14 sources counted through Polite): e.g. IA 14336
+      items, SLUB 17811, SBB 16483, Polona 43791, BSB 61056, NKP 1167, IMSLP 886291 (its own counter; robots
+      disallows /images/ for us). Est. pages over measured sources: 3148311 without IMSLP (IMSLP alone claims
+      15962564, unverified); usable_now only 2498890. I re-ran IA, SLUB, NKP myself: 14336 / 17811 / 1167, exact.
+      BLOCKED (5 x 403 each, host tripped, not reset): HathiTrust, LoC, Gallica, CPDL, BNE. robots-disallowed: Trove
+      API, KB SRU, RISM search. NEXT routes AROUND, never through: HathiTrust Hathifiles (bulk TSV), LoC bulk
+      datasets / IIIF, Gallica via BnF SRU/IIIF + data.bnf dumps, BNE datos.bne.es dumps, RISM monthly dump.
+      Rule slip: Polite emailed Ruggero once per tripped host (5-6 mails 12:34-12:47Z). Fixed: trips now go to the
+      outbox at level 'beat' (not emailed); test + break proof added (RED). The tick lists tripped hosts.
 - [~] M0: first audit (2026-10-10 ~01:50Z, docs/audit_2026-10-10_guarantees.md) said NOT reached (22 missed
       breaks, real bugs, unbuilt parts). Fix round done: 7 sonnet workers + 2 fixes of mine (filter_policy FRR
       bound, budget usage cache dropped on release); commits 2037253, 2587e24. Re-run at 02:50-03:24Z on 2587e24:
