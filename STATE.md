@@ -139,6 +139,11 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       Quartets 196 listed scores / 174 scans (corpus says 698): pages pending, imslp.org robots disallows /wiki/Special:
       so the id->page lookup is not allowed; needs an IMSLP dump or permission, OLiMPiC scanned (systems), AMNLT/Cantus Ultimus chant (staves), Beethovens Werkstatt, FreiDi, DME, Du Chemin.
       Synthetic renders 262,789 pages (DeepScoresV2 255,385) listed, never counted as scans.
+- [~] 18:08Z GRID search started on the manager's go: 48 batches (data/sweep/grid/q_*.txt), xargs -P 2 (manager's cap),
+      engine local/qwen3-30b-local on hel (down at 05:50Z; resumable: a batch with a non-empty out_NN.jsonl is skipped).
+      Runner pid in data/sweep/grid/runner.pid, log runner.log, RUNNER_DONE when all exit. First batch checked by me
+      before trusting the rest; every batch's URLs compared with data/polite/probe_log.jsonl. Not done by 22:00 =
+      "pending: engine".
 - [~] 17:52Z round 5 complete: firewall 2b968c5 checked (84 tests pass; audit probe b9new: same-work missed 7/15 was
       9/15, different works linked 3/18 was 8/18, the 3 left by design; 50 relabelings -> 1 outcome; stale split row
       rewritten RED). run_proofs on 2b968c5 -> data/logs/round5_proofs.log; 6th audit (opus, "audit6") waits for
