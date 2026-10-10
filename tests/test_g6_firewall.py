@@ -509,3 +509,44 @@ def test_round6_arrangements_and_excerpts_link(a, b):
 ])
 def test_round6_numbered_series_still_blocks(a, b):
     assert _removed(a, b) == set()
+
+
+# ---- round 7: the same work under a translated or nicknamed title (alias table) ----
+
+@pytest.mark.parametrize("a,b", [
+    ({"composer": "Vivaldi", "title": "The Four Seasons: Spring"}, {"composer": "Vivaldi", "title": "Spring (Le quattro stagioni), Concerto No. 1"}),
+    ({"composer": "Vivaldi", "title": "Les Quatre Saisons"}, {"composer": "Vivaldi", "title": "Die vier Jahreszeiten"}),
+    ({"composer": "Mozart", "title": "Die Zauberflöte"}, {"composer": "Mozart", "title": "The Magic Flute, overture"}),
+    ({"composer": "Beethoven", "title": "Mondscheinsonate"}, {"composer": "Beethoven", "title": "Moonlight Sonata"}),
+    ({"composer": "Mozart", "title": "Le nozze di Figaro"}, {"composer": "Mozart", "title": "The Marriage of Figaro"}),
+    ({"composer": "Bach", "title": "Das Wohltemperierte Klavier"}, {"composer": "Bach", "title": "The Well-Tempered Clavier, Book 1"}),
+    ({"composer": "Bach", "title": "Die Kunst der Fuge"}, {"composer": "Bach", "title": "The Art of Fugue"}),
+    ({"composer": "Luther", "title": "Ein feste Burg"}, {"composer": "Bach", "title": "A Mighty Fortress Is Our God"}),
+    ({"composer": "Handel", "title": "Messiah"}, {"composer": "Händel", "title": "Der Messias"}),
+    ({"composer": "Gruber", "title": "Stille Nacht"}, {"composer": "Gruber", "title": "Silent Night"}),
+    ({"title": "Stille Nacht"}, {"composer": "Anonymous", "title": "Silent Night, arr. SATB"}),  # no composer: the key is composer-free
+    ({"title": "Die Zauberflöte"}, {"composer": "Mozart", "title": "The Magic Flute"}),  # no composer: falls back to the entry's composer
+    ({"composer": "Mozart", "title": "Eine kleine Nachtmusik"}, {"composer": "Mozart", "title": "A Little Night Music"}),
+    ({"composer": "Mussorgsky", "title": "Pictures at an Exhibition"}, {"composer": "Mussorgsky", "title": "Tableaux d'une exposition"}),
+    ({"composer": "Mussorgsky", "title": "Kartinki s vystavki"}, {"composer": "Mussorgsky", "title": "Bilder einer Ausstellung"}),
+    ({"composer": "Beethoven", "title": "Für Elise"}, {"composer": "Beethoven", "title": "For Elise"}),
+    ({"composer": "Beethoven", "title": "Fur Elise"}, {"composer": "Beethoven", "title": "Bagatelle Für Elise, WoO 59"}),
+    ({"composer": "Tchaikovsky", "title": "Schwanensee"}, {"composer": "Tchaikovsky", "title": "Swan Lake, Op. 20"}),
+    ({"composer": "Smetana", "title": "Vltava"}, {"composer": "Smetana", "title": "The Moldau"}),
+    ({"composer": "Rossini", "title": "Il barbiere di Siviglia"}, {"composer": "Rossini", "title": "The Barber of Seville"}),
+    ({"composer": "Haydn", "title": "Die Schöpfung"}, {"composer": "Haydn", "title": "The Creation"}),
+])
+def test_round7_translated_and_nicknamed_titles_link(a, b):
+    assert _removed(a, b) == {"u"}
+
+
+def test_round7_alias_key_is_composer_scoped_and_work_specific():
+    a, b = {"composer": "Mozart", "title": "Die Zauberflöte"}, {"composer": "Mozart", "title": "Don Giovanni"}
+    ka, kb = fw.work_keys(a), fw.work_keys(b)
+    assert any("|alias:" in k for k in ka) and any("|alias:" in k for k in kb)
+    assert {k for k in ka if "alias:" in k}.isdisjoint({k for k in kb if "alias:" in k})
+    assert _removed(a, b) == set()
+    # same phrase, other composer: not the same work
+    assert _removed({"composer": "Vivaldi", "title": "Four Seasons"}, {"composer": "Beethoven", "title": "The Four Seasons"}) == set()
+    # two different aliased works of one composer stay apart
+    assert _removed({"composer": "Mozart", "title": "Marriage of Figaro"}, {"composer": "Mozart", "title": "Magic Flute"}) == set()

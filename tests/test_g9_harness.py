@@ -692,7 +692,7 @@ def _second_set(h, rows):
     return d
 
 
-@pytest.mark.parametrize("field", ["gt", "image_sha256"])
+@pytest.mark.parametrize("field", ["gt", "image_sha256", "music"])
 def test_page_in_tuning_of_one_set_and_test_of_another_is_refused(h, field):
     path, rows = _manifest(h)
     for r in rows:
@@ -706,6 +706,10 @@ def test_page_in_tuning_of_one_set_and_test_of_another_is_refused(h, field):
     if field == "gt":  # same GT bytes as setA's tuning p0, different id/path/image: only the GT sha links them
         stolen["gt"] = str(d / "copy.musicxml")
         (d / "copy.musicxml").write_bytes(Path(rows[0]["gt"]).read_bytes())
+    elif field == "music":  # setA's tuning p0 re-exported (same music, one comment more), no image sha
+        stolen["gt"] = str(d / "reexport.musicxml")
+        (d / "reexport.musicxml").write_bytes(Path(rows[0]["gt"]).read_bytes() + b"<!-- re-exported -->")
+        del stolen["image_sha256"]
     else:  # same image as setA's tuning p0, different ground truth
         stolen["image_sha256"] = rows[0]["image_sha256"]
     _second_set(h, [stolen])
