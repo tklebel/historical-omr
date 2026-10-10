@@ -464,6 +464,13 @@ def test_encoded_reserved_character_does_not_slip_past_a_rule(polite, server, mo
     assert allowed(path) is False
 
 
+@pytest.mark.parametrize("rule,path", [("/%7Eme", "/~me/a"), ("/~me", "/%7Eme/a"), ("/%7eme", "/~me/a")])
+def test_encoded_unreserved_allow_rule_still_allows(polite, server, monkeypatch, rule, path):
+    # an Allow written with %7E must still open "~" paths under a blanket Disallow, or we refuse pages we may read
+    allowed = _rules(polite, server, monkeypatch, f"User-agent: *\nAllow: {rule}\nDisallow: /\n".encode())
+    assert allowed(path) is True
+
+
 def test_empty_disallow_allows_everything(polite, server, monkeypatch):
     assert _rules(polite, server, monkeypatch, b"User-agent: *\nDisallow:\n")("/anything?x=1") is True
 
