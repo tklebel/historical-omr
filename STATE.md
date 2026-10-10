@@ -139,6 +139,8 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       Quartets 196 listed scores / 174 scans (corpus says 698): pages pending, imslp.org robots disallows /wiki/Special:
       so the id->page lookup is not allowed; needs an IMSLP dump or permission, OLiMPiC scanned (systems), AMNLT/Cantus Ultimus chant (staves), Beethovens Werkstatt, FreiDi, DME, Du Chemin.
       Synthetic renders 262,789 pages (DeepScoresV2 255,385) listed, never counted as scans.
+- [~] 18:30Z tick: grid batches 12-15, 22-26 in from grid_c/grid_d, all pass grid_check (0 unverified); merged.
+      run_proofs on 2b968c5 still running (38 min). No laptop rows since 12:46. Storage 20.1 GB.
 - [!] 18:40Z gpt-oss-120b (hel, local/local-engine) also unusable for grid discovery. Ran by accident in my gate test
       (pi-worker fell back to the engine despite a bogus PI_WORKER_PRIMARY): batches 46+47 came back in ~1 min, 209
       rows, 208 "none found: searched national library, universities, conservatories..." and 1 named row unprobed;
