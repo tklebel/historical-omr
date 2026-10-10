@@ -82,12 +82,13 @@ for f in sorted(glob.glob(str(ROOT / "registry" / "sources" / "*.yaml"))):
         status="walled" if walled else "usable_now", status_reason=walled or "download recipe written",
         count_items=en.get("count_measured"), count_date=en.get("count_query_date"))
 for r in jsonl(SWEEP / "candidates.jsonl"):
-    add(r["host"], "sweep:" + r["batch"], name=r.get("name"), url=r.get("url"), kind=r.get("kind"),
+    add(r["host"], "sweep:" + r["batch"], name=r.get("name"), url=r.get("url"), kind=r.get("kind"), country=r.get("country"),
         content=r.get("content"), status=r.get("status"), status_reason=r.get("status_reason"),
         draft_est_pages=r.get("est_pages"), draft_est_basis=r.get("est_basis"))
 for f in sorted(glob.glob(str(ROOT / "handoff" / "registry" / "group_*.jsonl"))) + [ROOT / "handoff" / "sources_checked.jsonl"]:
     for r in jsonl(f):
         add(host(r.get("url")), "laptop:" + Path(f).stem, name=r.get("name"), url=r.get("url"), kind=r.get("kind"),
+            country=r.get("country"), notation=r.get("notation"),
             laptop_est_items=r.get("est_items"))
 for r in jsonl(SWEEP / "rism_new_hosts.jsonl"):
     if any(k in r["host"] for k in RESOLVERS):

@@ -112,6 +112,16 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       measure3: opac.lbs-weimar.gbv.de and e-periodica.ch fetched in the same command as robots (Disallow: /);
       idb.ub.uni-tuebingen.de page + 5 manifests before reading robots (manifests allowed); hungaricana.hu / before
       robots (both 403). In row notes.
+      16:05Z GRID first pass (registry/build_grid.py -> registry/grid.jsonl, registry/grid_empty.tsv): built from
+      places.jsonl plus RISM holders (registry/rism_holders.py on the 2026-10-01 export: 367648 records with a scan
+      link, 1335 holding libraries, 39 countries, kinds from 593/650/240). 246 of 2739 cells filled, 57 countries
+      have at least one source, 35 places with no country (.org/.com) listed apart. Free-model test (PT,
+      nemotron) was unusable: 10 of 11 rows invented collection names on one catalogue URL; discarded. The 2493
+      empty cells wait for the hel engine (~18:30Z), searched cell by cell, me checking samples.
+- [~] M0 round 4 committed 5f5ca77 (suite 384 passed, data/logs/round4_suite.log). Verified myself: robots probe
+      (fresh process per mode) REFUSED for None/301/429; budget thread probe 3/3 runs 5 ids = 5 held; repo_fetch
+      probe: truncated PNG failed, reservation right. run_proofs on 5f5ca77 started ~16:00Z
+      (data/logs/round4_proofs.log); 5th audit after it.
 - [~] M0 round 4: 4th audit (docs/audit_2026-10-10_round4.md) NOT reached: 8 new bugs (B11-B18, B19 = B9 rest),
       16/44 new breaks blind. 4 sonnet workers running (r4_polite, r4_claims, r4_storage, r4_firewall), split by file.
       Stale G6 proof row replaced (both RED).
