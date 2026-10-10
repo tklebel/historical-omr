@@ -1,0 +1,137 @@
+alvin-portal.org	Alvin portal (Swedish/Uppsala/Lund etc. manuscripts, music)
+api.deutsche-digitale-bibliothek.de	Deutsche Digitale Bibliothek API
+archive-it.org	Archive-It
+archive.org	Internet Archive sheet music
+ark.bnf.fr	Mediatheque musicale Mahler / French municipal digital libraries
+audiolabs-erlangen.de	AudioLabs measure annotations v1/v2
+base-search.net	BASE (Bielefeld Academic Search)
+bdh.bne.es	Biblioteca Nacional de Espana BDH music
+beethoven-haus-bonn.de	Beethoven-Haus Bonn Digital Archive
+bibliotecadigital.jcyl.es	Biblioteca Digital de Castilla y Leon
+bibliotecavirtualdeandalucia.es	Biblioteca Virtual de Andalucia
+bibliotheque-numerique.inha.fr	INHA bibliotheque numerique
+bn.gov.ar	Biblioteca Nacional Mariano Moreno digital objects (Argentina)
+bndigital.bn.gov.br	BN Digital - Fundacao Biblioteca Nacional (Brazil)
+books.google.com	Google Books (public domain full view)
+braidense.it	Braidense / Lombardy digital libraries
+bvpb.mcu.es	BVPB Biblioteca Virtual del Patrimonio Bibliografico
+calames.abes.fr	Calames (ABES manuscript catalogue)
+cantorales.iib.unam.mx	Cantorales (UNAM - Biblioteca Nacional de Mexico choirbooks)
+cantus.simssa.ca	Neon / SIMSSA Salzinnes MEI
+commoncrawl.org	Common Crawl
+commons.wikimedia.org	Wikimedia Commons
+content.lib.washington.edu	Pacific Northwest Sheet Music Collection (Univ of Washington)
+crimproject.org	CRIM - Citations: The Renaissance Imitation Mass (Haverford)
+cudl.lib.cam.ac.uk	Cambridge Digital Library (CUDL)
+culturaitalia.it	CulturaItalia
+cvc.uab.es	Baro Single Stave dataset
+danishcentre.dk	Danish Centre for Music Editing (DCM) editions
+data.gov.au	NLA Sheet Music Collection dataset (data.gov.au)
+data.nls.uk	National Library of Scotland Data Foundry
+delpher.nl	Utrecht University / Nederlands Muziek Instituut / Delpher
+deutsche-digitale-bibliothek.de	Deutsche Digitale Bibliothek
+digar.ee	Digar (Estonian National Library)
+digital.blb-karlsruhe.de	BLB Karlsruhe digital
+digital.bodleian.ox.ac.uk	Digital Bodleian
+digital.library.tcd.ie	Trinity College Dublin Digital Collections / NLI
+digital.library.yorku.ca	York University John Arpin Sheet Music Collection (Toronto)
+digital.slub-dresden.de	SLUB Dresden music (OAI/IIIF route, website walled)
+digital.staatsbibliothek-berlin.de	Staatsbibliothek zu Berlin digitised music
+digital.wlb-stuttgart.de	WLB Stuttgart digital
+digitalcollections.nypl.org	NYPL Digital Collections (Music Division sheet music)
+digitalcollections.universiteitleiden.nl	Leiden University digital collections
+digitalcommons.library.umaine.edu	Maine Music Box (University of Maine DigitalCommons)
+digitale-sammlungen.de	BSB / MDZ Munich music
+digitale.bibliothek.uni-halle.de	ULB Halle Digitale Bibliothek
+digitalnz.org	DigitalNZ
+diglib.hab.de	HAB Wolfenbuettel Digitale Bibliothek
+dikda.eu	DIKDA (Dig. Kantorei and Tonkunst, Austria/DE chant)
+dilibri.de	dilibri Rheinland-Pfalz
+discover.libraryhub.jisc.ac.uk	Library Hub Discover (Jisc)
+dl.ndl.go.jp	NDL Japan digital collections - scores
+dom.lndb.lv	Latvian National Digital Library (dom.lndb.lv)
+doria.fi	Doria (Finnish university/national repository)
+dpul.princeton.edu	Princeton DPUL Music Collections
+dspace.ut.ee	DSpace University of Tartu OAI
+dumps.wikimedia.org	Wikimedia Commons dumps (image/pdf via dumps.wikimedia.org)
+e-codices.unifr.ch	e-codices
+e-manuscripta.ch	e-manuscripta (Swiss manuscripts)
+e-rara.ch	e-rara (Swiss prints)
+edl.beniculturali.it	Biblioteca Estense Digitale
+epaveldas.lt	Lithuanian ePaveldas
+epe.lac-bac.gc.ca	Sheet Music From Canada's Past (Library and Archives Canada)
+esm.rochester.edu	Sibley Music Library Digital Scores (Eastman/UR Research)
+f-tempo.org	F-TEMPO (Full-Text searching of Early Music Prints Online)
+fbc.pionier.net.pl	Federacja Bibliotek Cyfrowych (FBC)
+finna.fi	Finna (National Library of Finland)
+fromthepage.com	FromThePage music collections
+github.com	Capitan collection (early-notation handwritten symbols)
+grfia.dlsi.ua.es	PrIMuS (Printed Images of Music Staves)
+handrit.is	Iceland National and University Library (timarit.is / handrit.is)
+hispana.mcu.es	Hispana
+huggingface.co	GrandStaff multimodal (PRAIG)
+hungaricana.hu	Hungaricana
+hymnary.org	Hymnary.org
+iberoamericadigital.net	Biblioteca Digital del Patrimonio Iberoamericano (BDPI)
+iiif.biblissima.fr	Biblissima IIIF Collections portal
+imslp.org	IMSLP (metadata via MediaWiki API; bulk via mirror program)
+internetculturale.it	Internet Culturale (ICCU)
+iss.ndl.go.jp	NDL Search OAI-PMH
+itma.ie	ITMA (Irish Traditional Music Archive)
+jbc.bj.uj.edu.pl	Jagiellonian Digital Library
+josquin.stanford.edu	Josquin Research Project
+kalliope-verbund.info	Kalliope-Verbund
+kb.dk	Det Kgl. Bibliotek music manuscripts and prints (Denmark)
+kbr.be	KBR Belgica / Royal Conservatory Brussels
+kramerius.mzk.cz	Moravian Library Kramerius
+kramerius5.nkp.cz	NKP Kramerius (Czech National Library)
+labs.onb.ac.at	Austrian National Library ONB music (IIIF / ONB Labs)
+levandemusikarv.se	Levande musikarv / Musik- och teaterbiblioteket (Statens musikverk)
+library.brown.edu	Brown University Digital Sheet Music Collections
+library.harvard.edu	Harvard Digital Scores and Libretti (Loeb Music Library)
+library.ucla.edu	Sheet Music Consortium (UCLA)
+library.utoronto.ca	University of Toronto Sheet Music Collection
+libris.kb.se	Libris / xsearch (KB Sweden)
+lindat.mff.cuni.cz	GrandStaff-LMX
+loc.gov	Library of Congress notated music
+manus.iccu.sbn.it	MANUS online (Italian manuscript census)
+manuscriptorium.com	Manuscriptorium
+mdc.csuc.cat	Memoria Digital de Catalunya (MDC/CSUC)
+memoriachilena.gob.cl	Memoria Chilena / Biblioteca Nacional Digital de Chile - Partituras
+museibologna.it	Museo internazionale e biblioteca della musica Bologna (Gaspari / Padre Martini)
+musicabrasilis.org.br	Musica Brasilis
+nb.no	Nasjonalbiblioteket Norway - noter
+ndk.cz	Czech NKP Kramerius sheetmusic
+nl.go.kr	National Library of Korea / National Library of China / NTU Taiwan / National Library of India / Turkey
+nli.org.il	National Library of Israel music collection
+numerique.banq.qc.ca	BAnQ Partitions musicales
+openlibrary.org	Open Library data dumps
+oregondigital.org	University of Oregon Historic Sheet Music Collection
+pages.cvc.uab.es	CVC-MUSCIMA
+pim.inba.gob.mx	Plataforma de Informacion Musical (CENIDIM/INBA, Mexico)
+platform.olimpiada-ai.ro	Byzantine neume classification (olimpiada-ai)
+polona.pl	Polona (National Library of Poland) - Nuty
+pro.europeana.eu	Europeana API music records
+purl.pt	Biblioteca Nacional de Portugal - BND / PURL
+rcin.org.pl	RCIN (Polish research repo)
+registry.iiif.io	IIIF Change Discovery Registry
+repository.rcm.ac.uk	Royal College of Music repository
+rism.online	RISM Online (digitised source links, harvest index)
+rmda.kulib.kyoto-u.ac.jp	Kyoto University RMDA IIIF
+sacredharp.com	Sacred Harp / sacredharp.com
+sammlungen.ub.uni-frankfurt.de	UB Frankfurt Sammlungen (Mozart/Musik)
+sammlungen.ulb.uni-muenster.de	ULB Muenster Sammlungen
+sbc.org.pl	Silesian Digital Library (SBC)
+search.library.wisc.edu	UW-Madison UWDC Sheet Music Collections
+search.worldcat.org	WorldCat / WorldCat.org
+services.dnb.de	DNB SRU (Deutsche Nationalbibliothek)
+sru.k10plus.de	K10plus (BSB+GBV union catalog)
+trove.nla.gov.au	Trove (NLA Australia)
+tuggeluk.github.io	DeepScores v1
+ufal.mff.cuni.cz	MUSCIMA++
+viewer.library.wales	National Library of Wales viewer
+vwml.org	Vaughan Williams Memorial Library (VWML) archive
+webapp1.dlib.indiana.edu	IN Harmony: Sheet Music from Indiana
+weber-gesamtausgabe.de	Edirom / Detmold-Paderborn projects (Freischuetz Digital, Beethovens Werkstatt, Weber-Gesamtausgabe)
+zenodo.org	DeepScores v2
+zooniverse.org	Zooniverse music projects (e.g. Measuring the ANZACs-style, Transcribe Bentham-like music)
