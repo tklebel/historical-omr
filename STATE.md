@@ -104,6 +104,11 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       (DDB, Europeana, RISM) are marked not_additive and never summed.
       Running total, 56 counted places, aggregators excluded: 4585822 pages usable now; 17114603 needs access
       (IMSLP's own counter 15962564 of it). Still 2 measuring agents + the grid to go.
+      More self-reported robots slips (all in row notes, nothing kept as a route): measure1 - api.trove.nla.gov.au,
+      data.gov.au, aleph.sg.ch, bibliotecadigitaldebogota.gov.co, bergen.folkebibl.no /cgi-bin/ (1 request each),
+      e-rara.ch 5 manifest requests (404); measure5 - ndlsearch.ndl.go.jp /api x3, rism.online/search x1,
+      e-helvetica.nb.admin.ch x1, elibrary.lib.uni.lodz.pl x1, catalog.b-bc.org x1; noah.nrw 14 and
+      dlib.dhi-roma.it 13 requests (limit 12); one probe to bnjm.cu with UA 'x'.
 - [~] M0 round 4: 4th audit (docs/audit_2026-10-10_round4.md) NOT reached: 8 new bugs (B11-B18, B19 = B9 rest),
       16/44 new breaks blind. 4 sonnet workers running (r4_polite, r4_claims, r4_storage, r4_firewall), split by file.
       Stale G6 proof row replaced (both RED).
