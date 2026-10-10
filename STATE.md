@@ -368,3 +368,8 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   - All 4 were single discovery page reads (3 KB bodies); no data was stored from them.
   - repo_fetch has only fetched huggingface.co repos (data/ledger: btrkeks polish-scores and transcoda), so no github /raw|/archive|/tarball downloads.
   - Gap: downloads are not URL-logged, so robots_recheck only covers probe.py fetches.
+- 2026-10-10 20:05Z NEXT (for the next tick if notifications are missed):
+  - Branch round6-merge (worktree .claude/worktrees/round6-merge) holds all 4 round-6 fixes, merged with no conflicts. Each fix was verified by me with one mutation RED.
+  - Full suite on it: running, output in task bows0069a.
+  - When data/logs/round5_proofs.log has its EXIT line: fast-forward main to round6-merge, push, then start a new run_proofs.sh into data/logs/round6_proofs.log.
+  - Then get audit6's final verdict, apply the stop rule, and send the 22:00 report to ruggsea-fd.
