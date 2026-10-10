@@ -148,14 +148,7 @@ def _refuse_shared_pages(rows: list[dict], eval_set: str):
                 ("gt bytes", hashlib.sha256(Path(r["gt"]).read_bytes()).hexdigest())]
         if r.get("image_sha256"):
             keys.append(("image sha256", r["image_sha256"]))
-        if Path(r["gt"]).stat().st_size:  # an empty file is refused with its own message at scoring time
-            try:
-                facts = _gt_facts(Path(r["gt"]))
-            except Exception as e:
-                raise HarnessRefused(f"ground truth of page {r['page_id']!r} cannot be parsed ({r['gt']}): "
-                                     f"{e!r}"[:400]) from e
-            if facts["notes"]:  # note-less ground truths are refused at scoring, not as duplicates of each other
-                keys.append(("gt music content", facts["key"]))
+        keys += _music_key(r)
         for k in keys:
             if k in seen:
                 raise HarnessRefused(f"{eval_set}: {k[0]} {k[1]!r} appears in two manifest rows "
@@ -168,10 +161,19 @@ def _page_keys(r: dict) -> list[tuple]:
     keys = [("gt path", str(Path(r["gt"]).resolve())), ("gt bytes", hashlib.sha256(Path(r["gt"]).read_bytes()).hexdigest())]
     if r.get("image_sha256"):
         keys.append(("image sha256", r["image_sha256"]))
-    facts = _gt_facts(Path(r["gt"]))
-    if facts["notes"]:  # same music re-exported (a comment, .mxl) is the same page, as in the within-set check
-        keys.append(("gt music content", facts["key"]))
-    return keys
+    return keys + _music_key(r)  # same music re-exported (a comment, .mxl) is the same page
+
+
+def _music_key(r: dict) -> list[tuple]:
+    """[("gt music content", key)] for a page whose ground truth has notes; [] for an empty or note-less one, which
+    is refused with its own message at scoring time, not as a duplicate of another empty page."""
+    if not Path(r["gt"]).stat().st_size:
+        return []
+    try:
+        facts = _gt_facts(Path(r["gt"]))
+    except Exception as e:
+        raise HarnessRefused(f"ground truth of page {r['page_id']!r} cannot be parsed ({r['gt']}): {e!r}"[:400]) from e
+    return [("gt music content", facts["key"])] if facts["notes"] else []
 
 
 def _refuse_pages_in_another_tier_elsewhere(rows: list[dict], eval_set: str):
