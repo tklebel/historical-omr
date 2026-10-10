@@ -244,6 +244,8 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       published number. Open: page 52 degenerate in both; ckpt sha mismatch.
       Auditor closes #4, not me.
 
+- 2026-10-10 18:50Z grid: all 48 batches in (grid_e 31-39, grid_f 40-47, Sonnet, light method). grid_check on all 48 out files: 0 unverified. Merged 2,807 rows -> registry/sweep/grid_found.jsonl; build_grid: 249 countries x 11 kinds = 2,739 cells, 383 filled, 288 searched-none, 2,068 country searched but kind not targeted, 0 pending engine; 110 countries with any source. Spot-check 18:50Z: re-probed ME nb-cg.me, PH culturalcenter.gov.ph, TT crem-cnrs; all three pages support the row (PH page names 'musical scores'; TT row says audio only). Small-country nulls are weak: one query per country or group.
+
 ## Guarantee proofs (G#, date, what was broken, what went red)
 Method: `ops/mutate.sh <file> <sed> <tests>` copies the repo, breaks one check, runs the tests; RED = caught.
 All proofs run against temp dirs, never real data.
