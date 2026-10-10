@@ -130,11 +130,13 @@ def reserve(owner: str, nbytes: int, root: Path = PROJECT) -> str:
 
 
 def release(rid: str):
-    """Call when the job has finished writing; its bytes then show up in measured usage instead."""
+    """Call when the job has finished writing; its bytes then show up in measured usage instead.
+    The cached usage is dropped, so the next reservation re-measures rather than undercounting."""
     with _locked():
         res = _load()
         res.pop(rid, None)
         _save(res)
+        (_dir() / "usage.json").unlink(missing_ok=True)
 
 
 def _pause(reason: str):

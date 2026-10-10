@@ -4,3 +4,13 @@ G5	ir/score_ir.py	s/                unrep\[name\] += 1/                pass/	tes
 G5	ir/score_ir.py	s/return p.nameWithOctave/return p.name/	tests/test_g5_ir.py
 G5	ir/score_ir.py	s/makeNotation=False))$/))/	tests/test_g5_ir.py
 G5	ir/score_ir.py	s/"orn": sorted(type(e).__name__ for e in el.expressions),/"orn": [],/	tests/test_g5_ir.py
+G5	ir/score_ir.py	s/        out\[f"unrep:{cls}"\] += abs(ua.get(cls, 0) - ub.get(cls, 0))/        pass/	tests/test_g5_ir.py
+G5	ir/score_ir.py	s/if ua.get(cls, 0) != ub.get(cls, 0) and/if False and/	tests/test_g5_ir.py
+G5	ir/score_ir.py	s|{c.octaveChange:+d}|0|	tests/test_g5_ir.py
+G5	ir/score_ir.py	s/"tuplet": ",".join(.*$/"tuplet": "",/	tests/test_g5_ir.py
+G5	ir/score_ir.py	s/"grace": bool(el.duration.isGrace),/"grace": False,/	tests/test_g5_ir.py
+G5	ir/score_ir.py	s|"dur": _frac(el.duration.quarterLength),|"dur": "0/1",|	tests/test_g5_ir.py
+G5	ir/score_ir.py	s/if ma\["attrs"\] != mb\["attrs"\]:/if False:/	tests/test_g5_ir.py
+G5	ir/score_ir.py	s/attrs.setdefault("key", \[\]).append(\[_frac(k.offset), k.sharps\])/pass/	tests/test_g5_ir.py
+G5	ir/score_ir.py	s/attrs.setdefault("time", \[\]).append(\[_frac(t.offset), t.ratioString\])/pass/	tests/test_g5_ir.py
+G5	ir/score_ir.py	s/attrs.setdefault("clef", \[\]).append(\[_frac(c.offset), _clef(c)\])/pass/	tests/test_g5_ir.py

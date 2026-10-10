@@ -31,7 +31,6 @@ MAGIC = {
     b"GIF8": "gif",
 }
 IMAGE_KINDS = {"jpeg", "png", "tiff", "jp2", "gif"}
-BINARY_KINDS = set(MAGIC.values())
 
 
 class Rejected(Exception):
@@ -63,8 +62,8 @@ def verify(data: bytes, expected_kind: str | None, content_length: int | None) -
         raise Rejected("html page where a file was expected")
     if expected_kind and kind != expected_kind:
         raise Rejected(f"expected {expected_kind}, got {kind}")
-    if not expected_kind and kind not in BINARY_KINDS | {"xml", "json"}:
-        raise Rejected(f"unexpected {kind} content with no expected kind")
+    if not expected_kind and kind == "unknown":
+        raise Rejected("unrecognised content (not a known binary, xml or json) with no expected kind")
     if kind == "xml":
         try:
             ET.fromstring(data)

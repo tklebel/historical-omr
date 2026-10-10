@@ -4,8 +4,12 @@ Inputs
 - data/eval/results/<model>/<set>.<tier>[.<seed>].json   (written by eval/harness.py)
 - eval/competitors.jsonl  {"eval_set", "competitor", "ned", "kind": reproduced|quoted, "source"}
   (reproduced competitors also have their own results/<competitor>/ files; then the comparison is paired)
+- eval/eval_sets.jsonl {"eval_set"} — every usable eval set; one with no competitor row is a
+  "no competitor listed" cell and blocks the claim.
+- A claim is refused if any (eval_set, competitor) row that ever existed in the git history of
+  eval/competitors.jsonl is now missing.
 - eval/unusable_sets.jsonl {"eval_set", "date", "reason"} — valid only if dated before the first baseline
-  run recorded in data/eval/baselines.jsonl.
+  run recorded in data/eval/baselines.jsonl; with no baselines.jsonl none is accepted.
 
 Per (eval set x competitor): win if the 95% CI of our NED minus theirs is entirely below 0, loss if entirely
 above, tie otherwise, "not run" if we have no result. "Beats every competitor on every set" is printed only
@@ -15,6 +19,7 @@ usage: python eval/claims.py <our_model> <tier>   -> prints markdown, writes dat
 """
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -23,6 +28,7 @@ from eval.harness import DATA, bootstrap_ci, paired_bootstrap  # noqa: E402
 
 PROJECT = Path(__file__).resolve().parent.parent
 COMPETITORS = Path(os.environ.get("OMR_COMPETITORS", PROJECT / "eval" / "competitors.jsonl"))
+EVAL_SETS = Path(os.environ.get("OMR_EVAL_SETS", PROJECT / "eval" / "eval_sets.jsonl"))
 UNUSABLE = Path(os.environ.get("OMR_UNUSABLE", PROJECT / "eval" / "unusable_sets.jsonl"))
 
 
@@ -37,16 +43,33 @@ def _result(model: str, eval_set: str, tier: str) -> dict | None:
 
 def valid_unusable() -> dict[str, dict]:
     runs = _jsonl(DATA / "eval" / "baselines.jsonl")
-    first_run = min((r["at"] for r in runs), default="9999")
+    if not runs:
+        return {}
+    first_run = min(r["at"] for r in runs)
     return {u["eval_set"]: u for u in _jsonl(UNUSABLE) if u["date"] < first_run[:10] and u.get("reason")}
+
+
+def removed_rows() -> list[tuple[str, str]]:
+    """(eval_set, competitor) pairs that were ever added to competitors.jsonl in git and are now missing."""
+    log = subprocess.run(["git", "log", "-p", "--format=", "--no-color", "--", COMPETITORS.name],
+                         cwd=COMPETITORS.parent, capture_output=True, text=True, check=True).stdout
+    ever = set()
+    for line in log.splitlines():
+        if line.startswith("+") and not line.startswith("+++") and line[1:].strip():
+            row = json.loads(line[1:])
+            ever.add((row["eval_set"], row["competitor"]))
+    now = {(c["eval_set"], c["competitor"]) for c in _jsonl(COMPETITORS)}
+    return sorted(ever - now)
 
 
 def cells(model: str, tier: str) -> list[dict]:
     unusable = valid_unusable()
-    out = []
-    for c in _jsonl(COMPETITORS):
-        if c["eval_set"] in unusable:
-            continue
+    competitors = [c for c in _jsonl(COMPETITORS) if c["eval_set"] not in unusable]
+    listed = {c["eval_set"] for c in competitors}
+    out = [dict(eval_set=e["eval_set"], competitor="(none listed)", kind="-", ned=None, source="-",
+                ours=None, verdict="no competitor listed")
+           for e in _jsonl(EVAL_SETS) if e["eval_set"] not in unusable and e["eval_set"] not in listed]
+    for c in competitors:
         ours = _result(model, c["eval_set"], tier)
         cell = dict(c, ours=None, verdict="not run")
         if ours:
@@ -69,14 +92,19 @@ def render(model: str, tier: str) -> str:
              "|---|---|---|---|---|---|---|---|---|"]
     for c in cs:
         ours = f"{c['ours']:.4f} ({c['ours_ci'][0]:.4f}-{c['ours_ci'][1]:.4f})" if c["ours"] is not None else "-"
-        lines.append(f"| {c['eval_set']} | {c['competitor']} | {c['kind']} | {c['ned']:.4f} | {ours} | "
+        lines.append(f"| {c['eval_set']} | {c['competitor']} | {c['kind']} | {'-' if c['ned'] is None else format(c['ned'], '.4f')} | {ours} | "
                      f"{c.get('n_pages', '-')} | {c.get('n_seeds', '-')} | {c['verdict']} | {c['source']} |")
     verdicts = [c["verdict"] for c in cs]
-    if cs and all(v == "win" for v in verdicts):
+    removed = removed_rows()
+    if removed:
+        claim = ("NO CLAIM: competitor rows removed from git history of competitors.jsonl: " +
+                 ", ".join(f"{e}/{c}" for e, c in removed))
+    elif cs and all(v == "win" for v in verdicts):
         claim = "CLAIM: beats every listed competitor on every usable eval set."
     else:
         claim = (f"NO SOTA CLAIM: {verdicts.count('win')} win, {verdicts.count('tie')} tie, "
-                 f"{verdicts.count('loss')} loss, {verdicts.count('not run')} not run, of {len(cs)} cells.")
+                 f"{verdicts.count('loss')} loss, {verdicts.count('not run')} not run, "
+                 f"{verdicts.count('no competitor listed')} no competitor listed, of {len(cs)} cells.")
     excluded = valid_unusable()
     lines += ["", claim, "", "Sets excluded as unusable (dated before the first baseline run): " +
               (", ".join(f"{k} ({v['date']}: {v['reason']})" for k, v in excluded.items()) or "none")]

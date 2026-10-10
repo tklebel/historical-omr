@@ -5,3 +5,10 @@ G4	ingest/polite.py	s/time.sleep(min(wait, BACKOFF_CAP_S))/pass/	tests/test_g4_p
 G4	ingest/polite.py	s/            if delay > 0:/            if False:/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/                rp = None$/                rp = urllib.robotparser.RobotFileParser(); rp.parse(["User-agent: *", "Disallow: \/"])/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/if st\["consecutive_blocks"\] >= TRIP_AFTER:/if False:/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/^BLOCKING = {403, 429, 503}/BLOCKING = {429}/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/        self.session.headers\["User-Agent"\] = USER_AGENT//	tests/test_g4_polite.py
+G4	ingest/polite.py	s/time.sleep(min(wait, BACKOFF_CAP_S))/time.sleep(wait)/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/timeout=self.timeout_s, allow_redirects=False, \*\*kw/timeout=self.timeout_s, **kw/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/for _ in range(MAX_HOPS + 1):/for _ in range(99):/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/fcntl.flock(l.f, fcntl.LOCK_EX)/pass/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/max(self.min_interval_s, self.crawl_delay.get(host, 0))/self.min_interval_s/	tests/test_g4_polite.py

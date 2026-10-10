@@ -5,7 +5,7 @@ G1	ingest/store.py	s/if item in finished:/if False:/	tests/test_g1_store.py
 G1	ingest/store.py	s/raise Rejected(f"size/pass  # raise Rejected(f"size/	tests/test_g1_store.py
 G1	ingest/store.py	s/if kind == "pdf" and b"%%EOF" not in data\[-2048:\]:/if False:/	tests/test_g1_store.py
 G1	ingest/store.py	s/if expected_kind and kind != expected_kind:/if False:/	tests/test_g1_store.py
-G1	ingest/store.py	s/if not expected_kind and kind not in/if False and kind not in/	tests/test_g1_store.py
+G1	ingest/store.py	s/if not expected_kind and kind == "unknown":/if False:/	tests/test_g1_store.py
 G1	ingest/store.py	s/                except (ValueError, KeyError, TypeError):/                except ZeroDivisionError:/	tests/test_g1_store.py
 G1	ingest/store.py	s/    if sidecar.exists():/    if final.exists():/	tests/test_g1_store.py
 G1	ingest/store.py	s/f.tell() and (f.seek/False and (f.seek/	tests/test_g1_store.py

@@ -7,6 +7,9 @@
 - 403/429/503: exponential backoff (honouring Retry-After) with a cap. After TRIP_AFTER consecutive
   such answers the host is tripped: no further requests, one email, until data/polite/<host>.json is
   reset by hand. Never tight-retry.
+- Redirects are never followed by requests: each hop (max MAX_HOPS) is re-checked against the allowlist,
+  trip state and robots as if it were a fresh request.
+- A Crawl-delay in robots.txt raises that host's minimum interval.
 - Honest User-Agent, no personal email.
 """
 import fcntl
@@ -16,7 +19,7 @@ import subprocess
 import time
 import urllib.robotparser
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 import requests
 
@@ -30,6 +33,7 @@ BLOCKING = {403, 429, 503}
 TRIP_AFTER = 5
 BACKOFF_BASE_S = float(os.environ.get("OMR_BACKOFF_BASE_S", 2.0))
 BACKOFF_CAP_S = 300.0
+MAX_HOPS = 5
 
 
 class Refused(Exception):
@@ -52,6 +56,7 @@ class Polite:
         self.session = requests.Session()
         self.session.headers["User-Agent"] = USER_AGENT
         self.robots: dict[str, urllib.robotparser.RobotFileParser | None] = {}
+        self.crawl_delay: dict[str, float] = {}
         self.dir = DATA / "polite"
         self.dir.mkdir(parents=True, exist_ok=True)
 
@@ -69,13 +74,41 @@ class Polite:
         tmp.write_text(json.dumps(st, sort_keys=True))
         os.replace(tmp, p)
 
+    def _host_lock(self, host: str):
+        """flock (per open file, so it also excludes threads) around read-modify-write of the host state."""
+        class _Lock:
+            def __enter__(l):
+                l.f = open(self.dir / f"{host.replace(':', '_')}.state.lock", "a+")
+                fcntl.flock(l.f, fcntl.LOCK_EX)
+
+            def __exit__(l, *a):
+                fcntl.flock(l.f, fcntl.LOCK_UN)
+                l.f.close()
+        return _Lock()
+
+    def _count_block(self, host: str) -> dict:
+        with self._host_lock(host):
+            st = self.state(host)
+            st["consecutive_blocks"] += 1
+            if st["consecutive_blocks"] >= TRIP_AFTER:
+                st["tripped"] = True
+                st["tripped_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+            self._save_state(host, st)
+            return st
+
+    def _count_ok(self, host: str):
+        with self._host_lock(host):
+            st = self.state(host)
+            st["consecutive_blocks"] = 0
+            self._save_state(host, st)
+
     # -- rate limit across processes ---------------------------------------------------------------
     def _wait_turn(self, host: str):
         with open(self.dir / f"{host.replace(':', '_')}.lock", "a+") as f:
             fcntl.lockf(f, fcntl.LOCK_EX)
             f.seek(0)
             last = float(f.read() or 0)
-            delay = last + self.min_interval_s - time.time()
+            delay = last + max(self.min_interval_s, self.crawl_delay.get(host, 0)) - time.time()
             if delay > 0:
                 time.sleep(delay)
             f.seek(0)
@@ -90,12 +123,15 @@ class Polite:
             rp = urllib.robotparser.RobotFileParser()
             try:
                 self._wait_turn(host)
-                r = self.session.get(f"{scheme}://{host}/robots.txt", timeout=self.timeout_s)
+                r = self.session.get(f"{scheme}://{host}/robots.txt", timeout=self.timeout_s, allow_redirects=False)
+                if 300 <= r.status_code < 400:  # a redirecting robots.txt is not followed: treated as unreachable
+                    raise requests.RequestException("robots.txt redirects")
                 reachable = r.status_code < 500 and r.status_code not in BLOCKING
             except requests.RequestException:
                 reachable = False
             if reachable and r.status_code == 200:
                 rp.parse(r.text.splitlines())
+                self.crawl_delay[host] = float(rp.crawl_delay(USER_AGENT) or 0)
                 path = "robots fetched"
             elif reachable:  # 404 and similar: no robots file, everything allowed
                 rp.parse([])
@@ -104,16 +140,29 @@ class Polite:
                 rp = None
                 path = "robots unreachable, assumed open"
             self.robots[host] = rp
-            st = self.state(host)
-            st["robots_path"] = path
-            self._save_state(host, st)
+            with self._host_lock(host):
+                st = self.state(host)
+                st["robots_path"] = path
+                self._save_state(host, st)
         rp = self.robots[host]
         return True if rp is None else rp.can_fetch(USER_AGENT, url)
 
     # -- the one entry point -----------------------------------------------------------------------
     def get(self, url: str, **kw) -> requests.Response:
+        """GET with manual redirects: every hop is checked like a fresh request."""
+        kw.pop("allow_redirects", None)
+        for _ in range(MAX_HOPS + 1):
+            r = self._get_one(url, **kw)
+            if r.status_code not in (301, 302, 303, 307, 308) or "Location" not in r.headers:
+                return r
+            url = urljoin(url, r.headers["Location"])
+        raise Refused(f"more than {MAX_HOPS} redirects, last {url}")
+
+    def _get_one(self, url: str, **kw) -> requests.Response:
         parts = urlsplit(url)
         host = parts.netloc
+        if parts.scheme not in ("http", "https"):
+            raise Refused(f"scheme not allowed: {url}")
         if host not in allowed_hosts():
             raise Refused(f"host not on allowlist: {host}")
         if self.state(host)["tripped"]:
@@ -122,22 +171,16 @@ class Polite:
             raise Refused(f"robots.txt disallows {url}")
         while True:
             self._wait_turn(host)
-            r = self.session.get(url, timeout=self.timeout_s, **kw)
-            st = self.state(host)
+            r = self.session.get(url, timeout=self.timeout_s, allow_redirects=False, **kw)
             if r.status_code not in BLOCKING:
-                st["consecutive_blocks"] = 0
-                self._save_state(host, st)
+                self._count_ok(host)
                 return r
-            st["consecutive_blocks"] += 1
-            if st["consecutive_blocks"] >= TRIP_AFTER:
-                st["tripped"] = True
-                st["tripped_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-                self._save_state(host, st)
+            st = self._count_block(host)
+            if st["tripped"]:
                 subprocess.run([NOTIFY, "mail", f"historical-omr stopped crawling {host}: {TRIP_AFTER} "
                                 f"consecutive {r.status_code} answers. Nothing more is sent to it.",
                                 f"historical-omr: {host} blocked us"], check=False)
                 raise HostTripped(f"{host} tripped after {TRIP_AFTER} x {r.status_code}")
-            self._save_state(host, st)
             retry_after = r.headers.get("Retry-After", "")
             wait = BACKOFF_BASE_S * 2 ** (st["consecutive_blocks"] - 1)
             if retry_after.isdigit():

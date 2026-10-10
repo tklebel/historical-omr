@@ -1,6 +1,7 @@
 """G8 proofs: unconstrained top-agreement selection collapses archive diversity and the worst archive, and
 the stop rule fires; stratified selection keeps every archive, caps works, and ignores correlated teachers."""
 import random
+from collections import Counter
 
 from train import select as sel
 
@@ -60,3 +61,60 @@ def test_selection_ranks_by_independent_agreement():
     # Mean over all pairs would prefer B (0.765 vs 0.717).
     chosen = sel.select([page("B", 0.72, 0.99), page("A", 0.80, 0.30)], 1, CORR)
     assert [p["id"] for p in chosen] == ["A"]
+
+
+def reference_select(pool, n, teacher_corr, max_corr=0.5, work_cap=20, high_bar=0.8):
+    """The original implementation (list.pop(0)), kept to prove the index-pointer version returns the same pages."""
+    from collections import Counter, defaultdict
+    strata = defaultdict(list)
+    for p in pool:
+        p = dict(p, score=sel.independent_agreement(p, teacher_corr, max_corr))
+        strata[tuple(p[k] for k in sel.STRATUM)].append(p)
+    for s in strata.values():
+        s.sort(key=lambda p: -p["score"])
+    quota = max(1, n // len(strata))
+    chosen, per_work = [], Counter()
+    for _ in range(2):
+        for key, s in strata.items():
+            taken = sum(1 for c in chosen if tuple(c[k] for k in sel.STRATUM) == key)
+            while s and taken < quota and len(chosen) < n:
+                p = s.pop(0)
+                if per_work[p["work"]] >= work_cap:
+                    continue
+                per_work[p["work"]] += 1
+                chosen.append(dict(p, weight=1.0 if p["score"] >= high_bar else 0.3))
+                taken += 1
+        quota *= 2
+    return chosen
+
+
+def test_index_pointer_gives_identical_results_to_pop_zero():
+    pool = make_pool()
+    for n, cap in [(400, 20), (400, 2), (900, 3), (1999, 20), (50, 1)]:
+        assert sel.select(pool, n, CORR, work_cap=cap) == reference_select(pool, n, CORR, work_cap=cap), (n, cap)
+
+
+def test_select_never_pops_from_the_front_of_a_list(monkeypatch):
+    import collections
+
+    class NoPop0(list):
+        def pop(self, *a):
+            raise AssertionError("list.pop used: quadratic")
+    monkeypatch.setattr(sel, "defaultdict", lambda factory: collections.defaultdict(NoPop0))
+    assert len(sel.select(make_pool(), 400, CORR)) == 400
+
+
+def test_strata_inside_one_archive_by_era_notation_difficulty_all_get_their_quota():
+    rnd = random.Random(1)
+    # ONE archive; strata differ only in era / notation / difficulty, with very different agreement
+    kinds = [("1500s", "mensural", "hard", 0.35), ("1700s", "cwmn", "easy", 0.9), ("1900s", "cwmn", "hard", 0.5),
+             ("1700s", "tab", "easy", 0.7)]
+    pool = []
+    for era, notation, diff, base in kinds:
+        for i in range(100):
+            agree = {p: min(1, max(0, base + rnd.gauss(0, 0.05))) for p in sel.teacher_pairs(TEACHERS)}
+            pool.append({"id": f"{era}{notation}{i}", "archive": "only_archive", "era": era, "notation": notation,
+                         "difficulty": diff, "work": f"{era}{notation}-w{i}", "agree": agree})
+    chosen = sel.select(pool, 80, {p: 0.1 for p in sel.teacher_pairs(TEACHERS)})
+    counts = Counter((p["era"], p["notation"], p["difficulty"]) for p in chosen)
+    assert len(chosen) == 80 and set(counts.values()) == {20} and len(counts) == 4, counts

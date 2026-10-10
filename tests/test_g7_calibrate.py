@@ -1,11 +1,48 @@
 """G7 proofs: planted error rates are measured back correctly; a checker blind to octaves reports it and the
-policy refuses to use it for octaves; teacher correlation and the proxy tripwire behave."""
+policy refuses to use it for octaves; all 9 error types are planted for real and report where; a checker with an
+exactly known FAR is measured back; FRR forced to 0 is caught; teacher correlation and the proxy tripwire behave."""
 import random
 
 import music21 as m21
 import pytest
 
 from eval import calibrate as cal
+
+
+def make_rich():
+    """Small synthetic score that can carry all 9 error types: 3 parts x 4 measures; parts 0-1 have two voices
+    per measure, part 2 none; one trill; one tie."""
+    s = m21.stream.Score()
+    for pi in range(3):
+        part = m21.stream.Part()
+        for mi in range(1, 5):
+            m = m21.stream.Measure(number=mi)
+            if mi == 1:
+                m.insert(0, m21.clef.TrebleClef())
+                m.insert(0, m21.meter.TimeSignature("4/4"))
+            if pi < 2:
+                v1, v2 = m21.stream.Voice(), m21.stream.Voice()
+                v1.id, v2.id = "1", "2"
+                for name in ("C#4", "D4", "E-4", "F4"):
+                    v1.append(m21.note.Note(name, quarterLength=1))
+                for name in ("G3", "A3"):
+                    v2.append(m21.note.Note(name, quarterLength=2))
+                m.insert(0, v1)
+                m.insert(0, v2)
+            else:
+                for name in ("C5", "B4", "A4", "G4"):
+                    m.append(m21.note.Note(name, quarterLength=1))
+            part.append(m)
+        s.insert(0, part)
+    notes = list(s.parts[1].recurse().notes)
+    notes[1].expressions.append(m21.expressions.Trill())
+    notes[2].tie = m21.tie.Tie("start")
+    return s
+
+
+@pytest.fixture(scope="module")
+def rich():
+    return make_rich()
 
 
 @pytest.fixture(scope="module")
@@ -24,7 +61,7 @@ def clean():
 
 def test_octave_blind_checker_is_measured_and_refused_for_octaves(clean):
     m = cal.measure_checker(cal.measure_durations_ok, clean, per_type=40)
-    print({k: (round(v.get("far", v.get("frr")), 2)) for k, v in m.items()})
+    print({k: v.get("far", v.get("frr")) for k, v in m.items()})
     assert m["octave"]["far"] == 1.0          # the measure-sum check cannot see octave errors...
     assert m["rhythm"]["far"] <= 0.2          # ...but sees most rhythm errors (misses pickup/final bars)
     assert m["_clean"]["frr"] == 0.0          # all 25 clean chorales were selected to pass
@@ -33,15 +70,50 @@ def test_octave_blind_checker_is_measured_and_refused_for_octaves(clean):
     assert "rhythm" not in cal.trusted_types(m, far_bound=0.2)  # 5/40 misses: upper bound ~0.26
 
 
-def test_known_false_accept_rate_is_measured_back(clean):
-    # a checker that catches octave errors except on a known 30% of calls
-    rnd = random.Random(7)
+def test_known_false_accept_rate_is_measured_back(rich):
+    # Checker with an exactly known FAR: it compares the candidate to the clean original and rejects only when
+    # part 0 differs. An octave error planted outside part 0 is accepted, so the true FAR is the fraction of
+    # planted errors not in part 0, computable from where corrupt() says it planted.
+    original = [n.pitch.midi for n in rich.parts[0].recurse().notes]
 
-    def leaky(score):
-        return rnd.random() < 0.30
-    m = cal.measure_checker(leaky, clean[:5], per_type=200)
+    def sees_part0_only(candidate):
+        return [n.pitch.midi for n in candidate.parts[0].recurse().notes] == original
+
+    m = cal.measure_checker(sees_part0_only, [rich], per_type=60)
+    planted = m["octave"]["planted"]
+    expected = sum(p["part"] != 0 for p in planted) / len(planted)
+    assert 0 < expected < 1                      # both outcomes occur, so this is not a constant
+    assert m["octave"]["far"] == expected
     lo, hi = m["octave"]["far_ci"]
-    assert lo <= 0.30 <= hi and abs(m["octave"]["far"] - 0.30) < 0.08
+    assert lo <= expected <= hi
+    assert m["_clean"]["frr"] == 0.0             # the clean original always passes
+
+
+def test_checker_rejecting_everything_measures_frr_one(rich):
+    m = cal.measure_checker(lambda s: False, [rich, rich], per_type=3)
+    assert m["_clean"]["frr"] == 1.0 and m["_clean"]["frr_ci"][0] > 0.3
+    assert all(m[k]["far"] == 0.0 for k in cal.ERROR_TYPES)
+    m = cal.measure_checker(lambda s: True, [rich], per_type=3)
+    assert m["_clean"]["frr"] == 0.0 and all(m[k]["far"] == 1.0 for k in cal.ERROR_TYPES)
+
+
+def test_filter_policy_refuses_octave_blind_checker_with_reason(rich):
+    # measure_durations_ok never looks at pitches
+    m = cal.measure_checker(cal.measure_durations_ok, [rich], per_type=20)
+    assert m["octave"]["far"] == 1.0
+    pol = cal.filter_policy(m, far_bound=0.3, frr_bound=1.0)  # one clean score cannot bound FRR; isolate the FAR rule
+    assert pol["octave"][0] == "refuse" and "0.3" in pol["octave"][1] and "FAR 1.00" in pol["octave"][1]
+    assert cal.filter_policy(m, far_bound=1.0, frr_bound=1.0)["octave"][0] == "use"   # the same measurement passes a loose bound
+    assert "upper 95% bound" in pol["octave"][1]
+    assert set(pol) == set(cal.ERROR_TYPES)
+    assert {k for k, (d, _) in cal.filter_policy(m, 0.3, 1.0).items() if d == "use"} == {k for k, (d, _) in pol.items() if d == "use"}
+
+
+def test_filter_policy_refuses_types_that_could_not_be_measured(clean):
+    # Bach chorales have no multi-voice measures: voice errors cannot be planted, so FAR is unmeasured
+    m = cal.measure_checker(lambda s: False, clean[:1], per_type=2)
+    assert m["voice"]["n"] == 0 and m["voice"]["far"] is None
+    assert cal.filter_policy(m, 0.3)["voice"][0] == "refuse"
 
 
 def test_teacher_error_correlation():
@@ -74,3 +146,57 @@ def test_each_planted_error_is_real_and_of_its_type(clean, kind, category):
             a = [n.pitch.midi for n in s.recurse().notes if not n.isChord]
             b = [n.pitch.midi for n in c.recurse().notes if not n.isChord]
             assert sorted(abs(x - y) for x, y in zip(a, b) if x != y) == ([12] if kind == "octave" else [1])
+
+
+def test_all_nine_types_planted_for_real_with_location(rich):
+    from ir import score_ir as ir
+    base = ir.from_score(rich)
+    midi = lambda sc: [n.pitch.midi for n in sc.recurse().notes]
+    assert set(cal.ERROR_TYPES) == {"octave", "accidental", "rhythm", "tie", "drop_note", "enharmonic", "voice",
+                                    "clef", "ornament"}
+    for kind in cal.ERROR_TYPES:
+        for seed in range(6):
+            c = cal.corrupt(rich, kind, random.Random(seed))
+            d = ir.diff(base, ir.from_score(c))
+            assert c.planted["kind"] == kind and 0 <= c.planted["part"] < 3, (kind, seed)
+            if kind == "enharmonic":
+                assert midi(c) == midi(rich) and d["pitches"] == 1, dict(d)   # 0 semitones, other spelling
+            elif kind == "clef":
+                assert midi(c) == midi(rich) and d["clef"] == 1 and sum(d.values()) == 1, dict(d)
+            elif kind == "voice":
+                assert d["event_count"] + d["voice_count"] >= 1 and sorted(midi(c)) == sorted(midi(rich)), dict(d)
+            elif kind == "ornament":
+                assert d["orn"] == 1 and sum(d.values()) == 1, dict(d)
+            else:
+                assert sum(d.values()) >= 1, (kind, seed, dict(d))
+
+
+def test_planted_location_matches_the_change(rich):
+    from ir import score_ir as ir
+    base = ir.from_score(rich)
+    for kind in cal.ERROR_TYPES:
+        for seed in range(6):
+            c = cal.corrupt(rich, kind, random.Random(seed))
+            ci = ir.from_score(c)
+            changed = [pi for pi, (pa, pb) in enumerate(zip(base["parts"], ci["parts"]))
+                       if ir.diff({"parts": [pa]}, {"parts": [pb]})]
+            assert changed == [c.planted["part"]], (kind, seed, changed, c.planted)
+
+
+def test_clef_and_voice_refuse_scores_without_a_place(clean):
+    with pytest.raises(ValueError):
+        cal.corrupt(clean[0], "voice", random.Random(0))
+    with pytest.raises(ValueError):
+        cal.corrupt(clean[0], "nonsense", random.Random(0))
+
+
+def test_reject_everything_checker_is_refused_for_every_type(clean):
+    m = cal.measure_checker(lambda s: False, clean[:3], per_type=5)
+    assert all(m[k]["far"] == 0 for k in ("octave", "rhythm") if m[k]["n"])  # perfect FAR...
+    policy = cal.filter_policy(m, far_bound=0.3)
+    assert all(d == "refuse" and "clean labels" in r for d, r in policy.values())  # ...but useless
+
+
+def test_no_calibration_samples_is_refused():
+    m = {"voice": {"far": None, "far_ci": (0.0, 1.0), "n": 0}, "_clean": {"frr": 0.0, "frr_ci": (0.0, 0.05), "n": 50}}
+    assert cal.filter_policy(m, far_bound=0.3)["voice"][0] == "refuse"

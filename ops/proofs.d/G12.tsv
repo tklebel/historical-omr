@@ -1,3 +1,8 @@
 G12	ops/heartbeat.py	s/flat = d\["state"\] == "running" and now - last_progress > flat_after_s/flat = False/	tests/test_g12_heartbeat.py
 G12	ops/heartbeat.py	s/if n > prev),/),/	tests/test_g12_heartbeat.py
 G12	ops/heartbeat.py	s/in_window = total - (before\[-1\] if before else 0)/in_window = total/	tests/test_g12_heartbeat.py
+G12	ops/heartbeat.py	s/    return d \/ f"{stage}.{worker}.json"/    return d \/ f"{stage}.json"/	tests/test_g12_heartbeat.py
+G12	ops/heartbeat.py	s/worker or f"{socket.gethostname()}-{os.getpid()}"/worker or "w"/	tests/test_g12_heartbeat.py
+G12	ops/heartbeat.py	s/ and r\["last_progress_age_s"\] >= flat_hours \* 3600/ and True/	tests/test_g12_heartbeat.py
+G12	ops/heartbeat.py	s/if r\["state"\] == "FLAT" and/if/	tests/test_g12_heartbeat.py
+G12	ops/heartbeat.py	s/for line in escalations(rep, flat_hours) if escalate else map(_line, rep):/for line in map(_line, rep):/	tests/test_g12_heartbeat.py

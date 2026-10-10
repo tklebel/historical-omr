@@ -34,16 +34,18 @@ def select(pool: list[dict], n: int, teacher_corr: dict, max_corr: float = 0.5, 
         s.sort(key=lambda p: -p["score"])
     quota = max(1, n // len(strata))
     chosen, per_work = [], Counter()
+    next_page = dict.fromkeys(strata, 0)  # index pointer per stratum: no list.pop(0)
+    taken = Counter()
     for _ in range(2):  # second pass redistributes quota left unused by small strata
         for key, s in strata.items():
-            taken = sum(1 for c in chosen if tuple(c[k] for k in STRATUM) == key)
-            while s and taken < quota and len(chosen) < n:
-                p = s.pop(0)
+            while next_page[key] < len(s) and taken[key] < quota and len(chosen) < n:
+                p = s[next_page[key]]
+                next_page[key] += 1
                 if per_work[p["work"]] >= work_cap:
                     continue
                 per_work[p["work"]] += 1
                 chosen.append(dict(p, weight=1.0 if p["score"] >= high_bar else 0.3))
-                taken += 1
+                taken[key] += 1
         quota *= 2
     return chosen
 

@@ -11,6 +11,15 @@ from ir import score_ir as ir
 FILES = ["bach/bwv66.6", "bach/bwv7.7", "schoenberg/opus19/movement2"]
 
 
+# Losses MEASURED on the shipped files (music21 drops one of 4 slurs on re-export; converter21 rewrites
+# spanners). Asserting equality, not "<=", so a fix or a new loss both turn the test red.
+KNOWN_LOSSES = {
+    ("schoenberg/opus19/movement2", "musicxml"): {"unrep:spanner:Slur": 1},
+    ("schoenberg/opus19/movement2", "kern"): {"unrep:spanner:Slur": 1, "unrep:SpannerAnchor": 2,
+                                              "unrep:spanner:Diminuendo": 1},
+}
+
+
 def path(name):
     return m21.corpus.getWork(name)
 
@@ -19,7 +28,7 @@ def path(name):
 @pytest.mark.parametrize("view", ["musicxml", "kern"])
 def test_roundtrip_is_identity(name, view, tmp_path):
     d = ir.roundtrip(path(name), view, tmp_path)
-    assert not d, f"{name} via {view}: {dict(d)}"
+    assert dict(d) == KNOWN_LOSSES.get((name, view), {}), f"{name} via {view}: {dict(d)}"
 
 
 def _drop_second_voice(score):
@@ -85,3 +94,122 @@ def test_dropped_ornament_is_caught(tmp_path, monkeypatch):
     real = ir.write_view
     monkeypatch.setattr(ir, "write_view", lambda s, v, o: real(_drop_ornaments(s), v, o))
     assert ir.roundtrip(with_trill, "musicxml", tmp_path)["orn"] == 1
+
+
+# ---- unrepresentable counts are compared (a converter that drops slurs / dynamics must show) -------
+
+def _strip(score, cls):
+    s = copy.deepcopy(score)
+    for el in list(s.recurse().getElementsByClass(cls)):
+        s.remove(el, recurse=True)
+    return s
+
+
+@pytest.mark.parametrize("cls,key", [(m21.dynamics.Dynamic, "unrep:Dynamic"),
+                                     (m21.spanner.Slur, "unrep:spanner:Slur")])
+def test_converter_dropping_unrepresentables_is_caught(cls, key, tmp_path, monkeypatch):
+    real = ir.write_view
+    monkeypatch.setattr(ir, "write_view", lambda s, v, o: real(_strip(s, cls), v, o))
+    d = ir.roundtrip(path("schoenberg/opus19/movement2"), "musicxml", tmp_path)
+    assert d[key] > 0, dict(d)
+
+
+def test_declared_unrepresentable_loss_is_not_reported():
+    a = {"parts": [], "unrepresentable": {"Dynamic": 3}}
+    b = {"parts": [], "unrepresentable": {}}
+    assert ir.diff(a, b)["unrep:Dynamic"] == 3
+    assert not ir.diff(a, b, ignore={"unrep:Dynamic"})
+    assert not ir.diff(a, b, ignore={"unrep:*"})
+    assert ir.diff(b, a)["unrep:Dynamic"] == 3  # gaining symbols is a difference too
+
+
+# ---- features the audit found IR-blind: a hand-built score with each, a fault per feature -----------
+
+def hand_built():
+    """Treble-8vb clef, 2 sharps, 3/4; bar 1 = grace + quarter + triplet of eighths + quarter."""
+    n = m21.note.Note
+    m = m21.stream.Measure(number=1)
+    m.append([m21.clef.Treble8vbClef(), m21.key.KeySignature(2), m21.meter.TimeSignature("3/4")])
+    g = n("D4").getGrace()
+    m.append(g)
+    m.append(n("C4", quarterLength=1))
+    for p in ("E4", "F#4", "G4"):
+        t = n(p, quarterLength=1 / 3)
+        t.duration.appendTuplet(m21.duration.Tuplet(3, 2))
+        m.append(t)
+    m.append(n("A4", quarterLength=1))
+    part = m21.stream.Part([m])
+    return m21.stream.Score([part])
+
+
+def _write_hand_built(tmp_path):
+    return hand_built().write("musicxml", fp=str(tmp_path / "hb.musicxml"), makeNotation=False)
+
+
+def test_hand_built_score_has_the_features_in_the_ir():
+    r = ir.from_score(hand_built())["parts"][0]["measures"][0]
+    assert r["attrs"]["clef"][0][1] == "G2-1", r["attrs"]  # octaveChange -1 = one octave down
+    assert r["attrs"]["key"][0][1] == 2 and r["attrs"]["time"][0][1] == "3/4"
+    evs = r["voices"]["1"]
+    assert any(e["grace"] for e in evs)
+    assert [e["tuplet"] for e in evs if e["tuplet"]] == ["3:2"] * 3
+    assert {e["dur"] for e in evs} >= {"1/3", "1/1"}
+
+
+def test_hand_built_score_roundtrips(tmp_path):
+    assert not ir.roundtrip(_write_hand_built(tmp_path), "musicxml", tmp_path)
+
+
+def _swap_clef(s):
+    s = copy.deepcopy(s)
+    for c in s.recurse().getElementsByClass(m21.clef.Clef):
+        c.octaveChange = 0
+    return s
+
+
+def _change_key(s):
+    s = copy.deepcopy(s)
+    for k in s.recurse().getElementsByClass(m21.key.KeySignature):
+        k.sharps = 3
+    return s
+
+
+def _change_time(s):
+    s = copy.deepcopy(s)
+    for t in s.recurse().getElementsByClass(m21.meter.TimeSignature):
+        t.numerator, t.denominator = 6, 8
+    return s
+
+
+def _remove_tuplets(s):
+    s = copy.deepcopy(s)
+    for n in s.recurse().notes:
+        n.duration.tuplets = ()
+    return s
+
+
+def _ungrace(s):
+    s = copy.deepcopy(s)
+    for n in s.recurse().notes:
+        if n.duration.isGrace:
+            n.duration = m21.duration.Duration(0.5)
+    return s
+
+
+def _stretch(s):
+    s = copy.deepcopy(s)
+    for n in s.recurse().notes:
+        if not n.duration.isGrace and not n.duration.tuplets:
+            n.duration = m21.duration.Duration(n.duration.quarterLength * 2)
+    return s
+
+
+@pytest.mark.parametrize("fault,expect", [
+    (_swap_clef, "clef"), (_change_key, "key"), (_change_time, "time"),
+    (_remove_tuplets, "tuplet"), (_ungrace, "grace"), (_stretch, "dur"),
+])
+def test_ir_blind_faults_on_hand_built_score_are_caught(fault, expect, tmp_path, monkeypatch):
+    real = ir.write_view
+    monkeypatch.setattr(ir, "write_view", lambda s, v, o: real(fault(s), v, o))
+    d = ir.roundtrip(_write_hand_built(tmp_path), "musicxml", tmp_path)
+    assert d[expect] > 0, dict(d)

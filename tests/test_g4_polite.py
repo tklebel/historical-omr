@@ -8,18 +8,37 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import pytest
 
 HITS = []
+UAS = []
 
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         HITS.append((self.path, time.time()))
+        UAS.append(self.headers.get("User-Agent"))
+        extra = {}
         if self.path == "/robots.txt":
-            body, code = b"User-agent: *\nDisallow: /private\n", 200
+            body, code = getattr(Handler, "robots", b"User-agent: *\nDisallow: /private\n"), 200
         elif self.path.startswith("/limited"):
             body, code = b"slow down", 429
+        elif self.path == "/forbidden":
+            body, code = b"no", 403
+        elif self.path == "/unavailable":
+            body, code = b"later", 503
+        elif self.path == "/slowdown":
+            body, code, extra = b"wait", 429, {"Retry-After": str(10**9)}
+        elif self.path == "/to-unlisted":  # same server, but under a hostname that is not on the allowlist
+            body, code, extra = b"", 302, {"Location": f"http://localhost:{self.server.server_address[1]}/landed"}
+        elif self.path == "/to-private":
+            body, code, extra = b"", 302, {"Location": "/private/x"}
+        elif self.path == "/to-fine":
+            body, code, extra = b"", 301, {"Location": "/fine"}
+        elif self.path == "/loop":
+            body, code, extra = b"", 302, {"Location": "/loop"}
         else:
             body, code = b"ok", 200
         self.send_response(code)
+        for k, v in extra.items():
+            self.send_header(k, v)
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -33,6 +52,7 @@ def server():
     s = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     threading.Thread(target=s.serve_forever, daemon=True).start()
     HITS.clear()
+    UAS.clear()
     yield f"127.0.0.1:{s.server_address[1]}"
     s.shutdown()
 
@@ -98,3 +118,70 @@ def test_interval_holds_across_clients(polite, server):
         c.get(f"http://{server}/fine")
     times = [t for path, t in HITS if path == "/fine"]
     assert min(y - x for x, y in zip(times, times[1:])) >= 0.28
+
+
+@pytest.mark.parametrize("path", ["forbidden", "unavailable"])
+def test_403_and_503_also_trip(polite, server, path):
+    with pytest.raises(polite.HostTripped):
+        polite.Polite(min_interval_s=0).get(f"http://{server}/{path}")
+    assert len([1 for p, _ in HITS if p == "/" + path]) == polite.TRIP_AFTER
+
+
+def test_user_agent_sent_on_page_and_robots(polite, server):
+    polite.Polite(min_interval_s=0).get(f"http://{server}/fine")
+    assert len(UAS) == 2 and set(UAS) == {polite.USER_AGENT}  # robots.txt and the page
+    assert "@" not in polite.USER_AGENT
+
+
+def test_backoff_never_exceeds_cap(polite, server, monkeypatch):
+    sleeps = []
+    monkeypatch.setattr(polite, "BACKOFF_CAP_S", 0.5)
+    monkeypatch.setattr(polite.time, "sleep", sleeps.append)
+    with pytest.raises(polite.HostTripped):
+        polite.Polite(min_interval_s=0).get(f"http://{server}/slowdown")  # Retry-After: 10**9
+    assert len(sleeps) == polite.TRIP_AFTER - 1 and max(sleeps) <= 0.5
+
+
+def test_redirect_to_unlisted_host_refused(polite, server):
+    with pytest.raises(polite.Refused, match="allowlist"):
+        polite.Polite(min_interval_s=0).get(f"http://{server}/to-unlisted")
+    assert "/landed" not in [p for p, _ in HITS]  # never requested
+
+
+def test_redirect_into_robots_disallowed_path_refused(polite, server):
+    with pytest.raises(polite.Refused, match="robots"):
+        polite.Polite(min_interval_s=0).get(f"http://{server}/to-private")
+    assert "/private/x" not in [p for p, _ in HITS]
+
+
+def test_redirect_to_listed_host_followed_manually(polite, server):
+    assert polite.Polite(min_interval_s=0).get(f"http://{server}/to-fine").text == "ok"
+
+
+def test_redirect_loop_stops_after_max_hops(polite, server):
+    with pytest.raises(polite.Refused, match="redirects"):
+        polite.Polite(min_interval_s=0).get(f"http://{server}/loop")
+    assert len([1 for p, _ in HITS if p == "/loop"]) == polite.MAX_HOPS + 1
+
+
+def test_block_counter_survives_concurrent_updates(polite, server, monkeypatch):
+    c = polite.Polite(min_interval_s=0)
+    real_save = polite.Polite._save_state
+
+    def slow_save(self, host, st):
+        time.sleep(0.01)  # widen the read-modify-write window
+        real_save(self, host, st)
+    monkeypatch.setattr(polite.Polite, "_save_state", slow_save)
+    ts = [threading.Thread(target=c._count_block, args=(server,)) for _ in range(12)]
+    [t.start() for t in ts]
+    [t.join() for t in ts]
+    assert c.state(server)["consecutive_blocks"] == 12
+
+
+def test_robots_crawl_delay_raises_interval(polite, server, monkeypatch):
+    monkeypatch.setattr(Handler, "robots", b"User-agent: *\nCrawl-delay: 1\n", raising=False)
+    c = polite.Polite(min_interval_s=0)
+    c.get(f"http://{server}/fine")
+    c.get(f"http://{server}/fine")
+    times = [t for path, t in HITS if path == "/fine"]
+    assert times[1] - times[0] >= 0.95

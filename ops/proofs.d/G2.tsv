@@ -10,3 +10,4 @@ G2	ingest/budget.py	s/if now - v\["at"\] <= limit}/if True}/	tests/test_g2_budge
 G2	ingest/budget.py	s/used = measured_usage(root)$/used = measured_usage(root, force=True)/	tests/test_g2_budget.py
 G2	ingest/budget.py	s/if out.returncode not in (0, 1) or/if out.returncode != 0 or/	tests/test_g2_budget.py
 G2	ingest/budget.py	s/or not out.stdout.split()\[0\].isdigit()/or False/	tests/test_g2_budget.py
+G2	ingest/budget.py	s/        (_dir() \/ "usage.json").unlink(missing_ok=True)/        pass/	tests/test_g2_budget.py

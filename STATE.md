@@ -87,6 +87,12 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 4. Requests in his name: Mozarteum eval set, Detmold MeasureDetector corpus, licence of Craig Sapp repos.
 
 ## Notes
+- G5 first real-corpus round trip (data/reports/g5_roundtrip_music21corpus.md, 2026-10-10, 399 of 1980 music21
+  corpus files, round-robin across folders): MusicXML->MusicXML identical 347/399, differing 45, errors 7;
+  MusicXML->kern->MusicXML identical 211/399, differing 174, errors 14. Kern losses: dynamics, tuplets, ties,
+  grace notes; 720 time-signature diffs come from 2 files (likely a converter21 bug, to inspect).
+  Consequence for Phase 4: kern as the training target loses information on about half these files;
+  DECLARED_LOSSES["kern"] must be set from this measurement, not guessed.
 - Eval facts (docs/eval_landscape.md, to re-verify): scorer pin guang-yng/efficient-musicdiff@646bef94 (IMSLP
   leaderboard Space). OMR-NED = (ins+del)/(pred symbols + GT symbols), pooled over pages. musicdiff silently
   drops pages with a missing/unsupported/empty file -> our harness must enforce count = manifest itself.
@@ -98,4 +104,10 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   tests use sparse files. Told the manager.
 
 ## Decisions log (date — decision — one-line why)
+- 2026-10-10 — RISM discovery uses the monthly MARCXML dump (rism.digital/exports, source-latest.xml.gz ~540 MB,
+  CC-BY 3.0, sha1 published), NOT rism.online/search — robots.txt there disallows /search? (Crawl-delay 5).
+  The 60 KB sample: 65 records, 81 MARC 856 digitisation links incl. direct IIIF manifests
+  (e.g. iiif.slub-dresden.de -> a machine route into SLUB, listed as walled in the plan).
+- 2026-10-10 — rule slip recorded: the G3/G4 worker made 2 direct requests to rism.online outside the
+  politeness controller (a 400 search with rows=2, and robots.txt) before reading robots.txt. No repeat.
 - 2026-10-10 — repo on NFS (artemis), private GitHub ruggsea/historical-omr — plan Part F.
