@@ -405,3 +405,7 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   - G6: "Die Messe" vs "Die Forelle" (Schubert) must not link. Keeping "die" over-linked them, so the change was not equivalent as first thought.
 - Lower findings L1-L13 are already issues #5-#16. L15 is closed by the G6 test.
 - Asked audit6 to re-check a8f6725. Round7 proof run at 355/447 rows (21:41Z), still running, 2 GREEN so far (both now covered). M0 is still pending.
+- 21:43Z audit6 on d277223 (includes e603661): **M0 REACHED** under the stop rule — no bug in any of the 5 classes.
+  - Since d277223 only tests + STATE changed (a8f6725 adds 14 test lines, which close L15 and L16).
+  - Its G4 green row is now RED via the new Allow test. It reports G6 as "probably equivalent", but it was not: that row is caught by the new test.
+  - Plan: wait for the round7 EXIT (359/447 at 21:43Z), re-run the G4 rows on the final code, then email Ruggero M0 and tell ruggsea-fd. File L16 as closed; L15 closed.
