@@ -1,0 +1,7 @@
+# Hosts ingest/polite.py may contact. Add a host only with a registry row that names it (one per line).
+huggingface.co          # dataset/model APIs; file transfer goes through huggingface_hub
+github.com
+api.github.com
+zenodo.org
+lindat.mff.cuni.cz
+rism.online
