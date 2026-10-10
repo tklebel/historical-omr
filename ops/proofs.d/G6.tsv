@@ -43,3 +43,9 @@ G6	firewall/keys.py	s/    return bool(na and nb and not na \& nb)/    return Fal
 G6	firewall/keys.py	s/    return bool(na and nb and not na \& nb)/    return bool(na and nb)/	tests/test_g6_firewall.py
 G6	firewall/keys.py	s/ for n in re.findall(r"\\d+", m))/ for n in re.findall(r"\\d+", bare))/	tests/test_g6_firewall.py
 G6	firewall/keys.py	s/^                     "pianos", "hands", "hand", "violins", "voices", "satb",$//	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/    return keys | alias_keys(meta)/    return keys/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/else f"{sn or owner}|alias:{i}"/else f"alias:{i}"/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/else f"{sn or owner}|alias:{i}"/else f"{sn}|alias:{i}"/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/else f"{sn or owner}|alias:{i}"/else f"{owner}|alias:{i}"/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/("don_giovanni", "Mozart"/("magic_flute", "Mozart"/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/ | quattro stagioni//	tests/test_g6_firewall.py
