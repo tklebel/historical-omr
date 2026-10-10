@@ -381,3 +381,8 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   - Leftover class-1 case: the auditor's 21 same-work pairs link 20 of 21 on merged main. The 21st is a translated title (Four Seasons vs Le quattro stagioni); worker r6b_titles is fixing it in a worktree with an alias table.
   - Lower findings filed as GitHub issues #5-#16.
   - Next: round6_proofs EXIT, then merge r6b_titles, then audit 7 (re-check only the S1-S5 fixes and the alias table, by the stop rule).
+- 2026-10-10 20:25Z audit6 re-check on ca7aecc: S1-S5 all fixed. Two new must-fix bugs came in with the fixes.
+  - N1 robots: %3A slipped past "Disallow: /wiki/Special:". Verified by me with Robots.allows.
+  - N2 tiers: the cross-set check missed a re-exported GT with the same music.
+  - Both fixed by me on branch round6-merge: allows() also checks the unquoted path, which also closes L14; _page_keys adds the gt music key. Tests first; each fix's mutation is RED.
+  - L1/L2 confirmed still open (issues #5, #6). Waiting on the full suite, then merge after round6_proofs EXIT.
