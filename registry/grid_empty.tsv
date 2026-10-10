@@ -1,2487 +1,2469 @@
-AD	printed_scores
-AD	chant_liturgical
-AD	tablature
-AD	early_printed_partbooks
-AD	folk_ethnographic
-AD	band_military
-AD	publishers_archives
-AD	machine_readable_scores
-AD	omr_datasets
-AE	printed_scores
-AE	manuscripts
-AE	chant_liturgical
-AE	tablature
-AE	early_printed_partbooks
-AE	opera_libretti_scores
-AE	folk_ethnographic
-AE	band_military
-AE	publishers_archives
-AE	machine_readable_scores
-AE	omr_datasets
-AF	printed_scores
-AF	manuscripts
-AF	chant_liturgical
-AF	tablature
-AF	early_printed_partbooks
-AF	opera_libretti_scores
-AF	folk_ethnographic
-AF	band_military
-AF	publishers_archives
-AF	machine_readable_scores
-AF	omr_datasets
-AG	printed_scores
-AG	manuscripts
-AG	chant_liturgical
-AG	tablature
-AG	early_printed_partbooks
-AG	opera_libretti_scores
-AG	folk_ethnographic
-AG	band_military
-AG	publishers_archives
-AG	machine_readable_scores
-AG	omr_datasets
-AI	printed_scores
-AI	manuscripts
-AI	chant_liturgical
-AI	tablature
-AI	early_printed_partbooks
-AI	opera_libretti_scores
-AI	folk_ethnographic
-AI	band_military
-AI	publishers_archives
-AI	machine_readable_scores
-AI	omr_datasets
-AL	printed_scores
-AL	manuscripts
-AL	chant_liturgical
-AL	tablature
-AL	early_printed_partbooks
-AL	opera_libretti_scores
-AL	folk_ethnographic
-AL	band_military
-AL	publishers_archives
-AL	machine_readable_scores
-AL	omr_datasets
-AM	printed_scores
-AM	manuscripts
-AM	chant_liturgical
-AM	tablature
-AM	early_printed_partbooks
-AM	opera_libretti_scores
-AM	folk_ethnographic
-AM	band_military
-AM	publishers_archives
-AM	machine_readable_scores
-AM	omr_datasets
-AO	printed_scores
-AO	manuscripts
-AO	chant_liturgical
-AO	tablature
-AO	early_printed_partbooks
-AO	opera_libretti_scores
-AO	folk_ethnographic
-AO	band_military
-AO	publishers_archives
-AO	machine_readable_scores
-AO	omr_datasets
-AQ	printed_scores
-AQ	manuscripts
-AQ	chant_liturgical
-AQ	tablature
-AQ	early_printed_partbooks
-AQ	opera_libretti_scores
-AQ	folk_ethnographic
-AQ	band_military
-AQ	publishers_archives
-AQ	machine_readable_scores
-AQ	omr_datasets
-AR	tablature
-AR	early_printed_partbooks
-AR	folk_ethnographic
-AR	publishers_archives
-AR	machine_readable_scores
-AR	omr_datasets
-AS	printed_scores
-AS	manuscripts
-AS	chant_liturgical
-AS	tablature
-AS	early_printed_partbooks
-AS	opera_libretti_scores
-AS	folk_ethnographic
-AS	band_military
-AS	publishers_archives
-AS	machine_readable_scores
-AS	omr_datasets
-AT	publishers_archives
-AT	machine_readable_scores
-AU	tablature
-AU	folk_ethnographic
-AU	band_military
-AU	machine_readable_scores
-AW	printed_scores
-AW	manuscripts
-AW	chant_liturgical
-AW	tablature
-AW	early_printed_partbooks
-AW	opera_libretti_scores
-AW	folk_ethnographic
-AW	band_military
-AW	publishers_archives
-AW	machine_readable_scores
-AW	omr_datasets
-AX	printed_scores
-AX	manuscripts
-AX	chant_liturgical
-AX	tablature
-AX	early_printed_partbooks
-AX	opera_libretti_scores
-AX	folk_ethnographic
-AX	band_military
-AX	publishers_archives
-AX	machine_readable_scores
-AX	omr_datasets
-AZ	printed_scores
-AZ	manuscripts
-AZ	chant_liturgical
-AZ	tablature
-AZ	early_printed_partbooks
-AZ	opera_libretti_scores
-AZ	folk_ethnographic
-AZ	band_military
-AZ	publishers_archives
-AZ	machine_readable_scores
-AZ	omr_datasets
-BA	printed_scores
-BA	manuscripts
-BA	chant_liturgical
-BA	tablature
-BA	early_printed_partbooks
-BA	opera_libretti_scores
-BA	folk_ethnographic
-BA	band_military
-BA	publishers_archives
-BA	machine_readable_scores
-BA	omr_datasets
-BB	printed_scores
-BB	manuscripts
-BB	chant_liturgical
-BB	tablature
-BB	early_printed_partbooks
-BB	opera_libretti_scores
-BB	folk_ethnographic
-BB	band_military
-BB	publishers_archives
-BB	machine_readable_scores
-BB	omr_datasets
-BD	printed_scores
-BD	manuscripts
-BD	chant_liturgical
-BD	tablature
-BD	early_printed_partbooks
-BD	opera_libretti_scores
-BD	folk_ethnographic
-BD	band_military
-BD	publishers_archives
-BD	machine_readable_scores
-BD	omr_datasets
-BE	publishers_archives
-BE	machine_readable_scores
-BE	omr_datasets
-BF	printed_scores
-BF	manuscripts
-BF	chant_liturgical
-BF	tablature
-BF	early_printed_partbooks
-BF	opera_libretti_scores
-BF	folk_ethnographic
-BF	band_military
-BF	publishers_archives
-BF	machine_readable_scores
-BF	omr_datasets
-BG	printed_scores
-BG	manuscripts
-BG	chant_liturgical
-BG	tablature
-BG	early_printed_partbooks
-BG	opera_libretti_scores
-BG	folk_ethnographic
-BG	band_military
-BG	publishers_archives
-BG	machine_readable_scores
-BG	omr_datasets
-BH	printed_scores
-BH	manuscripts
-BH	chant_liturgical
-BH	tablature
-BH	early_printed_partbooks
-BH	opera_libretti_scores
-BH	folk_ethnographic
-BH	band_military
-BH	publishers_archives
-BH	machine_readable_scores
-BH	omr_datasets
-BI	printed_scores
-BI	manuscripts
-BI	chant_liturgical
-BI	tablature
-BI	early_printed_partbooks
-BI	opera_libretti_scores
-BI	folk_ethnographic
-BI	band_military
-BI	publishers_archives
-BI	machine_readable_scores
-BI	omr_datasets
-BJ	printed_scores
-BJ	manuscripts
-BJ	chant_liturgical
-BJ	tablature
-BJ	early_printed_partbooks
-BJ	opera_libretti_scores
-BJ	folk_ethnographic
-BJ	band_military
-BJ	publishers_archives
-BJ	machine_readable_scores
-BJ	omr_datasets
-BL	printed_scores
-BL	manuscripts
-BL	chant_liturgical
-BL	tablature
-BL	early_printed_partbooks
-BL	opera_libretti_scores
-BL	folk_ethnographic
-BL	band_military
-BL	publishers_archives
-BL	machine_readable_scores
-BL	omr_datasets
-BM	printed_scores
-BM	manuscripts
-BM	chant_liturgical
-BM	tablature
-BM	early_printed_partbooks
-BM	opera_libretti_scores
-BM	folk_ethnographic
-BM	band_military
-BM	publishers_archives
-BM	machine_readable_scores
-BM	omr_datasets
-BN	printed_scores
-BN	manuscripts
-BN	chant_liturgical
-BN	tablature
-BN	early_printed_partbooks
-BN	opera_libretti_scores
-BN	folk_ethnographic
-BN	band_military
-BN	publishers_archives
-BN	machine_readable_scores
-BN	omr_datasets
-BO	chant_liturgical
-BO	tablature
-BO	opera_libretti_scores
-BO	folk_ethnographic
-BO	band_military
-BO	publishers_archives
-BO	machine_readable_scores
-BO	omr_datasets
-BQ	printed_scores
-BQ	manuscripts
-BQ	chant_liturgical
-BQ	tablature
-BQ	early_printed_partbooks
-BQ	opera_libretti_scores
-BQ	folk_ethnographic
-BQ	band_military
-BQ	publishers_archives
-BQ	machine_readable_scores
-BQ	omr_datasets
-BR	tablature
-BR	early_printed_partbooks
-BR	folk_ethnographic
-BR	publishers_archives
-BR	machine_readable_scores
-BR	omr_datasets
-BS	printed_scores
-BS	manuscripts
-BS	chant_liturgical
-BS	tablature
-BS	early_printed_partbooks
-BS	opera_libretti_scores
-BS	folk_ethnographic
-BS	band_military
-BS	publishers_archives
-BS	machine_readable_scores
-BS	omr_datasets
-BT	printed_scores
-BT	manuscripts
-BT	chant_liturgical
-BT	tablature
-BT	early_printed_partbooks
-BT	opera_libretti_scores
-BT	folk_ethnographic
-BT	band_military
-BT	publishers_archives
-BT	machine_readable_scores
-BT	omr_datasets
-BV	printed_scores
-BV	manuscripts
-BV	chant_liturgical
-BV	tablature
-BV	early_printed_partbooks
-BV	opera_libretti_scores
-BV	folk_ethnographic
-BV	band_military
-BV	publishers_archives
-BV	machine_readable_scores
-BV	omr_datasets
-BW	printed_scores
-BW	manuscripts
-BW	chant_liturgical
-BW	tablature
-BW	early_printed_partbooks
-BW	opera_libretti_scores
-BW	folk_ethnographic
-BW	band_military
-BW	publishers_archives
-BW	machine_readable_scores
-BW	omr_datasets
-BY	manuscripts
-BY	chant_liturgical
-BY	tablature
-BY	early_printed_partbooks
-BY	opera_libretti_scores
-BY	folk_ethnographic
-BY	band_military
-BY	publishers_archives
-BY	machine_readable_scores
-BY	omr_datasets
-BZ	printed_scores
-BZ	manuscripts
-BZ	chant_liturgical
-BZ	tablature
-BZ	early_printed_partbooks
-BZ	opera_libretti_scores
-BZ	folk_ethnographic
-BZ	band_military
-BZ	publishers_archives
-BZ	machine_readable_scores
-BZ	omr_datasets
-CA	tablature
-CA	machine_readable_scores
-CC	printed_scores
-CC	manuscripts
-CC	chant_liturgical
-CC	tablature
-CC	early_printed_partbooks
-CC	opera_libretti_scores
-CC	folk_ethnographic
-CC	band_military
-CC	publishers_archives
-CC	machine_readable_scores
-CC	omr_datasets
-CD	printed_scores
-CD	manuscripts
-CD	chant_liturgical
-CD	tablature
-CD	early_printed_partbooks
-CD	opera_libretti_scores
-CD	folk_ethnographic
-CD	band_military
-CD	publishers_archives
-CD	machine_readable_scores
-CD	omr_datasets
-CF	printed_scores
-CF	manuscripts
-CF	chant_liturgical
-CF	tablature
-CF	early_printed_partbooks
-CF	opera_libretti_scores
-CF	folk_ethnographic
-CF	band_military
-CF	publishers_archives
-CF	machine_readable_scores
-CF	omr_datasets
-CG	printed_scores
-CG	manuscripts
-CG	chant_liturgical
-CG	tablature
-CG	early_printed_partbooks
-CG	opera_libretti_scores
-CG	folk_ethnographic
-CG	band_military
-CG	publishers_archives
-CG	machine_readable_scores
-CG	omr_datasets
-CH	publishers_archives
-CH	machine_readable_scores
-CI	printed_scores
-CI	manuscripts
-CI	chant_liturgical
-CI	tablature
-CI	early_printed_partbooks
-CI	opera_libretti_scores
-CI	folk_ethnographic
-CI	band_military
-CI	publishers_archives
-CI	machine_readable_scores
-CI	omr_datasets
-CK	printed_scores
-CK	manuscripts
-CK	chant_liturgical
-CK	tablature
-CK	early_printed_partbooks
-CK	opera_libretti_scores
-CK	folk_ethnographic
-CK	band_military
-CK	publishers_archives
-CK	machine_readable_scores
-CK	omr_datasets
-CL	chant_liturgical
-CL	tablature
-CL	early_printed_partbooks
-CL	opera_libretti_scores
-CL	folk_ethnographic
-CL	band_military
-CL	publishers_archives
-CL	machine_readable_scores
-CL	omr_datasets
-CM	printed_scores
-CM	manuscripts
-CM	chant_liturgical
-CM	tablature
-CM	early_printed_partbooks
-CM	opera_libretti_scores
-CM	folk_ethnographic
-CM	band_military
-CM	publishers_archives
-CM	machine_readable_scores
-CM	omr_datasets
-CN	chant_liturgical
-CN	tablature
-CN	early_printed_partbooks
-CN	opera_libretti_scores
-CN	folk_ethnographic
-CN	band_military
-CN	publishers_archives
-CN	machine_readable_scores
-CN	omr_datasets
-CO	tablature
-CO	folk_ethnographic
-CO	band_military
-CO	publishers_archives
-CO	machine_readable_scores
-CO	omr_datasets
-CR	printed_scores
-CR	manuscripts
-CR	chant_liturgical
-CR	tablature
-CR	early_printed_partbooks
-CR	opera_libretti_scores
-CR	folk_ethnographic
-CR	band_military
-CR	publishers_archives
-CR	machine_readable_scores
-CR	omr_datasets
-CU	manuscripts
-CU	chant_liturgical
-CU	tablature
-CU	early_printed_partbooks
-CU	opera_libretti_scores
-CU	folk_ethnographic
-CU	band_military
-CU	publishers_archives
-CU	machine_readable_scores
-CU	omr_datasets
-CV	printed_scores
-CV	manuscripts
-CV	chant_liturgical
-CV	tablature
-CV	early_printed_partbooks
-CV	opera_libretti_scores
-CV	folk_ethnographic
-CV	band_military
-CV	publishers_archives
-CV	machine_readable_scores
-CV	omr_datasets
-CW	printed_scores
-CW	manuscripts
-CW	chant_liturgical
-CW	tablature
-CW	early_printed_partbooks
-CW	opera_libretti_scores
-CW	folk_ethnographic
-CW	band_military
-CW	publishers_archives
-CW	machine_readable_scores
-CW	omr_datasets
-CX	printed_scores
-CX	manuscripts
-CX	chant_liturgical
-CX	tablature
-CX	early_printed_partbooks
-CX	opera_libretti_scores
-CX	folk_ethnographic
-CX	band_military
-CX	publishers_archives
-CX	machine_readable_scores
-CX	omr_datasets
-CY	printed_scores
-CY	manuscripts
-CY	chant_liturgical
-CY	tablature
-CY	early_printed_partbooks
-CY	opera_libretti_scores
-CY	folk_ethnographic
-CY	band_military
-CY	publishers_archives
-CY	machine_readable_scores
-CY	omr_datasets
-CZ	publishers_archives
-DE	publishers_archives
-DJ	printed_scores
-DJ	manuscripts
-DJ	chant_liturgical
-DJ	tablature
-DJ	early_printed_partbooks
-DJ	opera_libretti_scores
-DJ	folk_ethnographic
-DJ	band_military
-DJ	publishers_archives
-DJ	machine_readable_scores
-DJ	omr_datasets
-DK	tablature
-DK	publishers_archives
-DK	machine_readable_scores
-DK	omr_datasets
-DM	printed_scores
-DM	manuscripts
-DM	chant_liturgical
-DM	tablature
-DM	early_printed_partbooks
-DM	opera_libretti_scores
-DM	folk_ethnographic
-DM	band_military
-DM	publishers_archives
-DM	machine_readable_scores
-DM	omr_datasets
-DO	printed_scores
-DO	manuscripts
-DO	chant_liturgical
-DO	tablature
-DO	early_printed_partbooks
-DO	opera_libretti_scores
-DO	folk_ethnographic
-DO	band_military
-DO	publishers_archives
-DO	machine_readable_scores
-DO	omr_datasets
-DZ	printed_scores
-DZ	manuscripts
-DZ	chant_liturgical
-DZ	tablature
-DZ	early_printed_partbooks
-DZ	opera_libretti_scores
-DZ	folk_ethnographic
-DZ	band_military
-DZ	publishers_archives
-DZ	machine_readable_scores
-DZ	omr_datasets
-EC	printed_scores
-EC	manuscripts
-EC	chant_liturgical
-EC	tablature
-EC	early_printed_partbooks
-EC	opera_libretti_scores
-EC	folk_ethnographic
-EC	band_military
-EC	publishers_archives
-EC	machine_readable_scores
-EC	omr_datasets
-EE	chant_liturgical
-EE	tablature
-EE	early_printed_partbooks
-EE	opera_libretti_scores
-EE	band_military
-EE	publishers_archives
-EE	machine_readable_scores
-EE	omr_datasets
-EG	printed_scores
-EG	manuscripts
-EG	chant_liturgical
-EG	tablature
-EG	early_printed_partbooks
-EG	opera_libretti_scores
-EG	folk_ethnographic
-EG	band_military
-EG	publishers_archives
-EG	machine_readable_scores
-EG	omr_datasets
-EH	printed_scores
-EH	manuscripts
-EH	chant_liturgical
-EH	tablature
-EH	early_printed_partbooks
-EH	opera_libretti_scores
-EH	folk_ethnographic
-EH	band_military
-EH	publishers_archives
-EH	machine_readable_scores
-EH	omr_datasets
-ER	printed_scores
-ER	manuscripts
-ER	chant_liturgical
-ER	tablature
-ER	early_printed_partbooks
-ER	opera_libretti_scores
-ER	folk_ethnographic
-ER	band_military
-ER	publishers_archives
-ER	machine_readable_scores
-ER	omr_datasets
-ES	folk_ethnographic
-ES	publishers_archives
-ET	printed_scores
-ET	manuscripts
-ET	chant_liturgical
-ET	tablature
-ET	early_printed_partbooks
-ET	opera_libretti_scores
-ET	folk_ethnographic
-ET	band_military
-ET	publishers_archives
-ET	machine_readable_scores
-ET	omr_datasets
-FI	tablature
-FI	folk_ethnographic
-FI	band_military
-FI	publishers_archives
-FI	machine_readable_scores
-FI	omr_datasets
-FJ	printed_scores
-FJ	manuscripts
-FJ	chant_liturgical
-FJ	tablature
-FJ	early_printed_partbooks
-FJ	opera_libretti_scores
-FJ	folk_ethnographic
-FJ	band_military
-FJ	publishers_archives
-FJ	machine_readable_scores
-FJ	omr_datasets
-FK	printed_scores
-FK	manuscripts
-FK	chant_liturgical
-FK	tablature
-FK	early_printed_partbooks
-FK	opera_libretti_scores
-FK	folk_ethnographic
-FK	band_military
-FK	publishers_archives
-FK	machine_readable_scores
-FK	omr_datasets
-FM	printed_scores
-FM	manuscripts
-FM	chant_liturgical
-FM	tablature
-FM	early_printed_partbooks
-FM	opera_libretti_scores
-FM	folk_ethnographic
-FM	band_military
-FM	publishers_archives
-FM	machine_readable_scores
-FM	omr_datasets
-FO	printed_scores
-FO	manuscripts
-FO	chant_liturgical
-FO	tablature
-FO	early_printed_partbooks
-FO	opera_libretti_scores
-FO	folk_ethnographic
-FO	band_military
-FO	publishers_archives
-FO	machine_readable_scores
-FO	omr_datasets
-FR	publishers_archives
-FR	machine_readable_scores
-GA	printed_scores
-GA	manuscripts
-GA	chant_liturgical
-GA	tablature
-GA	early_printed_partbooks
-GA	opera_libretti_scores
-GA	folk_ethnographic
-GA	band_military
-GA	publishers_archives
-GA	machine_readable_scores
-GA	omr_datasets
-GB	publishers_archives
-GB	machine_readable_scores
-GB	omr_datasets
-GD	printed_scores
-GD	manuscripts
-GD	chant_liturgical
-GD	tablature
-GD	early_printed_partbooks
-GD	opera_libretti_scores
-GD	folk_ethnographic
-GD	band_military
-GD	publishers_archives
-GD	machine_readable_scores
-GD	omr_datasets
-GE	printed_scores
-GE	manuscripts
-GE	chant_liturgical
-GE	tablature
-GE	early_printed_partbooks
-GE	opera_libretti_scores
-GE	folk_ethnographic
-GE	band_military
-GE	publishers_archives
-GE	machine_readable_scores
-GE	omr_datasets
-GF	printed_scores
-GF	manuscripts
-GF	chant_liturgical
-GF	tablature
-GF	early_printed_partbooks
-GF	opera_libretti_scores
-GF	folk_ethnographic
-GF	band_military
-GF	publishers_archives
-GF	machine_readable_scores
-GF	omr_datasets
-GG	printed_scores
-GG	manuscripts
-GG	chant_liturgical
-GG	tablature
-GG	early_printed_partbooks
-GG	opera_libretti_scores
-GG	folk_ethnographic
-GG	band_military
-GG	publishers_archives
-GG	machine_readable_scores
-GG	omr_datasets
-GH	printed_scores
-GH	manuscripts
-GH	chant_liturgical
-GH	tablature
-GH	early_printed_partbooks
-GH	opera_libretti_scores
-GH	folk_ethnographic
-GH	band_military
-GH	publishers_archives
-GH	machine_readable_scores
-GH	omr_datasets
-GI	printed_scores
-GI	manuscripts
-GI	chant_liturgical
-GI	tablature
-GI	early_printed_partbooks
-GI	opera_libretti_scores
-GI	folk_ethnographic
-GI	band_military
-GI	publishers_archives
-GI	machine_readable_scores
-GI	omr_datasets
-GL	printed_scores
-GL	manuscripts
-GL	chant_liturgical
-GL	tablature
-GL	early_printed_partbooks
-GL	opera_libretti_scores
-GL	folk_ethnographic
-GL	band_military
-GL	publishers_archives
-GL	machine_readable_scores
-GL	omr_datasets
-GM	printed_scores
-GM	manuscripts
-GM	chant_liturgical
-GM	tablature
-GM	early_printed_partbooks
-GM	opera_libretti_scores
-GM	folk_ethnographic
-GM	band_military
-GM	publishers_archives
-GM	machine_readable_scores
-GM	omr_datasets
-GN	printed_scores
-GN	manuscripts
-GN	chant_liturgical
-GN	tablature
-GN	early_printed_partbooks
-GN	opera_libretti_scores
-GN	folk_ethnographic
-GN	band_military
-GN	publishers_archives
-GN	machine_readable_scores
-GN	omr_datasets
-GP	printed_scores
-GP	manuscripts
-GP	chant_liturgical
-GP	tablature
-GP	early_printed_partbooks
-GP	opera_libretti_scores
-GP	folk_ethnographic
-GP	band_military
-GP	publishers_archives
-GP	machine_readable_scores
-GP	omr_datasets
-GQ	printed_scores
-GQ	manuscripts
-GQ	chant_liturgical
-GQ	tablature
-GQ	early_printed_partbooks
-GQ	opera_libretti_scores
-GQ	folk_ethnographic
-GQ	band_military
-GQ	publishers_archives
-GQ	machine_readable_scores
-GQ	omr_datasets
-GR	tablature
-GR	early_printed_partbooks
-GR	opera_libretti_scores
-GR	folk_ethnographic
-GR	band_military
-GR	publishers_archives
-GR	machine_readable_scores
-GR	omr_datasets
-GS	printed_scores
-GS	manuscripts
-GS	chant_liturgical
-GS	tablature
-GS	early_printed_partbooks
-GS	opera_libretti_scores
-GS	folk_ethnographic
-GS	band_military
-GS	publishers_archives
-GS	machine_readable_scores
-GS	omr_datasets
-GT	printed_scores
-GT	manuscripts
-GT	chant_liturgical
-GT	tablature
-GT	early_printed_partbooks
-GT	opera_libretti_scores
-GT	folk_ethnographic
-GT	band_military
-GT	publishers_archives
-GT	machine_readable_scores
-GT	omr_datasets
-GU	printed_scores
-GU	manuscripts
-GU	chant_liturgical
-GU	tablature
-GU	early_printed_partbooks
-GU	opera_libretti_scores
-GU	folk_ethnographic
-GU	band_military
-GU	publishers_archives
-GU	machine_readable_scores
-GU	omr_datasets
-GW	printed_scores
-GW	manuscripts
-GW	chant_liturgical
-GW	tablature
-GW	early_printed_partbooks
-GW	opera_libretti_scores
-GW	folk_ethnographic
-GW	band_military
-GW	publishers_archives
-GW	machine_readable_scores
-GW	omr_datasets
-GY	printed_scores
-GY	manuscripts
-GY	chant_liturgical
-GY	tablature
-GY	early_printed_partbooks
-GY	opera_libretti_scores
-GY	folk_ethnographic
-GY	band_military
-GY	publishers_archives
-GY	machine_readable_scores
-GY	omr_datasets
-HK	printed_scores
-HK	manuscripts
-HK	chant_liturgical
-HK	tablature
-HK	early_printed_partbooks
-HK	opera_libretti_scores
-HK	folk_ethnographic
-HK	band_military
-HK	publishers_archives
-HK	machine_readable_scores
-HK	omr_datasets
-HM	printed_scores
-HM	manuscripts
-HM	chant_liturgical
-HM	tablature
-HM	early_printed_partbooks
-HM	opera_libretti_scores
-HM	folk_ethnographic
-HM	band_military
-HM	publishers_archives
-HM	machine_readable_scores
-HM	omr_datasets
-HN	printed_scores
-HN	manuscripts
-HN	chant_liturgical
-HN	tablature
-HN	early_printed_partbooks
-HN	opera_libretti_scores
-HN	folk_ethnographic
-HN	band_military
-HN	publishers_archives
-HN	machine_readable_scores
-HN	omr_datasets
-HR	chant_liturgical
-HR	tablature
-HR	opera_libretti_scores
-HR	folk_ethnographic
-HR	band_military
-HR	publishers_archives
-HR	machine_readable_scores
-HR	omr_datasets
-HT	printed_scores
-HT	manuscripts
-HT	chant_liturgical
-HT	tablature
-HT	early_printed_partbooks
-HT	opera_libretti_scores
-HT	folk_ethnographic
-HT	band_military
-HT	publishers_archives
-HT	machine_readable_scores
-HT	omr_datasets
-HU	folk_ethnographic
-HU	band_military
-HU	publishers_archives
-HU	machine_readable_scores
-HU	omr_datasets
-ID	printed_scores
-ID	manuscripts
-ID	chant_liturgical
-ID	tablature
-ID	early_printed_partbooks
-ID	opera_libretti_scores
-ID	folk_ethnographic
-ID	band_military
-ID	publishers_archives
-ID	machine_readable_scores
-ID	omr_datasets
-IE	tablature
-IE	publishers_archives
-IE	machine_readable_scores
-IE	omr_datasets
-IL	chant_liturgical
-IL	tablature
-IL	early_printed_partbooks
-IL	opera_libretti_scores
-IL	folk_ethnographic
-IL	band_military
-IL	publishers_archives
-IL	machine_readable_scores
-IL	omr_datasets
-IM	printed_scores
-IM	manuscripts
-IM	chant_liturgical
-IM	tablature
-IM	early_printed_partbooks
-IM	opera_libretti_scores
-IM	folk_ethnographic
-IM	band_military
-IM	publishers_archives
-IM	machine_readable_scores
-IM	omr_datasets
-IN	manuscripts
-IN	chant_liturgical
-IN	tablature
-IN	early_printed_partbooks
-IN	opera_libretti_scores
-IN	folk_ethnographic
-IN	band_military
-IN	publishers_archives
-IN	machine_readable_scores
-IN	omr_datasets
-IO	printed_scores
-IO	manuscripts
-IO	chant_liturgical
-IO	tablature
-IO	early_printed_partbooks
-IO	opera_libretti_scores
-IO	folk_ethnographic
-IO	band_military
-IO	publishers_archives
-IO	machine_readable_scores
-IO	omr_datasets
-IQ	printed_scores
-IQ	manuscripts
-IQ	chant_liturgical
-IQ	tablature
-IQ	early_printed_partbooks
-IQ	opera_libretti_scores
-IQ	folk_ethnographic
-IQ	band_military
-IQ	publishers_archives
-IQ	machine_readable_scores
-IQ	omr_datasets
-IR	printed_scores
-IR	manuscripts
-IR	chant_liturgical
-IR	tablature
-IR	early_printed_partbooks
-IR	opera_libretti_scores
-IR	folk_ethnographic
-IR	band_military
-IR	publishers_archives
-IR	machine_readable_scores
-IR	omr_datasets
-IS	printed_scores
-IS	chant_liturgical
-IS	tablature
-IS	early_printed_partbooks
-IS	opera_libretti_scores
-IS	folk_ethnographic
-IS	band_military
-IS	publishers_archives
-IS	machine_readable_scores
-IS	omr_datasets
-IT	publishers_archives
-IT	machine_readable_scores
-IT	omr_datasets
-JE	printed_scores
-JE	manuscripts
-JE	chant_liturgical
-JE	tablature
-JE	early_printed_partbooks
-JE	opera_libretti_scores
-JE	folk_ethnographic
-JE	band_military
-JE	publishers_archives
-JE	machine_readable_scores
-JE	omr_datasets
-JM	printed_scores
-JM	manuscripts
-JM	chant_liturgical
-JM	tablature
-JM	early_printed_partbooks
-JM	opera_libretti_scores
-JM	folk_ethnographic
-JM	band_military
-JM	publishers_archives
-JM	machine_readable_scores
-JM	omr_datasets
-JO	printed_scores
-JO	manuscripts
-JO	chant_liturgical
-JO	tablature
-JO	early_printed_partbooks
-JO	opera_libretti_scores
-JO	folk_ethnographic
-JO	band_military
-JO	publishers_archives
-JO	machine_readable_scores
-JO	omr_datasets
-JP	chant_liturgical
-JP	tablature
-JP	early_printed_partbooks
-JP	opera_libretti_scores
-JP	folk_ethnographic
-JP	band_military
-JP	publishers_archives
-JP	machine_readable_scores
-KE	printed_scores
-KE	manuscripts
-KE	chant_liturgical
-KE	tablature
-KE	early_printed_partbooks
-KE	opera_libretti_scores
-KE	folk_ethnographic
-KE	band_military
-KE	publishers_archives
-KE	machine_readable_scores
-KE	omr_datasets
-KG	printed_scores
-KG	manuscripts
-KG	chant_liturgical
-KG	tablature
-KG	early_printed_partbooks
-KG	opera_libretti_scores
-KG	folk_ethnographic
-KG	band_military
-KG	publishers_archives
-KG	machine_readable_scores
-KG	omr_datasets
-KH	printed_scores
-KH	manuscripts
-KH	chant_liturgical
-KH	tablature
-KH	early_printed_partbooks
-KH	opera_libretti_scores
-KH	folk_ethnographic
-KH	band_military
-KH	publishers_archives
-KH	machine_readable_scores
-KH	omr_datasets
-KI	printed_scores
-KI	manuscripts
-KI	chant_liturgical
-KI	tablature
-KI	early_printed_partbooks
-KI	opera_libretti_scores
-KI	folk_ethnographic
-KI	band_military
-KI	publishers_archives
-KI	machine_readable_scores
-KI	omr_datasets
-KM	printed_scores
-KM	manuscripts
-KM	chant_liturgical
-KM	tablature
-KM	early_printed_partbooks
-KM	opera_libretti_scores
-KM	folk_ethnographic
-KM	band_military
-KM	publishers_archives
-KM	machine_readable_scores
-KM	omr_datasets
-KN	printed_scores
-KN	manuscripts
-KN	chant_liturgical
-KN	tablature
-KN	early_printed_partbooks
-KN	opera_libretti_scores
-KN	folk_ethnographic
-KN	band_military
-KN	publishers_archives
-KN	machine_readable_scores
-KN	omr_datasets
-KP	printed_scores
-KP	manuscripts
-KP	chant_liturgical
-KP	tablature
-KP	early_printed_partbooks
-KP	opera_libretti_scores
-KP	folk_ethnographic
-KP	band_military
-KP	publishers_archives
-KP	machine_readable_scores
-KP	omr_datasets
-KR	manuscripts
-KR	chant_liturgical
-KR	tablature
-KR	early_printed_partbooks
-KR	opera_libretti_scores
-KR	band_military
-KR	publishers_archives
-KR	machine_readable_scores
-KR	omr_datasets
-KW	printed_scores
-KW	manuscripts
-KW	chant_liturgical
-KW	tablature
-KW	early_printed_partbooks
-KW	opera_libretti_scores
-KW	folk_ethnographic
-KW	band_military
-KW	publishers_archives
-KW	machine_readable_scores
-KW	omr_datasets
-KY	printed_scores
-KY	manuscripts
-KY	chant_liturgical
-KY	tablature
-KY	early_printed_partbooks
-KY	opera_libretti_scores
-KY	folk_ethnographic
-KY	band_military
-KY	publishers_archives
-KY	machine_readable_scores
-KY	omr_datasets
-KZ	printed_scores
-KZ	manuscripts
-KZ	chant_liturgical
-KZ	tablature
-KZ	early_printed_partbooks
-KZ	opera_libretti_scores
-KZ	folk_ethnographic
-KZ	band_military
-KZ	publishers_archives
-KZ	machine_readable_scores
-KZ	omr_datasets
-LA	printed_scores
-LA	manuscripts
-LA	chant_liturgical
-LA	tablature
-LA	early_printed_partbooks
-LA	opera_libretti_scores
-LA	folk_ethnographic
-LA	band_military
-LA	publishers_archives
-LA	machine_readable_scores
-LA	omr_datasets
-LB	printed_scores
-LB	manuscripts
-LB	chant_liturgical
-LB	tablature
-LB	early_printed_partbooks
-LB	opera_libretti_scores
-LB	folk_ethnographic
-LB	band_military
-LB	publishers_archives
-LB	machine_readable_scores
-LB	omr_datasets
-LC	printed_scores
-LC	manuscripts
-LC	chant_liturgical
-LC	tablature
-LC	early_printed_partbooks
-LC	opera_libretti_scores
-LC	folk_ethnographic
-LC	band_military
-LC	publishers_archives
-LC	machine_readable_scores
-LC	omr_datasets
-LI	manuscripts
-LI	chant_liturgical
-LI	tablature
-LI	early_printed_partbooks
-LI	opera_libretti_scores
-LI	folk_ethnographic
-LI	band_military
-LI	publishers_archives
-LI	machine_readable_scores
-LI	omr_datasets
-LK	printed_scores
-LK	manuscripts
-LK	chant_liturgical
-LK	tablature
-LK	early_printed_partbooks
-LK	opera_libretti_scores
-LK	folk_ethnographic
-LK	band_military
-LK	publishers_archives
-LK	machine_readable_scores
-LK	omr_datasets
-LR	printed_scores
-LR	manuscripts
-LR	chant_liturgical
-LR	tablature
-LR	early_printed_partbooks
-LR	opera_libretti_scores
-LR	folk_ethnographic
-LR	band_military
-LR	publishers_archives
-LR	machine_readable_scores
-LR	omr_datasets
-LS	printed_scores
-LS	manuscripts
-LS	chant_liturgical
-LS	tablature
-LS	early_printed_partbooks
-LS	opera_libretti_scores
-LS	folk_ethnographic
-LS	band_military
-LS	publishers_archives
-LS	machine_readable_scores
-LS	omr_datasets
-LT	chant_liturgical
-LT	tablature
-LT	early_printed_partbooks
-LT	opera_libretti_scores
-LT	folk_ethnographic
-LT	band_military
-LT	publishers_archives
-LT	machine_readable_scores
-LT	omr_datasets
-LU	printed_scores
-LU	manuscripts
-LU	chant_liturgical
-LU	tablature
-LU	early_printed_partbooks
-LU	opera_libretti_scores
-LU	folk_ethnographic
-LU	band_military
-LU	publishers_archives
-LU	machine_readable_scores
-LU	omr_datasets
-LV	manuscripts
-LV	chant_liturgical
-LV	tablature
-LV	early_printed_partbooks
-LV	opera_libretti_scores
-LV	folk_ethnographic
-LV	band_military
-LV	publishers_archives
-LV	machine_readable_scores
-LV	omr_datasets
-LY	printed_scores
-LY	manuscripts
-LY	chant_liturgical
-LY	tablature
-LY	early_printed_partbooks
-LY	opera_libretti_scores
-LY	folk_ethnographic
-LY	band_military
-LY	publishers_archives
-LY	machine_readable_scores
-LY	omr_datasets
-MA	printed_scores
-MA	manuscripts
-MA	chant_liturgical
-MA	tablature
-MA	early_printed_partbooks
-MA	opera_libretti_scores
-MA	folk_ethnographic
-MA	band_military
-MA	publishers_archives
-MA	machine_readable_scores
-MA	omr_datasets
-MC	printed_scores
-MC	manuscripts
-MC	chant_liturgical
-MC	tablature
-MC	early_printed_partbooks
-MC	opera_libretti_scores
-MC	folk_ethnographic
-MC	band_military
-MC	publishers_archives
-MC	machine_readable_scores
-MC	omr_datasets
-MD	manuscripts
-MD	chant_liturgical
-MD	tablature
-MD	early_printed_partbooks
-MD	opera_libretti_scores
-MD	folk_ethnographic
-MD	band_military
-MD	publishers_archives
-MD	machine_readable_scores
-MD	omr_datasets
-ME	printed_scores
-ME	manuscripts
-ME	chant_liturgical
-ME	tablature
-ME	early_printed_partbooks
-ME	opera_libretti_scores
-ME	folk_ethnographic
-ME	band_military
-ME	publishers_archives
-ME	machine_readable_scores
-ME	omr_datasets
-MF	printed_scores
-MF	manuscripts
-MF	chant_liturgical
-MF	tablature
-MF	early_printed_partbooks
-MF	opera_libretti_scores
-MF	folk_ethnographic
-MF	band_military
-MF	publishers_archives
-MF	machine_readable_scores
-MF	omr_datasets
-MG	printed_scores
-MG	manuscripts
-MG	chant_liturgical
-MG	tablature
-MG	early_printed_partbooks
-MG	opera_libretti_scores
-MG	folk_ethnographic
-MG	band_military
-MG	publishers_archives
-MG	machine_readable_scores
-MG	omr_datasets
-MH	printed_scores
-MH	manuscripts
-MH	chant_liturgical
-MH	tablature
-MH	early_printed_partbooks
-MH	opera_libretti_scores
-MH	folk_ethnographic
-MH	band_military
-MH	publishers_archives
-MH	machine_readable_scores
-MH	omr_datasets
-MK	printed_scores
-MK	manuscripts
-MK	chant_liturgical
-MK	tablature
-MK	early_printed_partbooks
-MK	opera_libretti_scores
-MK	folk_ethnographic
-MK	band_military
-MK	publishers_archives
-MK	machine_readable_scores
-MK	omr_datasets
-ML	printed_scores
-ML	manuscripts
-ML	chant_liturgical
-ML	tablature
-ML	early_printed_partbooks
-ML	opera_libretti_scores
-ML	folk_ethnographic
-ML	band_military
-ML	publishers_archives
-ML	machine_readable_scores
-ML	omr_datasets
-MM	printed_scores
-MM	manuscripts
-MM	chant_liturgical
-MM	tablature
-MM	early_printed_partbooks
-MM	opera_libretti_scores
-MM	folk_ethnographic
-MM	band_military
-MM	publishers_archives
-MM	machine_readable_scores
-MM	omr_datasets
-MN	printed_scores
-MN	manuscripts
-MN	chant_liturgical
-MN	tablature
-MN	early_printed_partbooks
-MN	opera_libretti_scores
-MN	folk_ethnographic
-MN	band_military
-MN	publishers_archives
-MN	machine_readable_scores
-MN	omr_datasets
-MO	printed_scores
-MO	manuscripts
-MO	chant_liturgical
-MO	tablature
-MO	early_printed_partbooks
-MO	opera_libretti_scores
-MO	folk_ethnographic
-MO	band_military
-MO	publishers_archives
-MO	machine_readable_scores
-MO	omr_datasets
-MP	printed_scores
-MP	manuscripts
-MP	chant_liturgical
-MP	tablature
-MP	early_printed_partbooks
-MP	opera_libretti_scores
-MP	folk_ethnographic
-MP	band_military
-MP	publishers_archives
-MP	machine_readable_scores
-MP	omr_datasets
-MQ	printed_scores
-MQ	manuscripts
-MQ	chant_liturgical
-MQ	tablature
-MQ	early_printed_partbooks
-MQ	opera_libretti_scores
-MQ	folk_ethnographic
-MQ	band_military
-MQ	publishers_archives
-MQ	machine_readable_scores
-MQ	omr_datasets
-MR	printed_scores
-MR	manuscripts
-MR	chant_liturgical
-MR	tablature
-MR	early_printed_partbooks
-MR	opera_libretti_scores
-MR	folk_ethnographic
-MR	band_military
-MR	publishers_archives
-MR	machine_readable_scores
-MR	omr_datasets
-MS	printed_scores
-MS	manuscripts
-MS	chant_liturgical
-MS	tablature
-MS	early_printed_partbooks
-MS	opera_libretti_scores
-MS	folk_ethnographic
-MS	band_military
-MS	publishers_archives
-MS	machine_readable_scores
-MS	omr_datasets
-MT	manuscripts
-MT	chant_liturgical
-MT	tablature
-MT	opera_libretti_scores
-MT	folk_ethnographic
-MT	band_military
-MT	publishers_archives
-MT	machine_readable_scores
-MT	omr_datasets
-MU	printed_scores
-MU	manuscripts
-MU	chant_liturgical
-MU	tablature
-MU	early_printed_partbooks
-MU	opera_libretti_scores
-MU	folk_ethnographic
-MU	band_military
-MU	publishers_archives
-MU	machine_readable_scores
-MU	omr_datasets
-MV	printed_scores
-MV	manuscripts
-MV	chant_liturgical
-MV	tablature
-MV	early_printed_partbooks
-MV	opera_libretti_scores
-MV	folk_ethnographic
-MV	band_military
-MV	publishers_archives
-MV	machine_readable_scores
-MV	omr_datasets
-MW	printed_scores
-MW	manuscripts
-MW	chant_liturgical
-MW	tablature
-MW	early_printed_partbooks
-MW	opera_libretti_scores
-MW	folk_ethnographic
-MW	band_military
-MW	publishers_archives
-MW	machine_readable_scores
-MW	omr_datasets
-MX	tablature
-MX	folk_ethnographic
-MX	publishers_archives
-MX	machine_readable_scores
-MX	omr_datasets
-MY	printed_scores
-MY	manuscripts
-MY	chant_liturgical
-MY	tablature
-MY	early_printed_partbooks
-MY	opera_libretti_scores
-MY	folk_ethnographic
-MY	band_military
-MY	publishers_archives
-MY	machine_readable_scores
-MY	omr_datasets
-MZ	printed_scores
-MZ	manuscripts
-MZ	chant_liturgical
-MZ	tablature
-MZ	early_printed_partbooks
-MZ	opera_libretti_scores
-MZ	folk_ethnographic
-MZ	band_military
-MZ	publishers_archives
-MZ	machine_readable_scores
-MZ	omr_datasets
-NA	printed_scores
-NA	manuscripts
-NA	chant_liturgical
-NA	tablature
-NA	early_printed_partbooks
-NA	opera_libretti_scores
-NA	folk_ethnographic
-NA	band_military
-NA	publishers_archives
-NA	machine_readable_scores
-NA	omr_datasets
-NC	printed_scores
-NC	manuscripts
-NC	chant_liturgical
-NC	tablature
-NC	early_printed_partbooks
-NC	opera_libretti_scores
-NC	folk_ethnographic
-NC	band_military
-NC	publishers_archives
-NC	machine_readable_scores
-NC	omr_datasets
-NE	printed_scores
-NE	manuscripts
-NE	chant_liturgical
-NE	tablature
-NE	early_printed_partbooks
-NE	opera_libretti_scores
-NE	folk_ethnographic
-NE	band_military
-NE	publishers_archives
-NE	machine_readable_scores
-NE	omr_datasets
-NF	printed_scores
-NF	manuscripts
-NF	chant_liturgical
-NF	tablature
-NF	early_printed_partbooks
-NF	opera_libretti_scores
-NF	folk_ethnographic
-NF	band_military
-NF	publishers_archives
-NF	machine_readable_scores
-NF	omr_datasets
-NG	printed_scores
-NG	manuscripts
-NG	chant_liturgical
-NG	tablature
-NG	early_printed_partbooks
-NG	opera_libretti_scores
-NG	folk_ethnographic
-NG	band_military
-NG	publishers_archives
-NG	machine_readable_scores
-NG	omr_datasets
-NI	printed_scores
-NI	manuscripts
-NI	chant_liturgical
-NI	tablature
-NI	early_printed_partbooks
-NI	opera_libretti_scores
-NI	folk_ethnographic
-NI	band_military
-NI	publishers_archives
-NI	machine_readable_scores
-NI	omr_datasets
-NL	tablature
-NL	folk_ethnographic
-NL	band_military
-NL	publishers_archives
-NL	machine_readable_scores
-NO	chant_liturgical
-NO	tablature
-NO	publishers_archives
-NO	machine_readable_scores
-NO	omr_datasets
-NP	printed_scores
-NP	manuscripts
-NP	chant_liturgical
-NP	tablature
-NP	early_printed_partbooks
-NP	opera_libretti_scores
-NP	folk_ethnographic
-NP	band_military
-NP	publishers_archives
-NP	machine_readable_scores
-NP	omr_datasets
-NR	printed_scores
-NR	manuscripts
-NR	chant_liturgical
-NR	tablature
-NR	early_printed_partbooks
-NR	opera_libretti_scores
-NR	folk_ethnographic
-NR	band_military
-NR	publishers_archives
-NR	machine_readable_scores
-NR	omr_datasets
-NU	printed_scores
-NU	manuscripts
-NU	chant_liturgical
-NU	tablature
-NU	early_printed_partbooks
-NU	opera_libretti_scores
-NU	folk_ethnographic
-NU	band_military
-NU	publishers_archives
-NU	machine_readable_scores
-NU	omr_datasets
-NZ	chant_liturgical
-NZ	tablature
-NZ	early_printed_partbooks
-NZ	opera_libretti_scores
-NZ	folk_ethnographic
-NZ	band_military
-NZ	publishers_archives
-NZ	machine_readable_scores
-NZ	omr_datasets
-OM	printed_scores
-OM	manuscripts
-OM	chant_liturgical
-OM	tablature
-OM	early_printed_partbooks
-OM	opera_libretti_scores
-OM	folk_ethnographic
-OM	band_military
-OM	publishers_archives
-OM	machine_readable_scores
-OM	omr_datasets
-PA	printed_scores
-PA	manuscripts
-PA	chant_liturgical
-PA	tablature
-PA	early_printed_partbooks
-PA	opera_libretti_scores
-PA	folk_ethnographic
-PA	band_military
-PA	publishers_archives
-PA	machine_readable_scores
-PA	omr_datasets
-PE	chant_liturgical
-PE	tablature
-PE	early_printed_partbooks
-PE	folk_ethnographic
-PE	band_military
-PE	publishers_archives
-PE	machine_readable_scores
-PE	omr_datasets
-PF	printed_scores
-PF	manuscripts
-PF	chant_liturgical
-PF	tablature
-PF	early_printed_partbooks
-PF	opera_libretti_scores
-PF	folk_ethnographic
-PF	band_military
-PF	publishers_archives
-PF	machine_readable_scores
-PF	omr_datasets
-PG	printed_scores
-PG	manuscripts
-PG	chant_liturgical
-PG	tablature
-PG	early_printed_partbooks
-PG	opera_libretti_scores
-PG	folk_ethnographic
-PG	band_military
-PG	publishers_archives
-PG	machine_readable_scores
-PG	omr_datasets
-PH	printed_scores
-PH	manuscripts
-PH	chant_liturgical
-PH	tablature
-PH	early_printed_partbooks
-PH	opera_libretti_scores
-PH	folk_ethnographic
-PH	band_military
-PH	publishers_archives
-PH	machine_readable_scores
-PH	omr_datasets
-PK	printed_scores
-PK	manuscripts
-PK	chant_liturgical
-PK	tablature
-PK	early_printed_partbooks
-PK	opera_libretti_scores
-PK	folk_ethnographic
-PK	band_military
-PK	publishers_archives
-PK	machine_readable_scores
-PK	omr_datasets
-PL	publishers_archives
-PL	machine_readable_scores
-PL	omr_datasets
-PM	printed_scores
-PM	manuscripts
-PM	chant_liturgical
-PM	tablature
-PM	early_printed_partbooks
-PM	opera_libretti_scores
-PM	folk_ethnographic
-PM	band_military
-PM	publishers_archives
-PM	machine_readable_scores
-PM	omr_datasets
-PN	printed_scores
-PN	manuscripts
-PN	chant_liturgical
-PN	tablature
-PN	early_printed_partbooks
-PN	opera_libretti_scores
-PN	folk_ethnographic
-PN	band_military
-PN	publishers_archives
-PN	machine_readable_scores
-PN	omr_datasets
-PR	printed_scores
-PR	manuscripts
-PR	chant_liturgical
-PR	tablature
-PR	early_printed_partbooks
-PR	opera_libretti_scores
-PR	folk_ethnographic
-PR	band_military
-PR	publishers_archives
-PR	machine_readable_scores
-PR	omr_datasets
-PS	printed_scores
-PS	manuscripts
-PS	chant_liturgical
-PS	tablature
-PS	early_printed_partbooks
-PS	opera_libretti_scores
-PS	folk_ethnographic
-PS	band_military
-PS	publishers_archives
-PS	machine_readable_scores
-PS	omr_datasets
-PT	tablature
-PT	opera_libretti_scores
-PT	folk_ethnographic
-PT	band_military
-PT	publishers_archives
-PT	machine_readable_scores
-PT	omr_datasets
-PW	printed_scores
-PW	manuscripts
-PW	chant_liturgical
-PW	tablature
-PW	early_printed_partbooks
-PW	opera_libretti_scores
-PW	folk_ethnographic
-PW	band_military
-PW	publishers_archives
-PW	machine_readable_scores
-PW	omr_datasets
-PY	printed_scores
-PY	manuscripts
-PY	chant_liturgical
-PY	tablature
-PY	early_printed_partbooks
-PY	opera_libretti_scores
-PY	folk_ethnographic
-PY	band_military
-PY	publishers_archives
-PY	machine_readable_scores
-PY	omr_datasets
-QA	printed_scores
-QA	manuscripts
-QA	chant_liturgical
-QA	tablature
-QA	early_printed_partbooks
-QA	opera_libretti_scores
-QA	folk_ethnographic
-QA	band_military
-QA	publishers_archives
-QA	machine_readable_scores
-QA	omr_datasets
-RE	printed_scores
-RE	manuscripts
-RE	chant_liturgical
-RE	tablature
-RE	early_printed_partbooks
-RE	opera_libretti_scores
-RE	folk_ethnographic
-RE	band_military
-RE	publishers_archives
-RE	machine_readable_scores
-RE	omr_datasets
-RO	manuscripts
-RO	tablature
-RO	early_printed_partbooks
-RO	opera_libretti_scores
-RO	folk_ethnographic
-RO	band_military
-RO	publishers_archives
-RO	machine_readable_scores
-RO	omr_datasets
-RS	manuscripts
-RS	tablature
-RS	early_printed_partbooks
-RS	opera_libretti_scores
-RS	folk_ethnographic
-RS	band_military
-RS	publishers_archives
-RS	machine_readable_scores
-RS	omr_datasets
-RU	tablature
-RU	folk_ethnographic
-RU	publishers_archives
-RU	machine_readable_scores
-RU	omr_datasets
-RW	printed_scores
-RW	manuscripts
-RW	chant_liturgical
-RW	tablature
-RW	early_printed_partbooks
-RW	opera_libretti_scores
-RW	folk_ethnographic
-RW	band_military
-RW	publishers_archives
-RW	machine_readable_scores
-RW	omr_datasets
-SA	printed_scores
-SA	manuscripts
-SA	chant_liturgical
-SA	tablature
-SA	early_printed_partbooks
-SA	opera_libretti_scores
-SA	folk_ethnographic
-SA	band_military
-SA	publishers_archives
-SA	machine_readable_scores
-SA	omr_datasets
-SB	printed_scores
-SB	manuscripts
-SB	chant_liturgical
-SB	tablature
-SB	early_printed_partbooks
-SB	opera_libretti_scores
-SB	folk_ethnographic
-SB	band_military
-SB	publishers_archives
-SB	machine_readable_scores
-SB	omr_datasets
-SC	printed_scores
-SC	manuscripts
-SC	chant_liturgical
-SC	tablature
-SC	early_printed_partbooks
-SC	opera_libretti_scores
-SC	folk_ethnographic
-SC	band_military
-SC	publishers_archives
-SC	machine_readable_scores
-SC	omr_datasets
-SD	printed_scores
-SD	manuscripts
-SD	chant_liturgical
-SD	tablature
-SD	early_printed_partbooks
-SD	opera_libretti_scores
-SD	folk_ethnographic
-SD	band_military
-SD	publishers_archives
-SD	machine_readable_scores
-SD	omr_datasets
-SE	publishers_archives
-SE	machine_readable_scores
-SE	omr_datasets
-SG	manuscripts
-SG	chant_liturgical
-SG	tablature
-SG	early_printed_partbooks
-SG	opera_libretti_scores
-SG	folk_ethnographic
-SG	band_military
-SG	publishers_archives
-SG	machine_readable_scores
-SG	omr_datasets
-SH	printed_scores
-SH	manuscripts
-SH	chant_liturgical
-SH	tablature
-SH	early_printed_partbooks
-SH	opera_libretti_scores
-SH	folk_ethnographic
-SH	band_military
-SH	publishers_archives
-SH	machine_readable_scores
-SH	omr_datasets
-SI	tablature
-SI	early_printed_partbooks
-SI	folk_ethnographic
-SI	band_military
-SI	publishers_archives
-SI	machine_readable_scores
-SI	omr_datasets
-SJ	printed_scores
-SJ	manuscripts
-SJ	chant_liturgical
-SJ	tablature
-SJ	early_printed_partbooks
-SJ	opera_libretti_scores
-SJ	folk_ethnographic
-SJ	band_military
-SJ	publishers_archives
-SJ	machine_readable_scores
-SJ	omr_datasets
-SK	chant_liturgical
-SK	tablature
-SK	early_printed_partbooks
-SK	folk_ethnographic
-SK	band_military
-SK	publishers_archives
-SK	machine_readable_scores
-SK	omr_datasets
-SL	printed_scores
-SL	manuscripts
-SL	chant_liturgical
-SL	tablature
-SL	early_printed_partbooks
-SL	opera_libretti_scores
-SL	folk_ethnographic
-SL	band_military
-SL	publishers_archives
-SL	machine_readable_scores
-SL	omr_datasets
-SM	printed_scores
-SM	manuscripts
-SM	chant_liturgical
-SM	tablature
-SM	early_printed_partbooks
-SM	opera_libretti_scores
-SM	folk_ethnographic
-SM	band_military
-SM	publishers_archives
-SM	machine_readable_scores
-SM	omr_datasets
-SN	printed_scores
-SN	manuscripts
-SN	chant_liturgical
-SN	tablature
-SN	early_printed_partbooks
-SN	opera_libretti_scores
-SN	folk_ethnographic
-SN	band_military
-SN	publishers_archives
-SN	machine_readable_scores
-SN	omr_datasets
-SO	printed_scores
-SO	manuscripts
-SO	chant_liturgical
-SO	tablature
-SO	early_printed_partbooks
-SO	opera_libretti_scores
-SO	folk_ethnographic
-SO	band_military
-SO	publishers_archives
-SO	machine_readable_scores
-SO	omr_datasets
-SR	printed_scores
-SR	manuscripts
-SR	chant_liturgical
-SR	tablature
-SR	early_printed_partbooks
-SR	opera_libretti_scores
-SR	folk_ethnographic
-SR	band_military
-SR	publishers_archives
-SR	machine_readable_scores
-SR	omr_datasets
-SS	printed_scores
-SS	manuscripts
-SS	chant_liturgical
-SS	tablature
-SS	early_printed_partbooks
-SS	opera_libretti_scores
-SS	folk_ethnographic
-SS	band_military
-SS	publishers_archives
-SS	machine_readable_scores
-SS	omr_datasets
-ST	printed_scores
-ST	manuscripts
-ST	chant_liturgical
-ST	tablature
-ST	early_printed_partbooks
-ST	opera_libretti_scores
-ST	folk_ethnographic
-ST	band_military
-ST	publishers_archives
-ST	machine_readable_scores
-ST	omr_datasets
-SV	printed_scores
-SV	manuscripts
-SV	chant_liturgical
-SV	tablature
-SV	early_printed_partbooks
-SV	opera_libretti_scores
-SV	folk_ethnographic
-SV	band_military
-SV	publishers_archives
-SV	machine_readable_scores
-SV	omr_datasets
-SX	printed_scores
-SX	manuscripts
-SX	chant_liturgical
-SX	tablature
-SX	early_printed_partbooks
-SX	opera_libretti_scores
-SX	folk_ethnographic
-SX	band_military
-SX	publishers_archives
-SX	machine_readable_scores
-SX	omr_datasets
-SY	printed_scores
-SY	manuscripts
-SY	chant_liturgical
-SY	tablature
-SY	early_printed_partbooks
-SY	opera_libretti_scores
-SY	folk_ethnographic
-SY	band_military
-SY	publishers_archives
-SY	machine_readable_scores
-SY	omr_datasets
-SZ	printed_scores
-SZ	manuscripts
-SZ	chant_liturgical
-SZ	tablature
-SZ	early_printed_partbooks
-SZ	opera_libretti_scores
-SZ	folk_ethnographic
-SZ	band_military
-SZ	publishers_archives
-SZ	machine_readable_scores
-SZ	omr_datasets
-TC	printed_scores
-TC	manuscripts
-TC	chant_liturgical
-TC	tablature
-TC	early_printed_partbooks
-TC	opera_libretti_scores
-TC	folk_ethnographic
-TC	band_military
-TC	publishers_archives
-TC	machine_readable_scores
-TC	omr_datasets
-TD	printed_scores
-TD	manuscripts
-TD	chant_liturgical
-TD	tablature
-TD	early_printed_partbooks
-TD	opera_libretti_scores
-TD	folk_ethnographic
-TD	band_military
-TD	publishers_archives
-TD	machine_readable_scores
-TD	omr_datasets
-TF	printed_scores
-TF	manuscripts
-TF	chant_liturgical
-TF	tablature
-TF	early_printed_partbooks
-TF	opera_libretti_scores
-TF	folk_ethnographic
-TF	band_military
-TF	publishers_archives
-TF	machine_readable_scores
-TF	omr_datasets
-TG	printed_scores
-TG	manuscripts
-TG	chant_liturgical
-TG	tablature
-TG	early_printed_partbooks
-TG	opera_libretti_scores
-TG	folk_ethnographic
-TG	band_military
-TG	publishers_archives
-TG	machine_readable_scores
-TG	omr_datasets
-TH	printed_scores
-TH	manuscripts
-TH	chant_liturgical
-TH	tablature
-TH	early_printed_partbooks
-TH	opera_libretti_scores
-TH	folk_ethnographic
-TH	band_military
-TH	publishers_archives
-TH	machine_readable_scores
-TH	omr_datasets
-TJ	printed_scores
-TJ	manuscripts
-TJ	chant_liturgical
-TJ	tablature
-TJ	early_printed_partbooks
-TJ	opera_libretti_scores
-TJ	folk_ethnographic
-TJ	band_military
-TJ	publishers_archives
-TJ	machine_readable_scores
-TJ	omr_datasets
-TK	printed_scores
-TK	manuscripts
-TK	chant_liturgical
-TK	tablature
-TK	early_printed_partbooks
-TK	opera_libretti_scores
-TK	folk_ethnographic
-TK	band_military
-TK	publishers_archives
-TK	machine_readable_scores
-TK	omr_datasets
-TL	printed_scores
-TL	manuscripts
-TL	chant_liturgical
-TL	tablature
-TL	early_printed_partbooks
-TL	opera_libretti_scores
-TL	folk_ethnographic
-TL	band_military
-TL	publishers_archives
-TL	machine_readable_scores
-TL	omr_datasets
-TM	printed_scores
-TM	manuscripts
-TM	chant_liturgical
-TM	tablature
-TM	early_printed_partbooks
-TM	opera_libretti_scores
-TM	folk_ethnographic
-TM	band_military
-TM	publishers_archives
-TM	machine_readable_scores
-TM	omr_datasets
-TN	printed_scores
-TN	manuscripts
-TN	chant_liturgical
-TN	tablature
-TN	early_printed_partbooks
-TN	opera_libretti_scores
-TN	folk_ethnographic
-TN	band_military
-TN	publishers_archives
-TN	machine_readable_scores
-TN	omr_datasets
-TO	printed_scores
-TO	manuscripts
-TO	chant_liturgical
-TO	tablature
-TO	early_printed_partbooks
-TO	opera_libretti_scores
-TO	folk_ethnographic
-TO	band_military
-TO	publishers_archives
-TO	machine_readable_scores
-TO	omr_datasets
-TR	printed_scores
-TR	manuscripts
-TR	chant_liturgical
-TR	tablature
-TR	early_printed_partbooks
-TR	opera_libretti_scores
-TR	folk_ethnographic
-TR	band_military
-TR	publishers_archives
-TR	machine_readable_scores
-TR	omr_datasets
-TT	printed_scores
-TT	manuscripts
-TT	chant_liturgical
-TT	tablature
-TT	early_printed_partbooks
-TT	opera_libretti_scores
-TT	folk_ethnographic
-TT	band_military
-TT	publishers_archives
-TT	machine_readable_scores
-TT	omr_datasets
-TV	printed_scores
-TV	manuscripts
-TV	chant_liturgical
-TV	tablature
-TV	early_printed_partbooks
-TV	opera_libretti_scores
-TV	folk_ethnographic
-TV	band_military
-TV	publishers_archives
-TV	machine_readable_scores
-TV	omr_datasets
-TW	printed_scores
-TW	manuscripts
-TW	chant_liturgical
-TW	tablature
-TW	early_printed_partbooks
-TW	opera_libretti_scores
-TW	folk_ethnographic
-TW	band_military
-TW	publishers_archives
-TW	machine_readable_scores
-TW	omr_datasets
-TZ	printed_scores
-TZ	manuscripts
-TZ	chant_liturgical
-TZ	tablature
-TZ	early_printed_partbooks
-TZ	opera_libretti_scores
-TZ	folk_ethnographic
-TZ	band_military
-TZ	publishers_archives
-TZ	machine_readable_scores
-TZ	omr_datasets
-UA	printed_scores
-UA	manuscripts
-UA	chant_liturgical
-UA	tablature
-UA	early_printed_partbooks
-UA	folk_ethnographic
-UA	band_military
-UA	publishers_archives
-UA	machine_readable_scores
-UA	omr_datasets
-UG	manuscripts
-UG	chant_liturgical
-UG	tablature
-UG	early_printed_partbooks
-UG	opera_libretti_scores
-UG	folk_ethnographic
-UG	band_military
-UG	publishers_archives
-UG	machine_readable_scores
-UG	omr_datasets
-UM	printed_scores
-UM	manuscripts
-UM	chant_liturgical
-UM	tablature
-UM	early_printed_partbooks
-UM	opera_libretti_scores
-UM	folk_ethnographic
-UM	band_military
-UM	publishers_archives
-UM	machine_readable_scores
-UM	omr_datasets
-US	tablature
-UY	printed_scores
-UY	manuscripts
-UY	chant_liturgical
-UY	tablature
-UY	early_printed_partbooks
-UY	opera_libretti_scores
-UY	folk_ethnographic
-UY	band_military
-UY	publishers_archives
-UY	machine_readable_scores
-UY	omr_datasets
-UZ	printed_scores
-UZ	manuscripts
-UZ	chant_liturgical
-UZ	tablature
-UZ	early_printed_partbooks
-UZ	opera_libretti_scores
-UZ	folk_ethnographic
-UZ	band_military
-UZ	publishers_archives
-UZ	machine_readable_scores
-UZ	omr_datasets
-VA	tablature
-VA	folk_ethnographic
-VA	publishers_archives
-VA	machine_readable_scores
-VA	omr_datasets
-VC	printed_scores
-VC	manuscripts
-VC	chant_liturgical
-VC	tablature
-VC	early_printed_partbooks
-VC	opera_libretti_scores
-VC	folk_ethnographic
-VC	band_military
-VC	publishers_archives
-VC	machine_readable_scores
-VC	omr_datasets
-VE	printed_scores
-VE	manuscripts
-VE	chant_liturgical
-VE	tablature
-VE	early_printed_partbooks
-VE	opera_libretti_scores
-VE	folk_ethnographic
-VE	band_military
-VE	publishers_archives
-VE	machine_readable_scores
-VE	omr_datasets
-VG	printed_scores
-VG	manuscripts
-VG	chant_liturgical
-VG	tablature
-VG	early_printed_partbooks
-VG	opera_libretti_scores
-VG	folk_ethnographic
-VG	band_military
-VG	publishers_archives
-VG	machine_readable_scores
-VG	omr_datasets
-VI	printed_scores
-VI	manuscripts
-VI	chant_liturgical
-VI	tablature
-VI	early_printed_partbooks
-VI	opera_libretti_scores
-VI	folk_ethnographic
-VI	band_military
-VI	publishers_archives
-VI	machine_readable_scores
-VI	omr_datasets
-VN	printed_scores
-VN	manuscripts
-VN	chant_liturgical
-VN	tablature
-VN	early_printed_partbooks
-VN	opera_libretti_scores
-VN	folk_ethnographic
-VN	band_military
-VN	publishers_archives
-VN	machine_readable_scores
-VN	omr_datasets
-VU	printed_scores
-VU	manuscripts
-VU	chant_liturgical
-VU	tablature
-VU	early_printed_partbooks
-VU	opera_libretti_scores
-VU	folk_ethnographic
-VU	band_military
-VU	publishers_archives
-VU	machine_readable_scores
-VU	omr_datasets
-WF	printed_scores
-WF	manuscripts
-WF	chant_liturgical
-WF	tablature
-WF	early_printed_partbooks
-WF	opera_libretti_scores
-WF	folk_ethnographic
-WF	band_military
-WF	publishers_archives
-WF	machine_readable_scores
-WF	omr_datasets
-WS	printed_scores
-WS	manuscripts
-WS	chant_liturgical
-WS	tablature
-WS	early_printed_partbooks
-WS	opera_libretti_scores
-WS	folk_ethnographic
-WS	band_military
-WS	publishers_archives
-WS	machine_readable_scores
-WS	omr_datasets
-YE	printed_scores
-YE	manuscripts
-YE	chant_liturgical
-YE	tablature
-YE	early_printed_partbooks
-YE	opera_libretti_scores
-YE	folk_ethnographic
-YE	band_military
-YE	publishers_archives
-YE	machine_readable_scores
-YE	omr_datasets
-YT	printed_scores
-YT	manuscripts
-YT	chant_liturgical
-YT	tablature
-YT	early_printed_partbooks
-YT	opera_libretti_scores
-YT	folk_ethnographic
-YT	band_military
-YT	publishers_archives
-YT	machine_readable_scores
-YT	omr_datasets
-ZA	manuscripts
-ZA	chant_liturgical
-ZA	tablature
-ZA	early_printed_partbooks
-ZA	opera_libretti_scores
-ZA	folk_ethnographic
-ZA	band_military
-ZA	publishers_archives
-ZA	machine_readable_scores
-ZA	omr_datasets
-ZM	printed_scores
-ZM	manuscripts
-ZM	chant_liturgical
-ZM	tablature
-ZM	early_printed_partbooks
-ZM	opera_libretti_scores
-ZM	folk_ethnographic
-ZM	band_military
-ZM	publishers_archives
-ZM	machine_readable_scores
-ZM	omr_datasets
-ZW	printed_scores
-ZW	manuscripts
-ZW	chant_liturgical
-ZW	tablature
-ZW	early_printed_partbooks
-ZW	opera_libretti_scores
-ZW	folk_ethnographic
-ZW	band_military
-ZW	publishers_archives
-ZW	machine_readable_scores
-ZW	omr_datasets
+AD	printed_scores	pending: engine
+AD	chant_liturgical	pending: engine
+AD	tablature	pending: engine
+AD	early_printed_partbooks	pending: engine
+AD	folk_ethnographic	pending: engine
+AD	band_military	pending: engine
+AD	publishers_archives	pending: engine
+AD	machine_readable_scores	pending: engine
+AD	omr_datasets	pending: engine
+AE	printed_scores	pending: engine
+AE	manuscripts	pending: engine
+AE	chant_liturgical	pending: engine
+AE	tablature	pending: engine
+AE	early_printed_partbooks	pending: engine
+AE	opera_libretti_scores	pending: engine
+AE	folk_ethnographic	pending: engine
+AE	band_military	pending: engine
+AE	publishers_archives	pending: engine
+AE	machine_readable_scores	pending: engine
+AE	omr_datasets	pending: engine
+AF	printed_scores	pending: engine
+AF	manuscripts	pending: engine
+AF	chant_liturgical	pending: engine
+AF	tablature	pending: engine
+AF	early_printed_partbooks	pending: engine
+AF	opera_libretti_scores	pending: engine
+AF	folk_ethnographic	pending: engine
+AF	band_military	pending: engine
+AF	publishers_archives	pending: engine
+AF	machine_readable_scores	pending: engine
+AF	omr_datasets	pending: engine
+AG	printed_scores	pending: engine
+AG	manuscripts	pending: engine
+AG	chant_liturgical	pending: engine
+AG	tablature	pending: engine
+AG	early_printed_partbooks	pending: engine
+AG	opera_libretti_scores	pending: engine
+AG	folk_ethnographic	pending: engine
+AG	band_military	pending: engine
+AG	publishers_archives	pending: engine
+AG	machine_readable_scores	pending: engine
+AG	omr_datasets	pending: engine
+AI	printed_scores	pending: engine
+AI	manuscripts	pending: engine
+AI	chant_liturgical	pending: engine
+AI	tablature	pending: engine
+AI	early_printed_partbooks	pending: engine
+AI	opera_libretti_scores	pending: engine
+AI	folk_ethnographic	pending: engine
+AI	band_military	pending: engine
+AI	publishers_archives	pending: engine
+AI	machine_readable_scores	pending: engine
+AI	omr_datasets	pending: engine
+AL	printed_scores	pending: engine
+AL	manuscripts	pending: engine
+AL	chant_liturgical	pending: engine
+AL	tablature	pending: engine
+AL	early_printed_partbooks	pending: engine
+AL	opera_libretti_scores	pending: engine
+AL	folk_ethnographic	pending: engine
+AL	band_military	pending: engine
+AL	publishers_archives	pending: engine
+AL	machine_readable_scores	pending: engine
+AL	omr_datasets	pending: engine
+AM	printed_scores	pending: engine
+AM	manuscripts	pending: engine
+AM	chant_liturgical	pending: engine
+AM	tablature	pending: engine
+AM	early_printed_partbooks	pending: engine
+AM	opera_libretti_scores	pending: engine
+AM	folk_ethnographic	pending: engine
+AM	band_military	pending: engine
+AM	publishers_archives	pending: engine
+AM	machine_readable_scores	pending: engine
+AM	omr_datasets	pending: engine
+AO	printed_scores	pending: engine
+AO	manuscripts	pending: engine
+AO	chant_liturgical	pending: engine
+AO	tablature	pending: engine
+AO	early_printed_partbooks	pending: engine
+AO	opera_libretti_scores	pending: engine
+AO	folk_ethnographic	pending: engine
+AO	band_military	pending: engine
+AO	publishers_archives	pending: engine
+AO	machine_readable_scores	pending: engine
+AO	omr_datasets	pending: engine
+AQ	printed_scores	pending: engine
+AQ	manuscripts	pending: engine
+AQ	chant_liturgical	pending: engine
+AQ	tablature	pending: engine
+AQ	early_printed_partbooks	pending: engine
+AQ	opera_libretti_scores	pending: engine
+AQ	folk_ethnographic	pending: engine
+AQ	band_military	pending: engine
+AQ	publishers_archives	pending: engine
+AQ	machine_readable_scores	pending: engine
+AQ	omr_datasets	pending: engine
+AR	tablature	pending: engine
+AR	early_printed_partbooks	pending: engine
+AR	folk_ethnographic	pending: engine
+AR	publishers_archives	pending: engine
+AR	machine_readable_scores	pending: engine
+AR	omr_datasets	pending: engine
+AS	printed_scores	pending: engine
+AS	manuscripts	pending: engine
+AS	chant_liturgical	pending: engine
+AS	tablature	pending: engine
+AS	early_printed_partbooks	pending: engine
+AS	opera_libretti_scores	pending: engine
+AS	folk_ethnographic	pending: engine
+AS	band_military	pending: engine
+AS	publishers_archives	pending: engine
+AS	machine_readable_scores	pending: engine
+AS	omr_datasets	pending: engine
+AT	publishers_archives	searched, none found: none found: searched Universal Edition, Doblinger, Wienbibliothek; publisher sites (UE, Doblinger) probed 200 but no digitised archive seen
+AU	tablature	pending: engine
+AU	folk_ethnographic	pending: engine
+AU	band_military	pending: engine
+AU	machine_readable_scores	pending: engine
+AW	printed_scores	pending: engine
+AW	manuscripts	pending: engine
+AW	chant_liturgical	pending: engine
+AW	tablature	pending: engine
+AW	early_printed_partbooks	pending: engine
+AW	opera_libretti_scores	pending: engine
+AW	folk_ethnographic	pending: engine
+AW	band_military	pending: engine
+AW	publishers_archives	pending: engine
+AW	machine_readable_scores	pending: engine
+AW	omr_datasets	pending: engine
+AX	printed_scores	pending: engine
+AX	manuscripts	pending: engine
+AX	chant_liturgical	pending: engine
+AX	tablature	pending: engine
+AX	early_printed_partbooks	pending: engine
+AX	opera_libretti_scores	pending: engine
+AX	folk_ethnographic	pending: engine
+AX	band_military	pending: engine
+AX	publishers_archives	pending: engine
+AX	machine_readable_scores	pending: engine
+AX	omr_datasets	pending: engine
+AZ	printed_scores	pending: engine
+AZ	manuscripts	pending: engine
+AZ	chant_liturgical	pending: engine
+AZ	tablature	pending: engine
+AZ	early_printed_partbooks	pending: engine
+AZ	opera_libretti_scores	pending: engine
+AZ	folk_ethnographic	pending: engine
+AZ	band_military	pending: engine
+AZ	publishers_archives	pending: engine
+AZ	machine_readable_scores	pending: engine
+AZ	omr_datasets	pending: engine
+BA	printed_scores	pending: engine
+BA	manuscripts	pending: engine
+BA	chant_liturgical	pending: engine
+BA	tablature	pending: engine
+BA	early_printed_partbooks	pending: engine
+BA	opera_libretti_scores	pending: engine
+BA	folk_ethnographic	pending: engine
+BA	band_military	pending: engine
+BA	publishers_archives	pending: engine
+BA	machine_readable_scores	pending: engine
+BA	omr_datasets	pending: engine
+BB	printed_scores	pending: engine
+BB	manuscripts	pending: engine
+BB	chant_liturgical	pending: engine
+BB	tablature	pending: engine
+BB	early_printed_partbooks	pending: engine
+BB	opera_libretti_scores	pending: engine
+BB	folk_ethnographic	pending: engine
+BB	band_military	pending: engine
+BB	publishers_archives	pending: engine
+BB	machine_readable_scores	pending: engine
+BB	omr_datasets	pending: engine
+BD	printed_scores	pending: engine
+BD	manuscripts	pending: engine
+BD	chant_liturgical	pending: engine
+BD	tablature	pending: engine
+BD	early_printed_partbooks	pending: engine
+BD	opera_libretti_scores	pending: engine
+BD	folk_ethnographic	pending: engine
+BD	band_military	pending: engine
+BD	publishers_archives	pending: engine
+BD	machine_readable_scores	pending: engine
+BD	omr_datasets	pending: engine
+BE	machine_readable_scores	searched, none found: none found: searched Belgian MEI/MusicXML editions (Alamire, KBR, CeBeDeM); nothing surfaced
+BE	omr_datasets	searched, none found: none found: searched Belgian historical OMR datasets; nothing surfaced
+BF	printed_scores	pending: engine
+BF	manuscripts	pending: engine
+BF	chant_liturgical	pending: engine
+BF	tablature	pending: engine
+BF	early_printed_partbooks	pending: engine
+BF	opera_libretti_scores	pending: engine
+BF	folk_ethnographic	pending: engine
+BF	band_military	pending: engine
+BF	publishers_archives	pending: engine
+BF	machine_readable_scores	pending: engine
+BF	omr_datasets	pending: engine
+BG	printed_scores	pending: engine
+BG	manuscripts	pending: engine
+BG	chant_liturgical	pending: engine
+BG	tablature	pending: engine
+BG	early_printed_partbooks	pending: engine
+BG	opera_libretti_scores	pending: engine
+BG	folk_ethnographic	pending: engine
+BG	band_military	pending: engine
+BG	publishers_archives	pending: engine
+BG	machine_readable_scores	pending: engine
+BG	omr_datasets	pending: engine
+BH	printed_scores	pending: engine
+BH	manuscripts	pending: engine
+BH	chant_liturgical	pending: engine
+BH	tablature	pending: engine
+BH	early_printed_partbooks	pending: engine
+BH	opera_libretti_scores	pending: engine
+BH	folk_ethnographic	pending: engine
+BH	band_military	pending: engine
+BH	publishers_archives	pending: engine
+BH	machine_readable_scores	pending: engine
+BH	omr_datasets	pending: engine
+BI	printed_scores	pending: engine
+BI	manuscripts	pending: engine
+BI	chant_liturgical	pending: engine
+BI	tablature	pending: engine
+BI	early_printed_partbooks	pending: engine
+BI	opera_libretti_scores	pending: engine
+BI	folk_ethnographic	pending: engine
+BI	band_military	pending: engine
+BI	publishers_archives	pending: engine
+BI	machine_readable_scores	pending: engine
+BI	omr_datasets	pending: engine
+BJ	printed_scores	pending: engine
+BJ	manuscripts	pending: engine
+BJ	chant_liturgical	pending: engine
+BJ	tablature	pending: engine
+BJ	early_printed_partbooks	pending: engine
+BJ	opera_libretti_scores	pending: engine
+BJ	folk_ethnographic	pending: engine
+BJ	band_military	pending: engine
+BJ	publishers_archives	pending: engine
+BJ	machine_readable_scores	pending: engine
+BJ	omr_datasets	pending: engine
+BL	printed_scores	pending: engine
+BL	manuscripts	pending: engine
+BL	chant_liturgical	pending: engine
+BL	tablature	pending: engine
+BL	early_printed_partbooks	pending: engine
+BL	opera_libretti_scores	pending: engine
+BL	folk_ethnographic	pending: engine
+BL	band_military	pending: engine
+BL	publishers_archives	pending: engine
+BL	machine_readable_scores	pending: engine
+BL	omr_datasets	pending: engine
+BM	printed_scores	pending: engine
+BM	manuscripts	pending: engine
+BM	chant_liturgical	pending: engine
+BM	tablature	pending: engine
+BM	early_printed_partbooks	pending: engine
+BM	opera_libretti_scores	pending: engine
+BM	folk_ethnographic	pending: engine
+BM	band_military	pending: engine
+BM	publishers_archives	pending: engine
+BM	machine_readable_scores	pending: engine
+BM	omr_datasets	pending: engine
+BN	printed_scores	pending: engine
+BN	manuscripts	pending: engine
+BN	chant_liturgical	pending: engine
+BN	tablature	pending: engine
+BN	early_printed_partbooks	pending: engine
+BN	opera_libretti_scores	pending: engine
+BN	folk_ethnographic	pending: engine
+BN	band_military	pending: engine
+BN	publishers_archives	pending: engine
+BN	machine_readable_scores	pending: engine
+BN	omr_datasets	pending: engine
+BO	chant_liturgical	pending: engine
+BO	tablature	pending: engine
+BO	opera_libretti_scores	pending: engine
+BO	folk_ethnographic	pending: engine
+BO	band_military	pending: engine
+BO	publishers_archives	pending: engine
+BO	machine_readable_scores	pending: engine
+BO	omr_datasets	pending: engine
+BQ	printed_scores	pending: engine
+BQ	manuscripts	pending: engine
+BQ	chant_liturgical	pending: engine
+BQ	tablature	pending: engine
+BQ	early_printed_partbooks	pending: engine
+BQ	opera_libretti_scores	pending: engine
+BQ	folk_ethnographic	pending: engine
+BQ	band_military	pending: engine
+BQ	publishers_archives	pending: engine
+BQ	machine_readable_scores	pending: engine
+BQ	omr_datasets	pending: engine
+BR	tablature	pending: engine
+BR	early_printed_partbooks	pending: engine
+BR	folk_ethnographic	pending: engine
+BR	publishers_archives	pending: engine
+BR	machine_readable_scores	pending: engine
+BR	omr_datasets	pending: engine
+BS	printed_scores	pending: engine
+BS	manuscripts	pending: engine
+BS	chant_liturgical	pending: engine
+BS	tablature	pending: engine
+BS	early_printed_partbooks	pending: engine
+BS	opera_libretti_scores	pending: engine
+BS	folk_ethnographic	pending: engine
+BS	band_military	pending: engine
+BS	publishers_archives	pending: engine
+BS	machine_readable_scores	pending: engine
+BS	omr_datasets	pending: engine
+BT	printed_scores	pending: engine
+BT	manuscripts	pending: engine
+BT	chant_liturgical	pending: engine
+BT	tablature	pending: engine
+BT	early_printed_partbooks	pending: engine
+BT	opera_libretti_scores	pending: engine
+BT	folk_ethnographic	pending: engine
+BT	band_military	pending: engine
+BT	publishers_archives	pending: engine
+BT	machine_readable_scores	pending: engine
+BT	omr_datasets	pending: engine
+BV	printed_scores	pending: engine
+BV	manuscripts	pending: engine
+BV	chant_liturgical	pending: engine
+BV	tablature	pending: engine
+BV	early_printed_partbooks	pending: engine
+BV	opera_libretti_scores	pending: engine
+BV	folk_ethnographic	pending: engine
+BV	band_military	pending: engine
+BV	publishers_archives	pending: engine
+BV	machine_readable_scores	pending: engine
+BV	omr_datasets	pending: engine
+BW	printed_scores	pending: engine
+BW	manuscripts	pending: engine
+BW	chant_liturgical	pending: engine
+BW	tablature	pending: engine
+BW	early_printed_partbooks	pending: engine
+BW	opera_libretti_scores	pending: engine
+BW	folk_ethnographic	pending: engine
+BW	band_military	pending: engine
+BW	publishers_archives	pending: engine
+BW	machine_readable_scores	pending: engine
+BW	omr_datasets	pending: engine
+BY	manuscripts	pending: engine
+BY	chant_liturgical	pending: engine
+BY	tablature	pending: engine
+BY	early_printed_partbooks	pending: engine
+BY	opera_libretti_scores	pending: engine
+BY	folk_ethnographic	pending: engine
+BY	band_military	pending: engine
+BY	publishers_archives	pending: engine
+BY	machine_readable_scores	pending: engine
+BY	omr_datasets	pending: engine
+BZ	printed_scores	pending: engine
+BZ	manuscripts	pending: engine
+BZ	chant_liturgical	pending: engine
+BZ	tablature	pending: engine
+BZ	early_printed_partbooks	pending: engine
+BZ	opera_libretti_scores	pending: engine
+BZ	folk_ethnographic	pending: engine
+BZ	band_military	pending: engine
+BZ	publishers_archives	pending: engine
+BZ	machine_readable_scores	pending: engine
+BZ	omr_datasets	pending: engine
+CA	tablature	pending: engine
+CA	machine_readable_scores	pending: engine
+CC	printed_scores	pending: engine
+CC	manuscripts	pending: engine
+CC	chant_liturgical	pending: engine
+CC	tablature	pending: engine
+CC	early_printed_partbooks	pending: engine
+CC	opera_libretti_scores	pending: engine
+CC	folk_ethnographic	pending: engine
+CC	band_military	pending: engine
+CC	publishers_archives	pending: engine
+CC	machine_readable_scores	pending: engine
+CC	omr_datasets	pending: engine
+CD	printed_scores	pending: engine
+CD	manuscripts	pending: engine
+CD	chant_liturgical	pending: engine
+CD	tablature	pending: engine
+CD	early_printed_partbooks	pending: engine
+CD	opera_libretti_scores	pending: engine
+CD	folk_ethnographic	pending: engine
+CD	band_military	pending: engine
+CD	publishers_archives	pending: engine
+CD	machine_readable_scores	pending: engine
+CD	omr_datasets	pending: engine
+CF	printed_scores	pending: engine
+CF	manuscripts	pending: engine
+CF	chant_liturgical	pending: engine
+CF	tablature	pending: engine
+CF	early_printed_partbooks	pending: engine
+CF	opera_libretti_scores	pending: engine
+CF	folk_ethnographic	pending: engine
+CF	band_military	pending: engine
+CF	publishers_archives	pending: engine
+CF	machine_readable_scores	pending: engine
+CF	omr_datasets	pending: engine
+CG	printed_scores	pending: engine
+CG	manuscripts	pending: engine
+CG	chant_liturgical	pending: engine
+CG	tablature	pending: engine
+CG	early_printed_partbooks	pending: engine
+CG	opera_libretti_scores	pending: engine
+CG	folk_ethnographic	pending: engine
+CG	band_military	pending: engine
+CG	publishers_archives	pending: engine
+CG	machine_readable_scores	pending: engine
+CG	omr_datasets	pending: engine
+CH	machine_readable_scores	searched, none found: none found: searched Swiss MEI/MusicXML score collections; only RISM-CH tooling (Verovio, MEI) surfaced, no score corpus
+CI	printed_scores	pending: engine
+CI	manuscripts	pending: engine
+CI	chant_liturgical	pending: engine
+CI	tablature	pending: engine
+CI	early_printed_partbooks	pending: engine
+CI	opera_libretti_scores	pending: engine
+CI	folk_ethnographic	pending: engine
+CI	band_military	pending: engine
+CI	publishers_archives	pending: engine
+CI	machine_readable_scores	pending: engine
+CI	omr_datasets	pending: engine
+CK	printed_scores	pending: engine
+CK	manuscripts	pending: engine
+CK	chant_liturgical	pending: engine
+CK	tablature	pending: engine
+CK	early_printed_partbooks	pending: engine
+CK	opera_libretti_scores	pending: engine
+CK	folk_ethnographic	pending: engine
+CK	band_military	pending: engine
+CK	publishers_archives	pending: engine
+CK	machine_readable_scores	pending: engine
+CK	omr_datasets	pending: engine
+CL	chant_liturgical	pending: engine
+CL	tablature	pending: engine
+CL	early_printed_partbooks	pending: engine
+CL	opera_libretti_scores	pending: engine
+CL	folk_ethnographic	pending: engine
+CL	band_military	pending: engine
+CL	publishers_archives	pending: engine
+CL	machine_readable_scores	pending: engine
+CL	omr_datasets	pending: engine
+CM	printed_scores	pending: engine
+CM	manuscripts	pending: engine
+CM	chant_liturgical	pending: engine
+CM	tablature	pending: engine
+CM	early_printed_partbooks	pending: engine
+CM	opera_libretti_scores	pending: engine
+CM	folk_ethnographic	pending: engine
+CM	band_military	pending: engine
+CM	publishers_archives	pending: engine
+CM	machine_readable_scores	pending: engine
+CM	omr_datasets	pending: engine
+CN	chant_liturgical	pending: engine
+CN	tablature	pending: engine
+CN	early_printed_partbooks	pending: engine
+CN	opera_libretti_scores	pending: engine
+CN	folk_ethnographic	pending: engine
+CN	band_military	pending: engine
+CN	publishers_archives	pending: engine
+CN	machine_readable_scores	pending: engine
+CN	omr_datasets	pending: engine
+CO	tablature	pending: engine
+CO	folk_ethnographic	pending: engine
+CO	band_military	pending: engine
+CO	publishers_archives	pending: engine
+CO	machine_readable_scores	pending: engine
+CO	omr_datasets	pending: engine
+CR	printed_scores	pending: engine
+CR	manuscripts	pending: engine
+CR	chant_liturgical	pending: engine
+CR	tablature	pending: engine
+CR	early_printed_partbooks	pending: engine
+CR	opera_libretti_scores	pending: engine
+CR	folk_ethnographic	pending: engine
+CR	band_military	pending: engine
+CR	publishers_archives	pending: engine
+CR	machine_readable_scores	pending: engine
+CR	omr_datasets	pending: engine
+CU	manuscripts	pending: engine
+CU	chant_liturgical	pending: engine
+CU	tablature	pending: engine
+CU	early_printed_partbooks	pending: engine
+CU	opera_libretti_scores	pending: engine
+CU	folk_ethnographic	pending: engine
+CU	band_military	pending: engine
+CU	publishers_archives	pending: engine
+CU	machine_readable_scores	pending: engine
+CU	omr_datasets	pending: engine
+CV	printed_scores	pending: engine
+CV	manuscripts	pending: engine
+CV	chant_liturgical	pending: engine
+CV	tablature	pending: engine
+CV	early_printed_partbooks	pending: engine
+CV	opera_libretti_scores	pending: engine
+CV	folk_ethnographic	pending: engine
+CV	band_military	pending: engine
+CV	publishers_archives	pending: engine
+CV	machine_readable_scores	pending: engine
+CV	omr_datasets	pending: engine
+CW	printed_scores	pending: engine
+CW	manuscripts	pending: engine
+CW	chant_liturgical	pending: engine
+CW	tablature	pending: engine
+CW	early_printed_partbooks	pending: engine
+CW	opera_libretti_scores	pending: engine
+CW	folk_ethnographic	pending: engine
+CW	band_military	pending: engine
+CW	publishers_archives	pending: engine
+CW	machine_readable_scores	pending: engine
+CW	omr_datasets	pending: engine
+CX	printed_scores	pending: engine
+CX	manuscripts	pending: engine
+CX	chant_liturgical	pending: engine
+CX	tablature	pending: engine
+CX	early_printed_partbooks	pending: engine
+CX	opera_libretti_scores	pending: engine
+CX	folk_ethnographic	pending: engine
+CX	band_military	pending: engine
+CX	publishers_archives	pending: engine
+CX	machine_readable_scores	pending: engine
+CX	omr_datasets	pending: engine
+CY	printed_scores	pending: engine
+CY	manuscripts	pending: engine
+CY	chant_liturgical	pending: engine
+CY	tablature	pending: engine
+CY	early_printed_partbooks	pending: engine
+CY	opera_libretti_scores	pending: engine
+CY	folk_ethnographic	pending: engine
+CY	band_military	pending: engine
+CY	publishers_archives	pending: engine
+CY	machine_readable_scores	pending: engine
+CY	omr_datasets	pending: engine
+DJ	printed_scores	pending: engine
+DJ	manuscripts	pending: engine
+DJ	chant_liturgical	pending: engine
+DJ	tablature	pending: engine
+DJ	early_printed_partbooks	pending: engine
+DJ	opera_libretti_scores	pending: engine
+DJ	folk_ethnographic	pending: engine
+DJ	band_military	pending: engine
+DJ	publishers_archives	pending: engine
+DJ	machine_readable_scores	pending: engine
+DJ	omr_datasets	pending: engine
+DK	tablature	pending: engine
+DK	publishers_archives	pending: engine
+DK	machine_readable_scores	pending: engine
+DK	omr_datasets	pending: engine
+DM	printed_scores	pending: engine
+DM	manuscripts	pending: engine
+DM	chant_liturgical	pending: engine
+DM	tablature	pending: engine
+DM	early_printed_partbooks	pending: engine
+DM	opera_libretti_scores	pending: engine
+DM	folk_ethnographic	pending: engine
+DM	band_military	pending: engine
+DM	publishers_archives	pending: engine
+DM	machine_readable_scores	pending: engine
+DM	omr_datasets	pending: engine
+DO	printed_scores	pending: engine
+DO	manuscripts	pending: engine
+DO	chant_liturgical	pending: engine
+DO	tablature	pending: engine
+DO	early_printed_partbooks	pending: engine
+DO	opera_libretti_scores	pending: engine
+DO	folk_ethnographic	pending: engine
+DO	band_military	pending: engine
+DO	publishers_archives	pending: engine
+DO	machine_readable_scores	pending: engine
+DO	omr_datasets	pending: engine
+DZ	printed_scores	pending: engine
+DZ	manuscripts	pending: engine
+DZ	chant_liturgical	pending: engine
+DZ	tablature	pending: engine
+DZ	early_printed_partbooks	pending: engine
+DZ	opera_libretti_scores	pending: engine
+DZ	folk_ethnographic	pending: engine
+DZ	band_military	pending: engine
+DZ	publishers_archives	pending: engine
+DZ	machine_readable_scores	pending: engine
+DZ	omr_datasets	pending: engine
+EC	printed_scores	pending: engine
+EC	manuscripts	pending: engine
+EC	chant_liturgical	pending: engine
+EC	tablature	pending: engine
+EC	early_printed_partbooks	pending: engine
+EC	opera_libretti_scores	pending: engine
+EC	folk_ethnographic	pending: engine
+EC	band_military	pending: engine
+EC	publishers_archives	pending: engine
+EC	machine_readable_scores	pending: engine
+EC	omr_datasets	pending: engine
+EE	chant_liturgical	pending: engine
+EE	tablature	pending: engine
+EE	early_printed_partbooks	pending: engine
+EE	opera_libretti_scores	pending: engine
+EE	band_military	pending: engine
+EE	publishers_archives	pending: engine
+EE	machine_readable_scores	pending: engine
+EE	omr_datasets	pending: engine
+EG	printed_scores	pending: engine
+EG	manuscripts	pending: engine
+EG	chant_liturgical	pending: engine
+EG	tablature	pending: engine
+EG	early_printed_partbooks	pending: engine
+EG	opera_libretti_scores	pending: engine
+EG	folk_ethnographic	pending: engine
+EG	band_military	pending: engine
+EG	publishers_archives	pending: engine
+EG	machine_readable_scores	pending: engine
+EG	omr_datasets	pending: engine
+EH	printed_scores	pending: engine
+EH	manuscripts	pending: engine
+EH	chant_liturgical	pending: engine
+EH	tablature	pending: engine
+EH	early_printed_partbooks	pending: engine
+EH	opera_libretti_scores	pending: engine
+EH	folk_ethnographic	pending: engine
+EH	band_military	pending: engine
+EH	publishers_archives	pending: engine
+EH	machine_readable_scores	pending: engine
+EH	omr_datasets	pending: engine
+ER	printed_scores	pending: engine
+ER	manuscripts	pending: engine
+ER	chant_liturgical	pending: engine
+ER	tablature	pending: engine
+ER	early_printed_partbooks	pending: engine
+ER	opera_libretti_scores	pending: engine
+ER	folk_ethnographic	pending: engine
+ER	band_military	pending: engine
+ER	publishers_archives	pending: engine
+ER	machine_readable_scores	pending: engine
+ER	omr_datasets	pending: engine
+ET	printed_scores	pending: engine
+ET	manuscripts	pending: engine
+ET	chant_liturgical	pending: engine
+ET	tablature	pending: engine
+ET	early_printed_partbooks	pending: engine
+ET	opera_libretti_scores	pending: engine
+ET	folk_ethnographic	pending: engine
+ET	band_military	pending: engine
+ET	publishers_archives	pending: engine
+ET	machine_readable_scores	pending: engine
+ET	omr_datasets	pending: engine
+FI	tablature	pending: engine
+FI	folk_ethnographic	pending: engine
+FI	band_military	pending: engine
+FI	publishers_archives	pending: engine
+FI	machine_readable_scores	pending: engine
+FI	omr_datasets	pending: engine
+FJ	printed_scores	pending: engine
+FJ	manuscripts	pending: engine
+FJ	chant_liturgical	pending: engine
+FJ	tablature	pending: engine
+FJ	early_printed_partbooks	pending: engine
+FJ	opera_libretti_scores	pending: engine
+FJ	folk_ethnographic	pending: engine
+FJ	band_military	pending: engine
+FJ	publishers_archives	pending: engine
+FJ	machine_readable_scores	pending: engine
+FJ	omr_datasets	pending: engine
+FK	printed_scores	pending: engine
+FK	manuscripts	pending: engine
+FK	chant_liturgical	pending: engine
+FK	tablature	pending: engine
+FK	early_printed_partbooks	pending: engine
+FK	opera_libretti_scores	pending: engine
+FK	folk_ethnographic	pending: engine
+FK	band_military	pending: engine
+FK	publishers_archives	pending: engine
+FK	machine_readable_scores	pending: engine
+FK	omr_datasets	pending: engine
+FM	printed_scores	pending: engine
+FM	manuscripts	pending: engine
+FM	chant_liturgical	pending: engine
+FM	tablature	pending: engine
+FM	early_printed_partbooks	pending: engine
+FM	opera_libretti_scores	pending: engine
+FM	folk_ethnographic	pending: engine
+FM	band_military	pending: engine
+FM	publishers_archives	pending: engine
+FM	machine_readable_scores	pending: engine
+FM	omr_datasets	pending: engine
+FO	printed_scores	pending: engine
+FO	manuscripts	pending: engine
+FO	chant_liturgical	pending: engine
+FO	tablature	pending: engine
+FO	early_printed_partbooks	pending: engine
+FO	opera_libretti_scores	pending: engine
+FO	folk_ethnographic	pending: engine
+FO	band_military	pending: engine
+FO	publishers_archives	pending: engine
+FO	machine_readable_scores	pending: engine
+FO	omr_datasets	pending: engine
+FR	publishers_archives	searched, none found: none found: searched Durand, Heugel, Leduc archive digitisation; Durand-Salabert-Eschig site probed (200) shows no digitised archive
+GA	printed_scores	pending: engine
+GA	manuscripts	pending: engine
+GA	chant_liturgical	pending: engine
+GA	tablature	pending: engine
+GA	early_printed_partbooks	pending: engine
+GA	opera_libretti_scores	pending: engine
+GA	folk_ethnographic	pending: engine
+GA	band_military	pending: engine
+GA	publishers_archives	pending: engine
+GA	machine_readable_scores	pending: engine
+GA	omr_datasets	pending: engine
+GB	omr_datasets	searched, none found: none found: no UK library OMR ground-truth dataset surfaced in searches
+GD	printed_scores	pending: engine
+GD	manuscripts	pending: engine
+GD	chant_liturgical	pending: engine
+GD	tablature	pending: engine
+GD	early_printed_partbooks	pending: engine
+GD	opera_libretti_scores	pending: engine
+GD	folk_ethnographic	pending: engine
+GD	band_military	pending: engine
+GD	publishers_archives	pending: engine
+GD	machine_readable_scores	pending: engine
+GD	omr_datasets	pending: engine
+GE	printed_scores	pending: engine
+GE	manuscripts	pending: engine
+GE	chant_liturgical	pending: engine
+GE	tablature	pending: engine
+GE	early_printed_partbooks	pending: engine
+GE	opera_libretti_scores	pending: engine
+GE	folk_ethnographic	pending: engine
+GE	band_military	pending: engine
+GE	publishers_archives	pending: engine
+GE	machine_readable_scores	pending: engine
+GE	omr_datasets	pending: engine
+GF	printed_scores	pending: engine
+GF	manuscripts	pending: engine
+GF	chant_liturgical	pending: engine
+GF	tablature	pending: engine
+GF	early_printed_partbooks	pending: engine
+GF	opera_libretti_scores	pending: engine
+GF	folk_ethnographic	pending: engine
+GF	band_military	pending: engine
+GF	publishers_archives	pending: engine
+GF	machine_readable_scores	pending: engine
+GF	omr_datasets	pending: engine
+GG	printed_scores	pending: engine
+GG	manuscripts	pending: engine
+GG	chant_liturgical	pending: engine
+GG	tablature	pending: engine
+GG	early_printed_partbooks	pending: engine
+GG	opera_libretti_scores	pending: engine
+GG	folk_ethnographic	pending: engine
+GG	band_military	pending: engine
+GG	publishers_archives	pending: engine
+GG	machine_readable_scores	pending: engine
+GG	omr_datasets	pending: engine
+GH	printed_scores	pending: engine
+GH	manuscripts	pending: engine
+GH	chant_liturgical	pending: engine
+GH	tablature	pending: engine
+GH	early_printed_partbooks	pending: engine
+GH	opera_libretti_scores	pending: engine
+GH	folk_ethnographic	pending: engine
+GH	band_military	pending: engine
+GH	publishers_archives	pending: engine
+GH	machine_readable_scores	pending: engine
+GH	omr_datasets	pending: engine
+GI	printed_scores	pending: engine
+GI	manuscripts	pending: engine
+GI	chant_liturgical	pending: engine
+GI	tablature	pending: engine
+GI	early_printed_partbooks	pending: engine
+GI	opera_libretti_scores	pending: engine
+GI	folk_ethnographic	pending: engine
+GI	band_military	pending: engine
+GI	publishers_archives	pending: engine
+GI	machine_readable_scores	pending: engine
+GI	omr_datasets	pending: engine
+GL	printed_scores	pending: engine
+GL	manuscripts	pending: engine
+GL	chant_liturgical	pending: engine
+GL	tablature	pending: engine
+GL	early_printed_partbooks	pending: engine
+GL	opera_libretti_scores	pending: engine
+GL	folk_ethnographic	pending: engine
+GL	band_military	pending: engine
+GL	publishers_archives	pending: engine
+GL	machine_readable_scores	pending: engine
+GL	omr_datasets	pending: engine
+GM	printed_scores	pending: engine
+GM	manuscripts	pending: engine
+GM	chant_liturgical	pending: engine
+GM	tablature	pending: engine
+GM	early_printed_partbooks	pending: engine
+GM	opera_libretti_scores	pending: engine
+GM	folk_ethnographic	pending: engine
+GM	band_military	pending: engine
+GM	publishers_archives	pending: engine
+GM	machine_readable_scores	pending: engine
+GM	omr_datasets	pending: engine
+GN	printed_scores	pending: engine
+GN	manuscripts	pending: engine
+GN	chant_liturgical	pending: engine
+GN	tablature	pending: engine
+GN	early_printed_partbooks	pending: engine
+GN	opera_libretti_scores	pending: engine
+GN	folk_ethnographic	pending: engine
+GN	band_military	pending: engine
+GN	publishers_archives	pending: engine
+GN	machine_readable_scores	pending: engine
+GN	omr_datasets	pending: engine
+GP	printed_scores	pending: engine
+GP	manuscripts	pending: engine
+GP	chant_liturgical	pending: engine
+GP	tablature	pending: engine
+GP	early_printed_partbooks	pending: engine
+GP	opera_libretti_scores	pending: engine
+GP	folk_ethnographic	pending: engine
+GP	band_military	pending: engine
+GP	publishers_archives	pending: engine
+GP	machine_readable_scores	pending: engine
+GP	omr_datasets	pending: engine
+GQ	printed_scores	pending: engine
+GQ	manuscripts	pending: engine
+GQ	chant_liturgical	pending: engine
+GQ	tablature	pending: engine
+GQ	early_printed_partbooks	pending: engine
+GQ	opera_libretti_scores	pending: engine
+GQ	folk_ethnographic	pending: engine
+GQ	band_military	pending: engine
+GQ	publishers_archives	pending: engine
+GQ	machine_readable_scores	pending: engine
+GQ	omr_datasets	pending: engine
+GR	tablature	pending: engine
+GR	early_printed_partbooks	pending: engine
+GR	opera_libretti_scores	pending: engine
+GR	folk_ethnographic	pending: engine
+GR	band_military	pending: engine
+GR	publishers_archives	pending: engine
+GR	machine_readable_scores	pending: engine
+GR	omr_datasets	pending: engine
+GS	printed_scores	pending: engine
+GS	manuscripts	pending: engine
+GS	chant_liturgical	pending: engine
+GS	tablature	pending: engine
+GS	early_printed_partbooks	pending: engine
+GS	opera_libretti_scores	pending: engine
+GS	folk_ethnographic	pending: engine
+GS	band_military	pending: engine
+GS	publishers_archives	pending: engine
+GS	machine_readable_scores	pending: engine
+GS	omr_datasets	pending: engine
+GT	printed_scores	pending: engine
+GT	manuscripts	pending: engine
+GT	chant_liturgical	pending: engine
+GT	tablature	pending: engine
+GT	early_printed_partbooks	pending: engine
+GT	opera_libretti_scores	pending: engine
+GT	folk_ethnographic	pending: engine
+GT	band_military	pending: engine
+GT	publishers_archives	pending: engine
+GT	machine_readable_scores	pending: engine
+GT	omr_datasets	pending: engine
+GU	printed_scores	pending: engine
+GU	manuscripts	pending: engine
+GU	chant_liturgical	pending: engine
+GU	tablature	pending: engine
+GU	early_printed_partbooks	pending: engine
+GU	opera_libretti_scores	pending: engine
+GU	folk_ethnographic	pending: engine
+GU	band_military	pending: engine
+GU	publishers_archives	pending: engine
+GU	machine_readable_scores	pending: engine
+GU	omr_datasets	pending: engine
+GW	printed_scores	pending: engine
+GW	manuscripts	pending: engine
+GW	chant_liturgical	pending: engine
+GW	tablature	pending: engine
+GW	early_printed_partbooks	pending: engine
+GW	opera_libretti_scores	pending: engine
+GW	folk_ethnographic	pending: engine
+GW	band_military	pending: engine
+GW	publishers_archives	pending: engine
+GW	machine_readable_scores	pending: engine
+GW	omr_datasets	pending: engine
+GY	printed_scores	pending: engine
+GY	manuscripts	pending: engine
+GY	chant_liturgical	pending: engine
+GY	tablature	pending: engine
+GY	early_printed_partbooks	pending: engine
+GY	opera_libretti_scores	pending: engine
+GY	folk_ethnographic	pending: engine
+GY	band_military	pending: engine
+GY	publishers_archives	pending: engine
+GY	machine_readable_scores	pending: engine
+GY	omr_datasets	pending: engine
+HK	printed_scores	pending: engine
+HK	manuscripts	pending: engine
+HK	chant_liturgical	pending: engine
+HK	tablature	pending: engine
+HK	early_printed_partbooks	pending: engine
+HK	opera_libretti_scores	pending: engine
+HK	folk_ethnographic	pending: engine
+HK	band_military	pending: engine
+HK	publishers_archives	pending: engine
+HK	machine_readable_scores	pending: engine
+HK	omr_datasets	pending: engine
+HM	printed_scores	pending: engine
+HM	manuscripts	pending: engine
+HM	chant_liturgical	pending: engine
+HM	tablature	pending: engine
+HM	early_printed_partbooks	pending: engine
+HM	opera_libretti_scores	pending: engine
+HM	folk_ethnographic	pending: engine
+HM	band_military	pending: engine
+HM	publishers_archives	pending: engine
+HM	machine_readable_scores	pending: engine
+HM	omr_datasets	pending: engine
+HN	printed_scores	pending: engine
+HN	manuscripts	pending: engine
+HN	chant_liturgical	pending: engine
+HN	tablature	pending: engine
+HN	early_printed_partbooks	pending: engine
+HN	opera_libretti_scores	pending: engine
+HN	folk_ethnographic	pending: engine
+HN	band_military	pending: engine
+HN	publishers_archives	pending: engine
+HN	machine_readable_scores	pending: engine
+HN	omr_datasets	pending: engine
+HR	chant_liturgical	pending: engine
+HR	tablature	pending: engine
+HR	opera_libretti_scores	pending: engine
+HR	folk_ethnographic	pending: engine
+HR	band_military	pending: engine
+HR	publishers_archives	pending: engine
+HR	machine_readable_scores	pending: engine
+HR	omr_datasets	pending: engine
+HT	printed_scores	pending: engine
+HT	manuscripts	pending: engine
+HT	chant_liturgical	pending: engine
+HT	tablature	pending: engine
+HT	early_printed_partbooks	pending: engine
+HT	opera_libretti_scores	pending: engine
+HT	folk_ethnographic	pending: engine
+HT	band_military	pending: engine
+HT	publishers_archives	pending: engine
+HT	machine_readable_scores	pending: engine
+HT	omr_datasets	pending: engine
+HU	folk_ethnographic	pending: engine
+HU	band_military	pending: engine
+HU	publishers_archives	pending: engine
+HU	machine_readable_scores	pending: engine
+HU	omr_datasets	pending: engine
+ID	printed_scores	pending: engine
+ID	manuscripts	pending: engine
+ID	chant_liturgical	pending: engine
+ID	tablature	pending: engine
+ID	early_printed_partbooks	pending: engine
+ID	opera_libretti_scores	pending: engine
+ID	folk_ethnographic	pending: engine
+ID	band_military	pending: engine
+ID	publishers_archives	pending: engine
+ID	machine_readable_scores	pending: engine
+ID	omr_datasets	pending: engine
+IE	tablature	pending: engine
+IE	publishers_archives	pending: engine
+IE	machine_readable_scores	pending: engine
+IE	omr_datasets	pending: engine
+IL	chant_liturgical	pending: engine
+IL	tablature	pending: engine
+IL	early_printed_partbooks	pending: engine
+IL	opera_libretti_scores	pending: engine
+IL	folk_ethnographic	pending: engine
+IL	band_military	pending: engine
+IL	publishers_archives	pending: engine
+IL	machine_readable_scores	pending: engine
+IL	omr_datasets	pending: engine
+IM	printed_scores	pending: engine
+IM	manuscripts	pending: engine
+IM	chant_liturgical	pending: engine
+IM	tablature	pending: engine
+IM	early_printed_partbooks	pending: engine
+IM	opera_libretti_scores	pending: engine
+IM	folk_ethnographic	pending: engine
+IM	band_military	pending: engine
+IM	publishers_archives	pending: engine
+IM	machine_readable_scores	pending: engine
+IM	omr_datasets	pending: engine
+IN	manuscripts	pending: engine
+IN	chant_liturgical	pending: engine
+IN	tablature	pending: engine
+IN	early_printed_partbooks	pending: engine
+IN	opera_libretti_scores	pending: engine
+IN	folk_ethnographic	pending: engine
+IN	band_military	pending: engine
+IN	publishers_archives	pending: engine
+IN	machine_readable_scores	pending: engine
+IN	omr_datasets	pending: engine
+IO	printed_scores	pending: engine
+IO	manuscripts	pending: engine
+IO	chant_liturgical	pending: engine
+IO	tablature	pending: engine
+IO	early_printed_partbooks	pending: engine
+IO	opera_libretti_scores	pending: engine
+IO	folk_ethnographic	pending: engine
+IO	band_military	pending: engine
+IO	publishers_archives	pending: engine
+IO	machine_readable_scores	pending: engine
+IO	omr_datasets	pending: engine
+IQ	printed_scores	pending: engine
+IQ	manuscripts	pending: engine
+IQ	chant_liturgical	pending: engine
+IQ	tablature	pending: engine
+IQ	early_printed_partbooks	pending: engine
+IQ	opera_libretti_scores	pending: engine
+IQ	folk_ethnographic	pending: engine
+IQ	band_military	pending: engine
+IQ	publishers_archives	pending: engine
+IQ	machine_readable_scores	pending: engine
+IQ	omr_datasets	pending: engine
+IR	printed_scores	pending: engine
+IR	manuscripts	pending: engine
+IR	chant_liturgical	pending: engine
+IR	tablature	pending: engine
+IR	early_printed_partbooks	pending: engine
+IR	opera_libretti_scores	pending: engine
+IR	folk_ethnographic	pending: engine
+IR	band_military	pending: engine
+IR	publishers_archives	pending: engine
+IR	machine_readable_scores	pending: engine
+IR	omr_datasets	pending: engine
+IS	printed_scores	pending: engine
+IS	chant_liturgical	pending: engine
+IS	tablature	pending: engine
+IS	early_printed_partbooks	pending: engine
+IS	opera_libretti_scores	pending: engine
+IS	folk_ethnographic	pending: engine
+IS	band_military	pending: engine
+IS	publishers_archives	pending: engine
+IS	machine_readable_scores	pending: engine
+IS	omr_datasets	pending: engine
+JE	printed_scores	pending: engine
+JE	manuscripts	pending: engine
+JE	chant_liturgical	pending: engine
+JE	tablature	pending: engine
+JE	early_printed_partbooks	pending: engine
+JE	opera_libretti_scores	pending: engine
+JE	folk_ethnographic	pending: engine
+JE	band_military	pending: engine
+JE	publishers_archives	pending: engine
+JE	machine_readable_scores	pending: engine
+JE	omr_datasets	pending: engine
+JM	printed_scores	pending: engine
+JM	manuscripts	pending: engine
+JM	chant_liturgical	pending: engine
+JM	tablature	pending: engine
+JM	early_printed_partbooks	pending: engine
+JM	opera_libretti_scores	pending: engine
+JM	folk_ethnographic	pending: engine
+JM	band_military	pending: engine
+JM	publishers_archives	pending: engine
+JM	machine_readable_scores	pending: engine
+JM	omr_datasets	pending: engine
+JO	printed_scores	pending: engine
+JO	manuscripts	pending: engine
+JO	chant_liturgical	pending: engine
+JO	tablature	pending: engine
+JO	early_printed_partbooks	pending: engine
+JO	opera_libretti_scores	pending: engine
+JO	folk_ethnographic	pending: engine
+JO	band_military	pending: engine
+JO	publishers_archives	pending: engine
+JO	machine_readable_scores	pending: engine
+JO	omr_datasets	pending: engine
+JP	chant_liturgical	pending: engine
+JP	tablature	pending: engine
+JP	early_printed_partbooks	pending: engine
+JP	opera_libretti_scores	pending: engine
+JP	folk_ethnographic	pending: engine
+JP	band_military	pending: engine
+JP	publishers_archives	pending: engine
+JP	machine_readable_scores	pending: engine
+KE	printed_scores	pending: engine
+KE	manuscripts	pending: engine
+KE	chant_liturgical	pending: engine
+KE	tablature	pending: engine
+KE	early_printed_partbooks	pending: engine
+KE	opera_libretti_scores	pending: engine
+KE	folk_ethnographic	pending: engine
+KE	band_military	pending: engine
+KE	publishers_archives	pending: engine
+KE	machine_readable_scores	pending: engine
+KE	omr_datasets	pending: engine
+KG	printed_scores	pending: engine
+KG	manuscripts	pending: engine
+KG	chant_liturgical	pending: engine
+KG	tablature	pending: engine
+KG	early_printed_partbooks	pending: engine
+KG	opera_libretti_scores	pending: engine
+KG	folk_ethnographic	pending: engine
+KG	band_military	pending: engine
+KG	publishers_archives	pending: engine
+KG	machine_readable_scores	pending: engine
+KG	omr_datasets	pending: engine
+KH	printed_scores	pending: engine
+KH	manuscripts	pending: engine
+KH	chant_liturgical	pending: engine
+KH	tablature	pending: engine
+KH	early_printed_partbooks	pending: engine
+KH	opera_libretti_scores	pending: engine
+KH	folk_ethnographic	pending: engine
+KH	band_military	pending: engine
+KH	publishers_archives	pending: engine
+KH	machine_readable_scores	pending: engine
+KH	omr_datasets	pending: engine
+KI	printed_scores	pending: engine
+KI	manuscripts	pending: engine
+KI	chant_liturgical	pending: engine
+KI	tablature	pending: engine
+KI	early_printed_partbooks	pending: engine
+KI	opera_libretti_scores	pending: engine
+KI	folk_ethnographic	pending: engine
+KI	band_military	pending: engine
+KI	publishers_archives	pending: engine
+KI	machine_readable_scores	pending: engine
+KI	omr_datasets	pending: engine
+KM	printed_scores	pending: engine
+KM	manuscripts	pending: engine
+KM	chant_liturgical	pending: engine
+KM	tablature	pending: engine
+KM	early_printed_partbooks	pending: engine
+KM	opera_libretti_scores	pending: engine
+KM	folk_ethnographic	pending: engine
+KM	band_military	pending: engine
+KM	publishers_archives	pending: engine
+KM	machine_readable_scores	pending: engine
+KM	omr_datasets	pending: engine
+KN	printed_scores	pending: engine
+KN	manuscripts	pending: engine
+KN	chant_liturgical	pending: engine
+KN	tablature	pending: engine
+KN	early_printed_partbooks	pending: engine
+KN	opera_libretti_scores	pending: engine
+KN	folk_ethnographic	pending: engine
+KN	band_military	pending: engine
+KN	publishers_archives	pending: engine
+KN	machine_readable_scores	pending: engine
+KN	omr_datasets	pending: engine
+KP	printed_scores	pending: engine
+KP	manuscripts	pending: engine
+KP	chant_liturgical	pending: engine
+KP	tablature	pending: engine
+KP	early_printed_partbooks	pending: engine
+KP	opera_libretti_scores	pending: engine
+KP	folk_ethnographic	pending: engine
+KP	band_military	pending: engine
+KP	publishers_archives	pending: engine
+KP	machine_readable_scores	pending: engine
+KP	omr_datasets	pending: engine
+KR	manuscripts	pending: engine
+KR	chant_liturgical	pending: engine
+KR	tablature	pending: engine
+KR	early_printed_partbooks	pending: engine
+KR	opera_libretti_scores	pending: engine
+KR	band_military	pending: engine
+KR	publishers_archives	pending: engine
+KR	machine_readable_scores	pending: engine
+KR	omr_datasets	pending: engine
+KW	printed_scores	pending: engine
+KW	manuscripts	pending: engine
+KW	chant_liturgical	pending: engine
+KW	tablature	pending: engine
+KW	early_printed_partbooks	pending: engine
+KW	opera_libretti_scores	pending: engine
+KW	folk_ethnographic	pending: engine
+KW	band_military	pending: engine
+KW	publishers_archives	pending: engine
+KW	machine_readable_scores	pending: engine
+KW	omr_datasets	pending: engine
+KY	printed_scores	pending: engine
+KY	manuscripts	pending: engine
+KY	chant_liturgical	pending: engine
+KY	tablature	pending: engine
+KY	early_printed_partbooks	pending: engine
+KY	opera_libretti_scores	pending: engine
+KY	folk_ethnographic	pending: engine
+KY	band_military	pending: engine
+KY	publishers_archives	pending: engine
+KY	machine_readable_scores	pending: engine
+KY	omr_datasets	pending: engine
+KZ	printed_scores	pending: engine
+KZ	manuscripts	pending: engine
+KZ	chant_liturgical	pending: engine
+KZ	tablature	pending: engine
+KZ	early_printed_partbooks	pending: engine
+KZ	opera_libretti_scores	pending: engine
+KZ	folk_ethnographic	pending: engine
+KZ	band_military	pending: engine
+KZ	publishers_archives	pending: engine
+KZ	machine_readable_scores	pending: engine
+KZ	omr_datasets	pending: engine
+LA	printed_scores	pending: engine
+LA	manuscripts	pending: engine
+LA	chant_liturgical	pending: engine
+LA	tablature	pending: engine
+LA	early_printed_partbooks	pending: engine
+LA	opera_libretti_scores	pending: engine
+LA	folk_ethnographic	pending: engine
+LA	band_military	pending: engine
+LA	publishers_archives	pending: engine
+LA	machine_readable_scores	pending: engine
+LA	omr_datasets	pending: engine
+LB	printed_scores	pending: engine
+LB	manuscripts	pending: engine
+LB	chant_liturgical	pending: engine
+LB	tablature	pending: engine
+LB	early_printed_partbooks	pending: engine
+LB	opera_libretti_scores	pending: engine
+LB	folk_ethnographic	pending: engine
+LB	band_military	pending: engine
+LB	publishers_archives	pending: engine
+LB	machine_readable_scores	pending: engine
+LB	omr_datasets	pending: engine
+LC	printed_scores	pending: engine
+LC	manuscripts	pending: engine
+LC	chant_liturgical	pending: engine
+LC	tablature	pending: engine
+LC	early_printed_partbooks	pending: engine
+LC	opera_libretti_scores	pending: engine
+LC	folk_ethnographic	pending: engine
+LC	band_military	pending: engine
+LC	publishers_archives	pending: engine
+LC	machine_readable_scores	pending: engine
+LC	omr_datasets	pending: engine
+LI	manuscripts	pending: engine
+LI	chant_liturgical	pending: engine
+LI	tablature	pending: engine
+LI	early_printed_partbooks	pending: engine
+LI	opera_libretti_scores	pending: engine
+LI	folk_ethnographic	pending: engine
+LI	band_military	pending: engine
+LI	publishers_archives	pending: engine
+LI	machine_readable_scores	pending: engine
+LI	omr_datasets	pending: engine
+LK	printed_scores	pending: engine
+LK	manuscripts	pending: engine
+LK	chant_liturgical	pending: engine
+LK	tablature	pending: engine
+LK	early_printed_partbooks	pending: engine
+LK	opera_libretti_scores	pending: engine
+LK	folk_ethnographic	pending: engine
+LK	band_military	pending: engine
+LK	publishers_archives	pending: engine
+LK	machine_readable_scores	pending: engine
+LK	omr_datasets	pending: engine
+LR	printed_scores	pending: engine
+LR	manuscripts	pending: engine
+LR	chant_liturgical	pending: engine
+LR	tablature	pending: engine
+LR	early_printed_partbooks	pending: engine
+LR	opera_libretti_scores	pending: engine
+LR	folk_ethnographic	pending: engine
+LR	band_military	pending: engine
+LR	publishers_archives	pending: engine
+LR	machine_readable_scores	pending: engine
+LR	omr_datasets	pending: engine
+LS	printed_scores	pending: engine
+LS	manuscripts	pending: engine
+LS	chant_liturgical	pending: engine
+LS	tablature	pending: engine
+LS	early_printed_partbooks	pending: engine
+LS	opera_libretti_scores	pending: engine
+LS	folk_ethnographic	pending: engine
+LS	band_military	pending: engine
+LS	publishers_archives	pending: engine
+LS	machine_readable_scores	pending: engine
+LS	omr_datasets	pending: engine
+LT	chant_liturgical	pending: engine
+LT	tablature	pending: engine
+LT	early_printed_partbooks	pending: engine
+LT	opera_libretti_scores	pending: engine
+LT	folk_ethnographic	pending: engine
+LT	band_military	pending: engine
+LT	publishers_archives	pending: engine
+LT	machine_readable_scores	pending: engine
+LT	omr_datasets	pending: engine
+LU	printed_scores	pending: engine
+LU	manuscripts	pending: engine
+LU	chant_liturgical	pending: engine
+LU	tablature	pending: engine
+LU	early_printed_partbooks	pending: engine
+LU	opera_libretti_scores	pending: engine
+LU	folk_ethnographic	pending: engine
+LU	band_military	pending: engine
+LU	publishers_archives	pending: engine
+LU	machine_readable_scores	pending: engine
+LU	omr_datasets	pending: engine
+LV	manuscripts	pending: engine
+LV	chant_liturgical	pending: engine
+LV	tablature	pending: engine
+LV	early_printed_partbooks	pending: engine
+LV	opera_libretti_scores	pending: engine
+LV	folk_ethnographic	pending: engine
+LV	band_military	pending: engine
+LV	publishers_archives	pending: engine
+LV	machine_readable_scores	pending: engine
+LV	omr_datasets	pending: engine
+LY	printed_scores	pending: engine
+LY	manuscripts	pending: engine
+LY	chant_liturgical	pending: engine
+LY	tablature	pending: engine
+LY	early_printed_partbooks	pending: engine
+LY	opera_libretti_scores	pending: engine
+LY	folk_ethnographic	pending: engine
+LY	band_military	pending: engine
+LY	publishers_archives	pending: engine
+LY	machine_readable_scores	pending: engine
+LY	omr_datasets	pending: engine
+MA	printed_scores	pending: engine
+MA	manuscripts	pending: engine
+MA	chant_liturgical	pending: engine
+MA	tablature	pending: engine
+MA	early_printed_partbooks	pending: engine
+MA	opera_libretti_scores	pending: engine
+MA	folk_ethnographic	pending: engine
+MA	band_military	pending: engine
+MA	publishers_archives	pending: engine
+MA	machine_readable_scores	pending: engine
+MA	omr_datasets	pending: engine
+MC	printed_scores	pending: engine
+MC	manuscripts	pending: engine
+MC	chant_liturgical	pending: engine
+MC	tablature	pending: engine
+MC	early_printed_partbooks	pending: engine
+MC	opera_libretti_scores	pending: engine
+MC	folk_ethnographic	pending: engine
+MC	band_military	pending: engine
+MC	publishers_archives	pending: engine
+MC	machine_readable_scores	pending: engine
+MC	omr_datasets	pending: engine
+MD	manuscripts	pending: engine
+MD	chant_liturgical	pending: engine
+MD	tablature	pending: engine
+MD	early_printed_partbooks	pending: engine
+MD	opera_libretti_scores	pending: engine
+MD	folk_ethnographic	pending: engine
+MD	band_military	pending: engine
+MD	publishers_archives	pending: engine
+MD	machine_readable_scores	pending: engine
+MD	omr_datasets	pending: engine
+ME	printed_scores	pending: engine
+ME	manuscripts	pending: engine
+ME	chant_liturgical	pending: engine
+ME	tablature	pending: engine
+ME	early_printed_partbooks	pending: engine
+ME	opera_libretti_scores	pending: engine
+ME	folk_ethnographic	pending: engine
+ME	band_military	pending: engine
+ME	publishers_archives	pending: engine
+ME	machine_readable_scores	pending: engine
+ME	omr_datasets	pending: engine
+MF	printed_scores	pending: engine
+MF	manuscripts	pending: engine
+MF	chant_liturgical	pending: engine
+MF	tablature	pending: engine
+MF	early_printed_partbooks	pending: engine
+MF	opera_libretti_scores	pending: engine
+MF	folk_ethnographic	pending: engine
+MF	band_military	pending: engine
+MF	publishers_archives	pending: engine
+MF	machine_readable_scores	pending: engine
+MF	omr_datasets	pending: engine
+MG	printed_scores	pending: engine
+MG	manuscripts	pending: engine
+MG	chant_liturgical	pending: engine
+MG	tablature	pending: engine
+MG	early_printed_partbooks	pending: engine
+MG	opera_libretti_scores	pending: engine
+MG	folk_ethnographic	pending: engine
+MG	band_military	pending: engine
+MG	publishers_archives	pending: engine
+MG	machine_readable_scores	pending: engine
+MG	omr_datasets	pending: engine
+MH	printed_scores	pending: engine
+MH	manuscripts	pending: engine
+MH	chant_liturgical	pending: engine
+MH	tablature	pending: engine
+MH	early_printed_partbooks	pending: engine
+MH	opera_libretti_scores	pending: engine
+MH	folk_ethnographic	pending: engine
+MH	band_military	pending: engine
+MH	publishers_archives	pending: engine
+MH	machine_readable_scores	pending: engine
+MH	omr_datasets	pending: engine
+MK	printed_scores	pending: engine
+MK	manuscripts	pending: engine
+MK	chant_liturgical	pending: engine
+MK	tablature	pending: engine
+MK	early_printed_partbooks	pending: engine
+MK	opera_libretti_scores	pending: engine
+MK	folk_ethnographic	pending: engine
+MK	band_military	pending: engine
+MK	publishers_archives	pending: engine
+MK	machine_readable_scores	pending: engine
+MK	omr_datasets	pending: engine
+ML	printed_scores	pending: engine
+ML	manuscripts	pending: engine
+ML	chant_liturgical	pending: engine
+ML	tablature	pending: engine
+ML	early_printed_partbooks	pending: engine
+ML	opera_libretti_scores	pending: engine
+ML	folk_ethnographic	pending: engine
+ML	band_military	pending: engine
+ML	publishers_archives	pending: engine
+ML	machine_readable_scores	pending: engine
+ML	omr_datasets	pending: engine
+MM	printed_scores	pending: engine
+MM	manuscripts	pending: engine
+MM	chant_liturgical	pending: engine
+MM	tablature	pending: engine
+MM	early_printed_partbooks	pending: engine
+MM	opera_libretti_scores	pending: engine
+MM	folk_ethnographic	pending: engine
+MM	band_military	pending: engine
+MM	publishers_archives	pending: engine
+MM	machine_readable_scores	pending: engine
+MM	omr_datasets	pending: engine
+MN	printed_scores	pending: engine
+MN	manuscripts	pending: engine
+MN	chant_liturgical	pending: engine
+MN	tablature	pending: engine
+MN	early_printed_partbooks	pending: engine
+MN	opera_libretti_scores	pending: engine
+MN	folk_ethnographic	pending: engine
+MN	band_military	pending: engine
+MN	publishers_archives	pending: engine
+MN	machine_readable_scores	pending: engine
+MN	omr_datasets	pending: engine
+MO	printed_scores	pending: engine
+MO	manuscripts	pending: engine
+MO	chant_liturgical	pending: engine
+MO	tablature	pending: engine
+MO	early_printed_partbooks	pending: engine
+MO	opera_libretti_scores	pending: engine
+MO	folk_ethnographic	pending: engine
+MO	band_military	pending: engine
+MO	publishers_archives	pending: engine
+MO	machine_readable_scores	pending: engine
+MO	omr_datasets	pending: engine
+MP	printed_scores	pending: engine
+MP	manuscripts	pending: engine
+MP	chant_liturgical	pending: engine
+MP	tablature	pending: engine
+MP	early_printed_partbooks	pending: engine
+MP	opera_libretti_scores	pending: engine
+MP	folk_ethnographic	pending: engine
+MP	band_military	pending: engine
+MP	publishers_archives	pending: engine
+MP	machine_readable_scores	pending: engine
+MP	omr_datasets	pending: engine
+MQ	printed_scores	pending: engine
+MQ	manuscripts	pending: engine
+MQ	chant_liturgical	pending: engine
+MQ	tablature	pending: engine
+MQ	early_printed_partbooks	pending: engine
+MQ	opera_libretti_scores	pending: engine
+MQ	folk_ethnographic	pending: engine
+MQ	band_military	pending: engine
+MQ	publishers_archives	pending: engine
+MQ	machine_readable_scores	pending: engine
+MQ	omr_datasets	pending: engine
+MR	printed_scores	pending: engine
+MR	manuscripts	pending: engine
+MR	chant_liturgical	pending: engine
+MR	tablature	pending: engine
+MR	early_printed_partbooks	pending: engine
+MR	opera_libretti_scores	pending: engine
+MR	folk_ethnographic	pending: engine
+MR	band_military	pending: engine
+MR	publishers_archives	pending: engine
+MR	machine_readable_scores	pending: engine
+MR	omr_datasets	pending: engine
+MS	printed_scores	pending: engine
+MS	manuscripts	pending: engine
+MS	chant_liturgical	pending: engine
+MS	tablature	pending: engine
+MS	early_printed_partbooks	pending: engine
+MS	opera_libretti_scores	pending: engine
+MS	folk_ethnographic	pending: engine
+MS	band_military	pending: engine
+MS	publishers_archives	pending: engine
+MS	machine_readable_scores	pending: engine
+MS	omr_datasets	pending: engine
+MT	manuscripts	pending: engine
+MT	chant_liturgical	pending: engine
+MT	tablature	pending: engine
+MT	opera_libretti_scores	pending: engine
+MT	folk_ethnographic	pending: engine
+MT	band_military	pending: engine
+MT	publishers_archives	pending: engine
+MT	machine_readable_scores	pending: engine
+MT	omr_datasets	pending: engine
+MU	printed_scores	pending: engine
+MU	manuscripts	pending: engine
+MU	chant_liturgical	pending: engine
+MU	tablature	pending: engine
+MU	early_printed_partbooks	pending: engine
+MU	opera_libretti_scores	pending: engine
+MU	folk_ethnographic	pending: engine
+MU	band_military	pending: engine
+MU	publishers_archives	pending: engine
+MU	machine_readable_scores	pending: engine
+MU	omr_datasets	pending: engine
+MV	printed_scores	pending: engine
+MV	manuscripts	pending: engine
+MV	chant_liturgical	pending: engine
+MV	tablature	pending: engine
+MV	early_printed_partbooks	pending: engine
+MV	opera_libretti_scores	pending: engine
+MV	folk_ethnographic	pending: engine
+MV	band_military	pending: engine
+MV	publishers_archives	pending: engine
+MV	machine_readable_scores	pending: engine
+MV	omr_datasets	pending: engine
+MW	printed_scores	pending: engine
+MW	manuscripts	pending: engine
+MW	chant_liturgical	pending: engine
+MW	tablature	pending: engine
+MW	early_printed_partbooks	pending: engine
+MW	opera_libretti_scores	pending: engine
+MW	folk_ethnographic	pending: engine
+MW	band_military	pending: engine
+MW	publishers_archives	pending: engine
+MW	machine_readable_scores	pending: engine
+MW	omr_datasets	pending: engine
+MX	tablature	pending: engine
+MX	folk_ethnographic	pending: engine
+MX	publishers_archives	pending: engine
+MX	machine_readable_scores	pending: engine
+MX	omr_datasets	pending: engine
+MY	printed_scores	pending: engine
+MY	manuscripts	pending: engine
+MY	chant_liturgical	pending: engine
+MY	tablature	pending: engine
+MY	early_printed_partbooks	pending: engine
+MY	opera_libretti_scores	pending: engine
+MY	folk_ethnographic	pending: engine
+MY	band_military	pending: engine
+MY	publishers_archives	pending: engine
+MY	machine_readable_scores	pending: engine
+MY	omr_datasets	pending: engine
+MZ	printed_scores	pending: engine
+MZ	manuscripts	pending: engine
+MZ	chant_liturgical	pending: engine
+MZ	tablature	pending: engine
+MZ	early_printed_partbooks	pending: engine
+MZ	opera_libretti_scores	pending: engine
+MZ	folk_ethnographic	pending: engine
+MZ	band_military	pending: engine
+MZ	publishers_archives	pending: engine
+MZ	machine_readable_scores	pending: engine
+MZ	omr_datasets	pending: engine
+NA	printed_scores	pending: engine
+NA	manuscripts	pending: engine
+NA	chant_liturgical	pending: engine
+NA	tablature	pending: engine
+NA	early_printed_partbooks	pending: engine
+NA	opera_libretti_scores	pending: engine
+NA	folk_ethnographic	pending: engine
+NA	band_military	pending: engine
+NA	publishers_archives	pending: engine
+NA	machine_readable_scores	pending: engine
+NA	omr_datasets	pending: engine
+NC	printed_scores	pending: engine
+NC	manuscripts	pending: engine
+NC	chant_liturgical	pending: engine
+NC	tablature	pending: engine
+NC	early_printed_partbooks	pending: engine
+NC	opera_libretti_scores	pending: engine
+NC	folk_ethnographic	pending: engine
+NC	band_military	pending: engine
+NC	publishers_archives	pending: engine
+NC	machine_readable_scores	pending: engine
+NC	omr_datasets	pending: engine
+NE	printed_scores	pending: engine
+NE	manuscripts	pending: engine
+NE	chant_liturgical	pending: engine
+NE	tablature	pending: engine
+NE	early_printed_partbooks	pending: engine
+NE	opera_libretti_scores	pending: engine
+NE	folk_ethnographic	pending: engine
+NE	band_military	pending: engine
+NE	publishers_archives	pending: engine
+NE	machine_readable_scores	pending: engine
+NE	omr_datasets	pending: engine
+NF	printed_scores	pending: engine
+NF	manuscripts	pending: engine
+NF	chant_liturgical	pending: engine
+NF	tablature	pending: engine
+NF	early_printed_partbooks	pending: engine
+NF	opera_libretti_scores	pending: engine
+NF	folk_ethnographic	pending: engine
+NF	band_military	pending: engine
+NF	publishers_archives	pending: engine
+NF	machine_readable_scores	pending: engine
+NF	omr_datasets	pending: engine
+NG	printed_scores	pending: engine
+NG	manuscripts	pending: engine
+NG	chant_liturgical	pending: engine
+NG	tablature	pending: engine
+NG	early_printed_partbooks	pending: engine
+NG	opera_libretti_scores	pending: engine
+NG	folk_ethnographic	pending: engine
+NG	band_military	pending: engine
+NG	publishers_archives	pending: engine
+NG	machine_readable_scores	pending: engine
+NG	omr_datasets	pending: engine
+NI	printed_scores	pending: engine
+NI	manuscripts	pending: engine
+NI	chant_liturgical	pending: engine
+NI	tablature	pending: engine
+NI	early_printed_partbooks	pending: engine
+NI	opera_libretti_scores	pending: engine
+NI	folk_ethnographic	pending: engine
+NI	band_military	pending: engine
+NI	publishers_archives	pending: engine
+NI	machine_readable_scores	pending: engine
+NI	omr_datasets	pending: engine
+NL	tablature	searched, none found: none found: Dutch lute sources (Thysius lute book, MS Enkhuizen) turned up in search but no digitised copy URL was verified
+NL	band_military	searched, none found: none found: searched harmonie/fanfare digitised archives; only retail results
+NO	chant_liturgical	pending: engine
+NO	tablature	pending: engine
+NO	publishers_archives	pending: engine
+NO	machine_readable_scores	pending: engine
+NO	omr_datasets	pending: engine
+NP	printed_scores	pending: engine
+NP	manuscripts	pending: engine
+NP	chant_liturgical	pending: engine
+NP	tablature	pending: engine
+NP	early_printed_partbooks	pending: engine
+NP	opera_libretti_scores	pending: engine
+NP	folk_ethnographic	pending: engine
+NP	band_military	pending: engine
+NP	publishers_archives	pending: engine
+NP	machine_readable_scores	pending: engine
+NP	omr_datasets	pending: engine
+NR	printed_scores	pending: engine
+NR	manuscripts	pending: engine
+NR	chant_liturgical	pending: engine
+NR	tablature	pending: engine
+NR	early_printed_partbooks	pending: engine
+NR	opera_libretti_scores	pending: engine
+NR	folk_ethnographic	pending: engine
+NR	band_military	pending: engine
+NR	publishers_archives	pending: engine
+NR	machine_readable_scores	pending: engine
+NR	omr_datasets	pending: engine
+NU	printed_scores	pending: engine
+NU	manuscripts	pending: engine
+NU	chant_liturgical	pending: engine
+NU	tablature	pending: engine
+NU	early_printed_partbooks	pending: engine
+NU	opera_libretti_scores	pending: engine
+NU	folk_ethnographic	pending: engine
+NU	band_military	pending: engine
+NU	publishers_archives	pending: engine
+NU	machine_readable_scores	pending: engine
+NU	omr_datasets	pending: engine
+NZ	chant_liturgical	pending: engine
+NZ	tablature	pending: engine
+NZ	early_printed_partbooks	pending: engine
+NZ	opera_libretti_scores	pending: engine
+NZ	folk_ethnographic	pending: engine
+NZ	band_military	pending: engine
+NZ	publishers_archives	pending: engine
+NZ	machine_readable_scores	pending: engine
+NZ	omr_datasets	pending: engine
+OM	printed_scores	pending: engine
+OM	manuscripts	pending: engine
+OM	chant_liturgical	pending: engine
+OM	tablature	pending: engine
+OM	early_printed_partbooks	pending: engine
+OM	opera_libretti_scores	pending: engine
+OM	folk_ethnographic	pending: engine
+OM	band_military	pending: engine
+OM	publishers_archives	pending: engine
+OM	machine_readable_scores	pending: engine
+OM	omr_datasets	pending: engine
+PA	printed_scores	pending: engine
+PA	manuscripts	pending: engine
+PA	chant_liturgical	pending: engine
+PA	tablature	pending: engine
+PA	early_printed_partbooks	pending: engine
+PA	opera_libretti_scores	pending: engine
+PA	folk_ethnographic	pending: engine
+PA	band_military	pending: engine
+PA	publishers_archives	pending: engine
+PA	machine_readable_scores	pending: engine
+PA	omr_datasets	pending: engine
+PE	chant_liturgical	pending: engine
+PE	tablature	pending: engine
+PE	early_printed_partbooks	pending: engine
+PE	folk_ethnographic	pending: engine
+PE	band_military	pending: engine
+PE	publishers_archives	pending: engine
+PE	machine_readable_scores	pending: engine
+PE	omr_datasets	pending: engine
+PF	printed_scores	pending: engine
+PF	manuscripts	pending: engine
+PF	chant_liturgical	pending: engine
+PF	tablature	pending: engine
+PF	early_printed_partbooks	pending: engine
+PF	opera_libretti_scores	pending: engine
+PF	folk_ethnographic	pending: engine
+PF	band_military	pending: engine
+PF	publishers_archives	pending: engine
+PF	machine_readable_scores	pending: engine
+PF	omr_datasets	pending: engine
+PG	printed_scores	pending: engine
+PG	manuscripts	pending: engine
+PG	chant_liturgical	pending: engine
+PG	tablature	pending: engine
+PG	early_printed_partbooks	pending: engine
+PG	opera_libretti_scores	pending: engine
+PG	folk_ethnographic	pending: engine
+PG	band_military	pending: engine
+PG	publishers_archives	pending: engine
+PG	machine_readable_scores	pending: engine
+PG	omr_datasets	pending: engine
+PH	printed_scores	pending: engine
+PH	manuscripts	pending: engine
+PH	chant_liturgical	pending: engine
+PH	tablature	pending: engine
+PH	early_printed_partbooks	pending: engine
+PH	opera_libretti_scores	pending: engine
+PH	folk_ethnographic	pending: engine
+PH	band_military	pending: engine
+PH	publishers_archives	pending: engine
+PH	machine_readable_scores	pending: engine
+PH	omr_datasets	pending: engine
+PK	printed_scores	pending: engine
+PK	manuscripts	pending: engine
+PK	chant_liturgical	pending: engine
+PK	tablature	pending: engine
+PK	early_printed_partbooks	pending: engine
+PK	opera_libretti_scores	pending: engine
+PK	folk_ethnographic	pending: engine
+PK	band_military	pending: engine
+PK	publishers_archives	pending: engine
+PK	machine_readable_scores	pending: engine
+PK	omr_datasets	pending: engine
+PL	machine_readable_scores	searched, none found: none found: searched Polish MEI/MusicXML scholarly editions; nothing surfaced
+PL	omr_datasets	searched, none found: none found: searched for Polish-source historical OMR datasets; only non-Polish ones surfaced
+PM	printed_scores	pending: engine
+PM	manuscripts	pending: engine
+PM	chant_liturgical	pending: engine
+PM	tablature	pending: engine
+PM	early_printed_partbooks	pending: engine
+PM	opera_libretti_scores	pending: engine
+PM	folk_ethnographic	pending: engine
+PM	band_military	pending: engine
+PM	publishers_archives	pending: engine
+PM	machine_readable_scores	pending: engine
+PM	omr_datasets	pending: engine
+PN	printed_scores	pending: engine
+PN	manuscripts	pending: engine
+PN	chant_liturgical	pending: engine
+PN	tablature	pending: engine
+PN	early_printed_partbooks	pending: engine
+PN	opera_libretti_scores	pending: engine
+PN	folk_ethnographic	pending: engine
+PN	band_military	pending: engine
+PN	publishers_archives	pending: engine
+PN	machine_readable_scores	pending: engine
+PN	omr_datasets	pending: engine
+PR	printed_scores	pending: engine
+PR	manuscripts	pending: engine
+PR	chant_liturgical	pending: engine
+PR	tablature	pending: engine
+PR	early_printed_partbooks	pending: engine
+PR	opera_libretti_scores	pending: engine
+PR	folk_ethnographic	pending: engine
+PR	band_military	pending: engine
+PR	publishers_archives	pending: engine
+PR	machine_readable_scores	pending: engine
+PR	omr_datasets	pending: engine
+PS	printed_scores	pending: engine
+PS	manuscripts	pending: engine
+PS	chant_liturgical	pending: engine
+PS	tablature	pending: engine
+PS	early_printed_partbooks	pending: engine
+PS	opera_libretti_scores	pending: engine
+PS	folk_ethnographic	pending: engine
+PS	band_military	pending: engine
+PS	publishers_archives	pending: engine
+PS	machine_readable_scores	pending: engine
+PS	omr_datasets	pending: engine
+PT	tablature	pending: engine
+PT	opera_libretti_scores	pending: engine
+PT	folk_ethnographic	pending: engine
+PT	band_military	pending: engine
+PT	publishers_archives	pending: engine
+PT	machine_readable_scores	pending: engine
+PT	omr_datasets	pending: engine
+PW	printed_scores	pending: engine
+PW	manuscripts	pending: engine
+PW	chant_liturgical	pending: engine
+PW	tablature	pending: engine
+PW	early_printed_partbooks	pending: engine
+PW	opera_libretti_scores	pending: engine
+PW	folk_ethnographic	pending: engine
+PW	band_military	pending: engine
+PW	publishers_archives	pending: engine
+PW	machine_readable_scores	pending: engine
+PW	omr_datasets	pending: engine
+PY	printed_scores	pending: engine
+PY	manuscripts	pending: engine
+PY	chant_liturgical	pending: engine
+PY	tablature	pending: engine
+PY	early_printed_partbooks	pending: engine
+PY	opera_libretti_scores	pending: engine
+PY	folk_ethnographic	pending: engine
+PY	band_military	pending: engine
+PY	publishers_archives	pending: engine
+PY	machine_readable_scores	pending: engine
+PY	omr_datasets	pending: engine
+QA	printed_scores	pending: engine
+QA	manuscripts	pending: engine
+QA	chant_liturgical	pending: engine
+QA	tablature	pending: engine
+QA	early_printed_partbooks	pending: engine
+QA	opera_libretti_scores	pending: engine
+QA	folk_ethnographic	pending: engine
+QA	band_military	pending: engine
+QA	publishers_archives	pending: engine
+QA	machine_readable_scores	pending: engine
+QA	omr_datasets	pending: engine
+RE	printed_scores	pending: engine
+RE	manuscripts	pending: engine
+RE	chant_liturgical	pending: engine
+RE	tablature	pending: engine
+RE	early_printed_partbooks	pending: engine
+RE	opera_libretti_scores	pending: engine
+RE	folk_ethnographic	pending: engine
+RE	band_military	pending: engine
+RE	publishers_archives	pending: engine
+RE	machine_readable_scores	pending: engine
+RE	omr_datasets	pending: engine
+RO	manuscripts	pending: engine
+RO	tablature	pending: engine
+RO	early_printed_partbooks	pending: engine
+RO	opera_libretti_scores	pending: engine
+RO	folk_ethnographic	pending: engine
+RO	band_military	pending: engine
+RO	publishers_archives	pending: engine
+RO	machine_readable_scores	pending: engine
+RO	omr_datasets	pending: engine
+RS	manuscripts	pending: engine
+RS	tablature	pending: engine
+RS	early_printed_partbooks	pending: engine
+RS	opera_libretti_scores	pending: engine
+RS	folk_ethnographic	pending: engine
+RS	band_military	pending: engine
+RS	publishers_archives	pending: engine
+RS	machine_readable_scores	pending: engine
+RS	omr_datasets	pending: engine
+RU	tablature	pending: engine
+RU	folk_ethnographic	pending: engine
+RU	publishers_archives	pending: engine
+RU	machine_readable_scores	pending: engine
+RU	omr_datasets	pending: engine
+RW	printed_scores	pending: engine
+RW	manuscripts	pending: engine
+RW	chant_liturgical	pending: engine
+RW	tablature	pending: engine
+RW	early_printed_partbooks	pending: engine
+RW	opera_libretti_scores	pending: engine
+RW	folk_ethnographic	pending: engine
+RW	band_military	pending: engine
+RW	publishers_archives	pending: engine
+RW	machine_readable_scores	pending: engine
+RW	omr_datasets	pending: engine
+SA	printed_scores	pending: engine
+SA	manuscripts	pending: engine
+SA	chant_liturgical	pending: engine
+SA	tablature	pending: engine
+SA	early_printed_partbooks	pending: engine
+SA	opera_libretti_scores	pending: engine
+SA	folk_ethnographic	pending: engine
+SA	band_military	pending: engine
+SA	publishers_archives	pending: engine
+SA	machine_readable_scores	pending: engine
+SA	omr_datasets	pending: engine
+SB	printed_scores	pending: engine
+SB	manuscripts	pending: engine
+SB	chant_liturgical	pending: engine
+SB	tablature	pending: engine
+SB	early_printed_partbooks	pending: engine
+SB	opera_libretti_scores	pending: engine
+SB	folk_ethnographic	pending: engine
+SB	band_military	pending: engine
+SB	publishers_archives	pending: engine
+SB	machine_readable_scores	pending: engine
+SB	omr_datasets	pending: engine
+SC	printed_scores	pending: engine
+SC	manuscripts	pending: engine
+SC	chant_liturgical	pending: engine
+SC	tablature	pending: engine
+SC	early_printed_partbooks	pending: engine
+SC	opera_libretti_scores	pending: engine
+SC	folk_ethnographic	pending: engine
+SC	band_military	pending: engine
+SC	publishers_archives	pending: engine
+SC	machine_readable_scores	pending: engine
+SC	omr_datasets	pending: engine
+SD	printed_scores	pending: engine
+SD	manuscripts	pending: engine
+SD	chant_liturgical	pending: engine
+SD	tablature	pending: engine
+SD	early_printed_partbooks	pending: engine
+SD	opera_libretti_scores	pending: engine
+SD	folk_ethnographic	pending: engine
+SD	band_military	pending: engine
+SD	publishers_archives	pending: engine
+SD	machine_readable_scores	pending: engine
+SD	omr_datasets	pending: engine
+SE	publishers_archives	pending: engine
+SE	machine_readable_scores	pending: engine
+SE	omr_datasets	pending: engine
+SG	manuscripts	pending: engine
+SG	chant_liturgical	pending: engine
+SG	tablature	pending: engine
+SG	early_printed_partbooks	pending: engine
+SG	opera_libretti_scores	pending: engine
+SG	folk_ethnographic	pending: engine
+SG	band_military	pending: engine
+SG	publishers_archives	pending: engine
+SG	machine_readable_scores	pending: engine
+SG	omr_datasets	pending: engine
+SH	printed_scores	pending: engine
+SH	manuscripts	pending: engine
+SH	chant_liturgical	pending: engine
+SH	tablature	pending: engine
+SH	early_printed_partbooks	pending: engine
+SH	opera_libretti_scores	pending: engine
+SH	folk_ethnographic	pending: engine
+SH	band_military	pending: engine
+SH	publishers_archives	pending: engine
+SH	machine_readable_scores	pending: engine
+SH	omr_datasets	pending: engine
+SI	tablature	pending: engine
+SI	early_printed_partbooks	pending: engine
+SI	folk_ethnographic	pending: engine
+SI	band_military	pending: engine
+SI	publishers_archives	pending: engine
+SI	machine_readable_scores	pending: engine
+SI	omr_datasets	pending: engine
+SJ	printed_scores	pending: engine
+SJ	manuscripts	pending: engine
+SJ	chant_liturgical	pending: engine
+SJ	tablature	pending: engine
+SJ	early_printed_partbooks	pending: engine
+SJ	opera_libretti_scores	pending: engine
+SJ	folk_ethnographic	pending: engine
+SJ	band_military	pending: engine
+SJ	publishers_archives	pending: engine
+SJ	machine_readable_scores	pending: engine
+SJ	omr_datasets	pending: engine
+SK	chant_liturgical	pending: engine
+SK	tablature	pending: engine
+SK	early_printed_partbooks	pending: engine
+SK	folk_ethnographic	pending: engine
+SK	band_military	pending: engine
+SK	publishers_archives	pending: engine
+SK	machine_readable_scores	pending: engine
+SK	omr_datasets	pending: engine
+SL	printed_scores	pending: engine
+SL	manuscripts	pending: engine
+SL	chant_liturgical	pending: engine
+SL	tablature	pending: engine
+SL	early_printed_partbooks	pending: engine
+SL	opera_libretti_scores	pending: engine
+SL	folk_ethnographic	pending: engine
+SL	band_military	pending: engine
+SL	publishers_archives	pending: engine
+SL	machine_readable_scores	pending: engine
+SL	omr_datasets	pending: engine
+SM	printed_scores	pending: engine
+SM	manuscripts	pending: engine
+SM	chant_liturgical	pending: engine
+SM	tablature	pending: engine
+SM	early_printed_partbooks	pending: engine
+SM	opera_libretti_scores	pending: engine
+SM	folk_ethnographic	pending: engine
+SM	band_military	pending: engine
+SM	publishers_archives	pending: engine
+SM	machine_readable_scores	pending: engine
+SM	omr_datasets	pending: engine
+SN	printed_scores	pending: engine
+SN	manuscripts	pending: engine
+SN	chant_liturgical	pending: engine
+SN	tablature	pending: engine
+SN	early_printed_partbooks	pending: engine
+SN	opera_libretti_scores	pending: engine
+SN	folk_ethnographic	pending: engine
+SN	band_military	pending: engine
+SN	publishers_archives	pending: engine
+SN	machine_readable_scores	pending: engine
+SN	omr_datasets	pending: engine
+SO	printed_scores	pending: engine
+SO	manuscripts	pending: engine
+SO	chant_liturgical	pending: engine
+SO	tablature	pending: engine
+SO	early_printed_partbooks	pending: engine
+SO	opera_libretti_scores	pending: engine
+SO	folk_ethnographic	pending: engine
+SO	band_military	pending: engine
+SO	publishers_archives	pending: engine
+SO	machine_readable_scores	pending: engine
+SO	omr_datasets	pending: engine
+SR	printed_scores	pending: engine
+SR	manuscripts	pending: engine
+SR	chant_liturgical	pending: engine
+SR	tablature	pending: engine
+SR	early_printed_partbooks	pending: engine
+SR	opera_libretti_scores	pending: engine
+SR	folk_ethnographic	pending: engine
+SR	band_military	pending: engine
+SR	publishers_archives	pending: engine
+SR	machine_readable_scores	pending: engine
+SR	omr_datasets	pending: engine
+SS	printed_scores	pending: engine
+SS	manuscripts	pending: engine
+SS	chant_liturgical	pending: engine
+SS	tablature	pending: engine
+SS	early_printed_partbooks	pending: engine
+SS	opera_libretti_scores	pending: engine
+SS	folk_ethnographic	pending: engine
+SS	band_military	pending: engine
+SS	publishers_archives	pending: engine
+SS	machine_readable_scores	pending: engine
+SS	omr_datasets	pending: engine
+ST	printed_scores	pending: engine
+ST	manuscripts	pending: engine
+ST	chant_liturgical	pending: engine
+ST	tablature	pending: engine
+ST	early_printed_partbooks	pending: engine
+ST	opera_libretti_scores	pending: engine
+ST	folk_ethnographic	pending: engine
+ST	band_military	pending: engine
+ST	publishers_archives	pending: engine
+ST	machine_readable_scores	pending: engine
+ST	omr_datasets	pending: engine
+SV	printed_scores	pending: engine
+SV	manuscripts	pending: engine
+SV	chant_liturgical	pending: engine
+SV	tablature	pending: engine
+SV	early_printed_partbooks	pending: engine
+SV	opera_libretti_scores	pending: engine
+SV	folk_ethnographic	pending: engine
+SV	band_military	pending: engine
+SV	publishers_archives	pending: engine
+SV	machine_readable_scores	pending: engine
+SV	omr_datasets	pending: engine
+SX	printed_scores	pending: engine
+SX	manuscripts	pending: engine
+SX	chant_liturgical	pending: engine
+SX	tablature	pending: engine
+SX	early_printed_partbooks	pending: engine
+SX	opera_libretti_scores	pending: engine
+SX	folk_ethnographic	pending: engine
+SX	band_military	pending: engine
+SX	publishers_archives	pending: engine
+SX	machine_readable_scores	pending: engine
+SX	omr_datasets	pending: engine
+SY	printed_scores	pending: engine
+SY	manuscripts	pending: engine
+SY	chant_liturgical	pending: engine
+SY	tablature	pending: engine
+SY	early_printed_partbooks	pending: engine
+SY	opera_libretti_scores	pending: engine
+SY	folk_ethnographic	pending: engine
+SY	band_military	pending: engine
+SY	publishers_archives	pending: engine
+SY	machine_readable_scores	pending: engine
+SY	omr_datasets	pending: engine
+SZ	printed_scores	pending: engine
+SZ	manuscripts	pending: engine
+SZ	chant_liturgical	pending: engine
+SZ	tablature	pending: engine
+SZ	early_printed_partbooks	pending: engine
+SZ	opera_libretti_scores	pending: engine
+SZ	folk_ethnographic	pending: engine
+SZ	band_military	pending: engine
+SZ	publishers_archives	pending: engine
+SZ	machine_readable_scores	pending: engine
+SZ	omr_datasets	pending: engine
+TC	printed_scores	pending: engine
+TC	manuscripts	pending: engine
+TC	chant_liturgical	pending: engine
+TC	tablature	pending: engine
+TC	early_printed_partbooks	pending: engine
+TC	opera_libretti_scores	pending: engine
+TC	folk_ethnographic	pending: engine
+TC	band_military	pending: engine
+TC	publishers_archives	pending: engine
+TC	machine_readable_scores	pending: engine
+TC	omr_datasets	pending: engine
+TD	printed_scores	pending: engine
+TD	manuscripts	pending: engine
+TD	chant_liturgical	pending: engine
+TD	tablature	pending: engine
+TD	early_printed_partbooks	pending: engine
+TD	opera_libretti_scores	pending: engine
+TD	folk_ethnographic	pending: engine
+TD	band_military	pending: engine
+TD	publishers_archives	pending: engine
+TD	machine_readable_scores	pending: engine
+TD	omr_datasets	pending: engine
+TF	printed_scores	pending: engine
+TF	manuscripts	pending: engine
+TF	chant_liturgical	pending: engine
+TF	tablature	pending: engine
+TF	early_printed_partbooks	pending: engine
+TF	opera_libretti_scores	pending: engine
+TF	folk_ethnographic	pending: engine
+TF	band_military	pending: engine
+TF	publishers_archives	pending: engine
+TF	machine_readable_scores	pending: engine
+TF	omr_datasets	pending: engine
+TG	printed_scores	pending: engine
+TG	manuscripts	pending: engine
+TG	chant_liturgical	pending: engine
+TG	tablature	pending: engine
+TG	early_printed_partbooks	pending: engine
+TG	opera_libretti_scores	pending: engine
+TG	folk_ethnographic	pending: engine
+TG	band_military	pending: engine
+TG	publishers_archives	pending: engine
+TG	machine_readable_scores	pending: engine
+TG	omr_datasets	pending: engine
+TH	printed_scores	pending: engine
+TH	manuscripts	pending: engine
+TH	chant_liturgical	pending: engine
+TH	tablature	pending: engine
+TH	early_printed_partbooks	pending: engine
+TH	opera_libretti_scores	pending: engine
+TH	folk_ethnographic	pending: engine
+TH	band_military	pending: engine
+TH	publishers_archives	pending: engine
+TH	machine_readable_scores	pending: engine
+TH	omr_datasets	pending: engine
+TJ	printed_scores	pending: engine
+TJ	manuscripts	pending: engine
+TJ	chant_liturgical	pending: engine
+TJ	tablature	pending: engine
+TJ	early_printed_partbooks	pending: engine
+TJ	opera_libretti_scores	pending: engine
+TJ	folk_ethnographic	pending: engine
+TJ	band_military	pending: engine
+TJ	publishers_archives	pending: engine
+TJ	machine_readable_scores	pending: engine
+TJ	omr_datasets	pending: engine
+TK	printed_scores	pending: engine
+TK	manuscripts	pending: engine
+TK	chant_liturgical	pending: engine
+TK	tablature	pending: engine
+TK	early_printed_partbooks	pending: engine
+TK	opera_libretti_scores	pending: engine
+TK	folk_ethnographic	pending: engine
+TK	band_military	pending: engine
+TK	publishers_archives	pending: engine
+TK	machine_readable_scores	pending: engine
+TK	omr_datasets	pending: engine
+TL	printed_scores	pending: engine
+TL	manuscripts	pending: engine
+TL	chant_liturgical	pending: engine
+TL	tablature	pending: engine
+TL	early_printed_partbooks	pending: engine
+TL	opera_libretti_scores	pending: engine
+TL	folk_ethnographic	pending: engine
+TL	band_military	pending: engine
+TL	publishers_archives	pending: engine
+TL	machine_readable_scores	pending: engine
+TL	omr_datasets	pending: engine
+TM	printed_scores	pending: engine
+TM	manuscripts	pending: engine
+TM	chant_liturgical	pending: engine
+TM	tablature	pending: engine
+TM	early_printed_partbooks	pending: engine
+TM	opera_libretti_scores	pending: engine
+TM	folk_ethnographic	pending: engine
+TM	band_military	pending: engine
+TM	publishers_archives	pending: engine
+TM	machine_readable_scores	pending: engine
+TM	omr_datasets	pending: engine
+TN	printed_scores	pending: engine
+TN	manuscripts	pending: engine
+TN	chant_liturgical	pending: engine
+TN	tablature	pending: engine
+TN	early_printed_partbooks	pending: engine
+TN	opera_libretti_scores	pending: engine
+TN	folk_ethnographic	pending: engine
+TN	band_military	pending: engine
+TN	publishers_archives	pending: engine
+TN	machine_readable_scores	pending: engine
+TN	omr_datasets	pending: engine
+TO	printed_scores	pending: engine
+TO	manuscripts	pending: engine
+TO	chant_liturgical	pending: engine
+TO	tablature	pending: engine
+TO	early_printed_partbooks	pending: engine
+TO	opera_libretti_scores	pending: engine
+TO	folk_ethnographic	pending: engine
+TO	band_military	pending: engine
+TO	publishers_archives	pending: engine
+TO	machine_readable_scores	pending: engine
+TO	omr_datasets	pending: engine
+TR	printed_scores	pending: engine
+TR	manuscripts	pending: engine
+TR	chant_liturgical	pending: engine
+TR	tablature	pending: engine
+TR	early_printed_partbooks	pending: engine
+TR	opera_libretti_scores	pending: engine
+TR	folk_ethnographic	pending: engine
+TR	band_military	pending: engine
+TR	publishers_archives	pending: engine
+TR	machine_readable_scores	pending: engine
+TR	omr_datasets	pending: engine
+TT	printed_scores	pending: engine
+TT	manuscripts	pending: engine
+TT	chant_liturgical	pending: engine
+TT	tablature	pending: engine
+TT	early_printed_partbooks	pending: engine
+TT	opera_libretti_scores	pending: engine
+TT	folk_ethnographic	pending: engine
+TT	band_military	pending: engine
+TT	publishers_archives	pending: engine
+TT	machine_readable_scores	pending: engine
+TT	omr_datasets	pending: engine
+TV	printed_scores	pending: engine
+TV	manuscripts	pending: engine
+TV	chant_liturgical	pending: engine
+TV	tablature	pending: engine
+TV	early_printed_partbooks	pending: engine
+TV	opera_libretti_scores	pending: engine
+TV	folk_ethnographic	pending: engine
+TV	band_military	pending: engine
+TV	publishers_archives	pending: engine
+TV	machine_readable_scores	pending: engine
+TV	omr_datasets	pending: engine
+TW	printed_scores	pending: engine
+TW	manuscripts	pending: engine
+TW	chant_liturgical	pending: engine
+TW	tablature	pending: engine
+TW	early_printed_partbooks	pending: engine
+TW	opera_libretti_scores	pending: engine
+TW	folk_ethnographic	pending: engine
+TW	band_military	pending: engine
+TW	publishers_archives	pending: engine
+TW	machine_readable_scores	pending: engine
+TW	omr_datasets	pending: engine
+TZ	printed_scores	pending: engine
+TZ	manuscripts	pending: engine
+TZ	chant_liturgical	pending: engine
+TZ	tablature	pending: engine
+TZ	early_printed_partbooks	pending: engine
+TZ	opera_libretti_scores	pending: engine
+TZ	folk_ethnographic	pending: engine
+TZ	band_military	pending: engine
+TZ	publishers_archives	pending: engine
+TZ	machine_readable_scores	pending: engine
+TZ	omr_datasets	pending: engine
+UA	printed_scores	pending: engine
+UA	manuscripts	pending: engine
+UA	chant_liturgical	pending: engine
+UA	tablature	pending: engine
+UA	early_printed_partbooks	pending: engine
+UA	folk_ethnographic	pending: engine
+UA	band_military	pending: engine
+UA	publishers_archives	pending: engine
+UA	machine_readable_scores	pending: engine
+UA	omr_datasets	pending: engine
+UG	manuscripts	pending: engine
+UG	chant_liturgical	pending: engine
+UG	tablature	pending: engine
+UG	early_printed_partbooks	pending: engine
+UG	opera_libretti_scores	pending: engine
+UG	folk_ethnographic	pending: engine
+UG	band_military	pending: engine
+UG	publishers_archives	pending: engine
+UG	machine_readable_scores	pending: engine
+UG	omr_datasets	pending: engine
+UM	printed_scores	pending: engine
+UM	manuscripts	pending: engine
+UM	chant_liturgical	pending: engine
+UM	tablature	pending: engine
+UM	early_printed_partbooks	pending: engine
+UM	opera_libretti_scores	pending: engine
+UM	folk_ethnographic	pending: engine
+UM	band_military	pending: engine
+UM	publishers_archives	pending: engine
+UM	machine_readable_scores	pending: engine
+UM	omr_datasets	pending: engine
+UY	printed_scores	pending: engine
+UY	manuscripts	pending: engine
+UY	chant_liturgical	pending: engine
+UY	tablature	pending: engine
+UY	early_printed_partbooks	pending: engine
+UY	opera_libretti_scores	pending: engine
+UY	folk_ethnographic	pending: engine
+UY	band_military	pending: engine
+UY	publishers_archives	pending: engine
+UY	machine_readable_scores	pending: engine
+UY	omr_datasets	pending: engine
+UZ	printed_scores	pending: engine
+UZ	manuscripts	pending: engine
+UZ	chant_liturgical	pending: engine
+UZ	tablature	pending: engine
+UZ	early_printed_partbooks	pending: engine
+UZ	opera_libretti_scores	pending: engine
+UZ	folk_ethnographic	pending: engine
+UZ	band_military	pending: engine
+UZ	publishers_archives	pending: engine
+UZ	machine_readable_scores	pending: engine
+UZ	omr_datasets	pending: engine
+VA	tablature	pending: engine
+VA	folk_ethnographic	pending: engine
+VA	publishers_archives	pending: engine
+VA	machine_readable_scores	pending: engine
+VA	omr_datasets	pending: engine
+VC	printed_scores	pending: engine
+VC	manuscripts	pending: engine
+VC	chant_liturgical	pending: engine
+VC	tablature	pending: engine
+VC	early_printed_partbooks	pending: engine
+VC	opera_libretti_scores	pending: engine
+VC	folk_ethnographic	pending: engine
+VC	band_military	pending: engine
+VC	publishers_archives	pending: engine
+VC	machine_readable_scores	pending: engine
+VC	omr_datasets	pending: engine
+VE	printed_scores	pending: engine
+VE	manuscripts	pending: engine
+VE	chant_liturgical	pending: engine
+VE	tablature	pending: engine
+VE	early_printed_partbooks	pending: engine
+VE	opera_libretti_scores	pending: engine
+VE	folk_ethnographic	pending: engine
+VE	band_military	pending: engine
+VE	publishers_archives	pending: engine
+VE	machine_readable_scores	pending: engine
+VE	omr_datasets	pending: engine
+VG	printed_scores	pending: engine
+VG	manuscripts	pending: engine
+VG	chant_liturgical	pending: engine
+VG	tablature	pending: engine
+VG	early_printed_partbooks	pending: engine
+VG	opera_libretti_scores	pending: engine
+VG	folk_ethnographic	pending: engine
+VG	band_military	pending: engine
+VG	publishers_archives	pending: engine
+VG	machine_readable_scores	pending: engine
+VG	omr_datasets	pending: engine
+VI	printed_scores	pending: engine
+VI	manuscripts	pending: engine
+VI	chant_liturgical	pending: engine
+VI	tablature	pending: engine
+VI	early_printed_partbooks	pending: engine
+VI	opera_libretti_scores	pending: engine
+VI	folk_ethnographic	pending: engine
+VI	band_military	pending: engine
+VI	publishers_archives	pending: engine
+VI	machine_readable_scores	pending: engine
+VI	omr_datasets	pending: engine
+VN	printed_scores	pending: engine
+VN	manuscripts	pending: engine
+VN	chant_liturgical	pending: engine
+VN	tablature	pending: engine
+VN	early_printed_partbooks	pending: engine
+VN	opera_libretti_scores	pending: engine
+VN	folk_ethnographic	pending: engine
+VN	band_military	pending: engine
+VN	publishers_archives	pending: engine
+VN	machine_readable_scores	pending: engine
+VN	omr_datasets	pending: engine
+VU	printed_scores	pending: engine
+VU	manuscripts	pending: engine
+VU	chant_liturgical	pending: engine
+VU	tablature	pending: engine
+VU	early_printed_partbooks	pending: engine
+VU	opera_libretti_scores	pending: engine
+VU	folk_ethnographic	pending: engine
+VU	band_military	pending: engine
+VU	publishers_archives	pending: engine
+VU	machine_readable_scores	pending: engine
+VU	omr_datasets	pending: engine
+WF	printed_scores	pending: engine
+WF	manuscripts	pending: engine
+WF	chant_liturgical	pending: engine
+WF	tablature	pending: engine
+WF	early_printed_partbooks	pending: engine
+WF	opera_libretti_scores	pending: engine
+WF	folk_ethnographic	pending: engine
+WF	band_military	pending: engine
+WF	publishers_archives	pending: engine
+WF	machine_readable_scores	pending: engine
+WF	omr_datasets	pending: engine
+WS	printed_scores	pending: engine
+WS	manuscripts	pending: engine
+WS	chant_liturgical	pending: engine
+WS	tablature	pending: engine
+WS	early_printed_partbooks	pending: engine
+WS	opera_libretti_scores	pending: engine
+WS	folk_ethnographic	pending: engine
+WS	band_military	pending: engine
+WS	publishers_archives	pending: engine
+WS	machine_readable_scores	pending: engine
+WS	omr_datasets	pending: engine
+YE	printed_scores	pending: engine
+YE	manuscripts	pending: engine
+YE	chant_liturgical	pending: engine
+YE	tablature	pending: engine
+YE	early_printed_partbooks	pending: engine
+YE	opera_libretti_scores	pending: engine
+YE	folk_ethnographic	pending: engine
+YE	band_military	pending: engine
+YE	publishers_archives	pending: engine
+YE	machine_readable_scores	pending: engine
+YE	omr_datasets	pending: engine
+YT	printed_scores	pending: engine
+YT	manuscripts	pending: engine
+YT	chant_liturgical	pending: engine
+YT	tablature	pending: engine
+YT	early_printed_partbooks	pending: engine
+YT	opera_libretti_scores	pending: engine
+YT	folk_ethnographic	pending: engine
+YT	band_military	pending: engine
+YT	publishers_archives	pending: engine
+YT	machine_readable_scores	pending: engine
+YT	omr_datasets	pending: engine
+ZA	manuscripts	pending: engine
+ZA	chant_liturgical	pending: engine
+ZA	tablature	pending: engine
+ZA	early_printed_partbooks	pending: engine
+ZA	opera_libretti_scores	pending: engine
+ZA	folk_ethnographic	pending: engine
+ZA	band_military	pending: engine
+ZA	publishers_archives	pending: engine
+ZA	machine_readable_scores	pending: engine
+ZA	omr_datasets	pending: engine
+ZM	printed_scores	pending: engine
+ZM	manuscripts	pending: engine
+ZM	chant_liturgical	pending: engine
+ZM	tablature	pending: engine
+ZM	early_printed_partbooks	pending: engine
+ZM	opera_libretti_scores	pending: engine
+ZM	folk_ethnographic	pending: engine
+ZM	band_military	pending: engine
+ZM	publishers_archives	pending: engine
+ZM	machine_readable_scores	pending: engine
+ZM	omr_datasets	pending: engine
+ZW	printed_scores	pending: engine
+ZW	manuscripts	pending: engine
+ZW	chant_liturgical	pending: engine
+ZW	tablature	pending: engine
+ZW	early_printed_partbooks	pending: engine
+ZW	opera_libretti_scores	pending: engine
+ZW	folk_ethnographic	pending: engine
+ZW	band_military	pending: engine
+ZW	publishers_archives	pending: engine
+ZW	machine_readable_scores	pending: engine
+ZW	omr_datasets	pending: engine

@@ -139,6 +139,13 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       Quartets 196 listed scores / 174 scans (corpus says 698): pages pending, imslp.org robots disallows /wiki/Special:
       so the id->page lookup is not allowed; needs an IMSLP dump or permission, OLiMPiC scanned (systems), AMNLT/Cantus Ultimus chant (staves), Beethovens Werkstatt, FreiDi, DME, Du Chemin.
       Synthetic renders 262,789 pages (DeepScoresV2 255,385) listed, never counted as scans.
+- [~] 18:30Z GRID batches 00-11 (12 largest countries) done by Sonnet in 14 min, all 12 files pass grid_check (0
+      unverified; 191 rows, 50 "none found"). Thin: mostly probed homepages, "music scope not itemised"; probe 200 =
+      the URL answered, not proof of holdings. Spot-checked: Schott archive digital (DFG), Ricordi digital archive,
+      Newberry Capirola lutebook. Merged via registry/sweep/grid_found.jsonl -> build_grid: 270 of 2739 cells
+      filled; grid_empty.tsv now says why each cell is empty (searched none / pending: engine). Batches 12-30 (38
+      mid-size countries) to grid_c / grid_d, stop 21:30Z. grid_b noted several "robots unreadable" refusals
+      (loc.gov, polona.pl, delpher.nl, dp.la ...): correct under our rule (4xx/HTML robots = refused).
 - [!] 18:15Z GRID on local Qwen3-30B STOPPED after the first batch: Italy came back in <1 min as prose, and the model
       also wrote coverage_grid/it_coverage.jsonl into the repo root (brief said write nothing): 11 rows, all "probe 200",
       all "ground_truth exact_scan", "IIIF" everywhere; probe_log has 0 calls for any of those URLs (the only 5 calls
