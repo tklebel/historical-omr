@@ -34,7 +34,7 @@ Proof (data/runs/issue4/gtparse2.py, run under BOTH stacks: music21 9.9.1 / musi
 and music21 10.5.0 / musicdiff 5.1 (efficient-musicdiff@646bef94) / converter21 4.0.2, same output in both):
 page 1 GT notation size 0 with `_ensure_kern_header`, 1873 with the end-aware `ensure_humdrum_document` from
 their own `src/benchmark/conversion.py`; pages 3, 6, 11, 15 likewise; page 0 (no open split) 2112 either way.
-Across all 34 empty pages: 0 of 34 are empty with the end-aware helper. Our glue (eval/run_issue4.py) uses the
+The reference reads as empty on 34 pages in all: the 33 scored 100, plus page 52, whose prediction is also empty, so it scores 0 instead. With the end-aware helper, 0 of these 34 references are empty. Our glue (eval/run_issue4.py) uses the
 end-aware helper, which is why our harness parses them. 70 of 112 pages give identical ED and symbol counts.
 
 Page 52 is degenerate in both: theirs reads both sides empty (scores 0), ours scores ED = all 1255 symbols as
