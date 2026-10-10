@@ -127,7 +127,7 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       data/polite/probe_log.jsonl. Shown: e-rara.ch/ refused exit 3 (robots Disallow: /), digitale-sammlungen.de 200.
       Grid brief now names it instead of curl. registry/sweep/grid_make_q.py -> data/sweep/grid/q_00..q_47.txt (each country's empty
       kinds listed first); registry/sweep/grid_run_one.sh runs a batch on local/qwen3-30b-local ONLY (no free-model fallback, they invented
-      rows). Launch when the hel engine answers on :18765; check each batch's URLs against probe_log.jsonl.
+      rows). Launch on the manager's go (not when the port answers), at its concurrency limit; check each batch's URLs against probe_log.jsonl.
 - [~] M0 round 5 (started ~16:55Z). Proof run on 5f5ca77: caught 319, blind or not applied 13, EXIT 0; suite 384
       passed. 5th audit (docs/audit_2026-10-10_round5.md, probes docs/audit_probes_round5/): QUALIFIED, no M0 email.
       Blockers: B20 robots BOM ignored; claims still print CLAIM in 5 ways (missing result file, percent ned, verdict
@@ -266,6 +266,13 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   tests use sparse files. Told the manager.
 
 ## Decisions log (date — decision — one-line why)
+2026-10-10 17:05Z — M0 STOP RULE (manager, on quota: five reviews + fix rounds on Opus/Sonnet with Kimi gone):
+  M0 is reached when a review finds NO bug of these four classes: (1) data can cross the test/train line, (2) a
+  site's robots rules can be broken, (3) storage can be overrun, (4) a false claim can reach the report (also: a bug
+  that breaks downloads, like the round-5 sidecar). Lower-severity findings become GitHub issues fixed alongside the
+  next phase, not another full review round. Round 5 fixes the must-fix class; the 6th review decides by this rule.
+2026-10-10 17:05Z — Grid search waits for the manager's go (engine on hel from 18:00Z, proven first), with a
+  per-project concurrency limit (likely 2), shared with imitation-game. Not started when the port first answers.
 - 2026-10-10 14:15Z — manager relayed the laptop's suggestion to query rism.online/search (JSON-LD). Refused: re-read
   robots.txt at 14:1xZ, reachable, "User-agent: * Disallow: /search?" -> can_fetch False. Stay on the dump.
 - 2026-10-10 — RISM discovery uses the monthly MARCXML dump (rism.digital/exports, source-latest.xml.gz ~540 MB,
