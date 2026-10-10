@@ -23,7 +23,12 @@ CATALOGUE = [
     (r"\brv\s*(\d+)", "rv"),
     (r"\bwoo\s*(\d+)", "woo"),
 ]
-IMG_THRESHOLD = 40  # provisional; set from measured positive/negative gap
+MIN_GRAMS = 20  # a containment verdict needs at least this many n-grams in the smaller set
+# Catalogues that identify one composer on their own, used when an item has no composer. K/D/Hob are NOT here:
+# "K." and "D." are too ambiguous without a name (Scarlatti K., Deutsch D., Köchel only after 1862 for Mozart);
+# only BWV (Bach), RV (Vivaldi) and Hob (Haydn, always "Hob.") are safe. WoO is Beethoven's but also others': skipped.
+COMPOSER_OF_CATALOGUE = {"bwv": "bach", "rv": "vivaldi", "hob": "haydn"}
+IMG_THRESHOLD = 60  # measured: re-scan/re-crop <= 38, 406 different-work pairs >= 82 (29 works, 3 fonts)
 SYM_THRESHOLD = 0.5
 ARRANGEMENT_WORDS = {"arr", "arranged", "arrangement", "transcription", "transcribed", "for", "piano", "guitar",
                      "solo", "version", "edition", "ed", "reduction", "vocal", "score", "the", "a", "in", "of",
@@ -54,8 +59,11 @@ def work_keys(meta: dict) -> set[str]:
     sn, title = surname(meta.get("composer", "")), _fold(meta.get("title", ""))
     for pat, tag in CATALOGUE:
         m = re.search(pat, title)
-        if m and sn:
-            keys.add(f"{sn}|{tag}:" + ".".join(g for g in m.groups() if g))
+        owner = sn or COMPOSER_OF_CATALOGUE.get(tag)
+        if m and owner:
+            keys.add(f"{owner}|{tag}:" + ".".join(g for g in m.groups() if g))
+            if tag == "op" and m.group(1):  # opus-level key too: a whole-opus volume must meet any piece of it
+                keys.add(f"{owner}|op:{m.group(1)}")
     if sn and not any(k.startswith(sn + "|") for k in keys):
         words = sorted({w for w in re.findall(r"[a-z]+", title) if w not in ARRANGEMENT_WORDS and len(w) > 2})
         if words:
@@ -86,7 +94,13 @@ def interval_ngrams(score, n: int = 6) -> set[tuple]:
 
 
 def containment(a: set, b: set) -> float:
-    return len(a & b) / min(len(a), len(b)) if a and b else 0.0
+    """Overlap divided by the smaller set; 0 when the smaller set has under MIN_GRAMS (too short to mean anything)."""
+    return len(a & b) / min(len(a), len(b)) if min(len(a), len(b)) >= MIN_GRAMS else 0.0
+
+
+def unkeyed(items: dict[str, dict]) -> list[str]:
+    """Items with no work key at all: the work-identity firewall cannot see them, report them."""
+    return sorted(i for i, d in items.items() if not work_keys(d.get("meta", {})))
 
 
 # ---- image keys ----------------------------------------------------------------------------------------
@@ -130,16 +144,19 @@ def find_links(items: dict[str, dict], img_threshold: int, sym_threshold: float,
     """items: id -> {"split": train|test, "meta": {...}?, "hashes": [...]?, "emb": vector?, "grams": set?}.
     Returns (a, b, key, evidence) for every matching pair, across AND within splits, so that clusters are
     transitive: a training page that matches a leaked training page leaves with it.
-    Brute force over pairs: fine for eval-sized sets; the bulk pool uses LSH on the same keys."""
+    Brute force over pairs (LSH goes here for the bulk pool): fine for eval-sized sets; the bulk pool uses LSH on the same keys."""
     ids = sorted(items)
     by_work = defaultdict(set)
     for i in ids:
         for k in work_keys(items[i].get("meta", {})):
             by_work[k].add(i)
-    links = []
-    for k, members in by_work.items():
+    links, seen = [], set()
+    for k, members in sorted(by_work.items()):
         m = sorted(members)
-        links += [(m[0], x, "work", k) for x in m[1:]]
+        for x in m[1:]:  # one work link per pair, however many keys the pair shares
+            if (m[0], x) not in seen:
+                seen.add((m[0], x))
+                links.append((m[0], x, "work", k))
     for ai, a in enumerate(ids):
         da = items[a]
         for b in ids[ai + 1:]:
