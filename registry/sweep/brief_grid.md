@@ -23,6 +23,8 @@ URL: if you are unsure a source exists, leave it out. Do not write any file. Do 
 
 Output: ONLY JSON Lines, nothing before or after, one object per line, keys exactly:
 {"country" (ISO 3166 alpha-2), "kind", "name" (or null), "url" (landing page of the DIGITISED collection, or null),
+ "ground_truth" (does a symbolic transcription - MEI, **kern, MusicXML - exist for these scans? exact_scan = made from or
+ aligned to these very scans | same_work_other_edition = same pieces, other source | none | unknown; say which in "note"),
  "institution_type" (national_library|state_library|university|conservatory|church_archive|museum|aggregator|
  research_project|dataset|other), "probe" (HTTP code of your one probe, or "not_probed"), "note" (one short line:
  what is there, e.g. "c. 2,000 digitised music prints, IIIF"; or why none was found)}

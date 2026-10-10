@@ -56,7 +56,7 @@ def country_of(p: dict, iso: dict) -> str | None:
 
 
 def kinds_of(p: dict) -> list[str]:
-    out = set()
+    out = {"omr_datasets"} if p.get("ground_truth") else set()
     for k in ("content", "notation"):
         out.update(CONTENT.get(p.get(k) or "", []))
     text = " ".join(str(p.get(k) or "") for k in ("name", "status_reason", "est_basis", "count_pending", "kind")).lower()
@@ -74,7 +74,9 @@ for p in places:
     if p.get("status") == "not_worth":
         continue
     c = country_of(p, iso)
-    entry = {"host": p["host"], "name": p.get("name"), "status": p.get("status"), "est_pages": p.get("est_pages")}
+    entry = {"host": p["host"], "name": p.get("name"), "status": p.get("status"), "gt_exact_pages": p.get("gt_exact_pages"),
+             "gt_other_edition_pages": p.get("gt_other_edition_pages"), "scan_only_pages": p.get("scan_only_pages"),
+             "est_pages": p.get("est_pages")}
     if c is None:
         unplaced.append(entry)
         continue
