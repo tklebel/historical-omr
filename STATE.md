@@ -95,6 +95,12 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       thread-safe (lockf). Plus repo_fetch ledger keyed by repo only, JSON-Lines .json failed, more API error
       shapes stored. Round 3 started ~14:15Z: 5 sonnet workers by file (G1+repo_fetch; G2/G3/G4; G5+G12; G6;
       G9+G11, incl. refusing a GT that parses to 0 symbols). Then full suite + all proofs + 4th audit.
+      Round 3 done, commit d0b3c68 (~15:20Z). Each worker: suite 296 passed. Incident: one worker ran `git stash`
+      on the shared tree (13:59Z), popped partially, dropped it; I recovered the dangling commit and diffed all 6
+      files: nothing lost. Rule now in memory + every brief: no tree-wide git commands. I re-ran the audit's B7 probe:
+      3 h stall now "+0 items" (was +99); busy worker 719 vs true 720 (edge item; test asserts 720 exactly).
+      Removed ingest/discover_rism.py (it targeted the robots-disallowed /search). Added audit M21/M23 rows (RED).
+      run_proofs.sh on d0b3c68 started ~15:20Z (data/logs/round3_proofs.log); 4th opus audit running in parallel.
       Still open by design: real calibration set (needs Phase 1 data), real eval sets, heartbeat check by the
       manager (my tick runs `ops/heartbeat.py --escalate`).
 - [x] Phase 1 first step (issue #4) 2026-10-10 ~09:40Z, docs/issue4_transcoda_reproduction.md. Transcoda-59M greedy,
