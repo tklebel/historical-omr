@@ -128,6 +128,12 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       Grid brief now names it instead of curl. registry/sweep/grid_make_q.py -> data/sweep/grid/q_00..q_47.txt (each country's empty
       kinds listed first); registry/sweep/grid_run_one.sh runs a batch on local/qwen3-30b-local ONLY (no free-model fallback, they invented
       rows). Launch when the hel engine answers on :18765; check each batch's URLs against probe_log.jsonl.
+- [~] M0 round 5 (started ~16:55Z). Proof run on 5f5ca77: caught 319, blind or not applied 13, EXIT 0; suite 384
+      passed. 5th audit (docs/audit_2026-10-10_round5.md, probes docs/audit_probes_round5/): QUALIFIED, no M0 email.
+      Blockers: B20 robots BOM ignored; claims still print CLAIM in 5 ways (missing result file, percent ned, verdict
+      time, tolerance shopping, other harness hash, names not contents); B21 budget du race; R21/R49 95% intervals
+      unpinned; 9 stale + 3 blind G9 rows. 5 sonnet workers split by file (r5_polite, r5_claims, r5_harness,
+      r5_storage, r5_firewall), brief scratchpad r5_common.md (no-stash rule). Then proof run + 6th audit.
 - [~] M0 round 4 committed 5f5ca77 (suite 384 passed, data/logs/round4_suite.log). Verified myself: robots probe
       (fresh process per mode) REFUSED for None/301/429; budget thread probe 3/3 runs 5 ids = 5 held; repo_fetch
       probe: truncated PNG failed, reservation right. run_proofs on 5f5ca77 started ~16:00Z

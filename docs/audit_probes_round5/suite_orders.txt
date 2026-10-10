@@ -1,0 +1,15 @@
+== rev
+    self.pid = os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+384 passed, 3 warnings in 191.54s (0:03:11)
+== 5
+    self.pid = os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+384 passed, 3 warnings in 529.50s (0:08:49)
+== 11
+    self.pid = os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+384 passed, 3 warnings in 545.64s (0:09:05)

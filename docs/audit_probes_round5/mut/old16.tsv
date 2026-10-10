@@ -1,0 +1,16 @@
+O03	G1	ingest/repo_fetch.py	s/if store.sniff(head) != kind and kind != "json":/if False:/	tests/test_repo_fetch.py
+O06	G1	ingest/store.py	s/            rows\[item\] = r$/            rows[item] = r if r["status"] != "failed" or item not in rows else rows[item]/	tests/test_g1_store.py
+O09	G2	ingest/budget.py	s/^            _save(res)$/            pass/	tests/test_g2_budget.py
+O10	G2	ingest/budget.py	s/return st.f_bavail \/ st.f_blocks/return st.f_bfree \/ st.f_blocks/	tests/test_g2_budget.py
+O15	G3	ingest/rism_dump.py	s/h = urlsplit(u.strip()).netloc.lower()/h = urlsplit(u.strip()).netloc/	tests/test_rism_dump.py
+O16	G4	ingest/polite.py	s/rp.can_fetch(USER_AGENT, url)/rp.can_fetch("*", url)/	tests/test_g4_polite.py
+O21	G5	ir/score_ir.py	s/"tie": \[(n.tie.type if n.tie else "") for n in notes\],/"tie": [(n.tie.type if n.tie else "") for n in notes[:1]],/	tests/test_g5_ir.py
+O24	G5	ir/score_ir.py	s/    "kern": {"orn"},/    "kern": {"orn", "tie", "artic"},/	tests/test_g5_ir.py
+O27	G6	firewall/keys.py	s/            if da.get("grams") and db.get("grams"):/            if da.get("grams") and db.get("grams") and da["split"] != db["split"]:/	tests/test_g6_firewall.py
+O30	G7	eval/calibrate.py	s/    n1_, n_1 = sum(errs_a), sum(errs_b)/    n1_, n_1 = sum(errs_a), sum(errs_a)/	tests/test_g7_calibrate.py
+O32	G8	train/select.py	s/worst_archive_by_round\[-2\], worst_archive_by_round\[-1\]/worst_archive_by_round[0], worst_archive_by_round[-1]/	tests/test_g8_select.py
+O33	G9	eval/harness.py	s/    return \[stats\[int(0.025 \* n)\], stats\[int(0.975 \* n)\]\]/    return [stats[int(0.25 * n)], stats[int(0.75 * n)]]/	tests/test_g9_harness.py
+O38	G10	train/decide.py	s|        r = json.loads((d / f"{pr\['dev_set'\]}.{pr\['tier'\]}.json").read_text())|        r = json.loads(sorted(d.glob("*.json"))[-1].read_text())|	tests/test_g10_decide.py
+O40	G11	eval/claims.py	s/                lo, hi = (x - c\["ned"\] for x in ours\["ci95"\])/                lo, hi = ours["omr_ned"] - c["ned"], ours["omr_ned"] - c["ned"]/	tests/test_g11_claims.py
+O41	G11	eval/claims.py	s/    first_run = min(datetime.fromisoformat/    first_run = max(datetime.fromisoformat/	tests/test_g11_claims.py
+O42	G12	ops/heartbeat.py	s/        while len(self.checkpoints) > 1 and self.checkpoints\[1\]\[0\] <= cutoff:/        while self.checkpoints and self.checkpoints[0][0] <= cutoff:/	tests/test_g12_heartbeat.py
