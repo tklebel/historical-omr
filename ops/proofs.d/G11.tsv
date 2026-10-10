@@ -23,11 +23,11 @@ G11	eval/claims.py	s/ for r in (ours, theirs)):/ for r in (theirs,)):/	tests/tes
 G11	eval/claims.py	s/    elif cs and all(v == "win" for v in verdicts):/    elif cs and all(v in ("win", "tie") for v in verdicts):/	tests/test_g11_claims.py
 G11	eval/claims.py	s/    if c\["kind"\] == "reproduced" and status != "reproduced":/    if c["kind"] == "reproduced" and status == "unreproduced":/	tests/test_g11_claims.py
 G11	eval/claims.py	s/    for row in \[r for _, r in _git_added_rows(COMPETITORS)\] + _jsonl(COMPETITORS):/    for row in _jsonl(COMPETITORS):/	tests/test_g11_claims.py
-G11	eval/claims.py	s/    status = max(verdicts, key=lambda bi: (_when(bi\[0\]), bi\[1\]))\[0\]\["status"\]/    status = min(verdicts, key=lambda bi: (_when(bi[0]), bi[1]))[0]["status"]/	tests/test_g11_claims.py
+G11	eval/claims.py	s/    return max(verdicts, key=lambda bi: (_when(bi\[0\]), bi\[1\]))\[0\] if verdicts else None/    return min(verdicts, key=lambda bi: (_when(bi[0]), bi[1]))[0] if verdicts else None/	tests/test_g11_claims.py
 G11	eval/claims.py	s/(_when(bi\[0\]), bi\[1\])/(_when(bi[0]),)/	tests/test_g11_claims.py
 G11	eval/claims.py	s/(b.get("verdict_at") or b\["at"\])/b["at"]/	tests/test_g11_claims.py
 G11	eval/claims.py	s/ and b.get("tolerance") == c\["tolerance"\]\]/]/	tests/test_g11_claims.py
-G11	eval/claims.py	s/        if c.get("tolerance") is None:/        if False:/	tests/test_g11_claims.py
+G11	eval/claims.py	s/    if c\["kind"\] == "reproduced" and c.get("tolerance") is None:/    if False:/	tests/test_g11_claims.py
 G11	eval/claims.py	s/add((row\["ned"\], row\["kind"\], row.get("tolerance")))/add((row["ned"], row["kind"]))/	tests/test_g11_claims.py
 G11	eval/claims.py	s/b.get("harness_hash") == current and //	tests/test_g11_claims.py
 G11	eval/claims.py	s/ or not 0 <= ned <= 1:/ or not 0 <= ned:/	tests/test_g11_claims.py
@@ -48,3 +48,8 @@ G11	eval/claims.py	s/ if theirs is None$/ if False/	tests/test_g11_claims.py
 G11	eval/claims.py	s/            if c\["kind"\] == "reproduced":$/            if False:/	tests/test_g11_claims.py
 G11	eval/claims.py	s/ or ours.get("gt_hash") != theirs.get("gt_hash")//	tests/test_g11_claims.py
 G11	eval/claims.py	s/(not ours.get("gt_hash") or /(False and /	tests/test_g11_claims.py
+G11	eval/claims.py	s/    if None in gts or len(gts) != 1:/    if False:/	tests/test_g11_claims.py
+G11	eval/claims.py	s/    if not same(v.get("published"), c\["ned"\]):/    if False:/	tests/test_g11_claims.py
+G11	eval/claims.py	s/    if not same(v.get("ours"), theirs.get("omr_ned")):/    if False:/	tests/test_g11_claims.py
+G11	eval/claims.py	s/        elif ours and theirs and (refusal := verdict_binding_problem(/        elif False and (refusal := verdict_binding_problem(/	tests/test_g11_claims.py
+G11	eval/claims.py	s/isinstance(a, (int, float)) and isinstance(b, (int, float)) and math.isclose(a, b, abs_tol=1e-9)/True/	tests/test_g11_claims.py
