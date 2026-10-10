@@ -95,12 +95,12 @@ AQ	band_military	pending: engine
 AQ	publishers_archives	pending: engine
 AQ	machine_readable_scores	pending: engine
 AQ	omr_datasets	pending: engine
-AR	tablature	pending: engine
-AR	early_printed_partbooks	pending: engine
-AR	folk_ethnographic	pending: engine
-AR	publishers_archives	pending: engine
-AR	machine_readable_scores	pending: engine
-AR	omr_datasets	pending: engine
+AR	tablature	searched, none found: none found: nothing surfaced
+AR	early_printed_partbooks	searched, none found: none found: nothing surfaced
+AR	folk_ethnographic	searched, none found: none found: Instituto Nacional de Musicologia Carlos Vega has no digital score archive in search results
+AR	publishers_archives	searched, none found: none found: nothing surfaced
+AR	machine_readable_scores	searched, none found: none found: nothing surfaced
+AR	omr_datasets	searched, none found: none found: nothing surfaced
 AS	printed_scores	pending: engine
 AS	manuscripts	pending: engine
 AS	chant_liturgical	pending: engine
@@ -113,10 +113,10 @@ AS	publishers_archives	pending: engine
 AS	machine_readable_scores	pending: engine
 AS	omr_datasets	pending: engine
 AT	publishers_archives	searched, none found: none found: searched Universal Edition, Doblinger, Wienbibliothek; publisher sites (UE, Doblinger) probed 200 but no digitised archive seen
-AU	tablature	pending: engine
-AU	folk_ethnographic	pending: engine
-AU	band_military	pending: engine
-AU	machine_readable_scores	pending: engine
+AU	tablature	searched, none found: none found: nothing surfaced
+AU	folk_ethnographic	searched, none found: none found: NLA folk holdings are archival sound recordings
+AU	band_military	searched, none found: none found: NLA does not generally keep multi-part sets; nothing for State Library Victoria surfaced
+AU	machine_readable_scores	searched, none found: none found: nothing surfaced
 AW	printed_scores	pending: engine
 AW	manuscripts	pending: engine
 AW	chant_liturgical	pending: engine
@@ -197,14 +197,14 @@ BF	publishers_archives	pending: engine
 BF	machine_readable_scores	pending: engine
 BF	omr_datasets	pending: engine
 BG	chant_liturgical	searched, none found: none found: none found: search for digitised Bulgarian Byzantine neume manuscripts surfaced only a Greek manuscript catalogue of the national library; no digital neume collection
-BG	tablature	searched, none found: none found: no source surfaced in general web searches (Bulgarian national library, neume manuscripts, folklore archive); this kind not searched specifically
-BG	early_printed_partbooks	searched, none found: none found: no source surfaced in general web searches (Bulgarian national library, neume manuscripts, folklore archive); this kind not searched specifically
-BG	opera_libretti_scores	searched, none found: none found: no source surfaced in general web searches (Bulgarian national library, neume manuscripts, folklore archive); this kind not searched specifically
+BG	tablature	country searched in general, this kind not specifically: pending
+BG	early_printed_partbooks	country searched in general, this kind not specifically: pending
+BG	opera_libretti_scores	country searched in general, this kind not specifically: pending
 BG	folk_ethnographic	searched, none found: none found: none found: search for Bulgarian Academy folklore institute archive returned nothing; bgfolklore.org probe failed (rc=4)
-BG	band_military	searched, none found: none found: no source surfaced in general web searches (Bulgarian national library, neume manuscripts, folklore archive); this kind not searched specifically
-BG	publishers_archives	searched, none found: none found: no source surfaced in general web searches (Bulgarian national library, neume manuscripts, folklore archive); this kind not searched specifically
-BG	machine_readable_scores	searched, none found: none found: no source surfaced in general web searches (Bulgarian national library, neume manuscripts, folklore archive); this kind not searched specifically
-BG	omr_datasets	searched, none found: none found: no source surfaced in general web searches (Bulgarian national library, neume manuscripts, folklore archive); this kind not searched specifically
+BG	band_military	country searched in general, this kind not specifically: pending
+BG	publishers_archives	country searched in general, this kind not specifically: pending
+BG	machine_readable_scores	country searched in general, this kind not specifically: pending
+BG	omr_datasets	country searched in general, this kind not specifically: pending
 BH	printed_scores	pending: engine
 BH	manuscripts	pending: engine
 BH	chant_liturgical	pending: engine
@@ -290,12 +290,11 @@ BQ	band_military	pending: engine
 BQ	publishers_archives	pending: engine
 BQ	machine_readable_scores	pending: engine
 BQ	omr_datasets	pending: engine
-BR	tablature	pending: engine
-BR	early_printed_partbooks	pending: engine
-BR	folk_ethnographic	pending: engine
-BR	publishers_archives	pending: engine
-BR	machine_readable_scores	pending: engine
-BR	omr_datasets	pending: engine
+BR	tablature	searched, none found: none found: nothing surfaced
+BR	early_printed_partbooks	searched, none found: none found: nothing surfaced
+BR	folk_ethnographic	searched, none found: none found: IMS Discografia Brasileira found but it is audio
+BR	machine_readable_scores	searched, none found: none found: nothing surfaced
+BR	omr_datasets	searched, none found: none found: nothing surfaced
 BS	printed_scores	pending: engine
 BS	manuscripts	pending: engine
 BS	chant_liturgical	pending: engine
@@ -430,15 +429,15 @@ CK	band_military	pending: engine
 CK	publishers_archives	pending: engine
 CK	machine_readable_scores	pending: engine
 CK	omr_datasets	pending: engine
-CL	chant_liturgical	pending: engine
-CL	tablature	pending: engine
-CL	early_printed_partbooks	pending: engine
-CL	opera_libretti_scores	pending: engine
-CL	folk_ethnographic	pending: engine
-CL	band_military	pending: engine
-CL	publishers_archives	pending: engine
-CL	machine_readable_scores	pending: engine
-CL	omr_datasets	pending: engine
+CL	chant_liturgical	country searched in general, this kind not specifically: pending
+CL	tablature	country searched in general, this kind not specifically: pending
+CL	early_printed_partbooks	country searched in general, this kind not specifically: pending
+CL	opera_libretti_scores	country searched in general, this kind not specifically: pending
+CL	folk_ethnographic	country searched in general, this kind not specifically: pending
+CL	band_military	country searched in general, this kind not specifically: pending
+CL	publishers_archives	country searched in general, this kind not specifically: pending
+CL	machine_readable_scores	country searched in general, this kind not specifically: pending
+CL	omr_datasets	country searched in general, this kind not specifically: pending
 CM	printed_scores	pending: engine
 CM	manuscripts	pending: engine
 CM	chant_liturgical	pending: engine
@@ -450,21 +449,18 @@ CM	band_military	pending: engine
 CM	publishers_archives	pending: engine
 CM	machine_readable_scores	pending: engine
 CM	omr_datasets	pending: engine
-CN	chant_liturgical	pending: engine
-CN	tablature	pending: engine
-CN	early_printed_partbooks	pending: engine
-CN	opera_libretti_scores	pending: engine
-CN	folk_ethnographic	pending: engine
-CN	band_military	pending: engine
-CN	publishers_archives	pending: engine
-CN	machine_readable_scores	pending: engine
-CN	omr_datasets	pending: engine
-CO	tablature	pending: engine
-CO	folk_ethnographic	pending: engine
-CO	band_military	pending: engine
-CO	publishers_archives	pending: engine
-CO	machine_readable_scores	pending: engine
-CO	omr_datasets	pending: engine
+CN	chant_liturgical	searched, none found: none found: nothing surfaced
+CN	early_printed_partbooks	searched, none found: none found: nothing surfaced
+CN	folk_ethnographic	searched, none found: none found: CUHK Chinese Music Archive audio recordings only
+CN	band_military	searched, none found: none found: nothing surfaced
+CN	publishers_archives	searched, none found: none found: nothing surfaced
+CN	machine_readable_scores	searched, none found: none found: a research paper on Kunqu libretto digital preservation (segmentation and recognition) was seen but no released dataset
+CN	omr_datasets	searched, none found: none found: no released Chinese OMR dataset surfaced
+CO	tablature	country searched in general, this kind not specifically: pending
+CO	folk_ethnographic	country searched in general, this kind not specifically: pending
+CO	publishers_archives	country searched in general, this kind not specifically: pending
+CO	machine_readable_scores	country searched in general, this kind not specifically: pending
+CO	omr_datasets	country searched in general, this kind not specifically: pending
 CR	printed_scores	pending: engine
 CR	manuscripts	pending: engine
 CR	chant_liturgical	pending: engine
@@ -476,16 +472,15 @@ CR	band_military	pending: engine
 CR	publishers_archives	pending: engine
 CR	machine_readable_scores	pending: engine
 CR	omr_datasets	pending: engine
-CU	manuscripts	pending: engine
-CU	chant_liturgical	pending: engine
-CU	tablature	pending: engine
-CU	early_printed_partbooks	pending: engine
-CU	opera_libretti_scores	pending: engine
-CU	folk_ethnographic	pending: engine
-CU	band_military	pending: engine
-CU	publishers_archives	pending: engine
-CU	machine_readable_scores	pending: engine
-CU	omr_datasets	pending: engine
+CU	manuscripts	searched, none found: none found: none found: Gabinete de Patrimonio Musical Esteban Salas (Oficina del Historiador, Havana) holds music archives per search but no digital collection found
+CU	chant_liturgical	country searched in general, this kind not specifically: pending
+CU	tablature	country searched in general, this kind not specifically: pending
+CU	early_printed_partbooks	country searched in general, this kind not specifically: pending
+CU	opera_libretti_scores	country searched in general, this kind not specifically: pending
+CU	folk_ethnographic	country searched in general, this kind not specifically: pending
+CU	band_military	country searched in general, this kind not specifically: pending
+CU	machine_readable_scores	country searched in general, this kind not specifically: pending
+CU	omr_datasets	country searched in general, this kind not specifically: pending
 CV	printed_scores	pending: engine
 CV	manuscripts	pending: engine
 CV	chant_liturgical	pending: engine
@@ -587,14 +582,14 @@ EC	band_military	pending: engine
 EC	publishers_archives	pending: engine
 EC	machine_readable_scores	pending: engine
 EC	omr_datasets	pending: engine
-EE	chant_liturgical	searched, none found: none found: no source surfaced in two general web searches (national digital library, song-festival/museum collections) and landing-page probes; this kind not searched specifically
-EE	tablature	searched, none found: none found: no source surfaced in two general web searches (national digital library, song-festival/museum collections) and landing-page probes; this kind not searched specifically
-EE	early_printed_partbooks	searched, none found: none found: no source surfaced in two general web searches (national digital library, song-festival/museum collections) and landing-page probes; this kind not searched specifically
-EE	opera_libretti_scores	searched, none found: none found: no source surfaced in two general web searches (national digital library, song-festival/museum collections) and landing-page probes; this kind not searched specifically
-EE	band_military	searched, none found: none found: no source surfaced in two general web searches (national digital library, song-festival/museum collections) and landing-page probes; this kind not searched specifically
+EE	chant_liturgical	country searched in general, this kind not specifically: pending
+EE	tablature	country searched in general, this kind not specifically: pending
+EE	early_printed_partbooks	country searched in general, this kind not specifically: pending
+EE	opera_libretti_scores	country searched in general, this kind not specifically: pending
+EE	band_military	country searched in general, this kind not specifically: pending
 EE	publishers_archives	searched, none found: none found: searched Estonian music publisher archives; Estonian Theatre and Music Museum (etmm.ee) probe failed (rc=4); nothing confirmed
-EE	machine_readable_scores	searched, none found: none found: no source surfaced in two general web searches (national digital library, song-festival/museum collections) and landing-page probes; this kind not searched specifically
-EE	omr_datasets	searched, none found: none found: no source surfaced in two general web searches (national digital library, song-festival/museum collections) and landing-page probes; this kind not searched specifically
+EE	machine_readable_scores	country searched in general, this kind not specifically: pending
+EE	omr_datasets	country searched in general, this kind not specifically: pending
 EG	printed_scores	pending: engine
 EG	manuscripts	pending: engine
 EG	chant_liturgical	pending: engine
@@ -822,11 +817,11 @@ GQ	band_military	pending: engine
 GQ	publishers_archives	pending: engine
 GQ	machine_readable_scores	pending: engine
 GQ	omr_datasets	pending: engine
-GR	tablature	searched, none found: none found: none found: no source surfaced in general web searches (Greek music library, Byzantine music, digital archives); this kind not searched specifically
-GR	early_printed_partbooks	searched, none found: none found: none found: no source surfaced in general web searches (Greek music library, Byzantine music, digital archives); this kind not searched specifically
-GR	opera_libretti_scores	searched, none found: none found: none found: no source surfaced in general web searches (Greek music library, Byzantine music, digital archives); this kind not searched specifically
-GR	band_military	searched, none found: none found: none found: no source surfaced in general web searches (Greek music library, Byzantine music, digital archives); this kind not searched specifically
-GR	omr_datasets	searched, none found: none found: none found: no source surfaced in general web searches (Greek music library, Byzantine music, digital archives); this kind not searched specifically
+GR	tablature	country searched in general, this kind not specifically: pending
+GR	early_printed_partbooks	country searched in general, this kind not specifically: pending
+GR	opera_libretti_scores	country searched in general, this kind not specifically: pending
+GR	band_military	country searched in general, this kind not specifically: pending
+GR	omr_datasets	country searched in general, this kind not specifically: pending
 GS	printed_scores	pending: engine
 GS	manuscripts	pending: engine
 GS	chant_liturgical	pending: engine
@@ -947,18 +942,17 @@ ID	band_military	pending: engine
 ID	publishers_archives	pending: engine
 ID	machine_readable_scores	pending: engine
 ID	omr_datasets	pending: engine
-IE	tablature	pending: engine
-IE	publishers_archives	pending: engine
-IE	machine_readable_scores	pending: engine
-IE	omr_datasets	pending: engine
+IE	tablature	searched, none found: none found: searched Irish digitised music; no tablature surfaced
+IE	publishers_archives	searched, none found: none found: nothing surfaced
+IE	omr_datasets	searched, none found: none found: Irish ABC datasets exist (IrishMAN) but they are symbolic only, no images
 IL	chant_liturgical	searched, none found: none found: none found: search surfaced only NLI printed matter about cantorial music (chazanut); no digitised notated collection confirmed
-IL	tablature	searched, none found: none found: none found: no source surfaced in general web searches (National Library of Israel music, Jewish liturgical/cantorial music); this kind not searched specifically
-IL	early_printed_partbooks	searched, none found: none found: none found: no source surfaced in general web searches (National Library of Israel music, Jewish liturgical/cantorial music); this kind not searched specifically
-IL	opera_libretti_scores	searched, none found: none found: none found: no source surfaced in general web searches (National Library of Israel music, Jewish liturgical/cantorial music); this kind not searched specifically
-IL	band_military	searched, none found: none found: none found: no source surfaced in general web searches (National Library of Israel music, Jewish liturgical/cantorial music); this kind not searched specifically
-IL	publishers_archives	searched, none found: none found: none found: no source surfaced in general web searches (National Library of Israel music, Jewish liturgical/cantorial music); this kind not searched specifically
-IL	machine_readable_scores	searched, none found: none found: none found: no source surfaced in general web searches (National Library of Israel music, Jewish liturgical/cantorial music); this kind not searched specifically
-IL	omr_datasets	searched, none found: none found: none found: no source surfaced in general web searches (National Library of Israel music, Jewish liturgical/cantorial music); this kind not searched specifically
+IL	tablature	country searched in general, this kind not specifically: pending
+IL	early_printed_partbooks	country searched in general, this kind not specifically: pending
+IL	opera_libretti_scores	country searched in general, this kind not specifically: pending
+IL	band_military	country searched in general, this kind not specifically: pending
+IL	publishers_archives	country searched in general, this kind not specifically: pending
+IL	machine_readable_scores	country searched in general, this kind not specifically: pending
+IL	omr_datasets	country searched in general, this kind not specifically: pending
 IM	printed_scores	pending: engine
 IM	manuscripts	pending: engine
 IM	chant_liturgical	pending: engine
@@ -970,16 +964,15 @@ IM	band_military	pending: engine
 IM	publishers_archives	pending: engine
 IM	machine_readable_scores	pending: engine
 IM	omr_datasets	pending: engine
-IN	manuscripts	pending: engine
-IN	chant_liturgical	pending: engine
-IN	tablature	pending: engine
-IN	early_printed_partbooks	pending: engine
-IN	opera_libretti_scores	pending: engine
-IN	folk_ethnographic	pending: engine
-IN	band_military	pending: engine
-IN	publishers_archives	pending: engine
-IN	machine_readable_scores	pending: engine
-IN	omr_datasets	pending: engine
+IN	chant_liturgical	country searched in general, this kind not specifically: pending
+IN	tablature	country searched in general, this kind not specifically: pending
+IN	early_printed_partbooks	country searched in general, this kind not specifically: pending
+IN	opera_libretti_scores	country searched in general, this kind not specifically: pending
+IN	folk_ethnographic	country searched in general, this kind not specifically: pending
+IN	band_military	country searched in general, this kind not specifically: pending
+IN	publishers_archives	country searched in general, this kind not specifically: pending
+IN	machine_readable_scores	country searched in general, this kind not specifically: pending
+IN	omr_datasets	country searched in general, this kind not specifically: pending
 IO	printed_scores	pending: engine
 IO	manuscripts	pending: engine
 IO	chant_liturgical	pending: engine
@@ -1056,14 +1049,12 @@ JO	band_military	pending: engine
 JO	publishers_archives	pending: engine
 JO	machine_readable_scores	pending: engine
 JO	omr_datasets	pending: engine
-JP	chant_liturgical	pending: engine
-JP	tablature	pending: engine
-JP	early_printed_partbooks	pending: engine
-JP	opera_libretti_scores	pending: engine
-JP	folk_ethnographic	pending: engine
-JP	band_military	pending: engine
-JP	publishers_archives	pending: engine
-JP	machine_readable_scores	pending: engine
+JP	chant_liturgical	searched, none found: none found: nothing surfaced
+JP	tablature	searched, none found: none found: nothing surfaced
+JP	early_printed_partbooks	searched, none found: none found: nothing surfaced
+JP	opera_libretti_scores	searched, none found: none found: nothing surfaced
+JP	band_military	searched, none found: none found: a 2025 blog says the NDL holds band scores but I did not see a collection
+JP	machine_readable_scores	searched, none found: none found: no Japan-specific MusicXML/MEI corpus surfaced (only generic ones such as PDMX)
 KE	printed_scores	pending: engine
 KE	manuscripts	pending: engine
 KE	chant_liturgical	pending: engine
@@ -1141,15 +1132,14 @@ KP	band_military	pending: engine
 KP	publishers_archives	pending: engine
 KP	machine_readable_scores	pending: engine
 KP	omr_datasets	pending: engine
-KR	manuscripts	pending: engine
-KR	chant_liturgical	pending: engine
-KR	tablature	pending: engine
-KR	early_printed_partbooks	pending: engine
-KR	opera_libretti_scores	pending: engine
-KR	band_military	pending: engine
-KR	publishers_archives	pending: engine
-KR	machine_readable_scores	pending: engine
-KR	omr_datasets	pending: engine
+KR	chant_liturgical	country searched in general, this kind not specifically: pending
+KR	tablature	country searched in general, this kind not specifically: pending
+KR	early_printed_partbooks	country searched in general, this kind not specifically: pending
+KR	opera_libretti_scores	country searched in general, this kind not specifically: pending
+KR	band_military	country searched in general, this kind not specifically: pending
+KR	publishers_archives	country searched in general, this kind not specifically: pending
+KR	machine_readable_scores	searched, none found: none found: none found: search surfaced a 2026 paper on arranging 15th c. jeongganbo pieces (Chihwapyeong, Chwipunghyeong) but no public machine-readable corpus
+KR	omr_datasets	country searched in general, this kind not specifically: pending
 KW	printed_scores	pending: engine
 KW	manuscripts	pending: engine
 KW	chant_liturgical	pending: engine
@@ -1280,13 +1270,13 @@ LU	publishers_archives	pending: engine
 LU	machine_readable_scores	pending: engine
 LU	omr_datasets	pending: engine
 LV	manuscripts	searched, none found: none found: searched LNB music collection, JVLMA, RISM Latvia; IAML 2017 report says LNB holds composers' manuscripts but no digitised manuscript collection page found
-LV	chant_liturgical	searched, none found: none found: no source surfaced in two general web searches (national digital library, song-festival/museum collections) and landing-page probes; this kind not searched specifically
-LV	tablature	searched, none found: none found: no source surfaced in two general web searches (national digital library, song-festival/museum collections) and landing-page probes; this kind not searched specifically
-LV	early_printed_partbooks	searched, none found: none found: no source surfaced in two general web searches (national digital library, song-festival/museum collections) and landing-page probes; this kind not searched specifically
-LV	opera_libretti_scores	searched, none found: none found: no source surfaced in two general web searches (national digital library, song-festival/museum collections) and landing-page probes; this kind not searched specifically
-LV	band_military	searched, none found: none found: no source surfaced in two general web searches (national digital library, song-festival/museum collections) and landing-page probes; this kind not searched specifically
-LV	machine_readable_scores	searched, none found: none found: no source surfaced in two general web searches (national digital library, song-festival/museum collections) and landing-page probes; this kind not searched specifically
-LV	omr_datasets	searched, none found: none found: no source surfaced in two general web searches (national digital library, song-festival/museum collections) and landing-page probes; this kind not searched specifically
+LV	chant_liturgical	country searched in general, this kind not specifically: pending
+LV	tablature	country searched in general, this kind not specifically: pending
+LV	early_printed_partbooks	country searched in general, this kind not specifically: pending
+LV	opera_libretti_scores	country searched in general, this kind not specifically: pending
+LV	band_military	country searched in general, this kind not specifically: pending
+LV	machine_readable_scores	country searched in general, this kind not specifically: pending
+LV	omr_datasets	country searched in general, this kind not specifically: pending
 LY	printed_scores	pending: engine
 LY	manuscripts	pending: engine
 LY	chant_liturgical	pending: engine
@@ -1515,11 +1505,11 @@ MW	band_military	pending: engine
 MW	publishers_archives	pending: engine
 MW	machine_readable_scores	pending: engine
 MW	omr_datasets	pending: engine
-MX	tablature	pending: engine
-MX	folk_ethnographic	pending: engine
-MX	publishers_archives	pending: engine
-MX	machine_readable_scores	pending: engine
-MX	omr_datasets	pending: engine
+MX	tablature	searched, none found: none found: nothing surfaced
+MX	folk_ethnographic	searched, none found: none found: nothing surfaced
+MX	publishers_archives	searched, none found: none found: nothing surfaced
+MX	machine_readable_scores	searched, none found: none found: nothing surfaced
+MX	omr_datasets	searched, none found: none found: nothing surfaced
 MY	printed_scores	pending: engine
 MY	manuscripts	pending: engine
 MY	chant_liturgical	pending: engine
@@ -1647,15 +1637,15 @@ NU	band_military	pending: engine
 NU	publishers_archives	pending: engine
 NU	machine_readable_scores	pending: engine
 NU	omr_datasets	pending: engine
-NZ	chant_liturgical	pending: engine
-NZ	tablature	pending: engine
-NZ	early_printed_partbooks	pending: engine
-NZ	opera_libretti_scores	pending: engine
-NZ	folk_ethnographic	pending: engine
-NZ	band_military	pending: engine
-NZ	publishers_archives	pending: engine
-NZ	machine_readable_scores	pending: engine
-NZ	omr_datasets	pending: engine
+NZ	chant_liturgical	country searched in general, this kind not specifically: pending
+NZ	tablature	country searched in general, this kind not specifically: pending
+NZ	early_printed_partbooks	country searched in general, this kind not specifically: pending
+NZ	opera_libretti_scores	country searched in general, this kind not specifically: pending
+NZ	folk_ethnographic	country searched in general, this kind not specifically: pending
+NZ	band_military	country searched in general, this kind not specifically: pending
+NZ	publishers_archives	country searched in general, this kind not specifically: pending
+NZ	machine_readable_scores	country searched in general, this kind not specifically: pending
+NZ	omr_datasets	country searched in general, this kind not specifically: pending
 OM	printed_scores	pending: engine
 OM	manuscripts	pending: engine
 OM	chant_liturgical	pending: engine
@@ -1678,14 +1668,13 @@ PA	band_military	pending: engine
 PA	publishers_archives	pending: engine
 PA	machine_readable_scores	pending: engine
 PA	omr_datasets	pending: engine
-PE	chant_liturgical	pending: engine
-PE	tablature	pending: engine
-PE	early_printed_partbooks	pending: engine
-PE	folk_ethnographic	pending: engine
-PE	band_military	pending: engine
-PE	publishers_archives	pending: engine
-PE	machine_readable_scores	pending: engine
-PE	omr_datasets	pending: engine
+PE	tablature	country searched in general, this kind not specifically: pending
+PE	early_printed_partbooks	country searched in general, this kind not specifically: pending
+PE	folk_ethnographic	country searched in general, this kind not specifically: pending
+PE	band_military	country searched in general, this kind not specifically: pending
+PE	publishers_archives	country searched in general, this kind not specifically: pending
+PE	machine_readable_scores	country searched in general, this kind not specifically: pending
+PE	omr_datasets	country searched in general, this kind not specifically: pending
 PF	printed_scores	pending: engine
 PF	manuscripts	pending: engine
 PF	chant_liturgical	pending: engine
@@ -1776,13 +1765,12 @@ PS	band_military	pending: engine
 PS	publishers_archives	pending: engine
 PS	machine_readable_scores	pending: engine
 PS	omr_datasets	pending: engine
-PT	tablature	pending: engine
-PT	opera_libretti_scores	pending: engine
-PT	folk_ethnographic	pending: engine
-PT	band_military	pending: engine
-PT	publishers_archives	pending: engine
-PT	machine_readable_scores	pending: engine
-PT	omr_datasets	pending: engine
+PT	tablature	searched, none found: none found: searched Portuguese lute/vihuela tablature digital editions; nothing surfaced
+PT	opera_libretti_scores	searched, none found: none found: nothing surfaced
+PT	folk_ethnographic	searched, none found: none found: nothing surfaced
+PT	band_military	searched, none found: none found: nothing surfaced
+PT	publishers_archives	searched, none found: none found: nothing surfaced
+PT	omr_datasets	searched, none found: none found: nothing surfaced
 PW	printed_scores	pending: engine
 PW	manuscripts	pending: engine
 PW	chant_liturgical	pending: engine
@@ -1827,26 +1815,25 @@ RE	band_military	pending: engine
 RE	publishers_archives	pending: engine
 RE	machine_readable_scores	pending: engine
 RE	omr_datasets	pending: engine
-RO	tablature	searched, none found: none found: none found: no source surfaced in general web searches (Romanian psaltic/Byzantine chant, folk archives; this kind not searched specifically)
-RO	early_printed_partbooks	searched, none found: none found: none found: no source surfaced in general web searches (Romanian psaltic/Byzantine chant, folk archives; this kind not searched specifically)
-RO	opera_libretti_scores	searched, none found: none found: none found: no source surfaced in general web searches (Romanian psaltic/Byzantine chant, folk archives; this kind not searched specifically)
-RO	band_military	searched, none found: none found: none found: no source surfaced in general web searches (Romanian psaltic/Byzantine chant, folk archives; this kind not searched specifically)
-RO	publishers_archives	searched, none found: none found: none found: no source surfaced in general web searches (Romanian psaltic/Byzantine chant, folk archives; this kind not searched specifically)
-RO	machine_readable_scores	searched, none found: none found: none found: no source surfaced in general web searches (Romanian psaltic/Byzantine chant, folk archives; this kind not searched specifically)
-RO	omr_datasets	searched, none found: none found: none found: no source surfaced in general web searches (Romanian psaltic/Byzantine chant, folk archives; this kind not searched specifically)
-RS	tablature	searched, none found: none found: none found: no source surfaced in general web searches (Serbian library/chant/musicology); this kind not searched specifically
-RS	early_printed_partbooks	searched, none found: none found: none found: no source surfaced in general web searches (Serbian library/chant/musicology); this kind not searched specifically
-RS	opera_libretti_scores	searched, none found: none found: none found: no source surfaced in general web searches (Serbian library/chant/musicology); this kind not searched specifically
-RS	folk_ethnographic	searched, none found: none found: none found: no source surfaced in general web searches (Serbian library/chant/musicology); this kind not searched specifically
-RS	band_military	searched, none found: none found: none found: no source surfaced in general web searches (Serbian library/chant/musicology); this kind not searched specifically
-RS	publishers_archives	searched, none found: none found: none found: no source surfaced in general web searches (Serbian library/chant/musicology); this kind not searched specifically
-RS	machine_readable_scores	searched, none found: none found: none found: no source surfaced in general web searches (Serbian library/chant/musicology); this kind not searched specifically
-RS	omr_datasets	searched, none found: none found: none found: no source surfaced in general web searches (Serbian library/chant/musicology); this kind not searched specifically
-RU	tablature	pending: engine
-RU	folk_ethnographic	pending: engine
-RU	publishers_archives	pending: engine
-RU	machine_readable_scores	pending: engine
-RU	omr_datasets	pending: engine
+RO	tablature	country searched in general, this kind not specifically: pending
+RO	early_printed_partbooks	country searched in general, this kind not specifically: pending
+RO	opera_libretti_scores	country searched in general, this kind not specifically: pending
+RO	band_military	country searched in general, this kind not specifically: pending
+RO	publishers_archives	country searched in general, this kind not specifically: pending
+RO	machine_readable_scores	country searched in general, this kind not specifically: pending
+RO	omr_datasets	country searched in general, this kind not specifically: pending
+RS	tablature	country searched in general, this kind not specifically: pending
+RS	early_printed_partbooks	country searched in general, this kind not specifically: pending
+RS	opera_libretti_scores	country searched in general, this kind not specifically: pending
+RS	folk_ethnographic	country searched in general, this kind not specifically: pending
+RS	band_military	country searched in general, this kind not specifically: pending
+RS	publishers_archives	country searched in general, this kind not specifically: pending
+RS	machine_readable_scores	country searched in general, this kind not specifically: pending
+RS	omr_datasets	country searched in general, this kind not specifically: pending
+RU	tablature	searched, none found: none found: nothing surfaced for Russian tablature
+RU	folk_ethnographic	searched, none found: none found: nothing surfaced
+RU	publishers_archives	searched, none found: none found: nothing surfaced
+RU	omr_datasets	searched, none found: none found: nothing surfaced
 RW	printed_scores	pending: engine
 RW	manuscripts	pending: engine
 RW	chant_liturgical	pending: engine
@@ -2189,14 +2176,14 @@ TO	publishers_archives	pending: engine
 TO	machine_readable_scores	pending: engine
 TO	omr_datasets	pending: engine
 TR	chant_liturgical	searched, none found: none found: none found: general searches surfaced no digitised Turkish chant collection (Ottoman/Hamparsum results only)
-TR	tablature	searched, none found: none found: none found: no source surfaced in general web searches (Ottoman/Turkish music archives, Hamparsum); this kind not searched specifically
-TR	early_printed_partbooks	searched, none found: none found: none found: no source surfaced in general web searches (Ottoman/Turkish music archives, Hamparsum); this kind not searched specifically
-TR	opera_libretti_scores	searched, none found: none found: none found: no source surfaced in general web searches (Ottoman/Turkish music archives, Hamparsum); this kind not searched specifically
-TR	folk_ethnographic	searched, none found: none found: none found: no source surfaced in general web searches (Ottoman/Turkish music archives, Hamparsum); this kind not searched specifically
-TR	band_military	searched, none found: none found: none found: mehter/military band scores not searched specifically; general searches surfaced nothing
-TR	publishers_archives	searched, none found: none found: none found: no source surfaced in general web searches (Ottoman/Turkish music archives, Hamparsum); this kind not searched specifically
-TR	machine_readable_scores	searched, none found: none found: none found: no source surfaced in general web searches (Ottoman/Turkish music archives, Hamparsum); this kind not searched specifically
-TR	omr_datasets	searched, none found: none found: none found: no source surfaced in general web searches (Ottoman/Turkish music archives, Hamparsum); this kind not searched specifically
+TR	tablature	country searched in general, this kind not specifically: pending
+TR	early_printed_partbooks	country searched in general, this kind not specifically: pending
+TR	opera_libretti_scores	country searched in general, this kind not specifically: pending
+TR	folk_ethnographic	country searched in general, this kind not specifically: pending
+TR	band_military	country searched in general, this kind not specifically: pending
+TR	publishers_archives	country searched in general, this kind not specifically: pending
+TR	machine_readable_scores	country searched in general, this kind not specifically: pending
+TR	omr_datasets	country searched in general, this kind not specifically: pending
 TT	printed_scores	pending: engine
 TT	manuscripts	pending: engine
 TT	chant_liturgical	pending: engine
@@ -2241,16 +2228,12 @@ TZ	band_military	pending: engine
 TZ	publishers_archives	pending: engine
 TZ	machine_readable_scores	pending: engine
 TZ	omr_datasets	pending: engine
-UA	printed_scores	pending: engine
-UA	manuscripts	pending: engine
-UA	chant_liturgical	pending: engine
-UA	tablature	pending: engine
-UA	early_printed_partbooks	pending: engine
-UA	folk_ethnographic	pending: engine
-UA	band_military	pending: engine
-UA	publishers_archives	pending: engine
-UA	machine_readable_scores	pending: engine
-UA	omr_datasets	pending: engine
+UA	chant_liturgical	searched, none found: none found: searched Vernadsky/Stefanyk notated heirmologion digitisation; nothing surfaced
+UA	tablature	searched, none found: none found: nothing surfaced
+UA	band_military	searched, none found: none found: nothing surfaced
+UA	publishers_archives	searched, none found: none found: nothing surfaced
+UA	machine_readable_scores	searched, none found: none found: nothing surfaced
+UA	omr_datasets	searched, none found: none found: nothing surfaced
 UG	manuscripts	pending: engine
 UG	chant_liturgical	pending: engine
 UG	tablature	pending: engine
@@ -2294,11 +2277,11 @@ UZ	band_military	pending: engine
 UZ	publishers_archives	pending: engine
 UZ	machine_readable_scores	pending: engine
 UZ	omr_datasets	pending: engine
-VA	tablature	searched, none found: none found: none found: no source surfaced in general web searches (DigiVatLib, RISM Cappella Sistina, Vatican library pages); this kind not searched specifically
-VA	folk_ethnographic	searched, none found: none found: none found: no source surfaced in general web searches (DigiVatLib, RISM Cappella Sistina, Vatican library pages); this kind not searched specifically
-VA	publishers_archives	searched, none found: none found: none found: no source surfaced in general web searches (DigiVatLib, RISM Cappella Sistina, Vatican library pages); this kind not searched specifically
-VA	machine_readable_scores	searched, none found: none found: none found: no source surfaced in general web searches (DigiVatLib, RISM Cappella Sistina, Vatican library pages); this kind not searched specifically
-VA	omr_datasets	searched, none found: none found: none found: no source surfaced in general web searches (DigiVatLib, RISM Cappella Sistina, Vatican library pages); this kind not searched specifically
+VA	tablature	country searched in general, this kind not specifically: pending
+VA	folk_ethnographic	country searched in general, this kind not specifically: pending
+VA	publishers_archives	country searched in general, this kind not specifically: pending
+VA	machine_readable_scores	country searched in general, this kind not specifically: pending
+VA	omr_datasets	country searched in general, this kind not specifically: pending
 VC	printed_scores	pending: engine
 VC	manuscripts	pending: engine
 VC	chant_liturgical	pending: engine
@@ -2310,17 +2293,15 @@ VC	band_military	pending: engine
 VC	publishers_archives	pending: engine
 VC	machine_readable_scores	pending: engine
 VC	omr_datasets	pending: engine
-VE	printed_scores	pending: engine
-VE	manuscripts	pending: engine
-VE	chant_liturgical	pending: engine
-VE	tablature	pending: engine
-VE	early_printed_partbooks	pending: engine
-VE	opera_libretti_scores	pending: engine
-VE	folk_ethnographic	pending: engine
-VE	band_military	pending: engine
-VE	publishers_archives	pending: engine
-VE	machine_readable_scores	pending: engine
-VE	omr_datasets	pending: engine
+VE	chant_liturgical	searched, none found: none found: none found: Caracas cathedral music documented only in secondary studies (Archivo Arquidiocesano); no digital collection found
+VE	tablature	country searched in general, this kind not specifically: pending
+VE	early_printed_partbooks	country searched in general, this kind not specifically: pending
+VE	opera_libretti_scores	country searched in general, this kind not specifically: pending
+VE	folk_ethnographic	country searched in general, this kind not specifically: pending
+VE	band_military	country searched in general, this kind not specifically: pending
+VE	publishers_archives	searched, none found: none found: none found: 1943 printed series Archivo de Musica Colonial Venezolana (Montevideo) noted in search; Fundacion Vicente Emilio Sojo and Archivo Juan Meseron not found online
+VE	machine_readable_scores	country searched in general, this kind not specifically: pending
+VE	omr_datasets	country searched in general, this kind not specifically: pending
 VG	printed_scores	pending: engine
 VG	manuscripts	pending: engine
 VG	chant_liturgical	pending: engine
@@ -2409,14 +2390,14 @@ YT	band_military	pending: engine
 YT	publishers_archives	pending: engine
 YT	machine_readable_scores	pending: engine
 YT	omr_datasets	pending: engine
-ZA	chant_liturgical	searched, none found: none found: none found: no source surfaced in general web searches (South African music collections, ILAM, Stellenbosch); this kind not searched specifically
-ZA	tablature	searched, none found: none found: none found: no source surfaced in general web searches (South African music collections, ILAM, Stellenbosch); this kind not searched specifically
-ZA	early_printed_partbooks	searched, none found: none found: none found: no source surfaced in general web searches (South African music collections, ILAM, Stellenbosch); this kind not searched specifically
-ZA	opera_libretti_scores	searched, none found: none found: none found: no source surfaced in general web searches (South African music collections, ILAM, Stellenbosch); this kind not searched specifically
-ZA	band_military	searched, none found: none found: none found: no source surfaced in general web searches (South African music collections, ILAM, Stellenbosch); this kind not searched specifically
-ZA	publishers_archives	searched, none found: none found: none found: no source surfaced in general web searches (South African music collections, ILAM, Stellenbosch); this kind not searched specifically
-ZA	machine_readable_scores	searched, none found: none found: none found: no source surfaced in general web searches (South African music collections, ILAM, Stellenbosch); this kind not searched specifically
-ZA	omr_datasets	searched, none found: none found: none found: no source surfaced in general web searches (South African music collections, ILAM, Stellenbosch); this kind not searched specifically
+ZA	chant_liturgical	country searched in general, this kind not specifically: pending
+ZA	tablature	country searched in general, this kind not specifically: pending
+ZA	early_printed_partbooks	country searched in general, this kind not specifically: pending
+ZA	opera_libretti_scores	country searched in general, this kind not specifically: pending
+ZA	band_military	country searched in general, this kind not specifically: pending
+ZA	publishers_archives	country searched in general, this kind not specifically: pending
+ZA	machine_readable_scores	country searched in general, this kind not specifically: pending
+ZA	omr_datasets	country searched in general, this kind not specifically: pending
 ZM	printed_scores	pending: engine
 ZM	manuscripts	pending: engine
 ZM	chant_liturgical	pending: engine
