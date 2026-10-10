@@ -168,6 +168,9 @@ def _page_keys(r: dict) -> list[tuple]:
     keys = [("gt path", str(Path(r["gt"]).resolve())), ("gt bytes", hashlib.sha256(Path(r["gt"]).read_bytes()).hexdigest())]
     if r.get("image_sha256"):
         keys.append(("image sha256", r["image_sha256"]))
+    facts = _gt_facts(Path(r["gt"]))
+    if facts["notes"]:  # same music re-exported (a comment, .mxl) is the same page, as in the within-set check
+        keys.append(("gt music content", facts["key"]))
     return keys
 
 

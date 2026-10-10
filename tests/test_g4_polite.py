@@ -454,6 +454,14 @@ def test_percent_encoding_equivalence(polite, server, monkeypatch, rule, path, o
     assert allowed(path) is ok
 
 
+@pytest.mark.parametrize("rule,path", [("/wiki/Special:", "/wiki/Special%3ASearch"), ("/wiki/Special:", "/wiki/Special%3aSearch"),
+                                       ("/search?", "/search%3Fq=1"), ("/a/b", "/a%2Fb")])
+def test_encoded_reserved_character_does_not_slip_past_a_rule(polite, server, monkeypatch, rule, path):
+    # MediaWiki (imslp, cpdl) serves /wiki/Special%3ASearch as /wiki/Special:Search: the decoded form must be checked too
+    allowed = _rules(polite, server, monkeypatch, f"User-agent: *\nDisallow: {rule}\n".encode())
+    assert allowed(path) is False
+
+
 def test_empty_disallow_allows_everything(polite, server, monkeypatch):
     assert _rules(polite, server, monkeypatch, b"User-agent: *\nDisallow:\n")("/anything?x=1") is True
 
