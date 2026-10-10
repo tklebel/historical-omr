@@ -44,13 +44,13 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       Known slow: tests/test_g7_calibrate.py 60 s (one test 21 s), left as is.
       Still open by design: real calibration set (needs Phase 1 data), real eval sets, heartbeat check by the
       manager (my tick runs `ops/heartbeat.py --escalate`).
-- [~] Phase 1 first step (issue #4). 06:3xZ: polish-scores @5542822 (112 pages, kern + MusicXML GT) and
-      transcoda-59M @b529f8a fetched via repo_fetch, all files verified. HF .ckpt sha256 3ce7387b... does NOT match
-      the 65512df8... in the transcoda README; tracked on #4. 07:35Z: code cloned at d4e2e68. Their benchmark
-      scores via hum2xml (kern->MusicXML), not converter21, so two numbers: their scorer (checks we run the model
-      right) and our frozen harness. Sonnet worker running both on CPU (data/runs/issue4, logs data/logs/issue4_*).: reproduce Transcoda-59M greedy on btrkeks/polish-scores, published 65.76
-      OMR-NED (paper Table 3b + repo scripts/benchmark/README; checkpoint sha256 65512df8...), tolerance 3.0.
-      Fetch with ingest/repo_fetch.py (allowlist + budget + verify), run on CPU.
+- [x] Phase 1 first step (issue #4) 2026-10-10 ~09:40Z, docs/issue4_transcoda_reproduction.md. Transcoda-59M greedy,
+      112 Polish pages, CPU, unmodified: their scorer 67.42 OMR-NED vs published 65.76 -> REPRODUCED (tol 3.0).
+      Our frozen harness: 52.40 (CI 48.0-56.6, n=1 run). Gap explained: their stack (music21 9.9.1, musicdiff
+      5.0.2, converter21 3.5.0) parses the GROUND TRUTH of 33/112 pages as empty -> NED 100. Bar to beat on Polish
+      under our harness is 52.40. Rule from this: rescore every competitor with our harness, never compare to a
+      published number. Open: which library causes the empty parses; page 52 degenerate in both; ckpt sha mismatch.
+      Auditor closes #4, not me.
 
 ## Guarantee proofs (G#, date, what was broken, what went red)
 Method: `ops/mutate.sh <file> <sed> <tests>` copies the repo, breaks one check, runs the tests; RED = caught.
