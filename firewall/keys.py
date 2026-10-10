@@ -23,6 +23,8 @@ CATALOGUE = [
     (r"\brv\s*(\d+)", "rv"),
     (r"\bwoo\s*(\d+)", "woo"),
 ]
+IMG_THRESHOLD = 40  # provisional; set from measured positive/negative gap
+SYM_THRESHOLD = 0.5
 ARRANGEMENT_WORDS = {"arr", "arranged", "arrangement", "transcription", "transcribed", "for", "piano", "guitar",
                      "solo", "version", "edition", "ed", "reduction", "vocal", "score", "the", "a", "in", "of",
                      "major", "minor", "no", "nr", "op", "opus", "and", "und", "pour", "per", "fur", "flat",
@@ -123,48 +125,51 @@ class UnionFind:
         self.parent[self.find(a)] = self.find(b)
 
 
-def find_leaks(items: dict[str, dict], img_threshold: int, sym_threshold: float,
+def find_links(items: dict[str, dict], img_threshold: int, sym_threshold: float,
                emb_threshold: float | None = None) -> list[tuple[str, str, str, str]]:
-    """items: id -> {"split": train|test, "meta": {...}, "hashes": [...]?, "emb": vector?, "grams": set?}.
-    Returns (test_id, train_id, key, evidence) for every cross-split match; the caller unions them.
+    """items: id -> {"split": train|test, "meta": {...}?, "hashes": [...]?, "emb": vector?, "grams": set?}.
+    Returns (a, b, key, evidence) for every matching pair, across AND within splits, so that clusters are
+    transitive: a training page that matches a leaked training page leaves with it.
     Brute force over pairs: fine for eval-sized sets; the bulk pool uses LSH on the same keys."""
-    tests = [i for i, d in items.items() if d["split"] == "test"]
-    trains = [i for i, d in items.items() if d["split"] == "train"]
+    ids = sorted(items)
     by_work = defaultdict(set)
-    for i in trains:
+    for i in ids:
         for k in work_keys(items[i].get("meta", {})):
             by_work[k].add(i)
-    leaks = []
-    for t in tests:
-        dt = items[t]
-        for k in work_keys(dt.get("meta", {})):
-            leaks += [(t, i, "work", k) for i in by_work.get(k, ())]
-        for i in trains:
-            di = items[i]
-            if dt.get("hashes") and di.get("hashes"):
-                d = hash_distance(dt["hashes"], di["hashes"])
+    links = []
+    for k, members in by_work.items():
+        m = sorted(members)
+        links += [(m[0], x, "work", k) for x in m[1:]]
+    for ai, a in enumerate(ids):
+        da = items[a]
+        for b in ids[ai + 1:]:
+            db = items[b]
+            if da.get("hashes") and db.get("hashes"):
+                d = hash_distance(da["hashes"], db["hashes"])
                 if d <= img_threshold:
-                    leaks.append((t, i, "image_hash", f"hamming {d}"))
-            if emb_threshold is not None and dt.get("emb") is not None and di.get("emb") is not None:
-                cos = float(sum(a * b for a, b in zip(dt["emb"], di["emb"])))
+                    links.append((a, b, "image_hash", f"hamming {d}"))
+            if emb_threshold is not None and da.get("emb") is not None and db.get("emb") is not None:
+                cos = float(sum(x * y for x, y in zip(da["emb"], db["emb"])))
                 if cos >= emb_threshold:
-                    leaks.append((t, i, "image_emb", f"cosine {cos:.3f}"))
-            if dt.get("grams") and di.get("grams"):
-                c = containment(dt["grams"], di["grams"])
+                    links.append((a, b, "image_emb", f"cosine {cos:.3f}"))
+            if da.get("grams") and db.get("grams"):
+                c = containment(da["grams"], db["grams"])
                 if c >= sym_threshold:
-                    leaks.append((t, i, "symbolic", f"containment {c:.2f}"))
-    return leaks
+                    links.append((a, b, "symbolic", f"containment {c:.2f}"))
+    return links
 
 
-def clean_split(items: dict[str, dict], leaks: list) -> tuple[set, set, dict]:
-    """Union leaking pairs into clusters; any cluster touching a test item leaves training entirely."""
+def clean_split(items: dict[str, dict], links: list) -> tuple[set, set, dict]:
+    """Union all links into clusters; any cluster touching a test item leaves training entirely.
+    per_key counts links that cross the split, per key: the number of real leaks each key found."""
     uf = UnionFind()
-    for t, i, _, _ in leaks:
-        uf.union(t, i)
+    for a, b, _, _ in links:
+        uf.union(a, b)
     test_roots = {uf.find(i) for i, d in items.items() if d["split"] == "test"}
     train = {i for i, d in items.items() if d["split"] == "train" and uf.find(i) not in test_roots}
     removed = {i for i, d in items.items() if d["split"] == "train"} - train
     per_key = defaultdict(int)
-    for _, _, k, _ in leaks:
-        per_key[k] += 1
+    for a, b, k, _ in links:
+        if items[a]["split"] != items[b]["split"]:
+            per_key[k] += 1
     return train, removed, dict(per_key)

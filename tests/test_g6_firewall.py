@@ -73,13 +73,25 @@ def test_planted_leaks_each_caught_by_their_key(pages):
         o, p = pages[w]
         items[w] = {"split": "train", "meta": {"composer": "J.S. Bach", "title": w},
                     "hashes": fw.image_hashes(p), "grams": fw.interval_ngrams(o)}
-    leaks = fw.find_leaks(items, img_threshold=fw.IMG_THRESHOLD, sym_threshold=fw.SYM_THRESHOLD)
-    caught = {(i, k) for _, i, k, _ in leaks}
+    leaks = fw.find_links(items, img_threshold=fw.IMG_THRESHOLD, sym_threshold=fw.SYM_THRESHOLD)
+    caught = {(i, k) for a, b, k, _ in leaks for i in (a, b) if "T" in (a, b)}
     assert {("rescan", "image_hash"), ("recrop", "image_hash"), ("transposed", "symbolic"),
             ("arrangement", "work")} <= caught, leaks
     train, removed, per_key = fw.clean_split(items, leaks)
     assert removed == {"rescan", "recrop", "transposed", "arrangement"}  # and no innocent Bach chorale
     assert len(train) == len(WORKS) - 1
+
+
+def test_cluster_is_transitive():
+    items = {"T": {"split": "test", "meta": {"composer": "Chopin", "title": "Prelude Op. 28 No. 4"}},
+             "X": {"split": "train", "meta": {"composer": "F. Chopin", "title": "Préludes op.28 no.4",
+                                              "imslp_work": "Preludes, Op.28 (Chopin, Frédéric)"}},
+             "Y": {"split": "train", "meta": {"imslp_work": "Preludes, Op.28 (Chopin, Frédéric)"}},
+             "Z": {"split": "train", "meta": {"composer": "Chopin", "title": "Nocturne Op. 9 No. 2"}}}
+    links = fw.find_links(items, img_threshold=fw.IMG_THRESHOLD, sym_threshold=fw.SYM_THRESHOLD)
+    train, removed, per_key = fw.clean_split(items, links)
+    assert removed == {"X", "Y"} and train == {"Z"}  # Y never matches T directly
+    assert per_key == {"work": 1}
 
 
 @pytest.mark.parametrize("a,b,same", [
@@ -88,6 +100,7 @@ def test_planted_leaks_each_caught_by_their_key(pages):
     ({"composer": "J.S. Bach", "title": "Prelude in C, BWV 846"},
      {"composer": "Johann Sebastian Bach", "title": "Wohltemperiertes Klavier I: Praeludium BWV846"}, True),
     ({"composer": "Mozart", "title": "Sonata K. 331"}, {"composer": "Mozart", "title": "Sonata KV 330"}, False),
+    ({"composer": "W. A. Mozart", "title": "Piano Sonata K. 331"}, {"composer": "Mozart", "title": "Sonate KV 331 (Rondo alla turca)"}, True),
     ({"composer": "Beethoven", "title": "Sonata Op. 27 No. 1"}, {"composer": "Beethoven", "title": "Sonata Op. 27 No. 2"}, False),
     ({"composer": "Schubert", "title": "Sonata in A major, D 959"}, {"composer": "Haydn", "title": "Sonata D 959"}, False),
 ])

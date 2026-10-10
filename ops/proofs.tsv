@@ -1,0 +1,70 @@
+# guarantee	file	sed mutation (breaks one check)	tests that must go red
+G1	ingest/store.py	s/im.load()  # full decode.*/pass/	tests/test_g1_store.py
+G1	ingest/store.py	s/if kind == "html" and expected_kind != "html":/if False:/	tests/test_g1_store.py
+G1	ingest/store.py	s/if missing or extra or/if False and/	tests/test_g1_store.py
+G1	ingest/store.py	s/if item in finished:/if False:/	tests/test_g1_store.py
+G1	ingest/store.py	s/raise Rejected(f"size/pass  # raise Rejected(f"size/	tests/test_g1_store.py
+G2	ingest/budget.py	s/if used + held + nbytes > BUDGET \* PAUSE_AT:/if False:/	tests/test_g2_budget.py
+G2	ingest/budget.py	s/held = sum(r\["bytes"\] for r in res.values())$/held = 0/	tests/test_g2_budget.py
+G2	ingest/budget.py	s/    if flag.exists():/    if False:/	tests/test_g2_budget.py
+G2	ingest/budget.py	s/n = int(out.stdout.split()\[0\])/n = 0/	tests/test_g2_budget.py
+G2	ingest/budget.py	s/if fs_free_fraction() < FS_MIN_FREE:/if False:/	tests/test_g2_budget.py
+G2	ingest/budget.py	s/if nbytes > BUDGET:/if False:/	tests/test_g2_budget.py
+G3	ingest/canary.py	s/    if m\["duplicate_rate"\] > gate\["max_duplicate_rate"\]:/    if False:/	tests/test_g3_canary.py
+G3	ingest/canary.py	s/    return bool(rows) and rows\[-1\]\["verdict"\] == "PASS"/    return any(r["verdict"] == "PASS" for r in rows)/	tests/test_g3_canary.py
+G3	ingest/canary.py	s/    return bool(rows) and rows\[-1\]\["verdict"\] == "PASS"/    return not rows or rows[-1]["verdict"] == "PASS"/	tests/test_g3_canary.py
+G3	ingest/canary.py	s/    if m\["survivors_per_gb"\] < gate\["min_survivors_per_gb"\]:/    if False:/	tests/test_g3_canary.py
+G3	ingest/canary.py	s/    if m\["decode_rate"\] < gate\["min_decode_rate"\]:/    if False:/	tests/test_g3_canary.py
+G4	ingest/polite.py	s/if host not in allowed_hosts():/if False:/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/if self.state(host)\["tripped"\]:/if False:/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/if not self._robots_allows(url, host, parts.scheme):/if False:/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/time.sleep(min(wait, BACKOFF_CAP_S))/pass/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/            if delay > 0:/            if False:/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/                rp = None$/                rp = urllib.robotparser.RobotFileParser(); rp.parse(["User-agent: *", "Disallow: \/"])/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/if st\["consecutive_blocks"\] >= TRIP_AFTER:/if False:/	tests/test_g4_polite.py
+G5	ir/score_ir.py	s/"tie": \[(n.tie.type if n.tie else "") for n in notes\],/"tie": [],/	tests/test_g5_ir.py
+G5	ir/score_ir.py	s/                out\["voice_count"\] += 1/                pass/	tests/test_g5_ir.py
+G5	ir/score_ir.py	s/                unrep\[name\] += 1/                pass/	tests/test_g5_ir.py
+G5	ir/score_ir.py	s/return p.nameWithOctave/return p.name/	tests/test_g5_ir.py
+G5	ir/score_ir.py	s/makeNotation=False))$/))/	tests/test_g5_ir.py
+G5	ir/score_ir.py	s/"orn": sorted(type(e).__name__ for e in el.expressions),/"orn": [],/	tests/test_g5_ir.py
+G6	firewall/keys.py	s/        iv = \[b - a for a, b in zip(line, line\[1:\])\]/        iv = line/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/    for f in (0.9, 0.8):/    for f in ():/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/    return min(x - y for x in a for y in b)/    return a[0] - b[0]/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/    if "," in c:  # "Chopin, Frédéric"/    if False:/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/            keys.add(f"{sn}|{tag}:" + ".".join(g for g in m.groups() if g))/            keys.add(f"{sn}|{tag}:" + m.group(1))/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/    (r"\\bkv?\\.?\\s\*(\\d+)\[a-z\]?\\b", "k"),/    (r"\\bk\\.?\\s*(\\d+)[a-z]?\\b", "k"),/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/        uf.union(a, b)$/        uf.union(a, b) if "test" in (items[a]["split"], items[b]["split"]) else None/	tests/test_g6_firewall.py
+G7	eval/calibrate.py	s/    return {k for k, v in measured.items() if not k.startswith("_") and v\["far_ci"\]\[1\] <= far_bound}/    return {k for k, v in measured.items() if not k.startswith("_") and v["far"] <= far_bound}/	tests/test_g7_calibrate.py
+G7	eval/calibrate.py	s/        n.pitch.octave += rnd.choice((-1, 1))/        pass/	tests/test_g7_calibrate.py
+G7	eval/calibrate.py	s/                if abs(total - ts.barDuration.quarterLength) > 1e-6:/                if False:/	tests/test_g7_calibrate.py
+G7	eval/calibrate.py	s/    calib_better = b\["calib_ci"\]\[1\] < a\["calib_ned"\]/    calib_better = False/	tests/test_g7_calibrate.py
+G7	eval/calibrate.py	s/    return (n \* n11 - n1_ \* n_1) \/ den if den else 0.0/    return n11 \/ n if n else 0.0/	tests/test_g7_calibrate.py
+G8	train/select.py	s/            if teacher_corr.get(tuple(sorted(pair)), 1.0) < max_corr\]/]/	tests/test_g8_select.py
+G8	train/select.py	s/                if per_work\[p\["work"\]\] >= work_cap:/                if False:/	tests/test_g8_select.py
+G8	train/select.py	s/    quota = max(1, n \/\/ len(strata))/    quota = n/	tests/test_g8_select.py
+G8	train/select.py	s/1.0 if p\["score"\] >= high_bar else 0.3/1.0/	tests/test_g8_select.py
+G8	train/select.py	s/    return ci\[0\] > prev/    return False/	tests/test_g8_select.py
+G8	train/select.py	s/        p = dict(p, score=independent_agreement(p, teacher_corr, max_corr))/        p = dict(p, score=sum(p["agree"].values()) \/ len(p["agree"]))/	tests/test_g8_select.py
+G9	eval/harness.py	s/    if any(r\["model"\] == model and r\["eval_set"\] == eval_set for r in seen):/    if False:/	tests/test_g9_harness.py
+G9	eval/harness.py	s/            if _usable(pred):/            if pred is not None:/	tests/test_g9_harness.py
+G9	eval/harness.py	s/                (work \/ "pred" \/ f"{i}{gt.suffix}").write_text(PLACEHOLDER)/                pass/	tests/test_g9_harness.py
+G9	eval/harness.py	s/    if len(per_page) != len(rows):/    if False:/	tests/test_g9_harness.py
+G9	eval/harness.py	s/if abs(result\["omr_ned"\] - published_ned) <= tolerance/if True/	tests/test_g9_harness.py
+G9	eval/harness.py	s/    if bad:/    if False:/	tests/test_g9_harness.py
+G9	eval/harness.py	s/    if SCORER_COMMIT != _installed_scorer_commit():/    if False:/	tests/test_g9_harness.py
+G9	eval/harness.py	s/    result\["headline_worst_archive"\] = max(/    result["headline_worst_archive"] = min(/	tests/test_g9_harness.py
+G10	train/decide.py	s/            if spent > spec\["budget_flops"\] \* BUDGET_SLACK:/            if False:/	tests/test_g10_decide.py
+G10	train/decide.py	s/    if ci\[1\] < 0:/    if True:/	tests/test_g10_decide.py
+G10	train/decide.py	s/    if len(pts) < 3:/    if False:/	tests/test_g10_decide.py
+G10	train/decide.py	s/    point = {arm: _predict(\[(n, _ned(pages)) for n, pages in p\], pr\["target_size"\]) for arm, p in pts.items()}/    point = {arm: min(_ned(pages) for n, pages in p) for arm, p in pts.items()}/	tests/test_g10_decide.py
+G10	train/decide.py	s/key=lambda a: pr\["arms"\]\[a\]\["cost_at_target"\])/key=lambda a: -pr["arms"][a]["cost_at_target"])/	tests/test_g10_decide.py
+G10	train/decide.py	s/    if not _committed_before_results(p, stage):/    if False:/	tests/test_g10_decide.py
+G10	train/decide.py	s/    return all(datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp() > c for s in scored)/    return True/	tests/test_g10_decide.py
+G11	eval/claims.py	s/    if cs and all(v == "win" for v in verdicts):/    if cs and all(v != "loss" for v in verdicts):/	tests/test_g11_claims.py
+G11	eval/claims.py	s/if u\["date"\] < first_run\[:10\] and/if/	tests/test_g11_claims.py
+G11	eval/claims.py	s/verdict="win" if hi < 0 else/verdict="win" if lo < 0 else/	tests/test_g11_claims.py
+G11	eval/claims.py	s/        cell = dict(c, ours=None, verdict="not run")/        cell = dict(c, ours=None, verdict="win")/	tests/test_g11_claims.py
+G12	ops/heartbeat.py	s/flat = d\["state"\] == "running" and now - last_progress > flat_after_s/flat = False/	tests/test_g12_heartbeat.py
+G12	ops/heartbeat.py	s/if n > prev),/),/	tests/test_g12_heartbeat.py
+G12	ops/heartbeat.py	s/in_window = total - (before\[-1\] if before else 0)/in_window = total/	tests/test_g12_heartbeat.py

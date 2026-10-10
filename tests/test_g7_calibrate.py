@@ -59,3 +59,18 @@ def test_proxy_tripwire():
     assert cal.proxy_tripwire(flat)
     better = flat[:2] + [{"proxy": 0.60, "calib_ned": 0.22, "calib_ci": [0.20, 0.24]}]
     assert not cal.proxy_tripwire(better)
+
+
+@pytest.mark.parametrize("kind,category", [("octave", "pitches"), ("accidental", "pitches"), ("rhythm", "dur"),
+                                           ("tie", "tie"), ("drop_note", "event_count")])
+def test_each_planted_error_is_real_and_of_its_type(clean, kind, category):
+    from ir import score_ir as ir
+    s = clean[0]
+    for seed in range(5):
+        c = cal.corrupt(s, kind, random.Random(seed))
+        d = ir.diff(ir.from_score(s), ir.from_score(c))
+        assert d[category] >= 1, (kind, seed, dict(d))
+        if kind in ("octave", "accidental"):
+            a = [n.pitch.midi for n in s.recurse().notes if not n.isChord]
+            b = [n.pitch.midi for n in c.recurse().notes if not n.isChord]
+            assert sorted(abs(x - y) for x, y in zip(a, b) if x != y) == ([12] if kind == "octave" else [1])

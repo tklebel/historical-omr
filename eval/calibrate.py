@@ -28,7 +28,8 @@ def corrupt(score: m21.stream.Score, kind: str, rnd: random.Random) -> m21.strea
     if kind == "octave":
         n.pitch.octave += rnd.choice((-1, 1))
     elif kind == "accidental":
-        n.pitch.accidental = m21.pitch.Accidental(1 if (n.pitch.alter or 0) <= 0 else -1)
+        alter = n.pitch.alter or 0  # one semitone, same letter: natural->sharp, flat->natural, sharp->natural
+        n.pitch.accidental = m21.pitch.Accidental(alter + 1 if alter <= 0 else alter - 1)
     elif kind == "rhythm":
         n.duration.quarterLength *= 2
     elif kind == "tie":
