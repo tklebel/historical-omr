@@ -47,3 +47,4 @@ G4	ingest/polite.py	s/if not last_was_agent:/if True:/	tests/test_g4_polite.py
 G4	ingest/polite.py	s|return re.sub(r"%(\[0-9A-Fa-f\]{2})", unreserved_decoded, s)|return s|	tests/test_g4_polite.py
 G4	ingest/polite.py	s/if field in ("allow", "disallow") and value:/if field in ("allow", "disallow"):/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/\["delay"\] = float(value)/["delay"] = 0.0/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/for p in (raw, unquote(raw)))/for p in (raw,))/	tests/test_g4_polite.py

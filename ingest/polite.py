@@ -25,7 +25,7 @@ import threading
 import time
 import re
 from pathlib import Path
-from urllib.parse import quote, urljoin, urlsplit
+from urllib.parse import quote, unquote, urljoin, urlsplit
 
 import requests
 
@@ -98,8 +98,13 @@ class Robots:
         return len(rule), re.compile(regex)
 
     def allows(self, url: str) -> bool:
+        """Refused if the path is disallowed as written OR fully percent-decoded: many servers (MediaWiki: imslp, cpdl)
+        serve /wiki/Special%3ASearch as /wiki/Special:Search, so an encoded character must not slip past a rule."""
         parts = urlsplit(url)
-        path = self._normalise((parts.path or "/") + ("?" + parts.query if parts.query else ""))
+        raw = (parts.path or "/") + ("?" + parts.query if parts.query else "")
+        return all(self._path_allowed(self._normalise(p)) for p in (raw, unquote(raw)))
+
+    def _path_allowed(self, path: str) -> bool:
         hits = [(length, allow) for allow, (length, rx) in self.rules if rx.match(path)]
         return True if not hits else max(hits)[1]  # longest rule wins; at equal length True (Allow) sorts above False
 

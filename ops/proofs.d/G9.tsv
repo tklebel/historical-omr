@@ -56,3 +56,4 @@ G9	eval/harness.py	s/if k in mine and r\["tier"\] not in mine\[k\]:/if k in mine
 G9	eval/harness.py	s/        if other_set == eval_set:/        if True:/	tests/test_g9_harness.py
 G9	eval/harness.py	s/^    if r.get("image_sha256"):/    if False:/	tests/test_g9_harness.py
 G9	eval/harness.py	s/^    keys = \[("gt path", str(Path(r\["gt"\]).resolve())), ("gt bytes", .*$/    keys = [("gt path", str(Path(r["gt"]).resolve()))]/	tests/test_g9_harness.py
+G9	eval/harness.py	s/    if facts\["notes"\]:  # same music re-exported/    if False:  # same music re-exported/	tests/test_g9_harness.py
