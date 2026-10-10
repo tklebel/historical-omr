@@ -37,8 +37,7 @@ G1	ingest/repo_fetch.py	s/        if unverified:/        if False:/	tests/test_r
 G1	ingest/repo_fetch.py	s/ and ".cache" not in p.relative_to(dest).parts//	tests/test_repo_fetch.py
 G1	ingest/store.py	s/            rows\[item\] = r$/            rows[item] = r if r["status"] != "failed" or item not in rows else rows[item]/	tests/test_g1_store.py
 G1	ingest/store.py	s/ or keys.get("fault"):/:/	tests/test_g1_store.py
-G1	ingest/store.py	s/    if keys.get("success") is False or keys.get("ok") is False:/    if False:/	tests/test_g1_store.py
-G1	ingest/store.py	s/any(_error_status(v) for v in codes)/bool(codes)/	tests/test_g1_store.py
+G1	ingest/store.py	s/any(_error_status(v) for v in statuses)/bool(statuses)/	tests/test_g1_store.py
 G1	ingest/store.py	s/{threading.get_ident()}.{uuid.uuid4().hex\[:6\]}.tmp/0.tmp/	tests/test_g1_store.py
 G1	ingest/repo_fetch.py	s/@{sha\[:12\]}-{_patterns_key(allow_patterns)}"/@{sha[:12]}"/	tests/test_repo_fetch.py
 G1	ingest/store.py	s/{threading.get_ident()}.{uuid.uuid4().hex\[:6\]}.tmp/0.tmp/	tests/test_g1_store.py
