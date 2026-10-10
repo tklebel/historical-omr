@@ -12,6 +12,8 @@
   data/polite/<host>.json is reset by hand. Never tight-retry.
 - Redirects are never followed by requests: each hop (max MAX_HOPS) is re-checked against the allowlist,
   trip state and robots as if it were a fresh request.
+- robots.txt rules are matched as RFC 9309 says (class Robots): `*` and `$` wildcards, longest matching rule wins,
+  Allow wins a tie, the group naming our token beats `*`, query string and percent-encoding handled.
 - A Crawl-delay in robots.txt raises that host's minimum interval.
 - Honest User-Agent, no personal email.
 """
@@ -21,9 +23,9 @@ import os
 import subprocess
 import threading
 import time
-import urllib.robotparser
+import re
 from pathlib import Path
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import quote, urljoin, urlsplit
 
 import requests
 
@@ -50,6 +52,56 @@ _ROBOTS_LOCKS_GUARD = threading.Lock()
 def _robots_host_lock(host: str) -> threading.Lock:
     with _ROBOTS_LOCKS_GUARD:
         return _ROBOTS_LOCKS.setdefault(host, threading.Lock())
+
+
+class Robots:
+    """RFC 9309 robots.txt: parsed once, then allows(url) and delay. urllib.robotparser cannot do this (no `*`/`$`,
+    first match instead of longest match)."""
+    TOKEN = "historical-omr"
+
+    def __init__(self, text: str):
+        groups, last_was_agent = [], False  # group = {"agents": [...], "rules": [(allow, pattern)], "delay": None}
+        for line in text.splitlines():
+            field, _, value = line.split("#")[0].partition(":")
+            field, value = field.strip().lower(), value.strip()
+            if field == "user-agent":
+                if not last_was_agent:  # consecutive User-agent lines share one group
+                    groups.append({"agents": [], "rules": [], "delay": None})
+                groups[-1]["agents"].append(value.lower())
+                last_was_agent = True
+                continue
+            last_was_agent = False
+            if not groups:
+                continue
+            if field in ("allow", "disallow") and value:  # an empty rule matches nothing
+                groups[-1]["rules"].append((field == "allow", self._pattern(value)))
+            elif field == "crawl-delay" and re.fullmatch(r"\d+(\.\d+)?", value):
+                groups[-1]["delay"] = float(value)
+        ours = [g for g in groups if self.TOKEN in g["agents"]] or [g for g in groups if "*" in g["agents"]]
+        self.rules = [r for g in ours for r in g["rules"]]  # groups for the same agent are merged
+        self.delay = next((g["delay"] for g in ours if g["delay"] is not None), 0.0)
+
+    @staticmethod
+    def _normalise(s: str) -> str:
+        """RFC 3986 form: percent-encode spaces and non-ASCII, uppercase hex, decode %XX of unreserved characters."""
+        s = quote(s, safe="/?&=:@!$'()*+,;%~-._[]")
+        def unreserved_decoded(m):
+            c = chr(int(m[1], 16))
+            return c if c.isascii() and (c.isalnum() or c in "-._~") else m[0].upper()
+        return re.sub(r"%([0-9A-Fa-f]{2})", unreserved_decoded, s)
+
+    @classmethod
+    def _pattern(cls, rule: str):
+        rule = cls._normalise(rule)
+        anchored = rule.endswith("$")
+        regex = ".*".join(re.escape(part) for part in rule.rstrip("$").split("*")) + ("$" if anchored else "")
+        return len(rule), re.compile(regex)
+
+    def allows(self, url: str) -> bool:
+        parts = urlsplit(url)
+        path = self._normalise((parts.path or "/") + ("?" + parts.query if parts.query else ""))
+        hits = [(length, allow) for allow, (length, rx) in self.rules if rx.match(path)]
+        return True if not hits else max(hits)[1]  # longest rule wins; at equal length True (Allow) sorts above False
 
 
 class Refused(Exception):
@@ -151,15 +203,12 @@ class Polite:
                 continue
             if r.status_code >= 500:
                 return None, "robots unreachable, assumed open", True
-            rp = urllib.robotparser.RobotFileParser()
             if r.status_code in (404, 410):
-                rp.parse([])
-                return rp, f"robots absent ({r.status_code})", True
+                return Robots(""), f"robots absent ({r.status_code})", True
             body = r.content.decode("utf-8-sig", errors="replace")
             looks_html = "html" in r.headers.get("Content-Type", "").lower() or body.lstrip().startswith("<")
             if r.status_code == 200 and not looks_html:
-                rp.parse(body.splitlines())  # utf-8-sig above: a BOM would hide the first line
-                return rp, "robots fetched", True
+                return Robots(body), "robots fetched", True  # utf-8-sig above: a BOM would hide the first line
             why = "an HTML page" if r.status_code == 200 else f"status {r.status_code}"
             return None, f"robots unreadable ({why}), refused", False
         return None, f"robots unreadable (more than {MAX_HOPS} redirects), refused", False
@@ -168,7 +217,7 @@ class Polite:
         with _robots_host_lock(host):  # one fetch per host per process, shared by all threads and Polite instances
             if host not in _ROBOTS or _ROBOTS[host][4] <= time.time():
                 rp, path, readable = self._fetch_robots(host, scheme)
-                delay = float(rp.crawl_delay(USER_AGENT) or 0) if rp else 0.0
+                delay = rp.delay if rp else 0.0
                 ttl = ROBOTS_TTL_S if rp is not None else ROBOTS_RETRY_S
                 _ROBOTS[host] = (rp, delay, path, readable, time.time() + ttl)
                 with self._host_lock(host):
@@ -179,7 +228,7 @@ class Polite:
         self.crawl_delay[host] = delay
         if not readable:
             raise Refused(f"{host}: {path}; cannot read the rules, not fetching")
-        return True if rp is None else rp.can_fetch(USER_AGENT, url)
+        return True if rp is None else rp.allows(url)
 
     # -- the one entry point -----------------------------------------------------------------------
     def get(self, url: str, **kw) -> requests.Response:
