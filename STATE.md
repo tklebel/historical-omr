@@ -14,7 +14,7 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
 - [x] repo + folders + remote + STATE.md
 - [x] G1 store + ledger, G2 budget, G4 politeness, G12 heartbeat — build + failing proof each (2026-10-10)
 - [~] G5 IR + converters: unit proofs done; real-corpus run (PDMX/OpenScore/Polish) next
-- [ ] G9 harness, pinned efficient-musicdiff; non-gated eval sets; LEGATO + Transcoda reproduction
+- [~] G9 harness built + proven on toy set; next: non-gated eval sets, LEGATO + Transcoda reproduction
 - [~] pi workers: registry rows from scouted candidates; RISM composer enumeration
       paired/eval group: 56 drafts in registry/drafts/ (pi worker, kimi k3, 2026-10-10). UNVERIFIED: the worker
       says 45 live; spot check found the Capitan "sample" only touched a generic index repo. Each row is
@@ -42,6 +42,16 @@ All proofs run against temp dirs, never real data.
   Found on the way: music21 writers pad short measures with rests unless makeNotation=False.
   STILL TO DO for G5: run the suite over real corpora (PDMX sample, OpenScore, Polish kern) and report per-era
   unrepresentable counts; ABC and linearised-MusicXML views not built yet.
+- G9 2026-10-10 (eval/harness.py; scorer efficient-musicdiff@646bef94, music21 10.5.0, converter21 4.0.2,
+  all in the harness hash) — 6 tests, mutations 8/8 caught first pass: sealed second look refused; crash /
+  truncated / empty prediction each score ED = numsyms (NED 1) with the page count fixed; a page dropped by
+  musicdiff -> no number; broken baseline (every 3rd note an octave off) -> "unreproduced"; wrong-format
+  predictions refused; wrong scorer commit refused; headline = worst archive.
+  Confirmed by running it: raw musicdiff silently drops a page with no prediction (3 rows for 4 pages).
+  The leaderboard Space does NOT pin music21/converter21, so its numbers float with whatever it last installed;
+  our reproduction gate against its published rows is the check.
+  STILL TO DO for G9: tier split per real eval set (tuning / confirm / test), real eval sets ingested,
+  TEDn and LEGATO/Transcoda reruns.
 
 ## Storage budget
 Budget 1 TB under /data/nfs/ruggsea/historical-omr (Ruggero). Binding measure: `du -sb` of the project
