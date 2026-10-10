@@ -1,0 +1,20 @@
+id: jazzmus
+name: "JAZZMUS (jazz lead sheets)"
+url: "https://huggingface.co/datasets/PRAIG/JAZZMUS"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://huggingface.co/api/datasets/PRAIG/JAZZMUS"
+item_to_images: "293 full-page handwritten jazz lead sheets with **kern, MusicXML and system bounding boxes incl. chord symbols."
+metadata:
+  composer: "HF dataset features"
+  title: "per row"
+  date: "20th c. jazz"
+  work_id: "yes"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "curl -s https://huggingface.co/api/datasets/PRAIG/JAZZMUS"
+sample_ok: true  # probed 2026-10-10
+walled: "HF gated: manual approval required; not requested (no terms accepted)"
+total_bytes: null
+gated: true
+notes: "HF API 200 on 2026-10-10; gated='manual' in API response. ISMIR 2025 paper."

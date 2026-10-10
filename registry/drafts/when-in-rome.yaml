@@ -1,0 +1,20 @@
+id: when-in-rome
+name: "When in Rome"
+url: "https://github.com/MarkGotham/When-in-Rome"
+tier: symbolic
+adapter: repo
+enumerate:
+  endpoint: "https://github.com/MarkGotham/When-in-Rome"
+item_to_images: "~450 scores with harmonic analysis and cited sources; no scans shipped. Low priority for pairing."
+metadata:
+  composer: "per-corpus metadata"
+  title: "score title"
+  date: "Baroque-20th c."
+  work_id: "yes"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "git ls-remote https://github.com/MarkGotham/When-in-Rome HEAD"
+sample_ok: true  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "git ls-remote succeeded (HEAD 1c61fe41)."

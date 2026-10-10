@@ -1,0 +1,20 @@
+id: byzantine-chant-ocr
+name: "neanes/byzantine-chant-ocr"
+url: "https://github.com/neanes/byzantine-chant-ocr"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://github.com/neanes/byzantine-chant-ocr"
+item_to_images: "Byzantine neume (Chrysanthine, post-1814) page images and training data for segmentation/classification inside the OCR toolset repo."
+metadata:
+  composer: "per-repo training data layout"
+  title: "n/a"
+  date: "Chrysanthine"
+  work_id: "no"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "git ls-remote https://github.com/neanes/byzantine-chant-ocr HEAD"
+sample_ok: true  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "git ls-remote succeeded (HEAD e4c88731). OpenCV+PyTorch; GPL-3."

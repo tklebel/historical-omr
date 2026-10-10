@@ -1,0 +1,20 @@
+id: seils
+name: "SEILS dataset (Il Lauro Secco)"
+url: "https://github.com/SEILSdataset/SEILSdataset"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://github.com/SEILSdataset/SEILSdataset"
+item_to_images: "150 facsimile images of the 1582 print (white mensural notation) plus LilyPond, MusicXML, MIDI, kern, **mens, MEI, agnostic/semantic encodings per madrigal."
+metadata:
+  composer: "per-madrigal directories"
+  title: "madrigal name"
+  date: "1582 print"
+  work_id: "yes (30 madrigals)"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "git ls-remote https://github.com/SEILSdataset/SEILSdataset HEAD"
+sample_ok: true  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "git ls-remote succeeded (HEAD 00d442f4). 30 madrigals, 930 symbolic files."

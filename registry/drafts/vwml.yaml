@@ -1,0 +1,20 @@
+id: vwml
+name: "Vaughan Williams Memorial Library (VWML) archive"
+url: "https://www.vwml.org"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://www.vwml.org"
+item_to_images: "Folk song/tune manuscript scans plus index records; tune transcriptions not clearly machine-readable."
+metadata:
+  composer: "catalogue records"
+  title: "per item"
+  date: "18th-20th c."
+  work_id: "partial"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "none (no bulk machine route found)"
+sample_ok: false  # probed 2026-10-10
+walled: "no bulk API found; site search only, a request route to the library is likely needed"
+total_bytes: null
+gated: false
+notes: "Not probed: nothing machine-actionable to hit. Large collection (manuscripts, ballad sheets, tune collections) but export path unconfirmed."

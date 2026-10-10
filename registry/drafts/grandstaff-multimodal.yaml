@@ -1,0 +1,20 @@
+id: grandstaff-multimodal
+name: "GrandStaff multimodal (PRAIG)"
+url: "https://huggingface.co/datasets/PRAIG/grandstaff-grandstaff-multimodal"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://huggingface.co/api/datasets/PRAIG/grandstaff-grandstaff-multimodal"
+item_to_images: "HF dataset: GrandStaff images + **kern + synthesized audio; HF collection of 7 dataset repos."
+metadata:
+  composer: "HF dataset features"
+  title: "per row"
+  date: "common-practice"
+  work_id: "yes"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "curl -s https://huggingface.co/api/datasets/PRAIG/grandstaff-grandstaff-multimodal"
+sample_ok: true  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "HF API 200 on 2026-10-10; gated=false in API response. 53,882 scores per HF card."

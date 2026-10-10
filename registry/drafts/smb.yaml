@@ -1,0 +1,20 @@
+id: smb
+name: "Sheet Music Benchmark (SMB)"
+url: "https://huggingface.co/datasets/PRAIG/SMB"
+tier: eval
+adapter: repo
+enumerate:
+  endpoint: "https://huggingface.co/api/datasets/PRAIG/SMB"
+item_to_images: "685 full-page printed CWMN images with **kern and region annotations (monophony/pianoform/quartet textures)."
+metadata:
+  composer: "HF dataset features"
+  title: "per row"
+  date: "common-practice"
+  work_id: "yes"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "curl -s https://huggingface.co/api/datasets/PRAIG/SMB"
+sample_ok: true  # probed 2026-10-10
+walled: "HF gated: manual approval required; not requested (no terms accepted)"
+total_bytes: null
+gated: true
+notes: "HF API 200 on 2026-10-10; gated='manual' in API response, so files are behind an approval click-through. ISMIR 2025 benchmark (arXiv 2506.10488)."

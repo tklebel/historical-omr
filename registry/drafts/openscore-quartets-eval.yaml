@@ -1,0 +1,20 @@
+id: openscore-quartets-eval
+name: "OpenScore StringQuartets OMR evaluation (guangyangmusic)"
+url: "https://huggingface.co/datasets/guangyangmusic/OpenScore-StringQuartets"
+tier: eval
+adapter: repo
+enumerate:
+  endpoint: "https://huggingface.co/api/datasets/guangyangmusic/OpenScore-StringQuartets"
+item_to_images: "Real scanned score pages + MusicXML ground truth + clean renders; sibling of the Lieder eval set."
+metadata:
+  composer: "HF dataset features"
+  title: "per page"
+  date: "long 19th c."
+  work_id: "yes"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "curl -s https://huggingface.co/api/datasets/guangyangmusic/OpenScore-StringQuartets"
+sample_ok: true  # probed 2026-10-10
+walled: "HF gated: auto terms acceptance required; not accepted"
+total_bytes: null
+gated: true
+notes: "HF API 200 on 2026-10-10; gated='auto' in API response (click-through terms; no terms accepted)."

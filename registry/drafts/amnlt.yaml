@@ -1,0 +1,20 @@
+id: amnlt
+name: "AMNLT chant datasets (GregoSynth, Salzinnes, Einsiedeln, Solesmes)"
+url: "https://huggingface.co/datasets/PRAIG/AMNLT"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://huggingface.co/api/datasets/PRAIG/AMNLT"
+item_to_images: "Staff-level square-notation chant images with GABC/S-GABC/pseudo-GABC melody+lyrics transcriptions; 126,579 synthetic + 2,940 + 1,816 + 854 real staffs."
+metadata:
+  composer: "HF dataset features"
+  title: "per row"
+  date: "medieval-19th c. chant"
+  work_id: "partial"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "curl -s https://huggingface.co/api/datasets/PRAIG/AMNLT"
+sample_ok: true  # probed 2026-10-10
+walled: "HF gated: manual approval required; not requested (no terms accepted)"
+total_bytes: null
+gated: true
+notes: "HF API 200 on 2026-10-10; gated='manual' in API response. Counts per arXiv 2606.31454 Table 1; code at efm18/AMNLT."

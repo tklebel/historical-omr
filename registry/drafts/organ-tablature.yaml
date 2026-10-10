@@ -1,0 +1,20 @@
+id: organ-tablature
+name: "Organ Tablature OCR dataset (Ammerbach)"
+url: "https://github.com/umr-ds/organ-tablature-ocr-dataset"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://github.com/umr-ds/organ-tablature-ocr-dataset"
+item_to_images: "Staff images of German organ tablature (letter notation, 1571/1583 prints) with label sequences; data_download.sh fetches the images, generator adds synthetic augmentation."
+metadata:
+  composer: "label sequences per staff"
+  title: "per print"
+  date: "1571/1583"
+  work_id: "yes"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "git ls-remote https://github.com/umr-ds/organ-tablature-ocr-dataset HEAD"
+sample_ok: true  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "git ls-remote succeeded (HEAD 155a5eac). 2,400 annotated staves per repo/README (TISMIR paper)."

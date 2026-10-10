@@ -1,0 +1,20 @@
+id: baro-single-stave
+name: "Baro Single Stave dataset"
+url: "http://www.cvc.uab.es/people/abaro/datasets.html"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "http://www.cvc.uab.es/people/abaro/datasets.html"
+item_to_images: "95 single-stave crops from CVC-MUSCIMA with symbol-level labels for end-to-end handwritten recognition."
+metadata:
+  composer: "label files per stave"
+  title: "per stave"
+  date: "modern copies"
+  work_id: "partial"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "curl -sIL http://www.cvc.uab.es/people/abaro/datasets.html"
+sample_ok: false  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "Dataset page returned HTTP 404 on 2026-10-10 (host unreachable for robots.txt as well; proceeded per unreachable-robots rule). No alternative machine route found; content derives from CVC-MUSCIMA, so MUSCIMA++ partly covers it."

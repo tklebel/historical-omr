@@ -1,0 +1,20 @@
+id: thesession-data
+name: "The Session tune data"
+url: "https://github.com/adactio/TheSession-data"
+tier: symbolic
+adapter: repo
+enumerate:
+  endpoint: "https://github.com/adactio/TheSession-data"
+item_to_images: "ABC transcriptions only (tens of thousands of tunes/settings), no page scans; usable as an ABC-to-render synthetic source."
+metadata:
+  composer: "ABC header fields"
+  title: "ABC header"
+  date: "traditional"
+  work_id: "partial"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "git ls-remote https://github.com/adactio/TheSession-data HEAD"
+sample_ok: true  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "git ls-remote succeeded (HEAD f5b64eb7)."

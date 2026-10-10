@@ -1,0 +1,20 @@
+id: capitan
+name: "Capitan collection (early-notation handwritten symbols)"
+url: "https://github.com/apacha/OMR-Datasets"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://github.com/apacha/OMR-Datasets"
+item_to_images: "Release assets (tag 'datasets') hold pen-stroke files plus image patches traced over 16th-17th c. early-music manuscripts; two flavors (bimodal strokes, rendered symbols)."
+metadata:
+  composer: "symbol class in path"
+  title: "n/a"
+  date: "16th-17th c. models"
+  work_id: "no"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "git ls-remote https://github.com/apacha/OMR-Datasets HEAD"
+sample_ok: true  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "git ls-remote succeeded (HEAD b54229fd). 10,230 symbols, 30 classes. Download via the repo's 'datasets' release tag."

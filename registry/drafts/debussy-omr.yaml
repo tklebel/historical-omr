@@ -1,0 +1,20 @@
+id: debussy-omr
+name: "Debussy handwritten full-page OMR"
+url: "https://huggingface.co/datasets/HugoSchtr/debussy-omr-fullpage-lvl"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://huggingface.co/api/datasets/HugoSchtr/debussy-omr-fullpage-lvl"
+item_to_images: "101 high-res Debussy autograph pages (37 documents, 1862-1918) paired with MusicXML 4.0 transcriptions at full-page level."
+metadata:
+  composer: "HF dataset features"
+  title: "per page"
+  date: "1862-1918"
+  work_id: "yes"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "curl -s https://huggingface.co/api/datasets/HugoSchtr/debussy-omr-fullpage-lvl"
+sample_ok: true  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "HF API 200 on 2026-10-10; gated=false in API response."

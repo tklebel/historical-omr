@@ -1,0 +1,20 @@
+id: grandstaff-lmx
+name: "GrandStaff-LMX"
+url: "https://lindat.mff.cuni.cz/repository/xmlui/handle/11234/1-5423"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://github.com/ufal/olimpic-icdar24"
+item_to_images: "Tarball (GitHub release of ufal/olimpic-icdar24, also on LINDAT 11234/1-5423): 53,882 GrandStaff samples extended with LMX and MusicXML per sample."
+metadata:
+  composer: "LMX/MusicXML per sample"
+  title: "per sample"
+  date: "common-practice"
+  work_id: "yes"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "git ls-remote https://github.com/ufal/olimpic-icdar24 HEAD"
+sample_ok: true  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "git ls-remote succeeded (HEAD f4f45ac5). LINDAT handle 11234/1-5423 is the archival twin of the release tarball."

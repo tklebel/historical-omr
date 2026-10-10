@@ -1,0 +1,20 @@
+id: msmd-code
+name: "MSMD tools (CPJKU/msmd)"
+url: "https://github.com/CPJKU/msmd"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://github.com/CPJKU/msmd"
+item_to_images: "Tools repo for the MSMD dataset: synthetic LilyPond-rendered score images aligned to MIDI/audio with notehead bounding boxes; data proper lives on Zenodo (row msmd)."
+metadata:
+  composer: "per-piece alignment files"
+  title: "piece name"
+  date: "Baroque-Romantic renders"
+  work_id: "partial"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "git ls-remote https://github.com/CPJKU/msmd HEAD"
+sample_ok: true  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "git ls-remote succeeded (HEAD 11b9981b). Use together with the Zenodo record 2597505 for the actual data."

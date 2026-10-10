@@ -1,0 +1,20 @@
+id: msmd
+name: "MSMD - Multimodal Sheet Music Dataset"
+url: "https://zenodo.org/records/2597505"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://zenodo.org/api/records/2597505"
+item_to_images: "497 Mutopia-derived pieces: score images + synthesized audio/MIDI with fine-grained notehead alignment (344,742 aligned pairs)."
+metadata:
+  composer: "per-piece alignment files"
+  title: "piece name"
+  date: "common-practice"
+  work_id: "yes"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "curl -s https://zenodo.org/api/records/2597505"
+sample_ok: true  # probed 2026-10-10
+walled: false
+total_bytes: 9563228526
+gated: false
+notes: "Zenodo API record 200 on 2026-10-10: 1 file, total 9,563,228,526 bytes. CC BY-NC-SA. Tools repo CPJKU/msmd is a separate row."

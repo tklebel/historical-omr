@@ -1,0 +1,20 @@
+id: musicabrasilis
+name: "Musica Brasilis"
+url: "https://musicabrasilis.org.br/pt-br/partituras/"
+tier: symbolic
+adapter: repo
+enumerate:
+  endpoint: "https://musicabrasilis.org.br/pt-br/partituras/"
+item_to_images: "Per-score PDF of a newly engraved edition (no historical scans); pages renderable from PDF."
+metadata:
+  composer: "score page fields"
+  title: "score page fields"
+  date: "not exposed"
+  work_id: "per-score URL slug"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "none (no machine route found)"
+sample_ok: false  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "Free PDF downloads of newly engraved editions of Brazilian public-domain works (est. 6,924 scores per site counter). Site is an HTML catalogue only; no API, git, Zenodo, HF or LINDAT route found, so nothing was probed. Pairing angle: PDFs are modern engravings, not historical scans."

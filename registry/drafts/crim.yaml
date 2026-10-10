@@ -1,0 +1,20 @@
+id: crim
+name: "CRIM - Citations: The Renaissance Imitation Mass (Haverford)"
+url: "https://crimproject.org/"
+tier: symbolic
+adapter: repo
+enumerate:
+  endpoint: "https://github.com/CRIM-Project/CRIM-online"
+item_to_images: "Per-piece MEI and rendered PDF; PDF pages renderable from the MEI, no historical scans."
+metadata:
+  composer: "piece metadata in MEI header"
+  title: "MEI header"
+  date: "MEI header"
+  work_id: "CRIM_Model/CRIM_Mass number in file name"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "git ls-remote https://github.com/CRIM-Project/CRIM-online HEAD"
+sample_ok: true  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "git ls-remote succeeded (HEAD 539ad908). Direct MEI files live at crimproject.org/mei/CRIM_Model_XXXX.mei, but crimproject.org/robots.txt is reachable and disallows all paths (User-agent: * Disallow: /), so no site file was fetched; the GitHub repo is the machine route instead."

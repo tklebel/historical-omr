@@ -1,0 +1,20 @@
+id: audiolabs-measures
+name: "AudioLabs measure annotations v1/v2"
+url: "https://www.audiolabs-erlangen.de/resources/MIR/2019-ISMIR-LBD-Measures"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://github.com/apacha/OMR-Datasets"
+item_to_images: "Release asset AudioLabs_v2.zip on apacha/OMR-Datasets: 940 score images (Wagner, Beethoven, Schubert, Carus) with measure/system/staff bounding boxes in CSV/JSON/COCO."
+metadata:
+  composer: "annotation CSV/JSON"
+  title: "work name"
+  date: "19th c."
+  work_id: "yes"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "git ls-remote https://github.com/apacha/OMR-Datasets HEAD"
+sample_ok: true  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "git ls-remote succeeded (HEAD b54229fd); the zip hangs off the repo's 'datasets' release tag (same repo as the Capitan row). 24,329 (v1) / 85,980 (v2) boxes."

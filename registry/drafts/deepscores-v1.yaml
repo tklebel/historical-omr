@@ -1,0 +1,20 @@
+id: deepscores-v1
+name: "DeepScores v1"
+url: "https://tuggeluk.github.io/deepscores/"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://tuggeluk.github.io/deepscores/"
+item_to_images: "Landing page hosts direct download links: synthetic rendered score pages (5 fonts) with XML bbox/segmentation ground truth."
+metadata:
+  composer: "XML per image"
+  title: "n/a"
+  date: "modern"
+  work_id: "no"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "curl -sIL https://tuggeluk.github.io/deepscores/"
+sample_ok: true  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "Landing page HTTP 200 on 2026-10-10; it carries the actual file links (route = page + direct files). 300,000 images, ~100M objects per paper. Site robots.txt lists only a sitemap, nothing disallowed."

@@ -1,0 +1,20 @@
+id: openscore-string-quartets
+name: "OpenScore String Quartets"
+url: "https://github.com/OpenScore/StringQuartets"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://github.com/OpenScore/StringQuartets"
+item_to_images: "Crowdsourced MuseScore transcriptions of quartet movements citing IMSLP parts; source edition identified per score, page-level alignment absent."
+metadata:
+  composer: "per-score metadata (source citation)"
+  title: "score title"
+  date: "Classical-Romantic"
+  work_id: "yes (IMSLP IDs)"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "git ls-remote https://github.com/OpenScore/StringQuartets HEAD"
+sample_ok: true  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "git ls-remote succeeded (HEAD 9be3df2a)."

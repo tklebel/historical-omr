@@ -1,0 +1,20 @@
+id: homus
+name: "HOMUS (Handwritten Online Musical Symbols)"
+url: "https://grfia.dlsi.ua.es/homus/"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://grfia.dlsi.ua.es/homus/HOMUS.zip"
+item_to_images: "Zip of pen-stroke text files (32 symbol classes, 100 musicians); symbol images renderable from strokes."
+metadata:
+  composer: "symbol class in path"
+  title: "n/a"
+  date: "modern"
+  work_id: "no"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "curl -sIL https://grfia.dlsi.ua.es/homus/HOMUS.zip"
+sample_ok: true  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "HEAD on HOMUS.zip returned HTTP 200 on 2026-10-10. 15,200 symbol samples. Cleaned fork at github.com/apacha/Homus if the original packaging is awkward."

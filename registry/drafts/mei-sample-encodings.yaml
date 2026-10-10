@@ -1,0 +1,20 @@
+id: mei-sample-encodings
+name: "Music Encoding Initiative sample-encodings"
+url: "https://github.com/music-encoding/sample-encodings"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://github.com/music-encoding/sample-encodings"
+item_to_images: "Reference MEI encodings; a subset carries facsimile/surface zones linking measures to page images."
+metadata:
+  composer: "MEI header per file"
+  title: "MEI header"
+  date: "mixed"
+  work_id: "yes"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "git ls-remote https://github.com/music-encoding/sample-encodings HEAD"
+sample_ok: true  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "git ls-remote succeeded (HEAD f3f1baba). Small curated set; best as a source of zone-linked MEI examples, not bulk data."

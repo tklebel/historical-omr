@@ -15,7 +15,11 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
 - [x] G1 store + ledger, G2 budget, G4 politeness, G12 heartbeat — build + failing proof each (2026-10-10)
 - [ ] G5 IR + converters on PDMX/OpenScore/Polish, round-trip suite
 - [ ] G9 harness, pinned efficient-musicdiff; non-gated eval sets; LEGATO + Transcoda reproduction
-- [ ] pi workers: registry rows from scouted candidates; RISM composer enumeration
+- [~] pi workers: registry rows from scouted candidates; RISM composer enumeration
+      paired/eval group: 56 drafts in registry/drafts/ (pi worker, kimi k3, 2026-10-10). UNVERIFIED: the worker
+      says 45 live; spot check found the Capitan "sample" only touched a generic index repo. Each row is
+      re-checked through ingest/polite.py before it moves to registry/sources/.
+      Eval landscape research: docs/eval_landscape.md (sonnet agent; numbers to be re-read at source before use).
 - [ ] canaries: IA, BSB, Polona, NB Norway, NDL (only after G1/G2/G3/G4 proven)
 
 ## Guarantee proofs (G#, date, what was broken, what went red)
@@ -39,11 +43,22 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 
 ## RUGGERO_ASKS (waiting on him; the project works around these)
 1. Email the IMSLP admin about a research mirror (until then: IMSLP MediaWiki metadata API + other sources).
-2. Accept Hugging Face terms on gated eval sets: guangyangmusic/*, PRAIG/SMB, PRAIG/polish-scores.
+2. Accept Hugging Face terms on gated eval sets: guangyangmusic/* (IMSLP Piano, OpenScore Lieder / Quartets camera
+   eval sets; auto click-through that shares contact info), PRAIG/SMB (manual approval, non-commercial), and the
+   Legato weights (gated). PRAIG/polish-scores is NOT gated (HF API checked 2026-10-10) — no ask needed.
+   Note: IMSLP Piano ground truth is a private dataset; the only scoring route is the leaderboard Space
+   (5 submissions/user/day), so it will be a leaderboard submission, not a local eval.
 3. Storage beyond 1 TB on the `data` server — only when measured survivors-per-TB justify it.
 4. Requests in his name: Mozarteum eval set, Detmold MeasureDetector corpus, licence of Craig Sapp repos.
 
 ## Notes
+- Eval facts (docs/eval_landscape.md, to re-verify): scorer pin guang-yng/efficient-musicdiff@646bef94 (IMSLP
+  leaderboard Space). OMR-NED = (ins+del)/(pred symbols + GT symbols), pooled over pages. musicdiff silently
+  drops pages with a missing/unsupported/empty file -> our harness must enforce count = manifest itself.
+  OSSQ-OMR bulk not published; no packaged route found for Capitan/SEILS/Mottecta page images (pi worker
+  disagrees for Capitan/SEILS — to resolve). Polish page count conflicts: 102 / 112 / 117.
+- Python 3.12 venv required (converter21 4.0.2 needs it; 4.0.1 is broken against music21 10.5).
+- music21 MusicXML/kern writers pad short measures with invented rests unless makeNotation=False (caught by G5).
 - 2026-10-10 00:45Z: artemis local disk / is 96% full (614 GB free of 14 TB). Nothing of ours goes there;
   tests use sparse files. Told the manager.
 

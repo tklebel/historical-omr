@@ -1,0 +1,20 @@
+id: sheet-midi-retrieval
+name: "SheetMidiRetrieval"
+url: "https://github.com/tjtsai/SheetMidiRetrieval"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://github.com/tjtsai/SheetMidiRetrieval"
+item_to_images: "200 pieces: IMSLP PDFs, cell-phone photos of pages, and MIDI with ground-truth cross-modal alignment."
+metadata:
+  composer: "alignment files in repo"
+  title: "piece name"
+  date: "common-practice"
+  work_id: "yes"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "git ls-remote https://github.com/tjtsai/SheetMidiRetrieval HEAD"
+sample_ok: true  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "git ls-remote succeeded (HEAD bdc15b15)."

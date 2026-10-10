@@ -1,0 +1,20 @@
+id: deepscores-v2
+name: "DeepScores v2"
+url: "https://zenodo.org/records/4012193"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://zenodo.org/api/records/4012193"
+item_to_images: "Zenodo files: rendered score pages with COCO-style detection ground truth (135 classes); dense subset 1,714 images."
+metadata:
+  composer: "COCO JSON"
+  title: "n/a"
+  date: "modern"
+  work_id: "no"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "curl -s https://zenodo.org/api/records/4012193"
+sample_ok: true  # probed 2026-10-10
+walled: false
+total_bytes: 81667375833
+gated: false
+notes: "Zenodo API record 200 on 2026-10-10: 2 files, total 81,667,375,833 bytes. 255,385 images, 151M instances per record. CC BY 4.0. HF parquet mirror at zzsi/deep-scores-v2 (separate row)."

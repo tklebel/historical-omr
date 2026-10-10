@@ -1,0 +1,20 @@
+id: deep-scores-v2-hf
+name: "zzsi/deep-scores-v2 (HF mirror)"
+url: "https://huggingface.co/datasets/zzsi/deep-scores-v2"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://huggingface.co/api/datasets/zzsi/deep-scores-v2"
+item_to_images: "HF parquet mirror of the complete DeepScoresV2 (255,385 images); easier bulk pull than Zenodo's many zip parts."
+metadata:
+  composer: "HF dataset features"
+  title: "per row"
+  date: "modern"
+  work_id: "no"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "curl -s https://huggingface.co/api/datasets/zzsi/deep-scores-v2"
+sample_ok: true  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "HF API 200 on 2026-10-10; gated=false in API response. Canonical record with byte totals is the Zenodo row (deepscores-v2)."

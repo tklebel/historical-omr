@@ -1,0 +1,20 @@
+id: polish-scores
+name: "btrkeks/polish-scores (Transcoda real-scan benchmark)"
+url: "https://huggingface.co/datasets/btrkeks/polish-scores"
+tier: eval
+adapter: repo
+enumerate:
+  endpoint: "https://huggingface.co/api/datasets/btrkeks/polish-scores"
+item_to_images: "112 real historical score scan pages (16th-19th c. prints) with normalized **kern and MusicXML, derived from the Polish Music Heritage humdrum corpus."
+metadata:
+  composer: "HF dataset features"
+  title: "per page"
+  date: "16th-19th c."
+  work_id: "yes"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "curl -s https://huggingface.co/api/datasets/btrkeks/polish-scores"
+sample_ok: true  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "HF API 200 on 2026-10-10; gated=false in API response."

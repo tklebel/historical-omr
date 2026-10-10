@@ -1,0 +1,20 @@
+id: fromthepage
+name: "FromThePage music collections"
+url: "https://fromthepage.com"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://fromthepage.com"
+item_to_images: "Manuscript page images with TEI/plaintext transcriptions per collection; mostly text, little music notation."
+metadata:
+  composer: "per-collection TEI export"
+  title: "per work"
+  date: "varies"
+  work_id: "partial"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "none (low OMR yield; per-collection export only)"
+sample_ok: false  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "Not probed: content is overwhelmingly text transcription; export is per-collection TEI/plaintext. Low yield for OMR, kept for completeness."

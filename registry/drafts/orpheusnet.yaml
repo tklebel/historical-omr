@@ -1,0 +1,20 @@
+id: orpheusnet
+name: "OrpheusNet (jianpu OMR)"
+url: "https://github.com/Akane0721/OrpheusNet"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://github.com/Akane0721/OrpheusNet"
+item_to_images: "Numbered-notation (jianpu) images with data for a segment-based symbol extraction + recognition pipeline to MIDI."
+metadata:
+  composer: "per-repo data layout"
+  title: "n/a"
+  date: "modern"
+  work_id: "no"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "git ls-remote https://github.com/Akane0721/OrpheusNet HEAD"
+sample_ok: true  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "git ls-remote succeeded (HEAD 20da0ed9)."

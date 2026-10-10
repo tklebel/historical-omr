@@ -1,0 +1,20 @@
+id: salzinnes-neon
+name: "Neon / SIMSSA Salzinnes MEI"
+url: "https://cantus.simssa.ca/manuscript/123606"
+tier: paired
+adapter: iiif
+enumerate:
+  endpoint: "https://cantus.simssa.ca/manuscript/123606"
+item_to_images: "Pixel-level neume MEI (Neon/DDMAL) aligned to IIIF folios of the Salzinnes Antiphonal (~160 folios, 16th c.)."
+metadata:
+  composer: "MEI per folio"
+  title: "per folio"
+  date: "16th c."
+  work_id: "partial"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "curl -sIL https://cantus.simssa.ca/manuscript/123606"
+sample_ok: true  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "Manuscript page HTTP 200 on 2026-10-10 (robots.txt 404, nothing disallowed). The exact IIIF manifest URL pattern and MEI export route were not confirmed in this pass; DDMAL/Cantus family."

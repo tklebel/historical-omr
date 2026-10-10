@@ -1,0 +1,20 @@
+id: primus
+name: "PrIMuS (Printed Images of Music Staves)"
+url: "https://grfia.dlsi.ua.es/primus/"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://grfia.dlsi.ua.es/primus/packages/primusCalvoRizoAppliedSciences2018.tgz"
+item_to_images: "Tarball contains one rendered PNG staff per RISM incipit (3 fonts) plus MEI, MIDI, semantic and agnostic encodings."
+metadata:
+  composer: "RISM incipit id in path"
+  title: "incipit id"
+  date: "common-practice"
+  work_id: "RISM PAEC incipit id"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "curl -sIL https://grfia.dlsi.ua.es/primus/packages/primusCalvoRizoAppliedSciences2018.tgz"
+sample_ok: true  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "HEAD on the dataset tarball returned HTTP 200 on 2026-10-10. 87,678 incipits per dataset page. grfia.dlsi.ua.es robots.txt disallows only user-agent '008', so fetching is permitted."

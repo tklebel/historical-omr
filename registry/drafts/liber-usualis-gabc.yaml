@@ -1,0 +1,20 @@
+id: liber-usualis-gabc
+name: "Liber Usualis / Graduale gabc transcriptions (Gregorio, Chants of the Church)"
+url: "https://github.com/gregorio-project"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://github.com/gregorio-project"
+item_to_images: "gabc transcribed from printed Solesmes books; would pair with IA scans of the Liber Usualis by cited page."
+metadata:
+  composer: "gabc header fields"
+  title: "gabc header"
+  date: "modern chant editions"
+  work_id: "partial"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "none (proper repo unconfirmed)"
+sample_ok: false  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "Not probed: the dedicated Liber Usualis transcription repo under gregorio-project is not confirmed; the confirmed gregorio-project route is the gregobase row. No second request was spent here."

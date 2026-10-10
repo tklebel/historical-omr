@@ -1,0 +1,20 @@
+id: muse-omr-benchmark
+name: "Muse OMR Benchmark (musegroup)"
+url: "https://huggingface.co/datasets/musegroup/omr_benchmark"
+tier: eval
+adapter: repo
+enumerate:
+  endpoint: "https://huggingface.co/api/datasets/musegroup/omr_benchmark"
+item_to_images: "1,077 pairs of augmented PDF renderings with MuseScore ground truth; eval code at github.com/musescore/omr_benchmark."
+metadata:
+  composer: "HF dataset features"
+  title: "per pair"
+  date: "public-domain repertoire"
+  work_id: "partial"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "curl -s https://huggingface.co/api/datasets/musegroup/omr_benchmark"
+sample_ok: true  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "HF API 200 on 2026-10-10; gated=false in API response. CC0."

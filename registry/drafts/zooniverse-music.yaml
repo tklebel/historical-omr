@@ -1,0 +1,20 @@
+id: zooniverse-music
+name: "Zooniverse music transcription projects"
+url: "https://www.zooniverse.org"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://www.zooniverse.org"
+item_to_images: "Manuscript page images with volunteer classifications; exports available per project on request."
+metadata:
+  composer: "per-project export CSV"
+  title: "per subject"
+  date: "varies"
+  work_id: "partial"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "none (no exportable open music-notation project identified)"
+sample_ok: false  # probed 2026-10-10
+walled: "classification exports are per-project and on request"
+total_bytes: null
+gated: false
+notes: "Not probed: no clear open music-notation transcription project with exportable data was found."

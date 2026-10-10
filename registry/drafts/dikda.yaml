@@ -1,0 +1,20 @@
+id: dikda
+name: "DIKDA (Digitale Kantorei and Tonkunst, Austria/DE chant)"
+url: "https://dikda.eu"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://dikda.eu/"
+item_to_images: "unknown (site not studied in depth)"
+metadata:
+  composer: "unknown"
+  title: "unknown"
+  date: "unknown"
+  work_id: "partial"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "curl -sIL https://dikda.eu/"
+sample_ok: false  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "Probe on 2026-10-10 failed: connection error (curl exit, http_code 000); robots.txt equally unreachable. Digital chant/Gradual resource; no git/Zenodo/HF/LINDAT route found. Re-probe when the host is back."

@@ -1,0 +1,20 @@
+id: olimpiada-neume
+name: "Byzantine neume classification (olimpiada-ai)"
+url: "https://platform.olimpiada-ai.ro/en/problems/4"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://platform.olimpiada-ai.ro/en/problems/4"
+item_to_images: "48x48 neume image sequence classification task; dataset download sits behind a competition-platform account."
+metadata:
+  composer: "per-task data layout"
+  title: "n/a"
+  date: "Chrysanthine"
+  work_id: "no"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "none (account required; login not performed)"
+sample_ok: false  # probed 2026-10-10
+walled: "dataset download requires a platform account; per task rules no login was performed"
+total_bytes: null
+gated: true
+notes: "Not probed: creating an account / logging in is out of scope. Revisit only if Ruggero approves an account."

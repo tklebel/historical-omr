@@ -1,0 +1,20 @@
+id: openscore-lieder
+name: "OpenScore Lieder Corpus"
+url: "https://github.com/OpenScore/Lieder"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://github.com/OpenScore/Lieder"
+item_to_images: "MusicXML/MuseScore transcriptions (~1,400 songs), each citing its IMSLP source edition; scan-to-score pairing via the cited IMSLP IDs."
+metadata:
+  composer: "per-score metadata (source citation)"
+  title: "score title"
+  date: "19th c."
+  work_id: "yes (IMSLP IDs)"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "git ls-remote https://github.com/OpenScore/Lieder HEAD"
+sample_ok: true  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "git ls-remote succeeded (HEAD 38c5db51). Scans are fetched from IMSLP per citation, not shipped here."

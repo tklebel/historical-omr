@@ -1,0 +1,20 @@
+id: universal-music-symbols
+name: "Universal Music Symbol Collection"
+url: "https://github.com/apacha/MusicSymbolClassifier"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://github.com/apacha/MusicSymbolClassifier"
+item_to_images: "Symbol images merged from HOMUS, Capitan, Rebelo, Fornes, Audiveris and printed symbol sets, organized by class directory."
+metadata:
+  composer: "symbol class = directory name"
+  title: "n/a"
+  date: "modern"
+  work_id: "no"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "git ls-remote https://github.com/apacha/MusicSymbolClassifier HEAD"
+sample_ok: true  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "git ls-remote succeeded (HEAD 9a2d1294). ~90,000 symbols, 79 classes; MIT license."

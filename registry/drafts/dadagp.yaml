@@ -1,0 +1,20 @@
+id: dadagp
+name: "DadaGP (GuitarPro tokenized songs)"
+url: "https://github.com/dada-bots/dadaGP"
+tier: symbolic
+adapter: repo
+enumerate:
+  endpoint: "https://github.com/dada-bots/dadaGP"
+item_to_images: "No scans: guitar tablature as token sequences plus gp3/4/5 encoder/decoder; images only renderable from decoded files."
+metadata:
+  composer: "token files per song"
+  title: "song/artist in data"
+  date: "modern"
+  work_id: "yes"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "git ls-remote https://github.com/dada-bots/dadaGP HEAD"
+sample_ok: true  # probed 2026-10-10
+walled: "dataset files distributed on email request to the authors (Dadabots); repo ships code only"
+total_bytes: null
+gated: false
+notes: "git ls-remote succeeded (HEAD dc0f2030). 26,181 songs, 739 genres, ~116M tokens per README/ISMIR 2021. Data itself is by-email, not in the repo."

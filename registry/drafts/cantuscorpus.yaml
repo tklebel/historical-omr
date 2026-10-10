@@ -1,0 +1,20 @@
+id: cantuscorpus
+name: "CantusCorpus v1.0"
+url: "https://lindat.mff.cuni.cz/repository/items/7c980487-491a-47a4-8510-d1e5d4136415"
+tier: symbolic
+adapter: repo
+enumerate:
+  endpoint: "https://github.com/dact-chant/CantusCorpus"
+item_to_images: "No images: 888,010 chant catalogue records + Volpiano melodies and manuscript sigla from the Cantus Index federation; rows link out to source databases for facsimiles."
+metadata:
+  composer: "CSV fields per chant record"
+  title: "per record"
+  date: "medieval chant"
+  work_id: "yes (Cantus IDs, sigla)"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "git ls-remote https://github.com/dact-chant/CantusCorpus HEAD"
+sample_ok: true  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "git ls-remote succeeded (HEAD 871be50b). LINDAT item 7c980487-491a-47a4-8510-d1e5d4136415 is the archival dump (2,278 source records)."

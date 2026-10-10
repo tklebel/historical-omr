@@ -1,0 +1,20 @@
+id: edirom-detmold
+name: "Edirom / Detmold-Paderborn projects (Freischuetz Digital, Beethovens Werkstatt, Weber-Gesamtausgabe)"
+url: "https://www.weber-gesamtausgabe.de"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://github.com/BeethovensWerkstatt/data"
+item_to_images: "MEI with measure-level zones linked to facsimiles of multiple sources (small but high alignment quality)."
+metadata:
+  composer: "MEI header per file"
+  title: "MEI header"
+  date: "19th c."
+  work_id: "yes"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "git ls-remote https://github.com/BeethovensWerkstatt/data HEAD"
+sample_ok: true  # probed 2026-10-10
+walled: "parts of the family are request-only; the BeethovensWerkstatt data repo is open and was used as the confirmed route"
+total_bytes: null
+gated: false
+notes: "git ls-remote on BeethovensWerkstatt/data succeeded (HEAD be6c69d2). A guess at Freischuetz-Digital/freischuetz-data returned 'Repository not found', so the Freischuetz Digital route is unconfirmed; Weber-Gesamtausgabe data route likewise unconfirmed."

@@ -1,0 +1,20 @@
+id: josquin-research
+name: "Josquin Research Project"
+url: "https://josquin.stanford.edu"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://github.com/josquin-research-project/jrp-website"
+item_to_images: "Humdrum kern transcriptions (~1000 pieces) with source citations; facsimile links sparse (check !!!URL-scan fields in kern files)."
+metadata:
+  composer: "kern reference records"
+  title: "piece title"
+  date: "Renaissance"
+  work_id: "yes"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "git ls-remote https://github.com/josquin-research-project/jrp-website HEAD"
+sample_ok: true  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "git ls-remote succeeded (HEAD 3e909e93); the org hosts the per-piece data repos, the website repo confirms the org route. josquin.stanford.edu itself was unreachable in earlier probes."

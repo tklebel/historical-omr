@@ -1,0 +1,20 @@
+id: gregobase
+name: "GregoBase gabc repo"
+url: "https://github.com/gregorio-project/gregobase"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://github.com/gregorio-project/gregobase"
+item_to_images: "~10k+ GABC chant transcriptions, many citing source books (Graduale Romanum, Liber Usualis page) in gabc headers; pages pairable with scans of the cited editions."
+metadata:
+  composer: "gabc header fields"
+  title: "gabc header"
+  date: "medieval chant / modern editions"
+  work_id: "partial"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "git ls-remote https://github.com/gregorio-project/gregobase HEAD"
+sample_ok: true  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "git ls-remote succeeded (HEAD 2ebcda3f). The pairing hook is the source-page citation inside each gabc header."

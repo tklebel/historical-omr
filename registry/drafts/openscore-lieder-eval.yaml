@@ -1,0 +1,20 @@
+id: openscore-lieder-eval
+name: "OpenScore Lieder OMR evaluation (guangyangmusic)"
+url: "https://huggingface.co/datasets/guangyangmusic/OpenScore-Lieder"
+tier: eval
+adapter: repo
+enumerate:
+  endpoint: "https://huggingface.co/api/datasets/guangyangmusic/OpenScore-Lieder"
+item_to_images: "IMSLP scan pages + MuseScore-rendered pages (vocal staff masked) with MusicXML ground truth; subset of the 1,356-file corpus."
+metadata:
+  composer: "HF dataset features"
+  title: "per page"
+  date: "19th c."
+  work_id: "yes"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "curl -s https://huggingface.co/api/datasets/guangyangmusic/OpenScore-Lieder"
+sample_ok: true  # probed 2026-10-10
+walled: "HF gated: auto terms acceptance required; not accepted"
+total_bytes: null
+gated: true
+notes: "HF API 200 on 2026-10-10; gated='auto' in API response (click-through terms; no terms accepted)."

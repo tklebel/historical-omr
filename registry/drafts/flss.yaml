@@ -1,0 +1,20 @@
+id: flss
+name: "FLSS (full-page grand staff)"
+url: "https://zenodo.org/records/19068882"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://zenodo.org/api/records/19068882"
+item_to_images: "45,000 full-page piano score images (IMSLP-sourced) with hierarchical layout+symbol annotations for full-page OMR."
+metadata:
+  composer: "annotation files in record"
+  title: "per page"
+  date: "Baroque-contemporary"
+  work_id: "partial"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "curl -s https://zenodo.org/api/records/19068882"
+sample_ok: true  # probed 2026-10-10
+walled: false
+total_bytes: 5500903603
+gated: false
+notes: "Zenodo API record 200 on 2026-10-10: 1 file, total 5,500,903,603 bytes. Published 2026-03; IJDAR under review."

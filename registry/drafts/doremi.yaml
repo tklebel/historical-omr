@@ -1,0 +1,20 @@
+id: doremi
+name: "DoReMi (Steinberg/QMUL)"
+url: "https://github.com/steinbergmedia/DoReMi"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://github.com/steinbergmedia/DoReMi"
+item_to_images: "Release v1.0 assets: 5,218 Dorico-engraved page images with per-object XML (bbox, mask, pitch, links), MEI, MusicXML, MIDI for 44 works."
+metadata:
+  composer: "per-work XML/MEI"
+  title: "work name in path"
+  date: "common-practice"
+  work_id: "yes (44 works)"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "git ls-remote https://github.com/steinbergmedia/DoReMi HEAD"
+sample_ok: true  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "git ls-remote succeeded (HEAD 8bf08dcd). ~1M annotated objects. Data pulls from the v1.0 release tag."

@@ -1,0 +1,20 @@
+id: dcm
+name: "Danish Centre for Music Editing (DCM) editions"
+url: "https://www.danishcentre.dk"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://www.danishcentre.dk/"
+item_to_images: "Critical-edition PDFs (Carl Nielsen Edition, Gade, Hartmann); MEI downloads suspected but unconfirmed."
+metadata:
+  composer: "per-edition catalogue"
+  title: "per edition"
+  date: "per work"
+  work_id: "yes"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "curl -sIL https://www.danishcentre.dk/"
+sample_ok: false  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "Probe on 2026-10-10 failed: connection error (http_code 000); robots.txt also unreachable. No git/Zenodo/HF/LINDAT route found for the edition data."

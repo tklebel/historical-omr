@@ -1,0 +1,20 @@
+id: jianpu-omr
+name: "jianpu-omr-datasets (m-july)"
+url: "https://github.com/m-july/jianpu-omr-datasets"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://github.com/m-july/jianpu-omr-datasets"
+item_to_images: "Chinese numbered-notation (jianpu) line images with transcriptions; small subsets (457+548 lines) in repo, full 194,052-line synthetic set via links in repo."
+metadata:
+  composer: "transcription files per line"
+  title: "per line"
+  date: "incl. 1746 Jiugong Dacheng"
+  work_id: "partial"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "git ls-remote https://github.com/m-july/jianpu-omr-datasets HEAD"
+sample_ok: true  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "git ls-remote succeeded (HEAD f1c48f95)."

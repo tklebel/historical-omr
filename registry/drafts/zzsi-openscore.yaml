@@ -1,0 +1,20 @@
+id: zzsi-openscore
+name: "zzsi/openscore (rendered pages + MusicXML)"
+url: "https://huggingface.co/datasets/zzsi/openscore"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://huggingface.co/api/datasets/zzsi/openscore"
+item_to_images: "~17k page rows: OpenScore Lieder+Quartets rendered via LilyPond, per-page MusicXML sliced with music21; composer/opus/title metadata."
+metadata:
+  composer: "HF dataset features: composer/opus/title columns"
+  title: "per row"
+  date: "long 19th c."
+  work_id: "yes"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "curl -s https://huggingface.co/api/datasets/zzsi/openscore"
+sample_ok: true  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "HF API 200 on 2026-10-10; gated=false in API response."

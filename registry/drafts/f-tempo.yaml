@@ -1,0 +1,20 @@
+id: f-tempo
+name: "F-TEMPO (Full-Text searching of Early Music Prints Online)"
+url: "https://f-tempo.org/"
+tier: paired
+adapter: iiif
+enumerate:
+  endpoint: "https://f-tempo.org/"
+item_to_images: "IIIF images of British Library / Bavarian State Library printed music pages, loaded by the F-TEMPO viewer."
+metadata:
+  composer: "catalogue metadata per source edition"
+  title: "per edition"
+  date: "1500-1800"
+  work_id: "partial"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "curl -sIL https://f-tempo.org/"
+sample_ok: true  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "Landing page returned HTTP 200 on 2026-10-10, but the actual machine route (IIIF collection/manifest endpoints or a data dump of the OMR output) is unconfirmed; only the HTML search interface was verified. Goldsmiths project over BL/BSB prints."

@@ -1,0 +1,20 @@
+id: grandstaff
+name: "GrandStaff"
+url: "https://grfia.dlsi.ua.es/sheet-music-transformer/"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://grfia.dlsi.ua.es/sheet-music-transformer/"
+item_to_images: "Landing page hosts the packages: 53,882 single-system piano images with **kern (7k real Humdrum test, 46,882 augmented train) plus the Camera-GrandStaff distorted variant."
+metadata:
+  composer: "\\*\\*kern per system"
+  title: "per system"
+  date: "common-practice"
+  work_id: "yes"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "curl -sIL https://grfia.dlsi.ua.es/sheet-music-transformer/"
+sample_ok: true  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "Landing page HTTP 200 on 2026-10-10; route = page + direct file links hosted there. Same host family as PrIMuS/HOMUS (grfia.dlsi.ua.es)."

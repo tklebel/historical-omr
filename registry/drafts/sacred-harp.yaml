@@ -1,0 +1,20 @@
+id: sacred-harp
+name: "Sacred Harp / sacredharp.com"
+url: "https://sacredharp.com"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://sacredharp.com"
+item_to_images: "Shape-note tunebook (~550 songs in the 1991 ed.); transcriptions via related projects (fasola.org, denisonsh), edition scans on Internet Archive."
+metadata:
+  composer: "tune page metadata"
+  title: "tune name/number"
+  date: "19th-20th c."
+  work_id: "yes (page numbers)"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "none (no verified machine route)"
+sample_ok: false  # probed 2026-10-10
+walled: false
+total_bytes: null
+gated: false
+notes: "Not probed: a bulk machine-readable set was not verified; pieces are scattered across fasola.org derivatives and IA scans. Candidate route for a later pass: IA advancedsearch on Sacred Harp editions."

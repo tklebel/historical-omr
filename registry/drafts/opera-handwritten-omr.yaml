@@ -1,0 +1,20 @@
+id: opera-handwritten-omr
+name: "Handwritten Opera OMR (Ricordi)"
+url: "https://zenodo.org/records/11186096"
+tier: paired
+adapter: repo
+enumerate:
+  endpoint: "https://zenodo.org/api/records/11186096"
+item_to_images: ">198,000 symbol crops from Archivio Storico Ricordi handwritten opera scores; multiclass/binary labels, 11 classes; code and weights included."
+metadata:
+  composer: "label files in record"
+  title: "per crop"
+  date: "19th-20th c. autographs"
+  work_id: "partial"
+rate_limit: "1 req/s (chosen conservatively)"
+sample_request: "curl -s https://zenodo.org/api/records/11186096"
+sample_ok: true  # probed 2026-10-10
+walled: false
+total_bytes: 8387767751
+gated: false
+notes: "Zenodo API record 200 on 2026-10-10: 1 file, total 8,387,767,751 bytes."
