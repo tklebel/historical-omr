@@ -9,6 +9,7 @@ SIGSTOPped) is therefore caught, because being alive earns nothing here.
 
 usage: python ops/heartbeat.py [window_minutes] [flat_after_minutes]
        python ops/heartbeat.py --escalate [--flat-hours H]   prints only workers FLAT for >= H hours (default 2)
+       python ops/heartbeat.py --retire STAGE WORKER         a worker that is gone for good stops reading FLAT
 """
 import json
 import os
@@ -32,7 +33,9 @@ def _path(stage: str, worker: str) -> Path:
 
 
 class Heartbeat:
-    def __init__(self, stage: str, worker: str | None = None):
+    def __init__(self, stage: str, worker: str | None = None, supersedes: list[str] = ()):
+        """A restart under the same worker id continues the file's history. A restart under a new id passes the dead
+        worker's id in `supersedes`, so its file stops reading FLAT (a worker that ended cleanly is never FLAT)."""
         self.stage = stage
         self.worker = worker or f"{socket.gethostname()}-{os.getpid()}"
         self.path = _path(stage, self.worker)
@@ -40,6 +43,12 @@ class Heartbeat:
         self.checkpoints: list = []   # coarse (time, total) history; the window count is read from it, not from the capped samples
         self.started = None        # first beat time and last progress time are kept apart from the capped samples
         self.last_progress = None
+        if self.path.exists():
+            d = json.loads(self.path.read_text())
+            self.samples, self.checkpoints = d["samples"], d["checkpoints"]
+            self.started, self.last_progress = d["started"], d["last_progress"]
+        for old in supersedes:
+            retire(stage, old, superseded_by=self.worker)
         self._write("running")
 
     def beat(self, total_done: int):
@@ -68,6 +77,16 @@ class Heartbeat:
         tmp = self.path.with_name(f".{self.path.name}.{os.getpid()}.{threading.get_ident()}.{uuid.uuid4().hex[:6]}.tmp")
         tmp.write_text(json.dumps(doc))
         os.replace(tmp, self.path)
+
+
+def retire(stage: str, worker: str, superseded_by: str = "operator"):
+    """Mark a worker that is gone for good (killed, replaced under a new id): its file reads 'superseded', not FLAT."""
+    p = _path(stage, worker)
+    d = json.loads(p.read_text())   # FileNotFoundError for an unknown worker: a typo must not pass silently
+    d.update(state="superseded", superseded_by=superseded_by)
+    tmp = p.with_name(f".{p.name}.{os.getpid()}.{threading.get_ident()}.{uuid.uuid4().hex[:6]}.tmp")
+    tmp.write_text(json.dumps(d))
+    os.replace(tmp, p)
 
 
 def _total_at(points: list, x: float) -> float:
@@ -116,6 +135,9 @@ def escalations(report: list[dict], flat_hours: float) -> list[str]:
 
 if __name__ == "__main__":
     args = sys.argv[1:]
+    if args[:1] == ["--retire"]:
+        retire(args[1], args[2])
+        sys.exit(0)
     escalate = "--escalate" in args
     flat_hours = float(args[args.index("--flat-hours") + 1]) if "--flat-hours" in args else 2.0
     pos = [a for i, a in enumerate(args) if not a.startswith("--") and (i == 0 or args[i - 1] != "--flat-hours")]

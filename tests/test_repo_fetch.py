@@ -228,3 +228,12 @@ def test_two_pattern_sets_on_one_revision_each_get_their_own_folder_and_manifest
         on_disk = {str(p.relative_to(dest)) for p in dest.rglob("*") if p.is_file() and p.name != ".fetch.json"}
         assert meta["files"] == len(on_disk) and on_disk, (dest, meta, on_disk)
     assert rf.fetch_hf("hf-dataset", "o/two", allow_patterns=["images/"]) == a   # same patterns: same folder
+
+
+@pytest.mark.parametrize("patterns", [["IMAGES/"], ["nomatch/*"]])
+def test_pattern_matching_no_file_fails_loudly(rf, monkeypatch, patterns):
+    """Round 5: a pattern that matches nothing used to return success with ledger 0/0/0."""
+    hub_like_repo(rf, monkeypatch, NESTED)
+    with pytest.raises(RuntimeError, match="matches no file"):
+        rf.fetch_hf("hf-dataset", "o/none", allow_patterns=patterns)
+    assert not list((rf.store.ROOT / "raw").rglob(".fetch.json"))   # no manifest claiming success

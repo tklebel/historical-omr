@@ -67,22 +67,43 @@ def _save(res: dict):
     os.replace(tmp, p)
 
 
+def _du(root: Path) -> int:
+    out = subprocess.run(["du", "-sb", str(root)], capture_output=True, text=True)
+    # du exits 1 when a file vanishes mid-walk but still prints the total; fail only without a number
+    if out.returncode not in (0, 1) or not out.stdout.split() or not out.stdout.split()[0].isdigit():
+        raise RuntimeError(f"du -sb {root} gave no number (exit {out.returncode}): {out.stderr[:200]}")
+    return int(out.stdout.split()[0])
+
+
+def _mark_changed():
+    """Stamp the last release (a grant needs no stamp: its bytes stay reserved until the release): a du that began before it saw the old tree."""
+    tmp = _tmp_for(_dir() / "changed_at")
+    tmp.write_text(str(time.time()))
+    os.replace(tmp, _dir() / "changed_at")
+
+
+def _changed_at() -> float:
+    p = _dir() / "changed_at"
+    return float(p.read_text()) if p.exists() else 0.0
+
+
 def measured_usage(root: Path = PROJECT, force: bool = False) -> int:
-    """du -sb of the project dir, cached for MEASURE_MAX_AGE_S."""
+    """du -sb of the project dir, cached for MEASURE_MAX_AGE_S. A du that started before the last
+    reservation change is stale (a download may have written and released meanwhile): it is neither cached nor returned."""
     cache = _dir() / "usage.json"
     if not force and cache.exists():
         c = json.loads(cache.read_text())
         if time.time() - c["at"] < MEASURE_MAX_AGE_S and c["root"] == str(root):
             return c["bytes"]
-    out = subprocess.run(["du", "-sb", str(root)], capture_output=True, text=True)
-    # du exits 1 when a file vanishes mid-walk but still prints the total; fail only without a number
-    if out.returncode not in (0, 1) or not out.stdout.split() or not out.stdout.split()[0].isdigit():
-        raise RuntimeError(f"du -sb {root} gave no number (exit {out.returncode}): {out.stderr[:200]}")
-    n = int(out.stdout.split()[0])
-    tmp = _tmp_for(cache)
-    tmp.write_text(json.dumps({"bytes": n, "at": time.time(), "root": str(root)}))
-    os.replace(tmp, cache)
-    return n
+    for _ in range(5):
+        started = time.time()
+        n = _du(root)
+        if _changed_at() < started:
+            tmp = _tmp_for(cache)
+            tmp.write_text(json.dumps({"bytes": n, "at": started, "root": str(root)}))
+            os.replace(tmp, cache)
+            return n
+    raise RuntimeError(f"du of {root} kept straddling reservation changes (5 tries)")
 
 
 def _split_expired(res: dict) -> tuple[dict, dict]:
@@ -143,6 +164,7 @@ def release(rid: str):
         res.pop(rid, None)
         _save(res)
         (_dir() / "usage.json").unlink(missing_ok=True)
+        _mark_changed()
 
 
 def _pause(reason: str):

@@ -362,3 +362,41 @@ def test_a_later_failed_row_replaces_an_earlier_done_row(store):
     led.record("a", "done")
     led.record("a", "failed", "later check failed")
     assert led.latest()["a"]["status"] == "failed" and led.done() == set()
+
+
+# ---- round-5 audit: error bodies with extra keys are errors; data that merely has an "ok"/"message" key is data ----
+
+@pytest.mark.parametrize("body", [
+    b'{"message": "Not Found", "requestId": "abc-123"}',
+    b'{"message": "Slow down", "retry_after": 30}',
+    b'{"message": "Not Found", "httpStatus": 404}',
+    b'{"message": "Bad gateway", "meta": {"status": 502}}',
+    b'{"error_description": "x", "message": "Forbidden", "status_code": 403}',
+    b'{"ok": false, "message": "no such item", "requestId": "r1"}',
+    b'{"type": "about:blank", "title": "Not Found", "status": 404, "detail": "no item 5", "instance": "/items/5"}',
+    b'{"timestamp": "2026-10-10", "status": 500, "path": "/api/x", "message": "boom"}',
+    b'{"message": "Please wait", "retry_after": 30}',                 # a message that says nothing, a key only errors have
+    b'{"message": "Please wait", "meta": {"status": 503}}',
+    b'{"msg": "hold on", "requestId": "r-9"}',
+])
+def test_error_bodies_with_extra_keys_rejected(store, body):
+    for k in (None, "json"):
+        with pytest.raises(store.Rejected, match="error"):
+            store.put(body, {"source": "api"}, expected_kind=k)
+
+
+@pytest.mark.parametrize("body", [
+    b'{"message": "Allegro con brio"}',
+    b'{"message": "Andante"}',
+    b'{"id": 1, "ok": false, "title": "Mass in B minor"}',
+    b'{"id": 7, "success": false, "composer": "Bach", "data": [1]}',
+])
+def test_real_records_with_message_or_ok_keys_kept(store, body):
+    store.put(body, {"source": "api"}, expected_kind="json")
+
+
+def test_oai_error_element_with_a_code_and_no_text_is_rejected(store):
+    body = b'<?xml version="1.0"?><OAI-PMH><error code="noRecordsMatch"/></OAI-PMH>'
+    for k in (None, "xml"):
+        with pytest.raises(store.Rejected, match="error"):
+            store.put(body, {"source": "oai"}, expected_kind=k)

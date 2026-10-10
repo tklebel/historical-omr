@@ -12,14 +12,10 @@ G1	ingest/store.py	s/f.tell() and (f.seek/False and (f.seek/	tests/test_g1_store
 G1	ingest/store.py	s/\*\*{k: v for k, v in meta.items() if k not in reserved}/**{}/	tests/test_g1_store.py
 G1	ingest/store.py	s/            rows\[item\] = r$/            rows.setdefault(item, r)/	tests/test_g1_store.py
 G1	ingest/store.py	s/    _atomic_write(q \/ sha, data)/    pass/	tests/test_g1_store.py
-G1	ingest/store.py	s/    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")/    tmp = path/	tests/test_g1_store.py
 G1	ingest/store.py	s/        if missing or extra or sum/        if missing or sum/	tests/test_g1_store.py
 G1	ingest/store.py	s/sorted(parsed, key=lambda t: t\[0\])/parsed/	tests/test_g1_store.py
 G1	ingest/store.py	s/(r\["at"\], r.get("ts_ns", 0))/(r["at"], 0)/	tests/test_g1_store.py
 G1	ingest/store.py	s/        if _is_error_envelope(doc):/        if False:/	tests/test_g1_store.py
-G1	ingest/store.py	s/return bool(doc.get("error")) or /return /	tests/test_g1_store.py
-G1	ingest/store.py	s/ or set(doc) <= ERROR_ONLY_KEYS//	tests/test_g1_store.py
-G1	ingest/store.py	s/if el.tag.rsplit("}", 1)\[-1\] == "error" and "code" in el.attrib:/if False:/	tests/test_g1_store.py
 G1	ingest/store.py	s/"seconds": time.perf_counter() - t0})/"seconds": 0.0})/	tests/test_g3_canary.py
 G1	ingest/store.py	s/extra = {"sha": out, "bytes": path_for(out).stat().st_size}/extra = {}/	tests/test_g3_canary.py
 G1	ingest/store.py	s/    if kind == "parquet" and not data.endswith(b"PAR1"):/    if False:/	tests/test_repo_fetch.py
@@ -32,10 +28,7 @@ G1	ingest/repo_fetch.py	s/    budget.release(rid)/    pass/	tests/test_repo_fetc
 G1	ingest/store.py	s/len(data) != content_length/len(data) < content_length/	tests/test_g1_store.py
 G1	ingest/store.py	s/meta = dict(record, sha256=sha/meta = dict(sha256=sha/	tests/test_g1_store.py
 G1	ingest/store.py	/b"MM\\x00\*": "tiff",/d	tests/test_g1_store.py
-G1	ingest/store.py	s/or bool(doc.get("errors"))/or ("errors" in doc)/	tests/test_g1_store.py
 G1	ingest/store.py	s/return bool(doc) and all(/return False and all(/	tests/test_g1_store.py
-G1	ingest/store.py	s/ and el.find("Code") is not None//;s/== "Error"/== "Errorx"/	tests/test_g1_store.py
-G1	ingest/repo_fetch.py	s/return f"fetch-{repo_id.replace(.\/., .__.)}-{revision\[:12\]}-{pats}"/return f"fetch-{repo_id.replace(\x27\/\x27, \x27__\x27)}"/	tests/test_repo_fetch.py
 G1	ingest/repo_fetch.py	s/if "not well-formed" not in str(e) or len(lines) < 2:/if True:/	tests/test_repo_fetch.py
 G1	ingest/repo_fetch.py	s/json.loads(line)  #/pass  #/	tests/test_repo_fetch.py
 G1	ingest/repo_fetch.py	s/if store.sniff(head) != kind and kind != "json":/if False:/	tests/test_repo_fetch.py
@@ -48,3 +41,17 @@ G1	ingest/store.py	s/    if keys.get("success") is False or keys.get("ok") is Fa
 G1	ingest/store.py	s/any(_error_status(v) for v in codes)/bool(codes)/	tests/test_g1_store.py
 G1	ingest/store.py	s/{threading.get_ident()}.{uuid.uuid4().hex\[:6\]}.tmp/0.tmp/	tests/test_g1_store.py
 G1	ingest/repo_fetch.py	s/@{sha\[:12\]}-{_patterns_key(allow_patterns)}"/@{sha[:12]}"/	tests/test_repo_fetch.py
+G1	ingest/store.py	s/{threading.get_ident()}.{uuid.uuid4().hex\[:6\]}.tmp/0.tmp/	tests/test_g1_store.py
+G1	ingest/store.py	s/    if keys.get("error") or keys.get("errors") or keys.get("fault"):/    if False:/	tests/test_g1_store.py
+G1	ingest/store.py	s/ or keys.get("errors")//	tests/test_g1_store.py
+G1	ingest/store.py	s/("code" in el.attrib or (el.text or "").strip() or len(el))/((el.text or "").strip() or len(el))/	tests/test_g1_store.py
+G1	ingest/store.py	s/    if flagged or failing or STRONG_KEYS \& keys.keys():/    if flagged or failing:/	tests/test_g1_store.py
+G1	ingest/store.py	s/    meta = keys.get("meta") if isinstance(keys.get("meta"), dict) else {}/    meta = {}/	tests/test_g1_store.py
+G1	ingest/store.py	s/    if any(k not in quiet and v not in (None, "", \[\], {}) for k, v in keys.items()):/    if False:/	tests/test_g1_store.py
+G1	ingest/store.py	s/    return any(isinstance(v, str) and ERROR_TEXT.search(v) for k, v in keys.items() if k in MESSAGE_KEYS)/    return True/	tests/test_g1_store.py
+G1	ingest/store.py	s/"title", "type", "instance", "path", "timestamp"/"title"/	tests/test_g1_store.py
+G1	ingest/store.py	s/    flagged = keys.get("success") is False or keys.get("ok") is False/    flagged = False/	tests/test_g1_store.py
+G1	ingest/repo_fetch.py	s/    if not files:  #.*/    if False:/	tests/test_repo_fetch.py
+G1	ingest/repo_fetch.py	/def stage_name/,/def _verify_json/s/-{_patterns_key(allow_patterns)}"/"/	tests/test_repo_fetch.py
+G1	ingest/repo_fetch.py	s/@{sha\[:12\]}-{_patterns_key(allow_patterns)}"/@{sha[:12]}"/	tests/test_repo_fetch.py
+G1	ingest/store.py	s/(un|not )authori\[sz\]ed/(un)authori[sz]edx/	tests/test_g1_store.py
