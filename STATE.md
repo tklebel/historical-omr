@@ -74,6 +74,11 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       Measuring pass: 29 batches x 16 places (data/sweep/measure/q_*.jsonl, brief registry/sweep/brief_measure.md),
       5 pi workers at a time, started 14:44Z; q_29/q_30 (19 new resolver holders) run after. Every place in the
       sweep (incl. the weak b4 rows) is re-measured. I re-run a sample of each batch before it is merged.
+      15:10Z: pi pass STOPPED: Kimi weekly (7-day) quota exhausted, free fallback (nemotron) answered prose
+      instead of rows and one worker wrote a copy of its input to the repo root (deleted). Killed the runner tree
+      (31 verified pids, cwd checked). Re-launched as 6 sonnet agents (measure0..5), 5-6 batches each, brief
+      registry/sweep/brief_measure_agent.md, each writes data/sweep/measure/out_NN.jsonl per batch, hard stop
+      21:15Z (unreached places get "count pending"). Then: merge outputs into places.jsonl, re-run a sample myself.
 - [~] M0: first audit (2026-10-10 ~01:50Z, docs/audit_2026-10-10_guarantees.md) said NOT reached (22 missed
       breaks, real bugs, unbuilt parts). Fix round done: 7 sonnet workers + 2 fixes of mine (filter_policy FRR
       bound, budget usage cache dropped on release); commits 2037253, 2587e24. Re-run at 02:50-03:24Z on 2587e24:
