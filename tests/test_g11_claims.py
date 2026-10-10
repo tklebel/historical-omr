@@ -36,10 +36,15 @@ def git(cwd, *args):
     subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=cwd, check=True)
 
 
+TRANSCODA_EDS = [30 + i % 7 for i in range(40)]
+TRANSCODA_NED = sum(TRANSCODA_EDS) / (100 * len(TRANSCODA_EDS))
+
+
 def gate(status, at="2026-10-12T00:00:00Z", **kw):
+    """A complete verdict as reproduction_gate writes it, for the fixture's competitor row and result files."""
     import eval.harness as h
     return {"model": "transcoda", "eval_set": "setB", "status": status, "at": at, "tolerance": 0.05,
-            "harness_hash": h.harness_hash(), **kw}
+            "harness_hash": h.harness_hash(), "published": 0.0, "ours": TRANSCODA_NED, "gt_hash": "gt1", **kw}
 
 
 @pytest.fixture
@@ -71,7 +76,7 @@ def cl(tmp_path, monkeypatch):
         write_manifest(tmp_path, name)
     write_result(tmp_path, "ours", "setA", [20 + i % 5 for i in range(40)])
     write_result(tmp_path, "ours", "setB", [10 + i % 3 for i in range(40)])
-    write_result(tmp_path, "transcoda", "setB", [30 + i % 7 for i in range(40)])
+    write_result(tmp_path, "transcoda", "setB", TRANSCODA_EDS)
     return c
 
 
@@ -436,3 +441,54 @@ def test_c10_a_scored_row_of_another_model_or_set_does_not_count(cl):
     _refused(cl, "test", "no matching 'scored' row")
     _ledger(cl, *[dict(r, eval_set="elsewhere") for r in rows])
     _refused(cl, "test", "no matching 'scored' row")
+
+
+def _regt(cl, gt_hash):
+    for model in ("ours", "transcoda"):
+        p = _result_path(cl, model, "setB")
+        r = json.loads(p.read_text())
+        r["gt_hash"] = gt_hash
+        p.write_text(json.dumps(r))
+
+
+def test_g11b_a_reproduced_verdict_made_on_old_ground_truth_does_not_count(cl):  # (a) GT revised, no new gate run
+    _regt(cl, "gt2")  # both files rescored on revised GT: they agree with each other, the verdict is still gt1
+    _refused(cl, needle="gt_hash")
+
+
+def test_g11b_a_verdict_without_a_gt_hash_does_not_count(cl):
+    _set_baselines(cl, {k: v for k, v in gate("reproduced").items() if k != "gt_hash"})
+    _refused(cl, needle="gt_hash")
+
+
+def test_g11b_b_verdict_made_against_another_published_number_does_not_count(cl):
+    _set_baselines(cl, gate("reproduced", published=0.33))
+    _refused(cl, needle="published")
+
+
+def test_g11b_c_competitor_rescored_since_the_verdict_does_not_count(cl):  # 0.599 vs 0.33, same GT
+    write_result(cl._tmp, "transcoda", "setB", [59 + i % 3 for i in range(40)])
+    text = _refused(cl, needle="score")
+    assert "transcoda" in text
+
+
+def test_g11b_c_verdict_without_a_recorded_score_does_not_count(cl):
+    _set_baselines(cl, {k: v for k, v in gate("reproduced").items() if k != "ours"})
+    _refused(cl, needle="score")
+
+
+def test_g11b_c_verdict_harness_hash_must_match_the_result_files(cl):
+    p = _result_path(cl, "transcoda", "setB")
+    r = json.loads(p.read_text())
+    r["harness_hash"] = "0ld0ld0ld0ld0ld0"
+    p.write_text(json.dumps(r))
+    _refused(cl, needle="harness")
+
+
+def test_g11b_d_verdict_at_another_tolerance_does_not_count(cl):
+    _set_baselines(cl, gate("reproduced", tolerance=0.5))
+    _refused(cl)
+
+
+def test_g11b_clean_complete_fixture_still_claims(cl):
+    assert "CLAIM: beats every" in cl.render("ours", "confirm")
