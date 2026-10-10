@@ -386,3 +386,8 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   - N2 tiers: the cross-set check missed a re-exported GT with the same music.
   - Both fixed by me on branch round6-merge: allows() also checks the unquoted path, which also closes L14; _page_keys adds the gt music key. Tests first; each fix's mutation is RED.
   - L1/L2 confirmed still open (issues #5, #6). Waiting on the full suite, then merge after round6_proofs EXIT.
+- 2026-10-10 20:35Z main 5783834 holds every round-6 fix: S1-S5, N1, N2 and the translated-title aliases. Suite 540 passed.
+  - Auditor's 21 same-work pairs: 21/21 link (checked by me). Guards hold: Zauberflöte vs Don Giovanni and Symphony 5 vs 7 do not link.
+  - CORRECTION: ops/mutate.sh mutates a scratch copy (rsync to mktemp), never the live files, so code can be edited during a proof run. Earlier STATE lines saying otherwise were wrong. It now excludes .claude/ (worktrees) from the copy, which makes it faster.
+  - The round6 proof run on ca7aecc was stopped at row ~108 because its code was superseded; restarted on 5783834 into data/logs/round7_proofs.log.
+  - Next: at EXIT, audit 7 (stop rule, re-check only the round-6 changes).
