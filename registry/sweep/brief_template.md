@@ -13,7 +13,8 @@ Network rules (hard): at most ONE probe request per host (curl -sI or a small AP
 second overall, User-Agent "historical-omr/0.1 (academic research crawler, IDea_Lab, University of Graz)".
 If robots.txt is reachable and disallows the path, do not fetch it. Never try to get around a login, captcha or
 anti-bot wall: mark it walled and say which official route (API, IIIF, OAI-PMH, dump, bulk offer) exists instead.
-No downloads of content.
+No downloads of content. No browser automation (no playwright/selenium/headless browsers): plain curl only.
+Write NOTHING to disk: print the JSON Lines to stdout as your final answer (no prose before or after).
 
 Output: ONLY JSON Lines, one object per source, nothing else, with exactly these keys:
 {"name","url","country","kind" (national_library|state_library|university|archive|museum|aggregator|music_portal|omr_dataset|symbolic_corpus|other),
