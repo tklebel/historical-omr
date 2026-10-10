@@ -1,0 +1,61 @@
+O15 G3 [rc=0, 1 s] RED (caught)    ingest/rism_dump.py  s/h = urlsplit(u.strip()).netloc.lower()/h = urlsplit(u.strip()).netloc/
+O03 G1 [rc=0, 2 s] RED (caught)    ingest/repo_fetch.py  s/if store.sniff(head) != kind and kind != "json":/if False:/
+O06 G1 [rc=0, 3 s] RED (caught)    ingest/store.py  s/            rows\[item\] = r$/            rows[item] = r if r["status"] != "failed" or item not in rows else rows[item]/
+O09 G2 [rc=0, 6 s] RED (caught)    ingest/budget.py  s/^            _save(res)$/            pass/
+O10 G2 [rc=0, 6 s] RED (caught)    ingest/budget.py  s/return st.f_bavail \/ st.f_blocks/return st.f_bfree \/ st.f_blocks/
+O32 G8 [rc=0, 1 s] RED (caught)    train/select.py  s/worst_archive_by_round\[-2\], worst_archive_by_round\[-1\]/worst_archive_by_round[0], worst_archive_by_round[-1]/
+O24 G5 [rc=0, 5 s] RED (caught)    ir/score_ir.py  s/    "kern": {"orn"},/    "kern": {"orn", "tie", "artic"},/
+O21 G5 [rc=0, 6 s] RED (caught)    ir/score_ir.py  s/"tie": \[(n.tie.type if n.tie else "") for n in notes\],/"tie": [(n.tie.type if n.tie else "") for n in notes[:1]],/
+O38 G10 [rc=0, 2 s] RED (caught)    train/decide.py  s|        r = json.loads((d / f"{pr\['dev_set'\]}.{pr\['tier'\]}.json").read_text())|        r = json.loads(sorted(d.glob("*.json"))[-1].read_text())|
+O40 G11 [rc=0, 6 s] RED (caught)    eval/claims.py  s/                lo, hi = (x - c\["ned"\] for x in ours\["ci95"\])/                lo, hi = ours["omr_ned"] - c["ned"], ours["omr_ned"] - c["ned"]/
+O41 G11 [rc=0, 4 s] RED (caught)    eval/claims.py  s/    first_run = min(datetime.fromisoformat/    first_run = max(datetime.fromisoformat/
+O16 G4 [rc=0, 24 s] RED (caught)    ingest/polite.py  s/rp.can_fetch(USER_AGENT, url)/rp.can_fetch("*", url)/
+R01 G4 [rc=0, 20 s] RED (caught)    ingest/polite.py  s/            if r.status_code in (404, 410):/            if r.status_code in (404, 410, 401, 403):/
+O42 G12 [rc=0, 20 s] RED (caught)    ops/heartbeat.py  s/        while len(self.checkpoints) > 1 and self.checkpoints\[1\]\[0\] <= cutoff:/        while self.checkpoints and self.checkpoints[0][0] <= cutoff:/
+O33 G9 [rc=0, 30 s] RED (caught)    eval/harness.py  s/    return \[stats\[int(0.025 \* n)\], stats\[int(0.975 \* n)\]\]/    return [stats[int(0.25 * n)], stats[int(0.75 * n)]]/
+R02 G4 [rc=0, 18 s] RED (caught)    ingest/polite.py  s/            looks_html = "html" in r.headers.get("Content-Type", "").lower() or r.text.lstrip().startswith("<")/            looks_html = False/
+O27 G6 [rc=0, 42 s] RED (caught)    firewall/keys.py  s/            if da.get("grams") and db.get("grams"):/            if da.get("grams") and db.get("grams") and da["split"] != db["split"]:/
+R04 G4 [rc=0, 18 s] RED (caught)    ingest/polite.py  s/            if hop_host not in allowed_hosts() or self.state(hop_host)\["tripped"\]:/            if False:/
+O30 G7 [rc=0, 46 s] RED (caught)    eval/calibrate.py  s/    n1_, n_1 = sum(errs_a), sum(errs_b)/    n1_, n_1 = sum(errs_a), sum(errs_a)/
+R03 G4 [rc=0, 19 s] RED (caught)    ingest/polite.py  s/            if r.status_code >= 500:/            if r.status_code >= 400:/
+R10 G2 [rc=0, 1 s] RED (caught)    ingest/budget.py  s/        if used + held + nbytes > BUDGET \* PAUSE_AT:/        if used + nbytes > BUDGET * PAUSE_AT:/
+R11 G2 [rc=0, 0 s] RED (caught)    ingest/budget.py  s/        (_dir() \/ "usage.json").unlink(missing_ok=True)/        pass/
+R12 G2 [rc=0, 1 s] RED (caught)    ingest/budget.py  s/    live = {k: v for k, v in res.items() if now - v\["at"\] <= limit}/    live = dict(res)/
+R13 G2 [rc=0, 0 s] RED (caught)    ingest/budget.py  s/^    if flag.exists():$/    if False:/
+R08 G4 [rc=0, 4 s] RED (caught)    ingest/polite.py  s/                self._count_ok(host)/                pass/
+R05 G4 [rc=0, 18 s] RED (caught)    ingest/polite.py  s/        if not readable:/        if False:/
+R14 G1 [rc=1, 3 s] GREEN (blind!)  ingest/store.py  s/^    if not doc:$/    if False:/
+R15 G1 [rc=0, 3 s] RED (caught)    ingest/store.py  s/        return int(v) >= 400/        return int(v) >= 500/
+R16 G1 [rc=0, 3 s] RED (caught)    ingest/store.py  s/    if keys.get("success") is False or keys.get("ok") is False:/    if False:/
+R17 G1 [rc=0, 4 s] RED (caught)    ingest/store.py  s/("code" in el.attrib or (el.text or "").strip() or len(el))/("code" in el.attrib)/
+R06 G4 [rc=0, 20 s] RED (caught)    ingest/polite.py  s/            r = self._get_one(url, \*\*kw)/            r = self._get_one(url, **kw) if _ == 0 else self.session.get(url, allow_redirects=False, **kw)/
+R07 G4 [rc=0, 22 s] RED (caught)    ingest/polite.py  s/            if retry_after.isdigit():/            if False:/
+R22 G11 [rc=0, 5 s] RED (caught)    eval/claims.py  s/    status = max(verdicts, key=lambda b: b\["at"\])/    status = min(verdicts, key=lambda b: b["at"])/
+R23 G11 [rc=0, 5 s] RED (caught)    eval/claims.py  s/    if c\["kind"\] == "quoted" and status == "reproduced":/    if False:/
+R24 G11 [rc=0, 5 s] RED (caught)    eval/claims.py  s/ for r in (ours, theirs)):/ for r in (theirs,)):/
+R25 G11 [rc=0, 2 s] RED (caught)    eval/claims.py  s/    elif cs and all(v == "win" for v in verdicts):/    elif cs and all(v in ("win", "tie") for v in verdicts):/
+R09 G4 [rc=1, 34 s] GREEN (blind!)  ingest/polite.py  s/rp.crawl_delay(USER_AGENT)/rp.crawl_delay("*")/
+R26 G11 [rc=0, 2 s] RED (caught)    eval/claims.py  s/verdict="win" if hi < 0 else/verdict="win" if lo < 0 else/
+R19 G9 [rc=0, 29 s] RED (caught)    eval/harness.py  s/            h.update(len(rel).to_bytes(8, "big") + rel + f.stat().st_size.to_bytes(8, "big"))/            pass/
+R18 G9 [rc=0, 29 s] RED (caught)    eval/harness.py  s/    _refuse_shared_pages(all_rows, eval_set)/    _refuse_shared_pages(rows, eval_set)/
+R20 G9 [rc=0, 28 s] RED (caught)    eval/harness.py  s/    if pa.keys() != pb.keys():/    if not set(pa) <= set(pb):/
+R29 G12 [rc=0, 4 s] RED (caught)    ops/heartbeat.py  s/r\["last_progress_age_s"\] >= flat_hours \* 3600/r["last_progress_age_s"] >= flat_hours * 60/
+R21 G9 [rc=1, 36 s] GREEN (blind!)  eval/harness.py  s/"ci95": \[diffs\[int(0.025 \* n)\], diffs\[int(0.975 \* n)\]\]}/"ci95": [diffs[int(0.25 * n)], diffs[int(0.75 * n)]]}/
+R27 G12 [rc=0, 25 s] RED (caught)    ops/heartbeat.py  s/max(now - window_s, points\[0\]\[0\] if points else 0)/now - window_s/
+R34 G8 [rc=1, 1 s] GREEN (blind!)  train/select.py  s/            if teacher_corr.get(tuple(sorted(pair)), 1.0) < max_corr\]/            if teacher_corr.get(tuple(sorted(pair)), 0.0) < max_corr]/
+R35 G8 [rc=0, 0 s] RED (caught)    train/select.py  s/                if per_work\[p\["work"\]\] >= work_cap:/                if per_work[p["work"]] > work_cap * 5:/
+R36 G8 [rc=0, 0 s] RED (caught)    train/select.py  s/weight=1.0 if p\["score"\] >= high_bar else 0.3/weight=1.0/
+R37 G10 [rc=0, 1 s] RED (caught)    train/decide.py  s/        winner = min((best, second), key=lambda a: pr\["arms"\]\[a\]\["cost_at_target"\])/        winner = best/
+R38 G10 [rc=0, 1 s] RED (caught)    train/decide.py  s/^    _require_tuning_tier(pr)$/    pass/
+R30 G6 [rc=0, 37 s] RED (caught)    firewall/keys.py  s/                if (wa <= wb or wb <= wa) and/                if (wa == wb) and/
+R32 G6 [rc=0, 35 s] RED (caught)    firewall/keys.py  s/    "bartholdy": "mendelssohn", //
+R31 G6 [rc=0, 37 s] RED (caught)    firewall/keys.py  s/if d\["split"\] != "train"}/if d["split"] == "test"}/
+R28 G12 [rc=0, 40 s] RED (caught)    ops/heartbeat.py  s/    if window_s > MAX_WINDOW_S:/    if window_s > 10 * MAX_WINDOW_S:/
+R42 G3 [rc=0, 1 s] RED (caught)    ingest/canary.py  s/"duplicate_rate": 1 - unique \/ len(decoded) if decoded else 1.0/"duplicate_rate": 1 - unique \/ n if n else 1.0/
+R43 G1 [rc=0, 2 s] RED (caught)    ingest/store.py  s/{os.getpid()}.{threading.get_ident()}.{uuid.uuid4().hex\[:6\]}.tmp/{os.getpid()}.tmp/
+R44 G2 [rc=0, 5 s] RED (caught)    ingest/budget.py  s/{os.getpid()}.{threading.get_ident()}.{uuid.uuid4().hex\[:6\]}.tmp/{os.getpid()}.tmp/
+R39 G7 [rc=0, 33 s] RED (caught)    eval/calibrate.py  s/    calib_better = b\["calib_ci"\]\[1\] < a\["calib_ned"\]/    calib_better = b["calib_ned"] < a["calib_ned"]/
+R33 G6 [rc=1, 52 s] GREEN (blind!)  firewall/keys.py  s/    if not surname(meta.get("composer", "")):/    if False:/
+R41 G7 [rc=0, 25 s] RED (caught)    eval/calibrate.py  s/        elif hi <= far_bound:/        elif v["far"] <= far_bound:/
+R40 G7 [rc=0, 41 s] RED (caught)    eval/calibrate.py  s/        if frr_hi > frr_bound:/        if False:/
+DONE

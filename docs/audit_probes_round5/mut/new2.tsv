@@ -1,0 +1,12 @@
+R45	G9	eval/harness.py	s/                (work \/ "pred" \/ f"{i}{gt.suffix}").write_text(PLACEHOLDER)/                (work \/ "pred" \/ f"{i}{gt.suffix}").write_text("")/	tests/test_g9_harness.py
+R46	G9	eval/harness.py	s/    result\["headline_worst_archive"\] = max(/    result["headline_worst_archive"] = min(/	tests/test_g9_harness.py
+R47	G11	eval/claims.py	s/    if c\["kind"\] == "reproduced" and status != "reproduced":/    if c["kind"] == "reproduced" and status == "unreproduced":/	tests/test_g11_claims.py
+R48	G11	eval/claims.py	s/    for row in \[r for _, r in _git_added_rows(COMPETITORS)\] + _jsonl(COMPETITORS):/    for row in _jsonl(COMPETITORS):/	tests/test_g11_claims.py
+R49	G10	train/decide.py	s/    ci = \[gaps\[int(0.025 \* n_boot)\], gaps\[int(0.975 \* n_boot)\]\]/    ci = [gaps[int(0.25 * n_boot)], gaps[int(0.75 * n_boot)]]/	tests/test_g10_decide.py
+R50	G7	eval/calibrate.py	s/def wilson(k: int, n: int, z: float = 1.96)/def wilson(k: int, n: int, z: float = 0.67)/	tests/test_g7_calibrate.py
+R51	G12	ops/heartbeat.py	s/^CHECKPOINT_EVERY_S = 60 /CHECKPOINT_EVERY_S = 3600 /	tests/test_g12_heartbeat.py
+R52	G4	ingest/polite.py	s/^BACKOFF_CAP_S = 300.0/BACKOFF_CAP_S = 3.0/	tests/test_g4_polite.py
+R53	G4	ingest/polite.py	s/^TRIP_AFTER = 5/TRIP_AFTER = 50/	tests/test_g4_polite.py
+R54	G1	ingest/store.py	s/    if keys.get("error") or keys.get("errors") or keys.get("fault"):/    if keys.get("error") or keys.get("errors"):/	tests/test_g1_store.py
+R55	G1	ingest/repo_fetch.py	s/        if unverified:/        if False:/	tests/test_repo_fetch.py
+R56	G2	ingest/repo_fetch.py	s/int(nbytes \* 1.05) + 1)/1)/	tests/test_repo_fetch.py
