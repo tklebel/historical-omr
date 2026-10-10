@@ -109,6 +109,9 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       e-rara.ch 5 manifest requests (404); measure5 - ndlsearch.ndl.go.jp /api x3, rism.online/search x1,
       e-helvetica.nb.admin.ch x1, elibrary.lib.uni.lodz.pl x1, catalog.b-bc.org x1; noah.nrw 14 and
       dlib.dhi-roma.it 13 requests (limit 12); one probe to bnjm.cu with UA 'x'.
+      measure3: opac.lbs-weimar.gbv.de and e-periodica.ch fetched in the same command as robots (Disallow: /);
+      idb.ub.uni-tuebingen.de page + 5 manifests before reading robots (manifests allowed); hungaricana.hu / before
+      robots (both 403). In row notes.
 - [~] M0 round 4: 4th audit (docs/audit_2026-10-10_round4.md) NOT reached: 8 new bugs (B11-B18, B19 = B9 rest),
       16/44 new breaks blind. 4 sonnet workers running (r4_polite, r4_claims, r4_storage, r4_firewall), split by file.
       Stale G6 proof row replaced (both RED).
