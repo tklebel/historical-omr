@@ -26,6 +26,10 @@ NOTIFY = os.environ.get("OMR_NOTIFY", str(Path.home() / "claude-code-config/bin/
 MEASURE_MAX_AGE_S = 600
 
 
+def max_reservation_age_s() -> float:
+    return float(os.environ.get("OMR_RESERVATION_MAX_AGE_S", 48 * 3600))
+
+
 class BudgetRefused(Exception):
     pass
 
@@ -65,10 +69,21 @@ def measured_usage(root: Path = PROJECT, force: bool = False) -> int:
         c = json.loads(cache.read_text())
         if time.time() - c["at"] < MEASURE_MAX_AGE_S and c["root"] == str(root):
             return c["bytes"]
-    out = subprocess.run(["du", "-sb", str(root)], capture_output=True, text=True, check=True)
+    out = subprocess.run(["du", "-sb", str(root)], capture_output=True, text=True)
+    # du exits 1 when a file vanishes mid-walk but still prints the total; fail only without a number
+    if out.returncode not in (0, 1) or not out.stdout.split() or not out.stdout.split()[0].isdigit():
+        raise RuntimeError(f"du -sb {root} gave no number (exit {out.returncode}): {out.stderr[:200]}")
     n = int(out.stdout.split()[0])
-    cache.write_text(json.dumps({"bytes": n, "at": time.time(), "root": str(root)}))
+    tmp = cache.with_name(f".{cache.name}.{os.getpid()}.tmp")
+    tmp.write_text(json.dumps({"bytes": n, "at": time.time(), "root": str(root)}))
+    os.replace(tmp, cache)
     return n
+
+
+def _split_expired(res: dict) -> tuple[dict, dict]:
+    now, limit = time.time(), max_reservation_age_s()
+    live = {k: v for k, v in res.items() if now - v["at"] <= limit}
+    return live, {k: v for k, v in res.items() if k not in live}
 
 
 def fs_free_fraction(path: Path = DATA) -> float:
@@ -77,9 +92,12 @@ def fs_free_fraction(path: Path = DATA) -> float:
 
 
 def status(root: Path = PROJECT) -> dict:
-    res = _load()
+    res, expired = _split_expired(_load())
     used, held = measured_usage(root), sum(r["bytes"] for r in res.values())
-    return {"used": used, "reserved": held, "budget": BUDGET, "pause_line": int(BUDGET * PAUSE_AT),
+    log = _dir() / "expired.jsonl"
+    return {"expired_open": {k: dict(v, age_s=int(time.time() - v["at"])) for k, v in expired.items()},
+            "expired_purged_total": len(log.read_text().splitlines()) if log.exists() else 0,
+            "used": used, "reserved": held, "budget": BUDGET, "pause_line": int(BUDGET * PAUSE_AT),
             "fraction": (used + held) / BUDGET, "fs_free": fs_free_fraction(),
             "paused": (_dir() / "PAUSED").exists(), "open_reservations": len(res)}
 
@@ -87,8 +105,15 @@ def status(root: Path = PROJECT) -> dict:
 def reserve(owner: str, nbytes: int, root: Path = PROJECT) -> str:
     """Return a reservation id, or raise BudgetRefused."""
     with _locked():
-        res = _load()
-        used = measured_usage(root, force=True)
+        if (_dir() / "PAUSED").exists():
+            raise BudgetRefused("paused: remove data/budget/PAUSED after clearing space")
+        res, expired = _split_expired(_load())
+        if expired:  # a crashed job's bytes would otherwise be held forever
+            with open(_dir() / "expired.jsonl", "a") as f:
+                for k, v in expired.items():
+                    f.write(json.dumps(dict(v, id=k, purged_at=time.time())) + "\n")
+            _save(res)
+        used = measured_usage(root)
         held = sum(r["bytes"] for r in res.values())
         if fs_free_fraction() < FS_MIN_FREE:
             raise BudgetRefused(f"filesystem under {FS_MIN_FREE:.0%} free")

@@ -6,6 +6,7 @@ Gate numbers come from the stage ledger (G1) and the stored files: decode rate, 
 survivors per GB, seconds per item. The verdict is appended to data/canary/verdicts.jsonl, which the
 bulk runner reads; no PASS row for (source, stage) means no bulk run.
 """
+import hashlib
 import json
 import os
 import time
@@ -21,6 +22,28 @@ GATE = {  # written down before any canary ran; change only with a dated line in
     "min_survivors_per_gb": 2000,    # pages kept per GB stored (~500 KB/page or smaller)
     "max_seconds_per_item": 5.0,
 }
+
+
+def gate_hash(gate: dict | None = None) -> str:
+    return hashlib.sha256(json.dumps(GATE if gate is None else gate, sort_keys=True).encode()).hexdigest()
+
+
+def measure_from_ledger(stage_ledger, items_meta: dict[str, dict]) -> dict:
+    """Canary numbers from a G1 Ledger plus stored sidecars. One canary item per key of items_meta.
+    Status comes from the ledger (done = decoded, anything else, or no row = not decoded). `sha`,
+    `seconds`, `checker_pass`, `phash_cluster` come from the ledger row's extras or items_meta (meta wins);
+    bytes come from the stored sidecar of `sha` (items_meta may give `bytes` if there is no sidecar)."""
+    latest = stage_ledger.latest()
+    items = []
+    for item, meta in items_meta.items():
+        row = latest.get(item, {})
+        d = {**row, **meta}
+        sha = d.get("sha")
+        sidecar = DATA / "store" / sha[:2] / sha[2:4] / (sha + ".json") if sha else None
+        nbytes = json.loads(sidecar.read_text())["bytes"] if sidecar and sidecar.exists() else d.get("bytes", 0)
+        items.append({"decoded": row.get("status") == "done", "sha": sha, "phash_cluster": d.get("phash_cluster"),
+                      "checker_pass": d.get("checker_pass"), "bytes": nbytes, "seconds": d.get("seconds", 0.0)})
+    return measure(items)
 
 
 def measure(items: list[dict]) -> dict:
@@ -43,8 +66,13 @@ def measure(items: list[dict]) -> dict:
     }
 
 
-def judge(source: str, stage: str, items: list[dict], gate: dict = GATE) -> dict:
-    m = measure(items)
+def judge(source: str, stage: str, items: list[dict]) -> dict:
+    """The gate is the module's GATE, never a caller argument."""
+    return judge_measured(source, stage, measure(items))
+
+
+def judge_measured(source: str, stage: str, m: dict) -> dict:
+    gate = GATE
     fails = []
     if m["n"] < gate["min_items"]:
         fails.append(f"only {m['n']} items")
@@ -59,7 +87,7 @@ def judge(source: str, stage: str, items: list[dict], gate: dict = GATE) -> dict
     if m["seconds_per_item"] > gate["max_seconds_per_item"]:
         fails.append(f"{m['seconds_per_item']:.1f} s/item")
     verdict = {"source": source, "stage": stage, "verdict": "FAIL" if fails else "PASS", "fails": fails,
-               "measured": m, "gate": gate, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+               "measured": m, "gate": gate, "gate_hash": gate_hash(gate), "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     p = DATA / "canary" / "verdicts.jsonl"
     p.parent.mkdir(parents=True, exist_ok=True)
     with open(p, "a") as f:
@@ -68,8 +96,8 @@ def judge(source: str, stage: str, items: list[dict], gate: dict = GATE) -> dict
 
 
 def bulk_allowed(source: str, stage: str) -> bool:
-    """The latest verdict for (source, stage) must be PASS."""
+    """The latest verdict for (source, stage) must be a PASS given under the current GATE."""
     p = DATA / "canary" / "verdicts.jsonl"
     rows = [json.loads(l) for l in p.read_text().splitlines()] if p.exists() else []
     rows = [r for r in rows if r["source"] == source and r["stage"] == stage]
-    return bool(rows) and rows[-1]["verdict"] == "PASS"
+    return bool(rows) and rows[-1]["verdict"] == "PASS" and rows[-1].get("gate_hash") == gate_hash()

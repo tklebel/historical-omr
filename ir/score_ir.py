@@ -118,6 +118,8 @@ DECLARED_LOSSES = {
     "musicxml": set(),
     "kern": {"orn"},  # provisional; tightened once measured on real corpora
 }
+# Unrepresentable classes a view may lose, written "unrep:<class>"; put them in DECLARED_LOSSES[view] too.
+# "unrep:*" declares every class lost. Empty by default: a converter that drops slurs/dynamics shows up.
 
 
 def write_view(score: m21.stream.Score, view: str, out: Path) -> Path:
@@ -141,6 +143,10 @@ def read_view(path: Path, view: str) -> m21.stream.Score:
 def diff(a: dict, b: dict, ignore: set[str] = frozenset()) -> Counter:
     """Count differences by category between two IRs. Empty Counter = identical."""
     out: Counter = Counter()
+    ua, ub = a.get("unrepresentable", {}), b.get("unrepresentable", {})
+    for cls in set(ua) | set(ub):
+        if ua.get(cls, 0) != ub.get(cls, 0) and "unrep:*" not in ignore and f"unrep:{cls}" not in ignore:
+            out[f"unrep:{cls}"] += abs(ua.get(cls, 0) - ub.get(cls, 0))
     if len(a["parts"]) != len(b["parts"]):
         out["part_count"] += 1
         return out

@@ -4,3 +4,9 @@ G2	ingest/budget.py	s/    if flag.exists():/    if False:/	tests/test_g2_budget.
 G2	ingest/budget.py	s/n = int(out.stdout.split()\[0\])/n = 0/	tests/test_g2_budget.py
 G2	ingest/budget.py	s/if fs_free_fraction() < FS_MIN_FREE:/if False:/	tests/test_g2_budget.py
 G2	ingest/budget.py	s/if nbytes > BUDGET:/if False:/	tests/test_g2_budget.py
+G2	ingest/budget.py	s/        res.pop(rid, None)/        pass/	tests/test_g2_budget.py
+G2	ingest/budget.py	s/        if (_dir() \/ "PAUSED").exists():/        if False:/	tests/test_g2_budget.py
+G2	ingest/budget.py	s/if now - v\["at"\] <= limit}/if True}/	tests/test_g2_budget.py
+G2	ingest/budget.py	s/used = measured_usage(root)$/used = measured_usage(root, force=True)/	tests/test_g2_budget.py
+G2	ingest/budget.py	s/if out.returncode not in (0, 1) or/if out.returncode != 0 or/	tests/test_g2_budget.py
+G2	ingest/budget.py	s/or not out.stdout.split()\[0\].isdigit()/or False/	tests/test_g2_budget.py

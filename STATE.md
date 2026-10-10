@@ -21,8 +21,13 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       re-checked through ingest/polite.py before it moves to registry/sources/.
       Eval landscape research: docs/eval_landscape.md (sonnet agent; numbers to be re-read at source before use).
 - [ ] canaries: IA, BSB, Polona, NB Norway, NDL (only after G1/G2/G3/G4 proven)
-- [~] M0 check: all 12 guarantees have unit-level proofs; ops/run_proofs.sh regenerating data/proofs/PROOFS.md
-      (started 01:42Z); opus auditor reviewing coverage vs the plan. M0 email only after both agree.
+- [~] M0 NOT reached (audit 2026-10-10 ~01:50Z, docs/audit_2026-10-10_guarantees.md): 22 breaks the tests miss,
+      real bugs (redirects walk around the allowlist, claim restorable by deleting a competitor row, ledger
+      unreadable after a torn line, sealed look burned by a scorer crash), unbuilt parts (RISM discovery, image
+      embedding key, more error types). 7 sonnet workers fixing per guarantee (rules: docs/worker_rules.md),
+      started ~01:55Z, no commits by them. Then: I re-run ops/run_proofs.sh, re-audit, and only then M0.
+      Still open after this round by design: real calibration set (needs Phase 1 data), real eval sets,
+      heartbeat check by the manager (my tick runs `ops/heartbeat.py --escalate`).
 - [ ] Phase 1 first step (issue #4): reproduce Transcoda-59M greedy on btrkeks/polish-scores, published 65.76
       OMR-NED (paper Table 3b + repo scripts/benchmark/README; checkpoint sha256 65512df8...), tolerance 3.0.
       Fetch with ingest/repo_fetch.py (allowlist + budget + verify), run on CPU.

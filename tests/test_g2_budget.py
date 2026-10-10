@@ -47,3 +47,58 @@ def test_nearly_full_filesystem_refuses(budget, tmp_path, monkeypatch):
     monkeypatch.setattr(budget, "FS_MIN_FREE", 1.01)  # no filesystem is ever 101% free
     with pytest.raises(budget.BudgetRefused, match="filesystem"):
         budget.reserve("tiny", 1, root=tmp_path)
+
+
+def test_release_frees_the_bytes(budget, tmp_path):
+    rid = budget.reserve("a", 500 * 10**6, root=tmp_path)
+    budget.release(rid)
+    assert budget.status(root=tmp_path)["open_reservations"] == 0
+    budget.reserve("b", 400 * 10**6, root=tmp_path)  # would be refused if a's bytes were still held
+
+
+def test_reserve_refuses_while_paused(budget, tmp_path):
+    (budget._dir() / "PAUSED").write_text("manual\n")
+    with pytest.raises(budget.BudgetRefused, match="paused"):
+        budget.reserve("tiny", 1, root=tmp_path)
+
+
+def test_pause_mails_once_when_called_directly(budget):
+    for _ in range(3):
+        budget._pause("x")
+    assert len(budget._mails.read_text().splitlines()) == 1
+
+
+def test_reservations_expire_and_are_logged(budget, tmp_path, monkeypatch):
+    budget.reserve("crashed", 700 * 10**6, root=tmp_path)
+    monkeypatch.setenv("OMR_RESERVATION_MAX_AGE_S", "0")
+    import time; time.sleep(0.01)
+    st = budget.status(root=tmp_path)
+    assert len(st["expired_open"]) == 1 and st["reserved"] == 0
+    budget.reserve("next", 700 * 10**6, root=tmp_path)  # fits only because the stale hold is dropped
+    assert budget.status(root=tmp_path)["expired_purged_total"] == 1
+
+
+def fake_du(tmp_path, monkeypatch, body):
+    d = tmp_path / "bin"; d.mkdir(exist_ok=True)
+    (d / "du").write_text("#!/bin/bash\n" + body)
+    (d / "du").chmod(0o755)
+    monkeypatch.setenv("PATH", f"{d}:{os.environ['PATH']}")
+
+
+import os
+
+
+def test_reserve_uses_cached_measurement(budget, tmp_path, monkeypatch):
+    calls = tmp_path / "du_calls"
+    fake_du(tmp_path, monkeypatch, f'echo x >> {calls}\necho "1000\t$2"\n')
+    for _ in range(3):
+        budget.reserve("a", 1, root=tmp_path)
+    assert len(calls.read_text().splitlines()) == 1
+
+
+def test_du_exit_1_with_a_number_is_tolerated_without_a_number_fails(budget, tmp_path, monkeypatch):
+    fake_du(tmp_path, monkeypatch, 'echo "du: cannot access: vanished" >&2\necho "1000\t$2"\nexit 1\n')
+    assert budget.measured_usage(tmp_path, force=True) == 1000
+    fake_du(tmp_path, monkeypatch, 'echo "du: boom" >&2\nexit 1\n')
+    with pytest.raises(RuntimeError, match="no number"):
+        budget.measured_usage(tmp_path, force=True)
