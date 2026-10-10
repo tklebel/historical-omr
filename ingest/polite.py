@@ -211,7 +211,7 @@ class Polite:
                 return r
             st = self._count_block(host)
             if st["tripped"]:
-                subprocess.run([NOTIFY, "beat", f"historical-omr stopped crawling {host}: {TRIP_AFTER} "
+                subprocess.run([os.environ.get("OMR_NOTIFY", NOTIFY), "beat", f"historical-omr stopped crawling {host}: {TRIP_AFTER} "
                                 f"consecutive {r.status_code} answers. Nothing more is sent to it.",
                                 f"historical-omr: {host} blocked us"], check=False)
                 raise HostTripped(f"{host} tripped after {TRIP_AFTER} x {r.status_code}")

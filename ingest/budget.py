@@ -172,7 +172,7 @@ def _pause(reason: str):
     if flag.exists():
         return
     flag.write_text(reason + "\n")
-    subprocess.run([NOTIFY, "mail", f"historical-omr storage paused: {reason}. Downloads stop until "
+    subprocess.run([os.environ.get("OMR_NOTIFY", NOTIFY), "mail", f"historical-omr storage paused: {reason}. Downloads stop until "
                     f"data/budget/PAUSED is removed.", "historical-omr: storage at 80%"], check=False)
 
 
