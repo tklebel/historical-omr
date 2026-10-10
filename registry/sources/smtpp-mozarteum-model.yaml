@@ -1,0 +1,10 @@
+id: smtpp-mozarteum-model
+name: SMT++ Mozarteum weights (baseline)
+url: https://huggingface.co/antoniorv6/smtpp_mozarteum
+tier: eval
+adapter: repo
+access: "manual-gated; REQUEST FILED 2026-10-10 (name, contact, country AT, research); PENDING"
+terms: "Non-commercial use only (checkbox agreed). MIT tag on model card per earlier API read."
+pages: "-"
+firewall: eval-only. Never in any training pool; its source corpus is checked by firewall/keys.py before training.
+terms_copy: data/registry/gated_terms/ (README saved at access time where readable)
