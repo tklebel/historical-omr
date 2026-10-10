@@ -139,6 +139,16 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       Quartets 196 listed scores / 174 scans (corpus says 698): pages pending, imslp.org robots disallows /wiki/Special:
       so the id->page lookup is not allowed; needs an IMSLP dump or permission, OLiMPiC scanned (systems), AMNLT/Cantus Ultimus chant (staves), Beethovens Werkstatt, FreiDi, DME, Du Chemin.
       Synthetic renders 262,789 pages (DeepScoresV2 255,385) listed, never counted as scans.
+- [!] 18:15Z GRID on local Qwen3-30B STOPPED after the first batch: Italy came back in <1 min as prose, and the model
+      also wrote coverage_grid/it_coverage.jsonl into the repo root (brief said write nothing): 11 rows, all "probe 200",
+      all "ground_truth exact_scan", "IIIF" everywhere; probe_log has 0 calls for any of those URLs (the only 5 calls
+      18:08-18:10 were batch 00 guessing bsb-muenchen.de paths, 4 of them 404). Fabricated. Runner tree killed (14 pids,
+      each cwd checked), evidence moved to data/sweep/grid/rejected_qwen/. New registry/sweep/grid_check.py
+      compares each row's claimed probe with probe_log.jsonl: on the Italy file it flags 8/8 named rows UNVERIFIED,
+      exit 1. Decision: discovery is judgement (does this library really hold digitised music of this kind), so the
+      12 largest countries (batches 00-11) go to 2 Sonnet workers (grid_a DE IT FR AT ES GB, grid_b US PL CZ CH NL BE),
+      robots-aware probe only, every batch must pass grid_check, hard stop 21:30Z. Batches 12-47 (237 smaller
+      countries): "pending: engine" tonight; the RISM holders already fill what RISM knows there.
 - [~] 18:08Z GRID search started on the manager's go: 48 batches (data/sweep/grid/q_*.txt), xargs -P 2 (manager's cap),
       engine local/qwen3-30b-local on hel (down at 05:50Z; resumable: a batch with a non-empty out_NN.jsonl is skipped).
       Runner pid in data/sweep/grid/runner.pid, log runner.log, RUNNER_DONE when all exit. First batch checked by me
