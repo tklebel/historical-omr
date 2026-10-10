@@ -391,3 +391,8 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   - CORRECTION: ops/mutate.sh mutates a scratch copy (rsync to mktemp), never the live files, so code can be edited during a proof run. Earlier STATE lines saying otherwise were wrong. It now excludes .claude/ (worktrees) from the copy, which makes it faster.
   - The round6 proof run on ca7aecc was stopped at row ~108 because its code was superseded; restarted on 5783834 into data/logs/round7_proofs.log.
   - Next: at EXIT, audit 7 (stop rule, re-check only the round-6 changes).
+- 20:32Z Audit6 interim on 5783834: every fix holds.
+  - One robots case was left: "Disallow: /wiki/Special%3A" let /wiki/Special:Search through. Verified by me, then fixed in e603661: a disallow rule is also stored decoded.
+  - Encoded-slash test now expects refusal (safe side).
+  - Proof row RED. Full suite passed.
+  - round7_proofs started on 5783834; the polite change landed mid-run. After EXIT, re-run the G4 rows alone on the final code.
