@@ -18,3 +18,33 @@ G11	eval/claims.py	s/    first_run = min(datetime.fromisoformat/    first_run = 
 G11	eval/claims.py	s/                lo, hi = (x - c\["ned"\] for x in ours\["ci95"\])/                lo, hi = ours["omr_ned"] - c["ned"], ours["omr_ned"] - c["ned"]/	tests/test_g11_claims.py
 G11	eval/claims.py	s/    if c\["kind"\] == "reproduced" and status != "reproduced":/    if False:/	tests/test_g11_claims.py
 G11	eval/claims.py	s/r.get("harness_hash") != current for r in (ours, theirs)/False for r in (ours, theirs)/	tests/test_g11_claims.py
+G11	eval/claims.py	s/    if c\["kind"\] == "quoted" and status == "reproduced":/    if False:/	tests/test_g11_claims.py
+G11	eval/claims.py	s/ for r in (ours, theirs)):/ for r in (theirs,)):/	tests/test_g11_claims.py
+G11	eval/claims.py	s/    elif cs and all(v == "win" for v in verdicts):/    elif cs and all(v in ("win", "tie") for v in verdicts):/	tests/test_g11_claims.py
+G11	eval/claims.py	s/    if c\["kind"\] == "reproduced" and status != "reproduced":/    if c["kind"] == "reproduced" and status == "unreproduced":/	tests/test_g11_claims.py
+G11	eval/claims.py	s/    for row in \[r for _, r in _git_added_rows(COMPETITORS)\] + _jsonl(COMPETITORS):/    for row in _jsonl(COMPETITORS):/	tests/test_g11_claims.py
+G11	eval/claims.py	s/    status = max(verdicts, key=lambda bi: (_when(bi\[0\]), bi\[1\]))\[0\]\["status"\]/    status = min(verdicts, key=lambda bi: (_when(bi[0]), bi[1]))[0]["status"]/	tests/test_g11_claims.py
+G11	eval/claims.py	s/(_when(bi\[0\]), bi\[1\])/(_when(bi[0]),)/	tests/test_g11_claims.py
+G11	eval/claims.py	s/(b.get("verdict_at") or b\["at"\])/b["at"]/	tests/test_g11_claims.py
+G11	eval/claims.py	s/ and b.get("tolerance") == c\["tolerance"\]\]/]/	tests/test_g11_claims.py
+G11	eval/claims.py	s/        if c.get("tolerance") is None:/        if False:/	tests/test_g11_claims.py
+G11	eval/claims.py	s/add((row\["ned"\], row\["kind"\], row.get("tolerance")))/add((row["ned"], row["kind"]))/	tests/test_g11_claims.py
+G11	eval/claims.py	s/b.get("harness_hash") == current and //	tests/test_g11_claims.py
+G11	eval/claims.py	s/ or not 0 <= ned <= 1:/ or not 0 <= ned:/	tests/test_g11_claims.py
+G11	eval/claims.py	s/ or not 0 <= ned <= 1:/ or not ned <= 1:/	tests/test_g11_claims.py
+G11	eval/claims.py	s/    refusal = ned_problem(c) or gate_disagreement(c, baselines)/    refusal = gate_disagreement(c, baselines)/	tests/test_g11_claims.py
+G11	eval/claims.py	s/    if (r.get("model"), r.get("eval_set"), r.get("tier")) != (model, eval_set, tier):/    if (r.get("model"), r.get("eval_set")) != (model, eval_set):/	tests/test_g11_claims.py
+G11	eval/claims.py	s/    if (r.get("model"), r.get("eval_set"), r.get("tier")) != (model, eval_set, tier):/    if (r.get("tier"), r.get("eval_set")) != (tier, eval_set):/	tests/test_g11_claims.py
+G11	eval/claims.py	s/    if (r.get("model"), r.get("eval_set"), r.get("tier")) != (model, eval_set, tier):/    if (r.get("model"), r.get("tier")) != (model, tier):/	tests/test_g11_claims.py
+G11	eval/claims.py	s/    if not want or got != want or r.get("n_pages") != len(got):/    if not want or r.get("n_pages") != len(want):/	tests/test_g11_claims.py
+G11	eval/claims.py	s/    if not want or got != want or r.get("n_pages") != len(got):/    if got != want or r.get("n_pages") != len(got):/	tests/test_g11_claims.py
+G11	eval/claims.py	s/    if not want or got != want or r.get("n_pages") != len(got):/    if not want or len(got) != len(want):/	tests/test_g11_claims.py
+G11	eval/claims.py	s/    if tier == "test" and not any(/    if False and not any(/	tests/test_g11_claims.py
+G11	eval/claims.py	s/l.get("event") == "scored" and l.get("model") == model/l.get("event") in ("scored", "attempted") and l.get("model") == model/	tests/test_g11_claims.py
+G11	eval/claims.py	s/ and l.get("model") == model and l.get("eval_set") == eval_set$/ and l.get("eval_set") == eval_set/	tests/test_g11_claims.py
+G11	eval/claims.py	s/ and l.get("eval_set") == eval_set$/ and True/	tests/test_g11_claims.py
+G11	eval/claims.py	s/math.isclose(l.get("omr_ned", math.nan), r\["omr_ned"\], abs_tol=1e-9)/True/	tests/test_g11_claims.py
+G11	eval/claims.py	s/ if theirs is None$/ if False/	tests/test_g11_claims.py
+G11	eval/claims.py	s/            if c\["kind"\] == "reproduced":$/            if False:/	tests/test_g11_claims.py
+G11	eval/claims.py	s/ or ours.get("gt_hash") != theirs.get("gt_hash")//	tests/test_g11_claims.py
+G11	eval/claims.py	s/(not ours.get("gt_hash") or /(False and /	tests/test_g11_claims.py

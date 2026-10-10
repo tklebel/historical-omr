@@ -231,3 +231,14 @@ def test_selection_reads_only_the_dev_set_file_it_names_never_confirm_or_test(dc
                 page = {"page_id": "p0", "archive": "A", "ed": round(100 * ned), "numsyms": 100}
                 (d / name).write_text(json.dumps({"pages": [page] * 60, "scored_at": "2030-01-01T00:00:00Z"}))
     assert dc.decide(dc._pr) == before
+
+
+def test_gap_interval_is_the_95_percent_one_not_a_narrower_one(dc):  # R49
+    # 'big' is ahead by 0.06 on noisy pages: the 95% interval of the gap still reaches above 0 (so tie-break
+    # to the cheaper arm), while a 50% interval would sit entirely below 0 and wrongly crown 'big'.
+    for n, v in ((1000, 0.5), (3000, 0.4), (10000, 0.32)):
+        put(dc._tmp, "s1", "big", n, v - 0.06, spread=0.15)
+        put(dc._tmp, "s1", "cheap", n, v, spread=0.15)
+    r = dc.decide(dc._pr)
+    assert r["gap_ci95"][1] > 0 and r["winner"] == "cheap", r
+    assert r["gap_ci95"][0] < -0.10  # 2.5th percentile: a 25-75% interval would give about -0.05

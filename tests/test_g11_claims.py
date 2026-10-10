@@ -12,15 +12,21 @@ def page(pid, ed, n=100):
     return {"page_id": pid, "archive": "A", "ed": ed, "numsyms": n, "errors": {}}
 
 
-def write_result(tmp, model, eval_set, eds):
+def write_manifest(tmp, eval_set, tier="confirm", n=40):
+    p = tmp / "eval" / eval_set / "manifest.jsonl"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text("".join(json.dumps({"page_id": f"p{i}", "gt": "x", "archive": "A", "tier": tier}) + "\n" for i in range(n)))
+
+
+def write_result(tmp, model, eval_set, eds, tier="confirm"):
     pages = [page(f"p{i}", e) for i, e in enumerate(eds)]
     ned = sum(eds) / (100 * len(eds))
-    r = {"model": model, "eval_set": eval_set, "tier": "confirm", "n_pages": len(pages), "n_seeds": 3,
-         "omr_ned": ned, "pages": pages}
+    r = {"model": model, "eval_set": eval_set, "tier": tier, "n_pages": len(pages), "n_seeds": 3,
+         "omr_ned": ned, "pages": pages, "gt_hash": "gt1"}
     import eval.harness as h
     r["ci95"] = h.bootstrap_ci(pages)
     r["harness_hash"] = h.harness_hash()
-    p = tmp / "eval" / "results" / model / f"{eval_set}.confirm.json"
+    p = tmp / "eval" / "results" / model / f"{eval_set}.{tier}.json"
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(r))
     return p
@@ -30,8 +36,10 @@ def git(cwd, *args):
     subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=cwd, check=True)
 
 
-def gate(status, at="2026-10-12T00:00:00Z"):
-    return {"model": "transcoda", "eval_set": "setB", "status": status, "at": at}
+def gate(status, at="2026-10-12T00:00:00Z", **kw):
+    import eval.harness as h
+    return {"model": "transcoda", "eval_set": "setB", "status": status, "at": at, "tolerance": 0.05,
+            "harness_hash": h.harness_hash(), **kw}
 
 
 @pytest.fixture
@@ -46,7 +54,7 @@ def cl(tmp_path, monkeypatch):
     monkeypatch.setenv("OMR_EVAL_SETS", str(sets))
     comp.write_text("\n".join(json.dumps(c) for c in [
         {"eval_set": "setA", "competitor": "legato", "ned": 0.44, "kind": "quoted", "source": "paper T2"},
-        {"eval_set": "setB", "competitor": "transcoda", "ned": 0.0, "kind": "reproduced", "source": "rerun"},
+        {"eval_set": "setB", "competitor": "transcoda", "ned": 0.0, "kind": "reproduced", "tolerance": 0.05, "source": "rerun"},
     ]))
     monkeypatch.setenv("OMR_COMPETITORS", str(comp))
     git(cfg, "add", "-A")
@@ -59,6 +67,8 @@ def cl(tmp_path, monkeypatch):
     c._tmp = tmp_path
     (tmp_path / "eval").mkdir(parents=True, exist_ok=True)
     (tmp_path / "eval" / "baselines.jsonl").write_text(json.dumps(gate("reproduced")) + "\n")
+    for name in ("setA", "setB"):
+        write_manifest(tmp_path, name)
     write_result(tmp_path, "ours", "setA", [20 + i % 5 for i in range(40)])
     write_result(tmp_path, "ours", "setB", [10 + i % 3 for i in range(40)])
     write_result(tmp_path, "transcoda", "setB", [30 + i % 7 for i in range(40)])
@@ -247,3 +257,182 @@ def test_quoted_number_is_compared_against_our_ci_not_our_point(cl):  # N40
     write_result(cl._tmp, "ours", "setA", [34 if i % 2 else 53 for i in range(40)])
     cell = [c for c in cl.cells("ours", "confirm") if c["eval_set"] == "setA"][0]
     assert cell["ours"] < 0.44 < cell["ours_ci"][1] and cell["verdict"] == "tie", cell
+
+
+# ---- round 5 ----
+def _refused(cl, tier="confirm", needle=""):
+    text = cl.render("ours", tier)
+    assert "CLAIM: beats every" not in text and "NO CLAIM: refused" in text and needle in text, text
+    return text
+
+
+def _result_path(cl, model, eval_set, tier="confirm"):
+    return cl._tmp / "eval" / "results" / model / f"{eval_set}.{tier}.json"
+
+
+def _rewrite(p, **kw):
+    d = json.loads(p.read_text())
+    d.update(kw)
+    p.write_text(json.dumps(d))
+
+
+def _add_competitor(cl, **row):
+    import os
+    path = os.environ["OMR_COMPETITORS"]
+    rows = [json.loads(l) for l in open(path)] + [row]
+    open(path, "w").write("\n".join(json.dumps(r) for r in rows))
+
+
+def test_c11_reproduced_competitor_without_result_file_is_refused_not_compared_by_quoted_ned(cl):
+    _result_path(cl, "transcoda", "setB").unlink()  # its row says ned 0.0, which we would otherwise beat or not
+    _refused(cl, needle="setB/transcoda: reproduced but no result file")
+
+
+@pytest.mark.parametrize("ned", [52.40, -0.1, 1.01, float("nan"), float("inf")])
+def test_c7_a_quoted_ned_outside_zero_one_is_refused_naming_it(cl, ned):
+    _add_competitor(cl, eval_set="setA", competitor="smt", ned=ned, kind="quoted", source="paper T3")
+    _refused(cl, needle="setA/smt: ned")
+
+
+def test_c7_boundary_values_zero_and_one_are_fractions(cl):
+    _add_competitor(cl, eval_set="setA", competitor="smt", ned=1.0, kind="quoted", source="paper")
+    assert "CLAIM: beats every" in cl.render("ours", "confirm")
+
+
+def test_c3b_a_later_unreproduced_verdict_beats_an_earlier_reproduced_one_by_the_verdicts_own_time(cl):
+    # result scored_at ("at") is identical, the verdicts were made at different times, and are on disk in reverse order
+    _set_baselines(cl, gate("unreproduced", verdict_at="2026-10-14T00:00:00Z"),
+                   gate("reproduced", verdict_at="2026-10-13T00:00:00Z"))
+    _refused(cl, needle="has unreproduced")
+
+
+def test_c3b_same_timestamp_later_line_wins(cl):
+    _set_baselines(cl, gate("reproduced"), gate("unreproduced"))
+    _refused(cl, needle="has unreproduced")
+    _set_baselines(cl, gate("unreproduced"), gate("reproduced"))
+    assert "CLAIM: beats every" in cl.render("ours", "confirm")
+
+
+def test_c4_tolerance_shopping_a_verdict_at_another_tolerance_does_not_count(cl):
+    _set_baselines(cl, gate("unreproduced", tolerance=0.05, verdict_at="2026-10-12T00:00:00Z"),
+                   gate("reproduced", tolerance=0.5, verdict_at="2026-10-12T00:00:05Z"))
+    _refused(cl, needle="has unreproduced")
+    _set_baselines(cl, gate("reproduced", tolerance=0.5))  # only a verdict at a tolerance nobody fixed
+    _refused(cl, needle="no verdict")
+
+
+def test_c4_competitor_without_a_fixed_tolerance_is_refused(cl):
+    row = {"eval_set": "setB", "competitor": "transcoda", "ned": 0.0, "kind": "reproduced", "source": "rerun"}
+    assert "no tolerance fixed" in cl.gate_disagreement(row, [gate("reproduced")])
+
+
+def test_c4_changing_the_fixed_tolerance_afterwards_is_an_edit(cl):
+    cfg = cl._tmp / "cfg"
+    rows = [json.loads(l) for l in (cfg / "competitors.jsonl").read_text().splitlines()]
+    rows[1]["tolerance"] = 0.5
+    (cfg / "competitors.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
+    _set_baselines(cl, gate("reproduced", tolerance=0.5))
+    text = cl.render("ours", "confirm")
+    assert "CLAIM: beats every" not in text and "edited" in text and "setB/transcoda" in text
+
+
+def test_c1_a_reproduced_verdict_under_another_harness_hash_does_not_count(cl):
+    _set_baselines(cl, gate("reproduced", harness_hash="0ld0ld0ld0ld0ld0"))
+    _refused(cl, needle="no verdict at the current harness hash")
+    _set_baselines(cl, {k: v for k, v in gate("reproduced").items() if k != "harness_hash"})  # no hash at all
+    _refused(cl, needle="no verdict at the current harness hash")
+
+
+def test_c2_a_confirm_named_file_holding_another_tier_or_set_or_model_is_refused(cl):
+    for field, value in (("tier", "tuning"), ("eval_set", "some_other_set"), ("model", "someone_else")):
+        write_result(cl._tmp, "ours", "setA", [20 + i % 5 for i in range(40)])
+        _rewrite(_result_path(cl, "ours", "setA"), **{field: value})
+        _refused(cl, needle="setA/ours confirm: file holds")
+
+
+def test_c2_their_reproduced_file_is_checked_by_content_too(cl):
+    _rewrite(_result_path(cl, "transcoda", "setB"), tier="tuning")
+    _refused(cl, needle="setB/transcoda confirm: file holds")
+
+
+def test_c9_c10_a_result_over_fewer_pages_than_the_manifest_is_refused(cl):
+    import eval.harness as h
+    p = _result_path(cl, "ours", "setA")
+    d = json.loads(p.read_text())
+    d["pages"], d["n_pages"] = d["pages"][:1], 1
+    d["ci95"] = h.bootstrap_ci(d["pages"])
+    p.write_text(json.dumps(d))
+    _refused(cl, needle="file has 1 pages (n_pages 1), manifest has 40")
+
+
+def test_c9_same_count_but_other_page_ids_is_refused(cl):
+    p = _result_path(cl, "ours", "setA")
+    d = json.loads(p.read_text())
+    d["pages"][0]["page_id"] = "not_in_manifest"
+    p.write_text(json.dumps(d))
+    _refused(cl, needle="page ids differ")
+
+
+def test_c9_missing_manifest_is_refused(cl):
+    (cl._tmp / "eval" / "setA" / "manifest.jsonl").unlink()
+    _refused(cl, needle="manifest has 0")
+
+
+def _to_test_tier(cl):
+    for s in ("setA", "setB"):
+        write_manifest(cl._tmp, s, tier="test")
+    write_result(cl._tmp, "ours", "setA", [20 + i % 5 for i in range(40)], tier="test")
+    write_result(cl._tmp, "ours", "setB", [10 + i % 3 for i in range(40)], tier="test")
+    write_result(cl._tmp, "transcoda", "setB", [30 + i % 7 for i in range(40)], tier="test")
+
+
+def _ledger(cl, *rows):
+    (cl._tmp / "eval" / "sealed_access.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+
+
+def _scored(cl, model, eval_set):
+    return {"event": "scored", "model": model, "eval_set": eval_set, "checkpoint_sha256": "x",
+            "omr_ned": json.loads(_result_path(cl, model, eval_set, "test").read_text())["omr_ned"]}
+
+
+def test_c10_test_tier_claim_needs_a_scored_row_in_the_sealed_ledger(cl):
+    _to_test_tier(cl)
+    _refused(cl, "test", "no matching 'scored' row in sealed_access.jsonl")  # no ledger file at all
+    _ledger(cl, _scored(cl, "ours", "setA"), _scored(cl, "ours", "setB"))
+    _refused(cl, "test", "setB/transcoda test: no matching 'scored' row")  # a reproduced competitor needs its own row
+    _ledger(cl, _scored(cl, "ours", "setA"), _scored(cl, "ours", "setB"), _scored(cl, "transcoda", "setB"))
+    assert "CLAIM: beats every" in cl.render("ours", "test")
+
+
+def test_c10_attempted_or_failed_rows_and_other_numbers_do_not_count(cl):
+    _to_test_tier(cl)
+    rows = [_scored(cl, "ours", "setA"), _scored(cl, "ours", "setB"), _scored(cl, "transcoda", "setB")]
+    _ledger(cl, *[dict(r, event="attempted") for r in rows])
+    _refused(cl, "test", "no matching 'scored' row")
+    _ledger(cl, *[dict(r, omr_ned=r["omr_ned"] + 0.01) for r in rows])  # file was edited after the look
+    _refused(cl, "test", "no matching 'scored' row")
+
+
+def test_c6_paired_comparison_needs_the_same_gt_hash_in_both_files(cl):
+    _rewrite(_result_path(cl, "transcoda", "setB"), gt_hash="gt0")
+    _refused(cl, needle="gt_hash missing or different")
+    p = _result_path(cl, "transcoda", "setB")
+    d = json.loads(p.read_text())
+    del d["gt_hash"]
+    p.write_text(json.dumps(d))
+    _refused(cl, needle="gt_hash missing or different")
+
+
+def test_c9_empty_result_with_no_manifest_rows_is_not_a_match(cl):
+    (cl._tmp / "eval" / "setA" / "manifest.jsonl").write_text("")
+    _rewrite(_result_path(cl, "ours", "setA"), pages=[], n_pages=0)
+    _refused(cl, needle="manifest has 0")
+
+
+def test_c10_a_scored_row_of_another_model_or_set_does_not_count(cl):
+    _to_test_tier(cl)
+    rows = [_scored(cl, "ours", "setA"), _scored(cl, "ours", "setB"), _scored(cl, "transcoda", "setB")]
+    _ledger(cl, *[dict(r, model="someone_else") for r in rows])
+    _refused(cl, "test", "no matching 'scored' row")
+    _ledger(cl, *[dict(r, eval_set="elsewhere") for r in rows])
+    _refused(cl, "test", "no matching 'scored' row")

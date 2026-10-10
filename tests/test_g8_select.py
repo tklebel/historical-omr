@@ -126,3 +126,16 @@ def test_stop_rule_compares_the_last_two_rounds_only():
     assert not sel.stop_rule([(0.10, ci(0.10)), (0.30, ci(0.30)), (0.31, ci(0.31))])
     # round 0 was worst, but the last step (0.20 -> 0.30) is clearly worse: stop
     assert sel.stop_rule([(0.50, ci(0.50)), (0.20, ci(0.20)), (0.30, ci(0.30))])
+
+
+def test_unmeasured_teacher_pair_is_not_independent():
+    # R34: a pair with no measured error correlation must not count as independent evidence
+    page = {"agree": {("legato", "rokot"): 0.99, ("rokot", "transcoda"): 0.4}}
+    measured_only = {("rokot", "transcoda"): 0.1}
+    assert sel.independent_agreement(page, measured_only, 0.5) == 0.4
+    assert sel.independent_agreement(page, {}, 0.5) == 0.0  # nothing measured -> no agreement credit at all
+
+
+def test_pair_exactly_at_the_correlation_bound_does_not_count():
+    page = {"agree": {("a", "b"): 0.9, ("a", "c"): 0.3}}
+    assert sel.independent_agreement(page, {("a", "b"): 0.5, ("a", "c"): 0.1}, 0.5) == 0.3
