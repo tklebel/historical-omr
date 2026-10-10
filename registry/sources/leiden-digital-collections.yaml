@@ -1,0 +1,36 @@
+{
+  "name": "Leiden University digital collections (via Europeana + own IIIF)",
+  "url": "https://digitalcollections.universiteitleiden.nl/",
+  "tier": "scans",
+  "adapter": "json_api",
+  "enumerate": {
+    "endpoint": "https://api.europeana.eu/record/v2/search.json",
+    "params": {
+      "wskey": "api2demo (demo key; register own key for production)",
+      "query": "*",
+      "qf": [
+        "DATA_PROVIDER:\"Leiden University Libraries\"",
+        "skos_concept:\"http://data.europeana.eu/concept/52\""
+      ],
+      "rows": 100
+    },
+    "pagination": "cursor=* then nextCursor",
+    "count_measured": 16,
+    "count_query_date": "2026-10-10"
+  },
+  "item_to_images": "record edmIsShownBy is a Leiden IIIF Image URL (iiif.universiteitleiden.nl/iiif/2/{hdl}/...); note edmIsShownBy is the first page only, full object via item IIIF manifest from edmIsShownAt/hdl",
+  "image_request": "https://iiif.universiteitleiden.nl/iiif/2/{id}/full/2000,/0/default.jpg",
+  "metadata": {
+    "title": "dcTitleLangAware",
+    "date": "year",
+    "composer": "dcCreator",
+    "work_id": "id"
+  },
+  "rate_limit": "Europeana API: demo key shared; chosen 2 req/s; image server 1 req/s chosen conservatively",
+  "sample_request": "https://iiif.universiteitleiden.nl/iiif/2/hdl%3A1887.1%2Fitem%3A3158222/full/2000,/0/default.jpg",
+  "sample_ok": true,
+  "walled": "Leiden website returns Toegang geblokkeerd to scripted clients; route used: Europeana API (open) + Leiden IIIF image server (open, 200 image/jpeg 2000x1676)",
+  "notes": "Only 16 sheet-music-concept items (34 under theme=music), mostly Qin scores from van Gulik collection (Chinese notation, not Western). Low value for Western OMR.",
+  "id": "leiden-digital-collections",
+  "sample_query_date": "2026-10-10"
+}

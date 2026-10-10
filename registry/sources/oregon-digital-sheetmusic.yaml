@@ -1,0 +1,32 @@
+{
+  "name": "University of Oregon Historic Sheet Music Collection",
+  "url": "https://oregondigital.org/collections/sheetmusic",
+  "tier": "scans",
+  "adapter": "oai_pmh",
+  "enumerate": {
+    "endpoint": "https://oregondigital.org/catalog/oai",
+    "params": {
+      "verb": "ListRecords",
+      "metadataPrefix": "oai_dc",
+      "set": "sheetmusic"
+    },
+    "pagination": "resumptionToken (completeListSize reported)",
+    "count_measured": 1137,
+    "count_query_date": "2026-10-10"
+  },
+  "item_to_images": "dc:identifier carries the Hyrax work URL and the IIIF Image URL of page 1 (iiif.oregondigital.org/iiif/f0/pn/89/d6/57/h-jp2-0000.jp2); further pages follow the -jp2-0001, -0002 suffix (page 2 info.json returns 200); no manifest (manifest URLs redirect to a bot challenge)",
+  "image_request": "https://iiif.oregondigital.org/iiif/f0/{pairs}/{last}-jp2-{NNNN}.jp2/full/!1500,1500/0/default.jpg",
+  "metadata": {
+    "title": "dc:title",
+    "composer": "dc:creator",
+    "date": "dc:date",
+    "work_id": "oai identifier oregondigital.org:{id}"
+  },
+  "rate_limit": "not stated; chosen 1 req/s",
+  "sample_request": "https://iiif.oregondigital.org/iiif/f0/pn/89/d6/57/h-jp2-0000.jp2/full/!1500,1500/0/default.jpg",
+  "sample_ok": true,
+  "walled": "Hyrax catalog.json and /manifest are redirected to an anti-bot /challenge page (not bypassed); route used: OAI-PMH (open) + IIIF Image API on iiif.oregondigital.org (open)",
+  "notes": "Rights mostly PD Mark / No Copyright-US. Page enumeration by suffix increment, stop at first 404 (verify).",
+  "id": "oregon-digital-sheetmusic",
+  "sample_query_date": "2026-10-10"
+}
