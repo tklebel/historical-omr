@@ -15,5 +15,5 @@ metadata: {composer: "mods:name/displayForm", title: "mods:titleInfo/title", dat
 rate_limit: "1 req/s (chosen conservatively; none stated)"
 sample_request: "https://www.e-rara.ch/oai?verb=GetRecord&metadataPrefix=mets&identifier=oai:www.e-rara.ch:114172"
 sample_ok: true
-walled: false
+walled: "robots.txt (checked 2026-10-10) disallows / for every agent except Googlebot and Bingbot, so no machine route is open to us. Route around it: ask ETH Library for permission or a bulk export (needs_access). The sample request in this row was made by the laptop session before this check."
 notes: "Set notated_music; record typeOfResource 'notated music'; manifest verified (i3f/v20/114172/manifest); CC PDM."
