@@ -38,7 +38,7 @@ G9	eval/harness.py	s/    files = \[path\] if path.is_file() else sorted(f for f 
 G9	eval/harness.py	s/        if path.is_dir():/        if False:/	tests/test_g9_harness.py
 G9	eval/harness.py	s/            h.update(len(rel).to_bytes(8, "big") + rel + f.stat().st_size.to_bytes(8, "big"))/            h.update(b"")/	tests/test_g9_harness.py
 G9	eval/harness.py	s/    return \[stats\[int(0.025 \* n)\], stats\[int(0.975 \* n)\]\]/    return [stats[int(0.25 * n)], stats[int(0.75 * n)]]/	tests/test_g9_harness.py
-G9	eval/harness.py	s/            if facts\["notes"\]:  # note-less/            if False:  # note-less/	tests/test_g9_harness.py
+G9	eval/harness.py	s/    return \[("gt music content", facts\["key"\])\] if facts\["notes"\] else \[\]/    return []/	tests/test_g9_harness.py
 G9	eval/harness.py	s/if _gt_facts(Path(r\["gt"\]))\["notes"\] == 0\]/if False]/	tests/test_g9_harness.py
 G9	eval/harness.py	s/    if not a.get("harness_hash") or a.get("harness_hash") != b.get("harness_hash"):/    if False:/	tests/test_g9_harness.py
 G9	eval/harness.py	s/        if a.get(field) != b.get(field):/        if False:/	tests/test_g9_harness.py
@@ -56,4 +56,4 @@ G9	eval/harness.py	s/if k in mine and r\["tier"\] not in mine\[k\]:/if k in mine
 G9	eval/harness.py	s/        if other_set == eval_set:/        if True:/	tests/test_g9_harness.py
 G9	eval/harness.py	s/^    if r.get("image_sha256"):/    if False:/	tests/test_g9_harness.py
 G9	eval/harness.py	s/^    keys = \[("gt path", str(Path(r\["gt"\]).resolve())), ("gt bytes", .*$/    keys = [("gt path", str(Path(r["gt"]).resolve()))]/	tests/test_g9_harness.py
-G9	eval/harness.py	s/    if facts\["notes"\]:  # same music re-exported/    if False:  # same music re-exported/	tests/test_g9_harness.py
+G9	eval/harness.py	s/    return keys + _music_key(r)  # same music/    return keys  # same music/	tests/test_g9_harness.py
