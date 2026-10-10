@@ -222,3 +222,19 @@ def test_window_edge_just_before_progress_resumes_after_a_stall_is_not_smeared(h
         h.beat(i)
     r = hb.report(window_s=clock[0] - last_stalled_beat, now=clock[0])[0]
     assert r["done_in_window"] == 1000, r   # total 1001, and it was still 1 at the edge
+
+
+def test_short_window_after_a_burst_counts_zero_not_an_interpolated_share(hb, monkeypatch):
+    """Inside one checkpoint interval the recent samples are the only resolution: a burst then 40 s idle is +0 over 30 s."""
+    clock = [1_000_000.0]
+    monkeypatch.setattr(hb.time, "time", lambda: clock[0])
+    h = hb.Heartbeat("ocr", worker="burst")
+    h.beat(0)
+    for i in range(1, 11):           # 100 items in 10 s
+        clock[0] += 1
+        h.beat(i * 10)
+    for _ in range(40):              # then 40 s of beats with no progress
+        clock[0] += 1
+        h.beat(100)
+    r = hb.report(window_s=30, flat_after_s=3600, now=clock[0])[0]
+    assert r["done_in_window"] == 0 and r["total"] == 100, r
