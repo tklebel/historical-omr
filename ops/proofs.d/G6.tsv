@@ -19,16 +19,24 @@ G6	firewall/keys.py	s/use = distinctive if has_catalogue or distinctive else wor
 G6	firewall/keys.py	s/^CANONICAL_SURNAME = {/CANONICAL_SURNAME = {} if True else {/	tests/test_g6_firewall.py
 G6	firewall/keys.py	s/    return CANONICAL_SURNAME.get(toks\[-1\], toks\[-1\]) if toks else ""/    return toks[-1] if toks else ""/	tests/test_g6_firewall.py
 G6	firewall/keys.py	s/^SYM_THRESHOLD = 0.3/SYM_THRESHOLD = 0.1/	tests/test_g6_firewall.py
-G6	firewall/keys.py	s/    s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower()/    s = (s or "").lower()/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/    s = unicodedata.normalize("NFKD", (s or "").replace("ß", "ss")).encode("ascii", "ignore").decode().lower()/    s = (s or "").lower()/	tests/test_g6_firewall.py
 G6	firewall/keys.py	s/        for x in m\[1:\]:/        for x in m[1:2]:/	tests/test_g6_firewall.py
 G6	firewall/keys.py	s/and uf.find(i) not in held_out_roots}/and i not in held_out_roots}/	tests/test_g6_firewall.py
 G6	firewall/keys.py	s/if d\["split"\] != "train"}/if d["split"] == "test"}/	tests/test_g6_firewall.py
 G6	firewall/keys.py	s/        use = distinctive if has_catalogue or distinctive else words/        use = words/	tests/test_g6_firewall.py
 G6	firewall/keys.py	s/        if use:/        if use and not has_catalogue:/	tests/test_g6_firewall.py
 G6	firewall/keys.py	s/return len(a & b) \/ min(len(a), len(b))/return len(a \& b) \/ max(len(a), len(b))/	tests/test_g6_firewall.py
-G6	firewall/keys.py	s/        if items\[a\]\["split"\] != items\[b\]\["split"\]:/        if True:/	tests/test_g6_firewall.py
 G6	firewall/keys.py	s/            if da.get("grams") and db.get("grams"):/            if da.get("grams") and db.get("grams") and da["split"] != db["split"]:/	tests/test_g6_firewall.py
 G6	firewall/keys.py	s/if (wa <= wb or wb <= wa) and/if wa == wb and/	tests/test_g6_firewall.py
 G6	firewall/keys.py	s/        kinds_of\[b\].add(k)/        pass/	tests/test_g6_firewall.py
 G6	firewall/keys.py	s/\[\\s:\/.\]\*(\\d+)", "hob")/\\s*[:\/]\\s*(\\d+)", "hob")/	tests/test_g6_firewall.py
 G6	firewall/keys.py	s/"die", "der", "das"/"xdie", "der", "das"/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/    if not surname(meta.get("composer", "")):/    if False:/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/^NO_COMPOSER = {.*/NO_COMPOSER = set()/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/    if na and nb and na != nb:/    if False:/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/    return bool(ga and gb and not ga \& gb)/    return False/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/    s = re.sub(r"(\[aou\])e", r"\\1", s)/    pass/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/replace("ß", "ss")/replace("ß", "")/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/^CANONICAL_SURNAME = {_fold(k): v for k, v in CANONICAL_SURNAME.items()}/pass/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/                    if (a, b) not in seen and not titles_conflict(items\[a\].get("meta", {}), items\[b\].get("meta", {})):/                    if (a, b) not in seen:/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/^        uf.union(a, b)$/        uf.union(a, b) if items[a]["split"] != items[b]["split"] else None/	tests/test_g6_firewall.py

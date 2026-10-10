@@ -436,3 +436,46 @@ def test_symbolic_links_chain_through_training_items():
     assert ("A", "B") in [(x, y) for x, y, k, _ in links if k == "symbolic"]
     train, removed, _ = fw.clean_split(items, links)
     assert removed == {"A", "B"} and train == {"C"}
+
+
+# ---- round 5: title links must not join different works; oe/ae/ue spellings must join the same work ----
+
+def _removed(a, b):
+    items = {"t": {"split": "test", "meta": a}, "u": {"split": "train", "meta": b}}
+    return fw.clean_split(items, fw.find_links(items, fw.IMG_THRESHOLD, fw.SYM_THRESHOLD))[1]
+
+
+@pytest.mark.parametrize("a,b", [
+    ({"composer": "Anonymous", "title": "Kyrie"}, {"composer": "Anonymous", "title": "Kyrie"}),  # R33: no real composer
+    ({"title": "Kyrie"}, {"title": "Kyrie"}),
+    ({"composer": "Unknown", "title": "Ave Maria"}, {"composer": "anon.", "title": "Ave Maria"}),
+    ({"composer": "Liszt", "title": "Hungarian Rhapsody No. 2"}, {"composer": "Liszt", "title": "Hungarian Rhapsody No. 6"}),
+    ({"composer": "Brahms", "title": "Hungarian Dance No. 5"}, {"composer": "Brahms", "title": "Hungarian Dance No. 1"}),
+    ({"composer": "Beethoven", "title": "Symphony No. 3 Eroica"}, {"composer": "Beethoven", "title": "Eroica Variations Op. 35"}),
+    ({"composer": "Bach", "title": "Cantata BWV 140 Wachet auf"}, {"composer": "Bach", "title": "Choral Wachet auf BWV 645"}),
+])
+def test_title_links_do_not_join_different_works(a, b):
+    assert _removed(a, b) == set()
+
+
+@pytest.mark.parametrize("a,b", [
+    ({"composer": "Liszt", "title": "Hungarian Rhapsody No. 2"}, {"composer": "Liszt", "title": "Hungarian Rhapsody"}),
+    ({"composer": "Liszt", "title": "Hungarian Rhapsody No. 2"}, {"composer": "Liszt", "title": "Ungarische Rhapsodie Nr. 2 Hungarian"}),
+    ({"composer": "Beethoven", "title": "Eroica"}, {"composer": "Beethoven", "title": "Symphony No. 3 Eroica"}),
+    ({"composer": "Schubert", "title": "Die schöne Müllerin, D. 795"}, {"composer": "Schubert", "title": "Die schoene Muellerin"}),
+    ({"composer": "Schubert", "title": "Erlkönig"}, {"composer": "Schubert", "title": "Erlkoenig D 328"}),
+    ({"composer": "Schubert", "title": "Erlkönig"}, {"composer": "Schubert", "title": "Erlkonig"}),
+    ({"composer": "Schönberg", "title": "Pierrot lunaire"}, {"composer": "Schoenberg", "title": "Pierrot lunaire"}),
+    ({"composer": "Müller", "title": "Winterreise"}, {"composer": "Mueller", "title": "Winterreise"}),
+])
+def test_round5_same_work_pairs(a, b):
+    assert _removed(a, b) == {"u"}
+
+
+@pytest.mark.parametrize("a,b", [
+    ({"composer": "Strauß", "title": "Kaiserwalzer Op. 437"}, {"composer": "Strauss", "title": "Kaiserwalzer Op. 437"}),
+    ({"composer": "Shoenberg", "title": "Pierrot lunaire"}, {"composer": "Schönberg", "title": "Pierrot lunaire"}),
+    ({"composer": "Moussorgsky", "title": "Bilder einer Ausstellung"}, {"composer": "Mussorgsky", "title": "Bilder einer Ausstellung"}),
+])
+def test_sharp_s_and_respelled_surnames_still_join(a, b):
+    assert _removed(a, b) == {"u"}
