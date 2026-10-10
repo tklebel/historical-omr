@@ -15,3 +15,4 @@ G4	ingest/polite.py	s/max(self.min_interval_s, self.crawl_delay.get(host, 0))/se
 G4	ingest/polite.py	s/            fcntl.lockf(f, fcntl.LOCK_EX)/            pass/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/                wait = max(wait, float(retry_after))/                pass/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/timeout=self.timeout_s, allow_redirects=False)$/timeout=self.timeout_s)/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/NOTIFY, "beat"/NOTIFY, "mail"/	tests/test_g4_polite.py

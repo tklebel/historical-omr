@@ -6,3 +6,42 @@ zenodo.org
 lindat.mff.cuni.cz
 rism.online
 rism.digital           # RISM monthly MARCXML open-data exports (CC-BY 3.0); robots.txt 404 on 2026-10-10
+# --- measuring pass 2026-10-10 (metadata/count queries only) ---
+api.europeana.eu        # Europeana API (count + manifests)
+iiif.europeana.eu       # Europeana IIIF manifests
+archive.org             # Internet Archive advancedsearch + metadata
+catalog.hathitrust.org  # HathiTrust catalog
+babel.hathitrust.org    # HathiTrust full-text search / babel API
+www.loc.gov             # Library of Congress JSON API
+gallica.bnf.fr          # Gallica SRU + IIIF manifests
+api.digitale-sammlungen.de  # BSB/MDZ API
+www.digitale-sammlungen.de  # BSB/MDZ IIIF
+polona.pl               # Polona API
+api.nb.no               # NB Norway API
+www.nb.no               # NB Norway
+api.deutsche-digitale-bibliothek.de  # DDB API
+imslp.org               # IMSLP MediaWiki API
+www.cpdl.org            # CPDL MediaWiki API
+www.e-codices.unifr.ch  # e-codices
+e-codices.unifr.ch      # e-codices
+www.diamm.ac.uk         # DIAMM
+iiif.onb.ac.at          # ONB IIIF
+digital.slub-dresden.de # SLUB Dresden digital collections
+digital.staatsbibliothek-berlin.de  # SBB Berlin
+content.staatsbibliothek-berlin.de  # SBB Berlin IIIF
+kramerius5.nkp.cz       # Czech Kramerius
+kramerius.mzk.cz        # Czech Kramerius (MZK)
+ndlsearch.ndl.go.jp     # NDL Japan search/SRU
+dl.ndl.go.jp            # NDL Japan digital
+api.trove.nla.gov.au    # Trove API
+catalogue.nla.gov.au    # NLA
+www.delpher.nl          # Delpher
+jsru.kb.nl              # KB SRU
+bdh-rd.bne.es           # BNE Biblioteca Digital Hispanica
+datos.bne.es            # BNE linked data
+digi.vatlib.it          # DigiVatLib
+www.bl.uk               # British Library
+api.bl.uk               # British Library
+bl.uk                   # British Library
+iiif.slub-dresden.de    # SLUB Dresden IIIF manifests (measuring pass)
+oai.sbb.berlin          # SBB Berlin OAI-PMH (redirect target of digital.staatsbibliothek-berlin.de/oai)

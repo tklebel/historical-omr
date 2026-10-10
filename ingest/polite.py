@@ -5,8 +5,9 @@
 - robots.txt: reachable and disallowing -> refused; unreachable -> proceed (Ruggero, 2026-09-25).
   Which path each host took is recorded.
 - 403/429/503: exponential backoff (honouring Retry-After) with a cap. After TRIP_AFTER consecutive
-  such answers the host is tripped: no further requests, one email, until data/polite/<host>.json is
-  reset by hand. Never tight-retry.
+  such answers the host is tripped: no further requests, one outbox note (level 'beat': logged, NOT
+  emailed - a blocked site is not a hard failure; the loop tick lists tripped hosts), until
+  data/polite/<host>.json is reset by hand. Never tight-retry.
 - Redirects are never followed by requests: each hop (max MAX_HOPS) is re-checked against the allowlist,
   trip state and robots as if it were a fresh request.
 - A Crawl-delay in robots.txt raises that host's minimum interval.
@@ -177,7 +178,7 @@ class Polite:
                 return r
             st = self._count_block(host)
             if st["tripped"]:
-                subprocess.run([NOTIFY, "mail", f"historical-omr stopped crawling {host}: {TRIP_AFTER} "
+                subprocess.run([NOTIFY, "beat", f"historical-omr stopped crawling {host}: {TRIP_AFTER} "
                                 f"consecutive {r.status_code} answers. Nothing more is sent to it.",
                                 f"historical-omr: {host} blocked us"], check=False)
                 raise HostTripped(f"{host} tripped after {TRIP_AFTER} x {r.status_code}")

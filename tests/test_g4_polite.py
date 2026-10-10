@@ -97,6 +97,7 @@ def test_429_backs_off_trips_and_stops(polite, server):
         polite.Polite(min_interval_s=0).get(f"http://{server}/fine")
     assert len(HITS) == n
     assert len(polite._mails.read_text().splitlines()) == 1
+    assert polite._mails.read_text().startswith("beat ")   # logged for the tick, never emailed to Ruggero
 
 
 def test_unlisted_host_refused(polite):
