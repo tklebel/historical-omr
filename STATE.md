@@ -346,3 +346,11 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 - 2026-10-10 — rule slip recorded: the G3/G4 worker made 2 direct requests to rism.online outside the
   politeness controller (a 400 search with rows=2, and robots.txt) before reading robots.txt. No repeat.
 - 2026-10-10 — repo on NFS (artemis), private GitHub ruggsea/historical-omr — plan Part F.
+
+- 2026-10-10 19:00Z audit6 interim: M0 NOT REACHED. Five must-fix findings:
+  1. firewall: the round-5 title-conflict rule unlinks true same-work pairs (8/11 arrangement pairs leak test->train).
+  2. claims: a reproduced verdict is not tied to the current gt_hash, published number or competitor score.
+  3. robots: urllib.robotparser ignores `*`/`$` and uses first-match. Verified by me 18:58Z: robotparser allows /*/tree/ and /*.pdf$ paths; github.com robots.txt (fetched via probe.py) has `Disallow: /*/tree/`; probe_log row 87 fetched github.com/OpenScore/Lieder/tree/main/data at 17:21:17Z. A real robots break.
+  4. budget: window between reading changed_at and writing usage.json.
+  5. tiers: the shared-page check runs per manifest only.
+  Fixes are going to 4 Sonnet workers in git worktrees (r6_robots, r6_firewall, r6_claims, r6_budget_tiers). They merge only after round5_proofs.log EXIT, because mutate.sh edits live files. Until the robots fix is merged: no web-fetching workers.
