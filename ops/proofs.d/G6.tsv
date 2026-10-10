@@ -33,10 +33,13 @@ G6	firewall/keys.py	s/\[\\s:\/.\]\*(\\d+)", "hob")/\\s*[:\/]\\s*(\\d+)", "hob")/
 G6	firewall/keys.py	s/"die", "der", "das"/"xdie", "der", "das"/	tests/test_g6_firewall.py
 G6	firewall/keys.py	s/    if not surname(meta.get("composer", "")):/    if False:/	tests/test_g6_firewall.py
 G6	firewall/keys.py	s/^NO_COMPOSER = {.*/NO_COMPOSER = set()/	tests/test_g6_firewall.py
-G6	firewall/keys.py	s/    if na and nb and na != nb:/    if False:/	tests/test_g6_firewall.py
-G6	firewall/keys.py	s/    return bool(ga and gb and not ga \& gb)/    return False/	tests/test_g6_firewall.py
 G6	firewall/keys.py	s/    s = re.sub(r"(\[aou\])e", r"\\1", s)/    pass/	tests/test_g6_firewall.py
 G6	firewall/keys.py	s/replace("ß", "ss")/replace("ß", "")/	tests/test_g6_firewall.py
 G6	firewall/keys.py	s/^CANONICAL_SURNAME = {_fold(k): v for k, v in CANONICAL_SURNAME.items()}/pass/	tests/test_g6_firewall.py
 G6	firewall/keys.py	s/                    if (a, b) not in seen and not titles_conflict(items\[a\].get("meta", {}), items\[b\].get("meta", {})):/                    if (a, b) not in seen:/	tests/test_g6_firewall.py
 G6	firewall/keys.py	s/^        uf.union(a, b)$/        uf.union(a, b) if items[a]["split"] != items[b]["split"] else None/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/    return bool(na and nb and not na \& nb)/    return bool(na and nb and na != nb)/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/    return bool(na and nb and not na \& nb)/    return False/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/    return bool(na and nb and not na \& nb)/    return bool(na and nb)/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/ for n in re.findall(r"\\d+", m))/ for n in re.findall(r"\\d+", bare))/	tests/test_g6_firewall.py
+G6	firewall/keys.py	s/^                     "pianos", "hands", "hand", "violins", "voices", "satb",$//	tests/test_g6_firewall.py
