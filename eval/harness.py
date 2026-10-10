@@ -8,13 +8,14 @@ Guards musicdiff does not have:
 - the denominator is the manifest. A missing, empty, truncated or crashing prediction is replaced by an
   unparseable placeholder, which musicdiff scores as NED 1 for that page. If the scored row count still
   differs from the manifest count, no number is emitted.
-- the sealed test tier is opened once per (eval set, checkpoint_sha256): the sha of the weights file, so
-  renaming a model does not buy a second look. `checkpoint_sha256` is required for tier "test".
+- the sealed test tier is opened once per (eval set, checkpoint_sha256). The harness hashes the weights file
+  itself (`checkpoint=<path>`), so neither renaming a model nor typing a different hash buys a second look.
+  `checkpoint` is required for tiers "test" and "confirm".
   The check -> score -> record sequence runs under an exclusive flock on sealed_access.lock, so two
   concurrent calls cannot both pass. Every attempt first writes an "attempted" row (a crash is visible),
   then exactly one "scored" row once a number exists, or a "failed" row on an exception. RULE: only a
   "scored" row consumes the look; an attempt that crashed or was refused inside musicdiff does NOT.
-- the confirm tier is scored once per (eval_set, stage, checkpoint_sha256): `stage` and `checkpoint_sha256`
+- the confirm tier is scored once per (eval_set, stage, checkpoint_sha256): `stage` and `checkpoint`
   are required, and a second confirm scoring of the same triple is refused (same lock/ledger scheme,
   confirm_access.jsonl). Tuning is unlimited.
 - results carry per-archive scores (headline = worst archive), n_seeds, and a bootstrap CI over pages.
@@ -31,7 +32,6 @@ import importlib.metadata as md
 import json
 import os
 import random
-import re
 import shutil
 import subprocess
 import sys
@@ -97,13 +97,14 @@ def _look_key(tier: str, eval_set: str, stage: str | None, sha: str) -> dict:
     return {"eval_set": eval_set, "checkpoint_sha256": sha, **({"stage": stage} if tier == "confirm" else {})}
 
 
-def _require_look_args(tier: str, stage, sha):
-    if tier not in _LEDGER:
-        return
-    if not sha or not re.fullmatch(r"[0-9a-f]{64}", sha):
-        raise HarnessRefused(f"tier {tier} needs checkpoint_sha256 (64 hex chars, sha of the weights file)")
-    if tier == "confirm" and not stage:
-        raise HarnessRefused("tier confirm needs a stage")
+def _checkpoint_sha256(checkpoint) -> str:
+    if checkpoint is None or not Path(checkpoint).is_file():
+        raise HarnessRefused(f"needs checkpoint=<path to the weights file>, got {checkpoint!r}")
+    h = hashlib.sha256()
+    with open(checkpoint, "rb") as f:
+        while chunk := f.read(1 << 24):
+            h.update(chunk)
+    return h.hexdigest()
 
 
 def _usable(pred: Path | None) -> bool:
@@ -111,15 +112,17 @@ def _usable(pred: Path | None) -> bool:
 
 
 def score(model: str, eval_set: str, tier: str, predictions: dict[str, Path | None],
-          n_seeds: int = 1, seed_label: str = "", checkpoint_sha256: str | None = None,
+          n_seeds: int = 1, seed_label: str = "", checkpoint: Path | str | None = None,
           stage: str | None = None) -> dict:
     """predictions: page_id -> predicted file (None = the model crashed / timed out on that page).
     Tiers test and confirm are limited-look: see the module docstring."""
-    _require_look_args(tier, stage, checkpoint_sha256)
     if tier not in _LEDGER:
         return _score(model, eval_set, tier, predictions, n_seeds, seed_label)
+    sha = _checkpoint_sha256(checkpoint)
+    if tier == "confirm" and not stage:
+        raise HarnessRefused("tier confirm needs a stage")
     (DATA / "eval").mkdir(parents=True, exist_ok=True)
-    key = _look_key(tier, eval_set, stage, checkpoint_sha256)
+    key = _look_key(tier, eval_set, stage, sha)
     with open(DATA / "eval" / f"{_LEDGER[tier].split('.')[0]}.lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)  # held for the whole check -> score -> record sequence
         if any(r.get("event") == "scored" and {k: r.get(k) for k in key} == key for r in _read_ledger(tier)):

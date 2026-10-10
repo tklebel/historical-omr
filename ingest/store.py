@@ -29,6 +29,7 @@ MAGIC = {
     b"%PDF-": "pdf",
     b"PK\x03\x04": "zip",  # mxl, zip archives
     b"GIF8": "gif",
+    b"PAR1": "parquet",
 }
 IMAGE_KINDS = {"jpeg", "png", "tiff", "jp2", "gif"}
 
@@ -66,14 +67,19 @@ def verify(data: bytes, expected_kind: str | None, content_length: int | None) -
         raise Rejected("unrecognised content (not a known binary, xml or json) with no expected kind")
     if kind == "xml":
         try:
-            ET.fromstring(data)
+            root = ET.fromstring(data)
         except ET.ParseError as e:
             raise Rejected(f"xml not well-formed: {e}")
+        for el in root.iter():  # OAI-PMH reports failures as <error code="..."> inside a 200 response
+            if el.tag.rsplit("}", 1)[-1] == "error" and "code" in el.attrib:
+                raise Rejected(f"xml error response (code {el.attrib['code']}): {(el.text or '')[:60]}")
     if kind == "json":
         try:
-            json.loads(data)
+            doc = json.loads(data)
         except ValueError as e:
             raise Rejected(f"json not well-formed: {e}")
+        if _is_error_envelope(doc):
+            raise Rejected(f"json error response: {data[:80]!r}")
     if kind in IMAGE_KINDS:
         try:
             with Image.open(io.BytesIO(data)) as im:
@@ -82,7 +88,19 @@ def verify(data: bytes, expected_kind: str | None, content_length: int | None) -
             raise Rejected(f"does not decode: {type(e).__name__}: {e}")
     if kind == "pdf" and b"%%EOF" not in data[-2048:]:
         raise Rejected("pdf without %%EOF trailer (truncated)")
+    if kind == "parquet" and not data.endswith(b"PAR1"):
+        raise Rejected("parquet without trailing PAR1 magic (truncated)")
     return kind
+
+
+ERROR_ONLY_KEYS = {"message", "status", "code", "detail", "statusCode", "title"}
+
+
+def _is_error_envelope(doc) -> bool:
+    """{"error": ...}, {"errors": ...}, or a dict made only of message/status/code-style keys."""
+    if not isinstance(doc, dict) or not doc:
+        return False
+    return "error" in doc or "errors" in doc or set(doc) <= ERROR_ONLY_KEYS
 
 
 def path_for(sha: str) -> Path:
@@ -152,6 +170,7 @@ class Ledger:
             f.seek(0, os.SEEK_END)
             if f.tell() and (f.seek(-1, os.SEEK_END), f.read(1))[1] != b"\n":
                 f.write(b"\n")
+        row["ts_ns"] = time.time_ns()  # orders same-second rows across workers
         with open(self.path, "a") as f:
             f.write(json.dumps(row) + "\n")
             f.flush()
@@ -160,15 +179,18 @@ class Ledger:
     def latest(self) -> dict[str, dict]:
         """Latest row per item. Torn lines (a killed writer, anywhere in the file) are skipped and
         counted in self.unparseable_lines; the affected item is simply redone."""
-        rows, bad = {}, 0
+        parsed, bad = [], 0
         for p in sorted(self.dir.glob("*.jsonl")):
             for line in p.read_text(errors="replace").splitlines():
                 try:
                     r = json.loads(line)
-                    rows[r["item"]] = r
+                    parsed.append(((r["at"], r.get("ts_ns", 0)), r["item"], r))
                 except (ValueError, KeyError, TypeError):
                     bad += 1
         self.unparseable_lines = bad
+        rows = {}
+        for _, item, r in sorted(parsed, key=lambda t: t[0]):  # stable: same time keeps file/line order
+            rows[item] = r
         return rows
 
     def done(self) -> set[str]:
@@ -196,21 +218,26 @@ class Ledger:
 
 def _extras(meta: dict) -> dict:
     """Item metadata (source, era, ...) stored on the row so failure_report can group by any key."""
-    reserved = {"item", "stage", "status", "error", "tool_version", "at"}
+    reserved = {"item", "stage", "status", "error", "tool_version", "at", "ts_ns"}
     return {"source": "?", **{k: v for k, v in meta.items() if k not in reserved}}
 
 
 def run_stage(ledger: Ledger, items: dict[str, dict], fn) -> dict:
-    """Run fn(item_id, meta) over items not yet done. fn returns None (done) or raises Rejected
-    (failed, kept with its reason). Any other exception propagates: a bug should stop the stage."""
+    """Run fn(item_id, meta) over items not yet done. fn returns None, the sha256 string from `put`, or a dict
+    of extra row fields (done), or raises Rejected (failed, kept with its reason). Every row gets `seconds`;
+    a returned sha also gets `sha` and `bytes` (what the canary measures). Any other exception propagates."""
     finished = {i for i, r in ledger.latest().items() if r["status"] in STATUSES}
     for item, meta in items.items():
         if item in finished:
             continue
+        t0 = time.perf_counter()
         try:
-            fn(item, meta)
+            out = fn(item, meta)
         except Rejected as e:
-            ledger.record(item, "failed", str(e), **_extras(meta))
+            ledger.record(item, "failed", str(e), **_extras(meta), seconds=time.perf_counter() - t0)
             continue
-        ledger.record(item, "done", **_extras(meta))
+        extra = out if isinstance(out, dict) else {}
+        if isinstance(out, str):
+            extra = {"sha": out, "bytes": path_for(out).stat().st_size}
+        ledger.record(item, "done", **{**_extras(meta), **extra, "seconds": time.perf_counter() - t0})
     return ledger.reconcile(set(items))

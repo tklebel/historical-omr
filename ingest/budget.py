@@ -104,6 +104,7 @@ def status(root: Path = PROJECT) -> dict:
 
 def reserve(owner: str, nbytes: int, root: Path = PROJECT) -> str:
     """Return a reservation id, or raise BudgetRefused."""
+    measured_usage(root)  # refresh a stale cache BEFORE the global lock: du on a big tree can take minutes
     with _locked():
         if (_dir() / "PAUSED").exists():
             raise BudgetRefused("paused: remove data/budget/PAUSED after clearing space")

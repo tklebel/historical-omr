@@ -5,6 +5,10 @@ Gate numbers come from the stage ledger (G1) and the stored files: decode rate, 
 (sha256 and, once G6 is wired in, perceptual-hash clusters), checker pass rate (when a checker applies),
 survivors per GB, seconds per item. The verdict is appended to data/canary/verdicts.jsonl, which the
 bulk runner reads; no PASS row for (source, stage) means no bulk run.
+
+Every ingest adapter's bulk path must call `bulk_allowed(source, stage)` before it starts and refuse on
+False. Nothing calls it yet (audit round 2): wiring it into the adapters happens later, until then the
+guarantee is only as good as the adapter author's memory.
 """
 import hashlib
 import json
@@ -39,6 +43,8 @@ def measure_from_ledger(stage_ledger, items_meta: dict[str, dict]) -> dict:
         row = latest.get(item, {})
         d = {**row, **meta}
         sha = d.get("sha")
+        if row.get("status") == "done" and not sha:
+            raise ValueError(f"{item}: done row has no sha (stage did not record it); the canary cannot measure it")
         sidecar = DATA / "store" / sha[:2] / sha[2:4] / (sha + ".json") if sha else None
         nbytes = json.loads(sidecar.read_text())["bytes"] if sidecar and sidecar.exists() else d.get("bytes", 0)
         items.append({"decoded": row.get("status") == "done", "sha": sha, "phash_cluster": d.get("phash_cluster"),

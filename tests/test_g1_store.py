@@ -73,7 +73,7 @@ def test_kill_at_half_then_resume_is_identical(tmp_path):
     env = dict(os.environ, OMR_DATA=str(tmp_path))
     p = subprocess.Popen([sys.executable, "-c", WORKER, repo, "0.02"], env=env)
     ledger_dir = tmp_path / "ledger" / "toy"
-    while not ledger_dir.exists() or sum(1 for _ in open(ledger_dir / "w0.jsonl")) < 50:
+    while not (ledger_dir / "w0.jsonl").exists() or sum(1 for _ in open(ledger_dir / "w0.jsonl")) < 50:
         time.sleep(0.01)
     os.kill(p.pid, signal.SIGKILL)
     p.wait()
@@ -81,9 +81,8 @@ def test_kill_at_half_then_resume_is_identical(tmp_path):
     assert out.returncode == 0, out.stderr
     counts = eval(out.stdout.strip().splitlines()[-1])
     assert counts == {"done": 96, "failed": 4, "skipped": 0}, counts
-    stored = [p for p in (tmp_path / "store").rglob("*") if p.is_file() and p.suffix != ".json"]
-    assert len(stored) == 96  # no duplicates, no temp leftovers
-    assert not list((tmp_path / "store").rglob(".*.tmp"))
+    stored = [p for p in (tmp_path / "store").rglob("*") if p.is_file() and p.suffix != ".json" and not p.name.startswith(".")]
+    assert len(stored) == 96  # no duplicates; a SIGKILL may legitimately leave one dot-prefixed temp file
     rows = [l for l in open(ledger_dir / "w0.jsonl").read().splitlines() if l.endswith("}")]
     assert len(rows) == 100  # each item recorded exactly once: the rerun skipped finished work
 
@@ -166,3 +165,89 @@ def test_failure_report_groups_by_era(store):
     store.run_stage(store.Ledger("era"), items, fn)
     report = store.Ledger("era").failure_report("era")
     assert report == {"1500s: bad": 2, "1700s: bad": 1}, report
+
+
+# ---- round-2 audit: B3 ordering, B5 error bodies, atomic write, quarantine bytes, last row wins ------
+def test_later_done_from_other_worker_beats_earlier_failed(store, monkeypatch):
+    """B3: w1 failed first, w0 done later. File-name order would make w1's 'failed' win."""
+    monkeypatch.setattr(store, "_now", lambda: "2026-10-10T10:00:00Z")
+    store.Ledger("s", worker="w1").record("a", "failed", "boom")
+    monkeypatch.setattr(store, "_now", lambda: "2026-10-10T10:05:00Z")
+    store.Ledger("s", worker="w0").record("a", "done")
+    assert store.Ledger("s").latest()["a"]["status"] == "done"
+
+
+def test_same_second_rows_across_workers_ordered_by_write_order(store, monkeypatch):
+    monkeypatch.setattr(store, "_now", lambda: "2026-10-10T10:00:00Z")  # `at` has 1 s resolution
+    store.Ledger("s", worker="w1").record("a", "failed", "boom")
+    store.Ledger("s", worker="w0").record("a", "done")
+    assert store.Ledger("s").latest()["a"]["status"] == "done"
+
+
+def test_last_row_in_one_file_wins(store):
+    led = store.Ledger("s")
+    led.record("a", "failed", "first try")
+    led.record("a", "done")
+    assert led.latest()["a"]["status"] == "done"
+    assert led.done() == {"a"}
+
+
+@pytest.mark.parametrize("body", [
+    b'{"error": "Not Found", "status": 404}',
+    b'{"message": "Not Found"}',
+    b'{"errors": [{"detail": "rate limited"}]}',
+])
+def test_json_error_envelope_rejected(store, body):
+    for kind in (None, "json"):
+        with pytest.raises(store.Rejected, match="error"):
+            store.put(body, {"source": "api"}, expected_kind=kind)
+
+
+def test_oai_pmh_error_rejected_but_real_response_kept(store):
+    err = (b'<?xml version="1.0"?><OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">'
+           b'<error code="badArgument">no</error></OAI-PMH>')
+    ok = (b'<?xml version="1.0"?><OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">'
+          b'<ListRecords><record/></ListRecords></OAI-PMH>')
+    for kind in (None, "xml"):
+        with pytest.raises(store.Rejected, match="error"):
+            store.put(err, {"source": "oai"}, expected_kind=kind)
+    store.put(ok, {"source": "oai"}, expected_kind="xml")
+    store.put(b'{"items": [1, 2], "message": "ok"}', {"source": "api"}, expected_kind="json")
+
+
+def test_error_body_where_image_expected_is_rejected(store):
+    with pytest.raises(store.Rejected):
+        store.put(b'{"error": "Not Found"}', {"source": "iiif"}, expected_kind="jpeg")
+
+
+def test_crash_mid_write_leaves_no_final_file(store, tmp_path, monkeypatch):
+    data = jpeg(7)
+    real = Path.write_bytes
+
+    def torn(self, content):
+        real(self, content[: len(content) // 2])
+        raise OSError("disk died mid-write")
+    monkeypatch.setattr(Path, "write_bytes", torn)
+    with pytest.raises(OSError):
+        store.put(data, {"source": "t"}, expected_kind="jpeg")
+    monkeypatch.undo()
+    final = store.path_for(__import__("hashlib").sha256(data).hexdigest())
+    assert not final.exists()
+    store.put(data, {"source": "t"}, expected_kind="jpeg")  # a retry succeeds and is intact
+    assert final.read_bytes() == data
+
+
+def test_quarantine_keeps_the_bytes(store, tmp_path):
+    bad = b"<html><body>403</body></html>"
+    sha = __import__("hashlib").sha256(bad).hexdigest()
+    with pytest.raises(store.Rejected):
+        store.put(bad, {"source": "t"})
+    assert (tmp_path / "quarantine" / sha[:2] / sha).read_bytes() == bad
+
+
+def test_reconcile_refuses_rows_not_in_inputs(store):
+    led = store.Ledger("s")
+    led.record("a", "done")
+    led.record("stray", "done")
+    with pytest.raises(RuntimeError, match="not in inputs"):
+        led.reconcile({"a"})

@@ -115,3 +115,57 @@ def test_release_does_not_hide_the_written_bytes(budget, tmp_path):
     budget.release(rid)
     with pytest.raises(budget.BudgetRefused):                     # 700 MB on disk + 200 MB > 800 MB line
         budget.reserve("next", 200 * 10**6, root=tmp_path)
+
+
+CHILD = '''
+import sys, time, json, importlib
+sys.path.insert(0, sys.argv[1])
+import ingest.budget as b
+real_save = b._save
+b._save = lambda res: (time.sleep(0.05), real_save(res))  # widen the load->save window
+while time.time() < float(sys.argv[2]):
+    time.sleep(0.005)
+got = []
+for _ in range(3):
+    try:
+        got.append(b.reserve("child", 100 * 10**6, root=sys.argv[3]))
+    except b.BudgetRefused:
+        pass
+print(len(got))
+'''
+
+
+def test_concurrent_processes_never_exceed_pause_line(budget, tmp_path, monkeypatch):
+    import subprocess, sys, time
+    from pathlib import Path
+    # 6 processes x 3 asks of 100 MB against an 800 MB pause line: at most 8 may be granted in total
+    start = time.time() + 4
+    procs = [subprocess.Popen([sys.executable, "-c", CHILD, str(Path(budget.__file__).parent.parent),
+                               str(start), str(tmp_path)], stdout=subprocess.PIPE, text=True) for _ in range(6)]
+    granted = sum(int(p.communicate()[0]) for p in procs)
+    assert 1 <= granted <= 8
+    assert budget.status(root=tmp_path)["reserved"] <= 800 * 10**6
+
+
+def test_usage_cache_expires(budget, tmp_path, monkeypatch):
+    import time
+    budget.measured_usage(tmp_path, force=True)
+    with open(tmp_path / "late.bin", "wb") as f:
+        f.truncate(300 * 10**6)
+    assert budget.measured_usage(tmp_path) < 300 * 10**6            # still cached
+    real = time.time
+    monkeypatch.setattr(time, "time", lambda: real() + 3600)  # hard-coded, not the module constant
+    assert budget.measured_usage(tmp_path) >= 300 * 10**6           # cache aged out: bytes written without a reservation seen
+
+
+def test_stale_du_runs_outside_the_global_lock(budget, tmp_path, monkeypatch):
+    import sys
+    marker = tmp_path / "du_lock_probe"
+    probe = (f"import fcntl; f = open('{budget._dir() / 'lock'}', 'a')\n"
+             f"try:\n fcntl.lockf(f, fcntl.LOCK_EX | fcntl.LOCK_NB); r = 'free'\n"
+             f"except OSError:\n r = 'held'\n"
+             f"open('{marker}', 'a').write(r + '\\n')\n")
+    (tmp_path / "probe.py").write_text(probe)
+    fake_du(tmp_path, monkeypatch, f'{sys.executable} {tmp_path}/probe.py\necho "1000\t$2"\n')
+    budget.reserve("a", 1, root=tmp_path)   # cache empty: du has to run
+    assert marker.read_text().split() == ["free"]

@@ -213,3 +213,56 @@ def test_ir_blind_faults_on_hand_built_score_are_caught(fault, expect, tmp_path,
     monkeypatch.setattr(ir, "write_view", lambda s, v, o: real(fault(s), v, o))
     d = ir.roundtrip(_write_hand_built(tmp_path), "musicxml", tmp_path)
     assert d[expect] > 0, dict(d)
+
+
+# ---- articulations and measure count (second audit N5a, N5b) -------------------------------------
+
+def _articulated(tmp_path):
+    s = m21.converter.parse(path("bach/bwv66.6"))
+    notes = list(s.recurse().notes)
+    notes[1].articulations.append(m21.articulations.Staccato())
+    notes[1].articulations.append(m21.articulations.Tenuto())   # two on one note
+    notes[4].articulations.append(m21.articulations.Accent())
+    return s.write("musicxml", fp=str(tmp_path / "artic.musicxml"))
+
+
+def _drop_articulations(score):
+    s = copy.deepcopy(score)
+    for n in s.recurse().notes:
+        n.articulations = []
+    return s
+
+
+def _drop_last_measure(score):
+    s = copy.deepcopy(score)
+    for p in s.parts:
+        p.remove(list(p.getElementsByClass(m21.stream.Measure))[-1])
+    return s
+
+
+def test_articulations_are_in_the_ir_and_survive_musicxml(tmp_path):
+    p = _articulated(tmp_path)
+    evs = [e for part in ir.from_musicxml(p)["parts"] for m in part["measures"] for v in m["voices"].values() for e in v]
+    assert sorted(a for e in evs for a in e["artic"]) == ["accent", "staccato", "tenuto"]
+    assert not ir.roundtrip(p, "musicxml", tmp_path)
+
+
+def test_converter_dropping_articulations_is_caught(tmp_path, monkeypatch):
+    p = _articulated(tmp_path)
+    real = ir.write_view
+    monkeypatch.setattr(ir, "write_view", lambda s, v, o: real(_drop_articulations(s), v, o))
+    assert ir.roundtrip(p, "musicxml", tmp_path)["artic"] == 2   # two events carry articulations
+
+
+def test_converter_dropping_the_last_measure_is_caught(tmp_path, monkeypatch):
+    real = ir.write_view
+    monkeypatch.setattr(ir, "write_view", lambda s, v, o: real(_drop_last_measure(s), v, o))
+    d = ir.roundtrip(path("bach/bwv66.6"), "musicxml", tmp_path)
+    assert d["measure_count"] == 4, dict(d)   # 4 parts each lose a measure
+
+
+def test_diff_flags_measure_count_even_when_leading_measures_match():
+    a = ir.from_musicxml(path("bach/bwv66.6"))
+    b = copy.deepcopy(a)
+    b["parts"][0]["measures"].pop()
+    assert ir.diff(a, b) == {"measure_count": 1}

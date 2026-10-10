@@ -244,3 +244,91 @@ def test_rism_id_links_items_with_different_titles():
              "Z": {"split": "train", "meta": {"rism_id": "450099999", "title": "Quartetto"}}}
     links = fw.find_links(items, fw.IMG_THRESHOLD, fw.SYM_THRESHOLD)
     assert [(a, b, k) for a, b, k, _ in links] == [("T", "X", "work")]
+
+
+# ---- noisy symbolic copies (machine-made labels of historical scans carry note errors) ---------------------
+
+NOISY_WORKS = [("bach", 4), ("mozart", 2), ("haydn", 2), ("monteverdi", 2), ("trecento", 1), ("palestrina", 2),
+               ("handel", 1), ("joplin", 1), ("schoenberg", 1), ("verdi", 1), ("schubert", 1), ("corelli", 1),
+               ("cpebach", 1), ("chopin", 1), ("beethoven", 2)]  # 21 survive the size filter
+
+
+@pytest.fixture(scope="module")
+def noisy_lines():
+    out = {}
+    for c, n in NOISY_WORKS:
+        files = m21.corpus.getComposer(c)
+        for i, p in enumerate(files[::max(1, len(files) // n)][:n]):
+            lines = fw.melodic_lines(m21.converter.parse(p))
+            if sum(map(len, lines)) < 3000:  # keep the test fast: the three big Beethoven movements are measured elsewhere
+                out[f"{c}{i}"] = lines
+    assert len(out) >= 20, sorted(out)
+    return out
+
+
+def _score(lines):
+    s = m21.stream.Score()
+    for line in lines:
+        p = m21.stream.Part()
+        for midi in line:
+            p.append(m21.note.Note(midi))
+        s.insert(0, p)
+    return s
+
+
+def add_note_errors(lines, rate, seed):
+    """Per note: with probability rate/3 each, substitute the pitch by +-1..2 semitones, delete it, or insert a stray note."""
+    rnd, out = random.Random(seed), []
+    for line in lines:
+        o = []
+        for p in line:
+            r = rnd.random()
+            if r < rate / 3:
+                o.append(p + rnd.choice([-2, -1, 1, 2]))
+            elif r < 2 * rate / 3:
+                continue
+            elif r < rate:
+                o += [p, p + rnd.randint(-5, 5)]
+            else:
+                o.append(p)
+        out.append(o)
+    return out
+
+
+def test_noisy_copies_link_and_different_works_do_not(noisy_lines):
+    """Measured on 21 corpus works (2 seeds each), n-gram length SYM_N=6: different-work containment over all 210 pairs
+    <= 0.10 (the 26-work run in keys.py: 325 pairs, max 0.182); noisy copies: 5% errors >= 0.54, 10% >= 0.40, 20% >= 0.16
+    (median 0.32; 20% overlaps the negatives, so it is NOT reliably linked and the code does not claim it)."""
+    names = sorted(noisy_lines)
+    G = {k: fw.interval_ngrams(_score(noisy_lines[k]), fw.SYM_N) for k in names}
+    neg = [fw.containment(G[a], G[b]) for i, a in enumerate(names) for b in names[i + 1:]]
+    pos = {rate: [fw.containment(fw.interval_ngrams(_score(add_note_errors(noisy_lines[k], rate, s)), fw.SYM_N), G[k])
+                  for k in names for s in range(2)] for rate in (.05, .10)}
+    print(f"{len(names)} works, {len(neg)} different-work pairs: max {max(neg):.3f}; "
+          f"5% errors min {min(pos[.05]):.2f}; 10% errors min {min(pos[.10]):.2f} (n={len(pos[.10])})")
+    assert len(neg) >= 190
+    assert fw.SYM_THRESHOLD > 0.182  # largest different-work containment in the 26-work run (see keys.py); this sample is smaller
+    assert max(neg) < fw.SYM_THRESHOLD <= min(pos[.10]) <= min(pos[.05]), (max(neg), min(pos[.10]))
+    items = {k: {"split": "train", "grams": G[k]} for k in names}
+    items["T"] = {"split": "test", "grams": fw.interval_ngrams(_score(add_note_errors(noisy_lines[names[0]], .10, 7)), fw.SYM_N)}
+    links = fw.find_links(items, fw.IMG_THRESHOLD, fw.SYM_THRESHOLD)
+    assert [(a, b) for a, b, k, _ in links] == [("T", names[0])], links
+
+
+# ---- work key from composer + title only, and composer spelling variants ----------------------------------
+
+@pytest.mark.parametrize("a,b,same", [
+    ({"composer": "Chopin", "title": "Nocturne in E-flat major"}, {"composer": "Frédéric Chopin", "title": "Nocturne (arr. for guitar)"}, True),
+    ({"composer": "Beethoven", "title": "Fidelio"}, {"composer": "Beethoven", "title": "Egmont"}, False),
+    ({"composer": "Mendelssohn Bartholdy, Felix", "title": "Symphony Op. 56"}, {"composer": "Felix Mendelssohn", "title": "Symphony Op. 56"}, True),
+    ({"composer": "Felix Mendelssohn-Bartholdy", "title": "Lieder ohne Worte"}, {"composer": "Mendelssohn", "title": "Lieder ohne Worte"}, True),
+    ({"composer": "Tchaikovsky", "title": "Violin Concerto Op. 35"}, {"composer": "Tschaikowsky", "title": "Violinkonzert Op. 35"}, True),
+    ({"composer": "Tchaikovsky", "title": "Violin Concerto Op. 35"}, {"composer": "Chaikovsky, Pyotr", "title": "Concerto op.35"}, True),
+    ({"composer": "Händel", "title": "Messiah"}, {"composer": "Handel", "title": "Messiah"}, True),
+    ({"composer": "Haendel", "title": "Messiah"}, {"composer": "G. F. Handel", "title": "Messiah"}, True),
+    ({"composer": "Händel", "title": "Messiah"}, {"composer": "Haydn", "title": "Messiah"}, False),
+    ({"composer": "Mendelssohn", "title": "Symphony Op. 56"}, {"composer": "Tchaikovsky", "title": "Symphony Op. 56"}, False),
+    ({"composer": "Rachmaninoff", "title": "Prelude Op. 3 No. 2"}, {"composer": "Rachmaninov", "title": "Prelude Op. 3 No. 2"}, True),
+])
+def test_work_identity_titles_and_spelling_variants(a, b, same):
+    assert bool(fw.work_keys(a) & fw.work_keys(b)) == same, (fw.work_keys(a), fw.work_keys(b))

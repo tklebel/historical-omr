@@ -111,3 +111,55 @@ def test_finished_worker_is_never_escalated(hb):
     h.samples = [[now - 5 * 3600, 1], [now - 5 * 3600 + 10, 1]]
     h._write("finished")
     assert hb.escalations(hb.report(window_s=600, flat_after_s=900, now=now), flat_hours=2) == []
+
+
+def _beat_every_5s_for_3h_without_progress(hb, monkeypatch):
+    clock = [1_000_000.0]
+    monkeypatch.setattr(hb.time, "time", lambda: clock[0])
+    h = hb.Heartbeat("ocr", worker="hang")
+    h.beat(7)
+    for _ in range(3 * 3600 // 5):
+        clock[0] += 5
+        h.beat(7)
+    return clock[0]
+
+
+def test_stuck_worker_that_keeps_beating_for_3h_has_true_age_and_escalates(hb, monkeypatch):
+    now = _beat_every_5s_for_3h_without_progress(hb, monkeypatch)
+    rep = hb.report(window_s=600, flat_after_s=900, now=now)
+    assert abs(rep[0]["last_progress_age_s"] - 10800) <= 5
+    assert len(hb.escalations(rep, flat_hours=2)) == 1
+
+
+def test_history_is_capped_but_progress_time_survives_the_cap(hb, monkeypatch):
+    now = _beat_every_5s_for_3h_without_progress(hb, monkeypatch)
+    import json
+    assert len(json.loads(hb._path("ocr", "hang").read_text())["samples"]) == hb.KEEP
+    assert hb.report(now=now)[0]["last_progress_age_s"] > 10000
+
+
+def test_progress_after_a_long_stall_resets_the_age(hb, monkeypatch):
+    clock = [1_000_000.0]
+    monkeypatch.setattr(hb.time, "time", lambda: clock[0])
+    h = hb.Heartbeat("ocr", worker="w")
+    h.beat(1)
+    for _ in range(1000):
+        clock[0] += 5
+        h.beat(1)
+    clock[0] += 5
+    h.beat(2)
+    for _ in range(600):
+        clock[0] += 5
+        h.beat(2)
+    assert hb.report(now=clock[0])[0]["last_progress_age_s"] == 3000
+
+
+def test_window_count_survives_history_cap_for_a_busy_worker(hb, monkeypatch):
+    clock = [1_000_000.0]
+    monkeypatch.setattr(hb.time, "time", lambda: clock[0])
+    h = hb.Heartbeat("ocr", worker="busy")
+    for i in range(1, 721):          # 1 h, one item every 5 s
+        clock[0] += 5
+        h.beat(i)
+    r = hb.report(window_s=600, flat_after_s=900, now=clock[0])[0]
+    assert r["done_in_window"] == 120 and r["state"] == "running"

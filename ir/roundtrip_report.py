@@ -72,6 +72,13 @@ def one_file(args):
     return rec
 
 
+def _summed(counts) -> Counter:
+    total = Counter()
+    for c in counts:
+        total.update(c)
+    return total
+
+
 def summarise(recs, n_found):
     tried = [r for r in recs if "skipped" not in r]
     s = {"files_found": n_found, "files_selected": len(recs), "files_parsed": len(tried),
@@ -81,11 +88,10 @@ def summarise(recs, n_found):
         s[f"{v}_identical"] = sum(1 for x in ok if x.get("diff") == {})
         s[f"{v}_different"] = sum(1 for x in ok if x.get("diff"))
         s[f"{v}_errors"] = sum(1 for x in ok if "error" in x)
-    s["top_differences"] = {v: Counter({k: n for r in tried for k, n in r["views"][v].get("diff", {}).items()})
-                            .most_common(10) for v in VIEWS}
+    s["top_differences"] = {v: _summed(r["views"][v].get("diff", {}) for r in tried).most_common(10) for v in VIEWS}
     files_hit = {v: Counter(k for r in tried for k in r["views"][v].get("diff", {})) for v in VIEWS}
     s["top_differences"] = {v: [(k, n, files_hit[v][k]) for k, n in s["top_differences"][v]] for v in VIEWS}
-    s["top_unrepresentable"] = Counter({k: n for r in tried for k, n in r["unrepresentable"].items()}).most_common(10)
+    s["top_unrepresentable"] = _summed(r["unrepresentable"] for r in tried).most_common(10)
     groups = defaultdict(list)
     for r in tried:
         groups[r["group"]].append(r)

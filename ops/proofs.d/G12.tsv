@@ -6,3 +6,7 @@ G12	ops/heartbeat.py	s/worker or f"{socket.gethostname()}-{os.getpid()}"/worker 
 G12	ops/heartbeat.py	s/ and r\["last_progress_age_s"\] >= flat_hours \* 3600/ and True/	tests/test_g12_heartbeat.py
 G12	ops/heartbeat.py	s/if r\["state"\] == "FLAT" and/if/	tests/test_g12_heartbeat.py
 G12	ops/heartbeat.py	s/for line in escalations(rep, flat_hours) if escalate else map(_line, rep):/for line in map(_line, rep):/	tests/test_g12_heartbeat.py
+G12	ops/heartbeat.py	s/^KEEP = 500/KEEP = 1/	tests/test_g12_heartbeat.py
+G12	ops/heartbeat.py	s/            self.last_progress = now/            pass/	tests/test_g12_heartbeat.py
+G12	ops/heartbeat.py	s/last_progress = max(from_samples, d.get("last_progress") or 0)/last_progress = from_samples/	tests/test_g12_heartbeat.py
+G12	ops/heartbeat.py	s/        self.started = self.started or now/        pass/	tests/test_g12_heartbeat.py

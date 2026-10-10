@@ -113,5 +113,58 @@ def _png(k):
     import io
     from PIL import Image
     b = io.BytesIO()
-    Image.new("RGB", (8, 8), (k * 20, 0, 0)).save(b, "PNG")
+    Image.new("RGB", (8, 8), (k * 20 % 256, k // 13 * 40, 0)).save(b, "PNG")
     return b.getvalue()
+
+
+# ---- round-2 audit: B2 canary measured through run_stage, near-duplicates ---------------------------
+def test_measure_from_run_stage_ledger_matches_ground_truth(cn, tmp_path, monkeypatch):
+    """B2: ~50 real PNGs through store.run_stage (10 byte-identical copies, 2 bad files), then the canary
+    reads only the ledger and the store. Compare with numbers computed straight from the inputs."""
+    import time
+    import ingest.store as st
+    st = importlib.reload(st)
+    cn = importlib.reload(importlib.import_module("ingest.canary"))
+    images = {}
+    for k in range(52):
+        if k >= 50:
+            images[f"it{k:02d}"] = b"<html><body>403</body></html>"
+        else:
+            images[f"it{k:02d}"] = _png(k if k < 40 else k - 40)  # it40..it49 copy it00..it09
+    items = {i: {"source": "t"} for i in images}
+
+    def fn(item, meta):
+        time.sleep(0.01)
+        return st.put(images[item], meta, "png")
+    st.run_stage(st.Ledger("fetch"), items, fn)
+    good = [images[i] for i in images if not images[i].startswith(b"<html")]
+    m = cn.measure_from_ledger(st.Ledger("fetch"), {i: {} for i in images})
+    assert m["n"] == 52 and m["decode_rate"] == pytest.approx(50 / 52)
+    assert m["duplicate_rate"] == pytest.approx(1 - 40 / 50)
+    assert m["survivors_per_gb"] == pytest.approx(40 / (sum(len(b) for b in good) / 1e9))
+    rows = st.Ledger("fetch").latest().values()
+    assert all(r["seconds"] >= 0.0 for r in rows)
+    assert m["seconds_per_item"] == pytest.approx(sum(r["seconds"] for r in rows) / 52)
+    assert m["seconds_per_item"] >= 0.01 * 50 / 52
+
+
+def test_done_item_without_sha_is_an_error_not_a_vacuous_pass(cn, monkeypatch):
+    import ingest.store as st
+    st = importlib.reload(st)
+    cn = importlib.reload(importlib.import_module("ingest.canary"))
+    led = st.Ledger("fetch")
+    led.record("a", "done")
+    with pytest.raises(ValueError, match="sha"):
+        cn.measure_from_ledger(led, {"a": {}})
+
+
+def test_near_duplicates_by_phash_cluster_count_as_duplicates(cn):
+    its = [dict(i, phash_cluster=f"c{k // 10}") for k, i in enumerate(items(1000))]  # distinct sha, 100 clusters
+    m = cn.measure(its)
+    assert m["duplicate_rate"] == pytest.approx(0.9)
+    v = cn.judge("nearcopies", "fetch", its)
+    assert v["verdict"] == "FAIL" and any("duplicate" in f for f in v["fails"])
+
+
+def test_docstring_tells_adapters_to_call_bulk_allowed(cn):
+    assert "bulk_allowed" in cn.__doc__ and "must call" in cn.__doc__

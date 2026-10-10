@@ -30,9 +30,16 @@ class RuleViolation(Exception):
     pass
 
 
+def _require_tuning_tier(pr: dict):
+    if pr.get("tier") != "tuning":
+        raise RuleViolation(f"prereg tier is {pr.get('tier')!r}; winners are selected on the tuning tier only "
+                            "(confirm and the sealed test are for reporting, never for choosing)")
+
+
 def load_prereg(stage: str, prereg_dir: Path = PROJECT / "train" / "prereg") -> dict:
     p = prereg_dir / f"{stage}.json"
     pr = json.loads(p.read_text())
+    _require_tuning_tier(pr)
     if not _committed_before_results(p, stage):
         raise RuleViolation(f"{p} was not committed before the first {stage} result was scored")
     return pr
@@ -117,6 +124,7 @@ def _predict(points: list[tuple[int, float]], target: int) -> float:
 
 
 def decide(pr: dict, n_boot: int = 1000, seed: int = 0) -> dict:
+    _require_tuning_tier(pr)
     rnd = random.Random(seed)
     pts = {arm: _points(pr, arm) for arm in pr["arms"]}
     point = {arm: _predict([(n, _ned(pages)) for n, pages in p], pr["target_size"]) for arm, p in pts.items()}

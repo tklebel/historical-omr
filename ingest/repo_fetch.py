@@ -4,6 +4,13 @@ Order, every time: allowlist check -> size from the host's API -> budget reserva
 data/raw/<source>/<id>@<rev>/ -> verify every file (G1 sniff/decode rules) -> ledger row per file ->
 release the reservation. Gated repositories are refused: accepting terms is Ruggero's decision.
 
+Network: the metadata call (`hf_info`) goes through Polite (allowlist, 1 request/s, circuit breaker). The bulk
+file transfer is done by huggingface_hub, not Polite: it is a single host (huggingface.co and its CDN) at its
+own rate limits, so G4's pacing does not cover it. Verification happens afterwards, per file, by extension:
+images are fully decoded, pdf/json/parquet/zip are checked with the store's rules (json error bodies and
+truncated parquet/zip are failures); files over BIG are only checked by magic bytes; other extensions get a
+size check only and the ledger row says `verified: size-only`.
+
 usage: python ingest/repo_fetch.py hf-dataset PRAIG/polish-scores [revision]
        python ingest/repo_fetch.py hf-model btrkeks/transcoda-59M-zeroshot-v1 [revision]
 """
@@ -11,6 +18,7 @@ import hashlib
 import json
 import os
 import sys
+import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -27,6 +35,46 @@ def _sha256(path: Path) -> str:
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+KIND_BY_EXT = {".png": "png", ".jpg": "jpeg", ".jpeg": "jpeg", ".tif": "tiff", ".tiff": "tiff", ".jp2": "jp2",
+               ".gif": "gif", ".pdf": "pdf", ".json": "json", ".parquet": "parquet", ".zip": "zip", ".mxl": "zip"}
+BIG = 256 << 20  # above this a file is not read into memory; only its magic bytes are checked
+
+
+def verify_file(p: Path, size: int | None) -> str:
+    """Raise store.Rejected if the file fails the store's rules; return the kind checked ('size-only' if none)."""
+    nbytes = p.stat().st_size
+    if size is not None and nbytes != size:
+        raise store.Rejected(f"size {nbytes} != {size}")
+    kind = KIND_BY_EXT.get(p.suffix.lower())
+    if kind is None:
+        return "size-only"
+    if nbytes > BIG:
+        with open(p, "rb") as f:
+            head = f.read(512)
+            f.seek(-4, os.SEEK_END)
+            tail = f.read(4)
+        if store.sniff(head) != kind and kind != "json":
+            raise store.Rejected(f"expected {kind}, got {store.sniff(head)}")
+        if kind == "parquet" and tail != b"PAR1":
+            raise store.Rejected("parquet without trailing PAR1 magic (truncated)")
+        return kind
+    store.verify(p.read_bytes(), kind, nbytes)
+    if kind == "zip":
+        try:
+            with zipfile.ZipFile(p) as z:
+                bad = z.testzip()
+        except zipfile.BadZipFile as e:
+            raise store.Rejected(f"zip unreadable (truncated?): {e}")
+        if bad:
+            raise store.Rejected(f"zip member {bad} is corrupt")
+    return kind
+
+
+def _snapshot_download(**kw):
+    from huggingface_hub import snapshot_download
+    return snapshot_download(**kw)
 
 
 def hf_info(kind: str, repo_id: str, revision: str = "main") -> dict:
@@ -49,18 +97,20 @@ def fetch_hf(kind: str, repo_id: str, revision: str = "main", allow_patterns: li
     led = store.Ledger(f"fetch-{repo_id.replace('/', '__')}", tool_version=sha[:12])
     rid = budget.reserve(f"repo_fetch {repo_id}", int(nbytes * 1.05) + 1)
     try:
-        from huggingface_hub import snapshot_download
-        snapshot_download(repo_id, repo_type="dataset" if kind == "hf-dataset" else "model", revision=sha,
-                          local_dir=dest, allow_patterns=allow_patterns)
+        _snapshot_download(repo_id=repo_id, repo_type="dataset" if kind == "hf-dataset" else "model", revision=sha,
+                           local_dir=dest, allow_patterns=allow_patterns)
         expected = {s["rfilename"]: s.get("size") for s in files}
         for name, size in expected.items():
             p = dest / name
             if not p.exists():
                 led.record(name, "failed", "missing after download", source=repo_id)
-            elif size is not None and p.stat().st_size != size:
-                led.record(name, "failed", f"size {p.stat().st_size} != {size}", source=repo_id)
             else:
-                led.record(name, "done", source=repo_id, sha256=_sha256(p), bytes=p.stat().st_size)
+                try:
+                    checked = verify_file(p, size)
+                except store.Rejected as e:
+                    led.record(name, "failed", str(e), source=repo_id)
+                    continue
+                led.record(name, "done", source=repo_id, sha256=_sha256(p), bytes=p.stat().st_size, verified=checked)
         counts = led.reconcile(set(expected))
     finally:
         budget.release(rid)
