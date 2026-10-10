@@ -59,6 +59,13 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       digitised AND public (vs 6695 digitised, mostly Norway-IP only), so NB's ~459k pages are not usable.
       New counts from it: BLB Karlsruhe Musikalien 13424 (mixed set, filter notated music), e-manuscripta 1461,
       e-rara 1377, Brown 1554, Oregon 1137, Commons 1295 files.
+      RISM export (ingest/rism_dump.py, robots-safe route, sha1 verified, 568 MB in data/raw/rism/, 2026-10-01 dump):
+      1626011 source records, 390465 with an 856 link, 769 linked hosts. 460 domains NOT yet in the registry
+      (149428 of 593871 linked sources): e.g. bibliotecamusica.it (Bologna, 13965), DMGA (24412), TU Darmstadt
+      (2607), Uppsala Dueben (1512), Mozarteum (via resolver.obvsg.at), KPBC, Krakow MNK. Many are resolvers
+      (nbn-resolving, purl, doi, handle) -> NEXT: resolve one URL per resolver prefix to its holder, then draft
+      rows for the top new hosts. Not all 856 links are scans (catalogues, card catalogues, watermark DB).
+      List: registry/sweep/rism_new_hosts.jsonl.
 - [~] M0: first audit (2026-10-10 ~01:50Z, docs/audit_2026-10-10_guarantees.md) said NOT reached (22 missed
       breaks, real bugs, unbuilt parts). Fix round done: 7 sonnet workers + 2 fixes of mine (filter_policy FRR
       bound, budget usage cache dropped on release); commits 2037253, 2587e24. Re-run at 02:50-03:24Z on 2587e24:
