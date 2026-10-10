@@ -59,3 +59,55 @@ def test_alive_but_not_progressing_is_flat(hb):
     h._write("running")
     r = hb.report(window_s=60, flat_after_s=60, now=t0)
     assert r[0]["state"] == "FLAT" and r[0]["done_in_window"] == 0
+
+
+def test_one_stuck_worker_is_flat_while_another_beats_on_the_same_stage(hb):
+    now = time.time()
+    stuck, busy = hb.Heartbeat("ocr", worker="w1"), hb.Heartbeat("ocr", worker="w2")
+    stuck.samples = [[now - 7200 + k * 60, 5] for k in range(100)]  # beating, no new items for 2 h
+    stuck._write("running")
+    busy.samples = [[now - 60 * k, 1000 - k] for k in range(60, 0, -1)]  # always new items
+    busy._write("running")
+    r = {x["worker"]: x for x in hb.report(window_s=600, flat_after_s=1800, now=now)}
+    assert set(r) == {"w1", "w2"} and all(x["stage"] == "ocr" for x in r.values())
+    assert r["w1"]["state"] == "FLAT" and r["w2"]["state"] == "running"
+
+
+def test_default_worker_is_host_and_pid(hb):
+    import socket
+    h = hb.Heartbeat("solo")
+    assert h.worker == f"{socket.gethostname()}-{os.getpid()}"
+
+
+def test_escalations_lists_only_long_flat_workers(hb):
+    now = time.time()
+    a, b, c = (hb.Heartbeat("ocr", worker=w) for w in ("long", "short", "fine"))
+    for h, age in ((a, 3 * 3600), (b, 1800)):
+        h.samples = [[now - age, 1], [now - age + 10, 1]]
+        h._write("running")
+    c.beat(1)
+    rep = hb.report(window_s=600, flat_after_s=900, now=now)
+    lines = hb.escalations(rep, flat_hours=2)
+    assert len(lines) == 1 and "long" in lines[0] and "FLAT" in lines[0]
+    assert hb.escalations([], flat_hours=2) == []
+
+
+def test_escalate_flag_prints_only_escalation_lines(hb, tmp_path):
+    repo = str(Path(__file__).resolve().parent.parent)
+    now = time.time()
+    h = hb.Heartbeat("ocr", worker="long")
+    h.samples = [[now - 4 * 3600, 1], [now - 4 * 3600 + 10, 1]]
+    h._write("running")
+    hb.Heartbeat("ocr", worker="ok").beat(1)
+    env = dict(os.environ, OMR_DATA=str(tmp_path))
+    out = subprocess.run([sys.executable, f"{repo}/ops/heartbeat.py", "--escalate"], env=env,
+                         capture_output=True, text=True, check=True).stdout.strip().splitlines()
+    assert len(out) == 1 and "long" in out[0] and "FLAT" in out[0]
+
+
+def test_finished_worker_is_never_escalated(hb):
+    now = time.time()
+    h = hb.Heartbeat("ocr", worker="done")
+    h.samples = [[now - 5 * 3600, 1], [now - 5 * 3600 + 10, 1]]
+    h._write("finished")
+    assert hb.escalations(hb.report(window_s=600, flat_after_s=900, now=now), flat_hours=2) == []

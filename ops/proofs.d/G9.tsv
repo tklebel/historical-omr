@@ -1,4 +1,3 @@
-G9	eval/harness.py	s/    if any(r\["model"\] == model and r\["eval_set"\] == eval_set for r in seen):/    if False:/	tests/test_g9_harness.py
 G9	eval/harness.py	s/            if _usable(pred):/            if pred is not None:/	tests/test_g9_harness.py
 G9	eval/harness.py	s/                (work \/ "pred" \/ f"{i}{gt.suffix}").write_text(PLACEHOLDER)/                pass/	tests/test_g9_harness.py
 G9	eval/harness.py	s/    if len(per_page) != len(rows):/    if False:/	tests/test_g9_harness.py
@@ -6,3 +5,13 @@ G9	eval/harness.py	s/if abs(result\["omr_ned"\] - published_ned) <= tolerance/if
 G9	eval/harness.py	s/    if bad:/    if False:/	tests/test_g9_harness.py
 G9	eval/harness.py	s/    if SCORER_COMMIT != _installed_scorer_commit():/    if False:/	tests/test_g9_harness.py
 G9	eval/harness.py	s/    result\["headline_worst_archive"\] = max(/    result["headline_worst_archive"] = min(/	tests/test_g9_harness.py
+G9	eval/harness.py	s/        if any(r.get("event") == "scored" and/        if False and any(r.get("event") == "scored" and/	tests/test_g9_harness.py
+G9	eval/harness.py	s/r.get("event") == "scored" and {k/r.get("event") in ("scored", "attempted") and {k/	tests/test_g9_harness.py
+G9	eval/harness.py	s/        fcntl.flock(lock, fcntl.LOCK_EX).*/        pass/	tests/test_g9_harness.py
+G9	eval/harness.py	s/return {"eval_set": eval_set, "checkpoint_sha256": sha, /return {"eval_set": eval_set, "checkpoint_sha256": "x", /	tests/test_g9_harness.py
+G9	eval/harness.py	s/ if tier == "confirm" else {})}/ if False else {})}/	tests/test_g9_harness.py
+G9	eval/harness.py	s/    if not sha or not re.fullmatch/    if False and not re.fullmatch/	tests/test_g9_harness.py
+G9	eval/harness.py	s/    if tier == "confirm" and not stage:/    if False:/	tests/test_g9_harness.py
+G9	eval/harness.py	s/    return \[stats\[int(0.025 \* n)\], stats\[int(0.975 \* n)\]\]/    return [0.0, 0.0]/	tests/test_g9_harness.py
+G9	eval/harness.py	s/diffs.append(_ned(\[pa\[i\] for i in s\]) - _ned(\[pb\[i\] for i in s\]))/diffs.append(-1.0)/	tests/test_g9_harness.py
+G9	eval/harness.py	s/"errors": errors}/"errors": {}}/	tests/test_g9_harness.py

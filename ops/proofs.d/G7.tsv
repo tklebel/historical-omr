@@ -1,5 +1,14 @@
-G7	eval/calibrate.py	s/    return {k for k, v in measured.items() if not k.startswith("_") and v\["far_ci"\]\[1\] <= far_bound}/    return {k for k, v in measured.items() if not k.startswith("_") and v["far"] <= far_bound}/	tests/test_g7_calibrate.py
+G7	eval/calibrate.py	s/        elif hi <= far_bound:/        elif v["far"] <= far_bound:/	tests/test_g7_calibrate.py
 G7	eval/calibrate.py	s/        n.pitch.octave += rnd.choice((-1, 1))/        pass/	tests/test_g7_calibrate.py
 G7	eval/calibrate.py	s/                if abs(total - ts.barDuration.quarterLength) > 1e-6:/                if False:/	tests/test_g7_calibrate.py
 G7	eval/calibrate.py	s/    calib_better = b\["calib_ci"\]\[1\] < a\["calib_ned"\]/    calib_better = False/	tests/test_g7_calibrate.py
 G7	eval/calibrate.py	s/    return (n \* n11 - n1_ \* n_1) \/ den if den else 0.0/    return n11 \/ n if n else 0.0/	tests/test_g7_calibrate.py
+G7	eval/calibrate.py	s/        n.pitch = n.pitch.getEnharmonic().*/        pass/	tests/test_g7_calibrate.py
+G7	eval/calibrate.py	s/        other.insert(n.offset, n)/        voice.insert(n.offset, n)/	tests/test_g7_calibrate.py
+G7	eval/calibrate.py	s/^        m.insert(0, m21.clef.TrebleClef.*$/        pass/	tests/test_g7_calibrate.py
+G7	eval/calibrate.py	s/            n.expressions.append(rnd.choice.*$/            pass/	tests/test_g7_calibrate.py
+G7	eval/calibrate.py	s/"kind": kind, "part": pi, "measure": _measure_of/"kind": kind, "part": 0, "measure": _measure_of/	tests/test_g7_calibrate.py
+G7	eval/calibrate.py	s/    rejected = sum(not checker(s) for s in clean_scores)/    rejected = 0/	tests/test_g7_calibrate.py
+G7	eval/calibrate.py	s/            accepted += bool(checker(bad))/            accepted += 0/	tests/test_g7_calibrate.py
+G7	eval/calibrate.py	s/        if frr_hi > frr_bound:/        if False:/	tests/test_g7_calibrate.py
+G7	eval/calibrate.py	s/        elif v\["n"\] == 0:/        elif False:/	tests/test_g7_calibrate.py

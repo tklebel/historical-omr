@@ -5,3 +5,4 @@ api.github.com
 zenodo.org
 lindat.mff.cuni.cz
 rism.online
+rism.digital           # RISM monthly MARCXML open-data exports (CC-BY 3.0); robots.txt 404 on 2026-10-10

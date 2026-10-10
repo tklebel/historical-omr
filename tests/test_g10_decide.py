@@ -86,3 +86,102 @@ def test_prereg_written_after_results_is_refused(dc, tmp_path, monkeypatch):
     (late / "dev.tuning.json").write_text(json.dumps({"pages": [], "scored_at": "2001-01-01T00:00:00Z"}))
     with pytest.raises(dc.RuleViolation, match="not committed before"):
         dc.load_prereg("s1", repo / "train" / "prereg")
+
+
+def _repo_with_prereg(dc, tmp_path, date):
+    import subprocess
+    repo = tmp_path / "repo"
+    (repo / "train" / "prereg").mkdir(parents=True)
+    subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+    (repo / "train" / "prereg" / "s1.json").write_text(json.dumps(dc._pr))
+    commit(repo, date)
+    return repo
+
+
+def commit(repo, date):
+    import os
+    import subprocess
+    env = dict(os.environ, GIT_COMMITTER_DATE=date, GIT_AUTHOR_DATE=date)
+    subprocess.run(["git", "add", "-A"], cwd=repo, check=True)
+    subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "p"],
+                   cwd=repo, check=True, env=env)
+
+
+def _scored(dc, when):
+    d = dc._tmp / "eval" / "results" / "s1.big.n1000"
+    d.mkdir(parents=True)
+    (d / "dev.tuning.json").write_text(json.dumps({"pages": [], "scored_at": when}))
+
+
+def test_uncommitted_rule_edit_is_refused(dc, tmp_path, monkeypatch):
+    repo = _repo_with_prereg(dc, tmp_path, "2025-01-01T00:00:00Z")
+    monkeypatch.setattr(dc, "PROJECT", repo)
+    _scored(dc, "2026-01-01T00:00:00Z")
+    pre = repo / "train" / "prereg"
+    assert dc.load_prereg("s1", pre)["stage"] == "s1"
+    edited = dict(dc._pr, rule="changed after seeing results")
+    (pre / "s1.json").write_text(json.dumps(edited))
+    with pytest.raises(dc.RuleViolation, match="uncommitted"):
+        dc.load_prereg("s1", pre)
+
+
+def test_rule_edit_committed_after_scoring_is_refused(dc, tmp_path, monkeypatch):
+    repo = _repo_with_prereg(dc, tmp_path, "2025-01-01T00:00:00Z")
+    monkeypatch.setattr(dc, "PROJECT", repo)
+    _scored(dc, "2026-01-01T00:00:00Z")
+    pre = repo / "train" / "prereg"
+    assert dc.load_prereg("s1", pre)["stage"] == "s1"
+    (pre / "s1.json").write_text(json.dumps(dict(dc._pr, rule="changed after seeing results")))
+    commit(repo, "2026-06-01T00:00:00Z")
+    with pytest.raises(dc.RuleViolation, match="not committed before"):
+        dc.load_prereg("s1", pre)
+
+
+def _manifest(tmp_path, arm, n, flops):
+    m = tmp_path / "runs" / f"s1.{arm}.n{n}"
+    m.mkdir(parents=True)
+    (m / "manifest.json").write_text(json.dumps({"flops": flops}))
+
+
+def test_result_without_manifest_is_flagged(dc, tmp_path):
+    _manifest(tmp_path, "big", 1000, 1e18)
+    put(dc._tmp, "s1", "big", 1000, 0.4)
+    put(dc._tmp, "s1", "cheap", 1000, 0.4)  # results exist, no run manifest
+    flags = dc.budget_audit(dc._pr, tmp_path / "runs")
+    assert len(flags) == 1 and "s1.cheap.n1000" in flags[0] and "no manifest" in flags[0]
+
+
+def test_one_and_a_half_times_budget_is_flagged_and_five_percent_is_not(dc, tmp_path):
+    _manifest(tmp_path, "big", 1000, 1.5e18)
+    _manifest(tmp_path, "cheap", 1000, 1.05e18)
+    flags = dc.budget_audit(dc._pr, tmp_path / "runs")
+    assert len(flags) == 1 and flags[0].startswith("s1.big")
+
+
+def test_seeded_order_is_deterministic_and_a_permutation_per_epoch(dc):
+    n = 50
+    a = [dc.seeded_order(n, 7, s) for s in range(2 * n)]
+    assert a == [dc.seeded_order(n, 7, s) for s in range(2 * n)]  # replay after a resume at any step
+    assert sorted(a[:n]) == list(range(n)) and sorted(a[n:]) == list(range(n))
+    assert a[:n] != a[n:]  # epochs differ
+    assert a != [dc.seeded_order(n, 8, s) for s in range(2 * n)]  # seeds differ
+
+
+def test_checkpoint_write_is_atomic(dc, tmp_path, monkeypatch):
+    p = tmp_path / "ck" / "model.bin"
+    dc.save_checkpoint_atomic(b"old", p)
+    assert p.read_bytes() == b"old"
+
+    def boom(*a):
+        raise OSError("preempted")
+    monkeypatch.setattr(dc.os, "replace", boom)
+    with pytest.raises(OSError):
+        dc.save_checkpoint_atomic(b"new-and-longer", p)
+    assert p.read_bytes() == b"old"  # a kill between write and rename cannot damage the old file
+
+
+def test_needs_more_seeds_returns_two_closest_arms_when_ci_is_near_zero(dc):
+    base = {"predicted_at_target": {"a": 0.30, "b": 0.31, "c": 0.5}}
+    assert dc.needs_more_seeds(dict(base, gap_ci95=[-0.05, 0.02])) == ["a", "b"]  # straddles 0
+    assert dc.needs_more_seeds(dict(base, gap_ci95=[-0.05, -0.005]), margin=0.01) == ["a", "b"]  # within margin
+    assert dc.needs_more_seeds(dict(base, gap_ci95=[-0.05, -0.03]), margin=0.01) == []  # clear gap

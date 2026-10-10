@@ -102,3 +102,16 @@ def test_du_exit_1_with_a_number_is_tolerated_without_a_number_fails(budget, tmp
     fake_du(tmp_path, monkeypatch, 'echo "du: boom" >&2\nexit 1\n')
     with pytest.raises(RuntimeError, match="no number"):
         budget.measured_usage(tmp_path, force=True)
+    fake_du(tmp_path, monkeypatch, 'echo "garbage"\n')
+    with pytest.raises(RuntimeError, match="no number"):
+        budget.measured_usage(tmp_path, force=True)
+
+
+def test_release_does_not_hide_the_written_bytes(budget, tmp_path):
+    budget.measured_usage(root=tmp_path, force=True)              # cache says ~0 used
+    rid = budget.reserve("job", 700 * 10**6, root=tmp_path)
+    with open(tmp_path / "written.bin", "wb") as f:               # the job writes what it reserved
+        f.truncate(700 * 10**6)
+    budget.release(rid)
+    with pytest.raises(budget.BudgetRefused):                     # 700 MB on disk + 200 MB > 800 MB line
+        budget.reserve("next", 200 * 10**6, root=tmp_path)

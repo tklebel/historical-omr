@@ -13,6 +13,7 @@ with page-bootstrap CIs.
 """
 import json
 import math
+import os
 import random
 import subprocess
 import sys
@@ -38,11 +39,17 @@ def load_prereg(stage: str, prereg_dir: Path = PROJECT / "train" / "prereg") -> 
 
 
 def _committed_before_results(path: Path, stage: str) -> bool:
-    out = subprocess.run(["git", "log", "--diff-filter=A", "--format=%cI", "--", str(path)],
-                         cwd=PROJECT, capture_output=True, text=True).stdout.split()
+    """The rule counts as written before the results only if its LAST commit predates every scored result
+    and the file has no uncommitted edits (an edit made after seeing results is a different rule)."""
+    status = subprocess.run(["git", "status", "--porcelain", "--", str(path)], cwd=PROJECT,
+                            capture_output=True, text=True, check=True).stdout.strip()
+    if status:
+        raise RuleViolation(f"{path} has uncommitted changes ({status[:2].strip()}); commit the rule first")
+    out = subprocess.run(["git", "log", "-1", "--format=%cI", "--", str(path)],
+                         cwd=PROJECT, capture_output=True, text=True, check=True).stdout.split()
     if not out:
         return False
-    committed = out[-1]
+    committed = out[0]
     scored = [json.loads(p.read_text())["scored_at"] for p in (DATA / "eval" / "results").glob(f"{stage}.*/*.json")]
     from datetime import datetime
     c = datetime.fromisoformat(committed).timestamp()
@@ -50,14 +57,45 @@ def _committed_before_results(path: Path, stage: str) -> bool:
 
 
 def budget_audit(pr: dict, runs_dir: Path) -> list[str]:
-    """Flag any run whose logged FLOPs exceed its arm's declared budget by more than BUDGET_SLACK."""
+    """Flag any run whose logged FLOPs exceed its arm's declared budget by more than BUDGET_SLACK,
+    and any scored result directory that has no run manifest at all."""
     flags = []
     for arm, spec in pr["arms"].items():
         for m in sorted(runs_dir.glob(f"{pr['stage']}.{arm}.n*/manifest.json")):
             spent = json.loads(m.read_text())["flops"]
             if spent > spec["budget_flops"] * BUDGET_SLACK:
                 flags.append(f"{m.parent.name}: {spent:.3g} FLOPs > budget {spec['budget_flops']:.3g}")
+        for d in sorted((DATA / "eval" / "results").glob(f"{pr['stage']}.{arm}.n*")):
+            if not (runs_dir / d.name / "manifest.json").exists():
+                flags.append(f"{d.name}: scored result but no manifest.json in {runs_dir}; spend unknown")
     return flags
+
+
+def seeded_order(n_items: int, seed: int, step: int) -> int:
+    """Index of the item trained on at global `step`: epoch e = step // n_items is a fixed permutation
+    drawn from (seed, e), so a run resumed from step k after preemption replays exactly the same data."""
+    epoch, pos = divmod(step, n_items)
+    return random.Random(seed * 1_000_003 + epoch).sample(range(n_items), n_items)[pos]
+
+
+def save_checkpoint_atomic(obj_bytes: bytes, path: Path) -> None:
+    """Write to a temp file beside `path`, fsync, then rename: a kill leaves the old checkpoint whole."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    with open(tmp, "wb") as f:
+        f.write(obj_bytes)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
+
+
+def needs_more_seeds(decision: dict, margin: float = 0.01) -> list[str]:
+    """The two closest arms (the runner-up pair `decide` compared) when the gap CI upper bound is not
+    clearly below 0 by `margin`; those two must be rerun with n=3 seeds before the choice is trusted."""
+    if decision["gap_ci95"][1] < -margin:
+        return []
+    return sorted(decision["predicted_at_target"], key=decision["predicted_at_target"].get)[:2]
 
 
 def _points(pr: dict, arm: str) -> list[tuple[int, list[dict]]]:

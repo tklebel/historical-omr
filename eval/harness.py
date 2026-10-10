@@ -8,18 +8,30 @@ Guards musicdiff does not have:
 - the denominator is the manifest. A missing, empty, truncated or crashing prediction is replaced by an
   unparseable placeholder, which musicdiff scores as NED 1 for that page. If the scored row count still
   differs from the manifest count, no number is emitted.
-- the sealed test tier is opened once per (model, eval set); a second look is refused.
+- the sealed test tier is opened once per (eval set, checkpoint_sha256): the sha of the weights file, so
+  renaming a model does not buy a second look. `checkpoint_sha256` is required for tier "test".
+  The check -> score -> record sequence runs under an exclusive flock on sealed_access.lock, so two
+  concurrent calls cannot both pass. Every attempt first writes an "attempted" row (a crash is visible),
+  then exactly one "scored" row once a number exists, or a "failed" row on an exception. RULE: only a
+  "scored" row consumes the look; an attempt that crashed or was refused inside musicdiff does NOT.
+- the confirm tier is scored once per (eval_set, stage, checkpoint_sha256): `stage` and `checkpoint_sha256`
+  are required, and a second confirm scoring of the same triple is refused (same lock/ledger scheme,
+  confirm_access.jsonl). Tuning is unlimited.
 - results carry per-archive scores (headline = worst archive), n_seeds, and a bootstrap CI over pages.
 
 A manifest is data/eval/<set>/manifest.jsonl with rows {"page_id", "gt", "archive", "tier"};
 tier is tuning | confirm | test. Ground truths are MusicXML/kern paths.
+
+TODO (pending): TEDn (tree edit distance) is not implemented; only OMR-NED and its per-error-type counts are.
 """
 import csv
+import fcntl
 import hashlib
 import importlib.metadata as md
 import json
 import os
 import random
+import re
 import shutil
 import subprocess
 import sys
@@ -62,16 +74,36 @@ def load_manifest(eval_set: str, tier: str) -> list[dict]:
     return rows
 
 
-def _check_sealed(model: str, eval_set: str, tier: str):
-    if tier != "test":
+_LEDGER = {"test": "sealed_access.jsonl", "confirm": "confirm_access.jsonl"}
+
+
+def _ledger_path(tier: str) -> Path:
+    return DATA / "eval" / _LEDGER[tier]
+
+
+def _read_ledger(tier: str) -> list[dict]:
+    log = _ledger_path(tier)
+    return [json.loads(l) for l in log.read_text().splitlines() if l] if log.exists() else []
+
+
+def _append_ledger(tier: str, row: dict):
+    with open(_ledger_path(tier), "a") as f:
+        f.write(json.dumps({**row, "at": time.time()}) + "\n")
+        f.flush()
+        os.fsync(f.fileno())
+
+
+def _look_key(tier: str, eval_set: str, stage: str | None, sha: str) -> dict:
+    return {"eval_set": eval_set, "checkpoint_sha256": sha, **({"stage": stage} if tier == "confirm" else {})}
+
+
+def _require_look_args(tier: str, stage, sha):
+    if tier not in _LEDGER:
         return
-    log = DATA / "eval" / "sealed_access.jsonl"
-    log.parent.mkdir(parents=True, exist_ok=True)
-    seen = [json.loads(l) for l in log.read_text().splitlines()] if log.exists() else []
-    if any(r["model"] == model and r["eval_set"] == eval_set for r in seen):
-        raise HarnessRefused(f"sealed test {eval_set} already opened for {model}")
-    with open(log, "a") as f:
-        f.write(json.dumps({"model": model, "eval_set": eval_set, "at": time.time()}) + "\n")
+    if not sha or not re.fullmatch(r"[0-9a-f]{64}", sha):
+        raise HarnessRefused(f"tier {tier} needs checkpoint_sha256 (64 hex chars, sha of the weights file)")
+    if tier == "confirm" and not stage:
+        raise HarnessRefused("tier confirm needs a stage")
 
 
 def _usable(pred: Path | None) -> bool:
@@ -79,8 +111,31 @@ def _usable(pred: Path | None) -> bool:
 
 
 def score(model: str, eval_set: str, tier: str, predictions: dict[str, Path | None],
-          n_seeds: int = 1, seed_label: str = "") -> dict:
-    """predictions: page_id -> predicted file (None = the model crashed / timed out on that page)."""
+          n_seeds: int = 1, seed_label: str = "", checkpoint_sha256: str | None = None,
+          stage: str | None = None) -> dict:
+    """predictions: page_id -> predicted file (None = the model crashed / timed out on that page).
+    Tiers test and confirm are limited-look: see the module docstring."""
+    _require_look_args(tier, stage, checkpoint_sha256)
+    if tier not in _LEDGER:
+        return _score(model, eval_set, tier, predictions, n_seeds, seed_label)
+    (DATA / "eval").mkdir(parents=True, exist_ok=True)
+    key = _look_key(tier, eval_set, stage, checkpoint_sha256)
+    with open(DATA / "eval" / f"{_LEDGER[tier].split('.')[0]}.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)  # held for the whole check -> score -> record sequence
+        if any(r.get("event") == "scored" and {k: r.get(k) for k in key} == key for r in _read_ledger(tier)):
+            raise HarnessRefused(f"{tier} {key} already opened (a look was already consumed)")
+        _append_ledger(tier, {"event": "attempted", "model": model, **key})
+        try:
+            result = _score(model, eval_set, tier, predictions, n_seeds, seed_label)
+        except BaseException as e:
+            _append_ledger(tier, {"event": "failed", "model": model, **key, "error": repr(e)[:300]})
+            raise
+        _append_ledger(tier, {"event": "scored", "model": model, **key, "omr_ned": result["omr_ned"]})
+        return result
+
+
+def _score(model: str, eval_set: str, tier: str, predictions: dict[str, Path | None],
+           n_seeds: int, seed_label: str) -> dict:
     if SCORER_COMMIT != _installed_scorer_commit():
         raise HarnessRefused(f"installed scorer {_installed_scorer_commit()} != pinned {SCORER_COMMIT}")
     rows = load_manifest(eval_set, tier)
@@ -90,7 +145,6 @@ def score(model: str, eval_set: str, tier: str, predictions: dict[str, Path | No
     bad = [p for p in predictions.values() if _usable(p) and p.suffix not in gt_suffix]
     if bad:
         raise HarnessRefused(f"{len(bad)} predictions not in the ground-truth format {gt_suffix}; convert first")
-    _check_sealed(model, eval_set, tier)
 
     with tempfile.TemporaryDirectory(dir=DATA / "eval") as work:
         work = Path(work)

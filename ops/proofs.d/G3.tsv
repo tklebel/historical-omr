@@ -3,3 +3,14 @@ G3	ingest/canary.py	s/    return bool(rows) and rows\[-1\]\["verdict"\] == "PASS
 G3	ingest/canary.py	s/    return bool(rows) and rows\[-1\]\["verdict"\] == "PASS"/    return not rows or rows[-1]["verdict"] == "PASS"/	tests/test_g3_canary.py
 G3	ingest/canary.py	s/    if m\["survivors_per_gb"\] < gate\["min_survivors_per_gb"\]:/    if False:/	tests/test_g3_canary.py
 G3	ingest/canary.py	s/    if m\["decode_rate"\] < gate\["min_decode_rate"\]:/    if False:/	tests/test_g3_canary.py
+G3	ingest/canary.py	s/    gate = GATE$/    gate = {**GATE, "max_duplicate_rate": 1.0, "min_survivors_per_gb": 0}/	tests/test_g3_canary.py
+G3	ingest/canary.py	s/ and rows\[-1\].get("gate_hash") == gate_hash()//	tests/test_g3_canary.py
+G3	ingest/canary.py	s/    if m\["n"\] < gate\["min_items"\]:/    if False:/	tests/test_g3_canary.py
+G3	ingest/canary.py	s/    if m\["checker_pass_rate"\] is not None and/    if False and/	tests/test_g3_canary.py
+G3	ingest/canary.py	s/    if m\["seconds_per_item"\] > gate\["max_seconds_per_item"\]:/    if False:/	tests/test_g3_canary.py
+G3	ingest/canary.py	s/"decoded": row.get("status") == "done"/"decoded": True/	tests/test_g3_canary.py
+G3	ingest/canary.py	s/json.loads(sidecar.read_text())\["bytes"\]/0/	tests/test_g3_canary.py
+G3	ingest/canary.py	s/rows\[-1\]\["verdict"\] == "PASS" and/True and/	tests/test_g3_canary.py
+G3	ingest/discover_rism.py	s/by_host\[urlsplit(u).netloc\].add(u)/by_host["x"].add(u)/	tests/test_g3_discover.py
+G3	ingest/discover_rism.py	s/url = (d.get("view") or {}).get("next")/url = None/	tests/test_g3_discover.py
+G3	ingest/discover_rism.py	s/HEADERS = {"Accept": "application\/ld+json"}/HEADERS = {}/	tests/test_g3_discover.py
