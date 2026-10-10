@@ -37,3 +37,8 @@ G9	eval/harness.py	s/ or path.is_dir())/)/	tests/test_g9_harness.py
 G9	eval/harness.py	s/    files = \[path\] if path.is_file() else sorted(f for f in path.rglob("\*") if f.is_file())/    files = [path] if path.is_file() else sorted(f for f in path.rglob("*") if f.name != "config.json")/	tests/test_g9_harness.py
 G9	eval/harness.py	s/        if path.is_dir():/        if False:/	tests/test_g9_harness.py
 G9	eval/harness.py	s/            h.update(len(rel).to_bytes(8, "big") + rel + f.stat().st_size.to_bytes(8, "big"))/            h.update(b"")/	tests/test_g9_harness.py
+G9	eval/harness.py	s/    return \[stats\[int(0.025 \* n)\], stats\[int(0.975 \* n)\]\]/    return [stats[int(0.25 * n)], stats[int(0.75 * n)]]/	tests/test_g9_harness.py
+G9	eval/harness.py	s/            if facts\["notes"\]:  # note-less/            if False:  # note-less/	tests/test_g9_harness.py
+G9	eval/harness.py	s/if _gt_facts(Path(r\["gt"\]))\["notes"\] == 0\]/if False]/	tests/test_g9_harness.py
+G9	eval/harness.py	s/    if not a.get("harness_hash") or a.get("harness_hash") != b.get("harness_hash"):/    if False:/	tests/test_g9_harness.py
+G9	eval/harness.py	s/        if a.get(field) != b.get(field):/        if False:/	tests/test_g9_harness.py

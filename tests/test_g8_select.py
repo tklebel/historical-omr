@@ -118,3 +118,11 @@ def test_strata_inside_one_archive_by_era_notation_difficulty_all_get_their_quot
     chosen = sel.select(pool, 80, {p: 0.1 for p in sel.teacher_pairs(TEACHERS)})
     counts = Counter((p["era"], p["notation"], p["difficulty"]) for p in chosen)
     assert len(chosen) == 80 and set(counts.values()) == {20} and len(counts) == 4, counts
+
+
+def test_stop_rule_compares_the_last_two_rounds_only():
+    ci = lambda v: [v - .01, v + .01]
+    # round 1 was best, but the last step (0.30 -> 0.31) is inside the interval: no stop
+    assert not sel.stop_rule([(0.10, ci(0.10)), (0.30, ci(0.30)), (0.31, ci(0.31))])
+    # round 0 was worst, but the last step (0.20 -> 0.30) is clearly worse: stop
+    assert sel.stop_rule([(0.50, ci(0.50)), (0.20, ci(0.20)), (0.30, ci(0.30))])

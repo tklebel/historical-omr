@@ -64,3 +64,16 @@ def test_right_sha1_is_kept_and_hosts_are_grouped(rd, monkeypatch):
     rows, counts = rd.hosts(path)
     assert counts == {"records": 3, "records_with_856": 2, "hosts": 2}
     assert {r["host"]: r["sources"] for r in rows} == {"digital.slub-dresden.de": 1, "www.e-rara.ch": 1}
+
+
+def test_hosts_differing_only_in_case_count_as_one_and_urls_without_host_are_skipped(rd, tmp_path):
+    xml = b"""<collection xmlns="http://www.loc.gov/MARC21/slim">
+<record><controlfield tag="001">1</controlfield><datafield tag="856"><subfield code="u"> https://Digital.SLUB-Dresden.de/a
+</subfield></datafield></record>
+<record><controlfield tag="001">2</controlfield><datafield tag="856"><subfield code="u">https://digital.slub-dresden.de/b</subfield></datafield></record>
+<record><controlfield tag="001">3</controlfield><datafield tag="856"><subfield code="u">urn:isbn:123</subfield></datafield></record>
+</collection>"""
+    path = tmp_path / "dump.xml.gz"
+    path.write_bytes(gzip.compress(xml))
+    rows, counts = rd.hosts(path)
+    assert [(r["host"], r["sources"]) for r in rows] == [("digital.slub-dresden.de", 2)] and counts["hosts"] == 1

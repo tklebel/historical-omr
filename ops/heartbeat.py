@@ -14,7 +14,9 @@ import json
 import os
 import socket
 import sys
+import threading
 import time
+import uuid
 from pathlib import Path
 
 DATA = Path(os.environ.get("OMR_DATA", Path(__file__).resolve().parent.parent / "data"))
@@ -63,7 +65,7 @@ class Heartbeat:
         doc = {"stage": self.stage, "worker": self.worker, "state": state, "pid": os.getpid(), "host": socket.gethostname(),
                "started": min([t for t in (self.started, self.samples[0][0] if self.samples else None) if t] or [time.time()]),
                "last_progress": self.last_progress, "samples": self.samples, "checkpoints": self.checkpoints}
-        tmp = self.path.with_name(f".{self.path.name}.{os.getpid()}.tmp")
+        tmp = self.path.with_name(f".{self.path.name}.{os.getpid()}.{threading.get_ident()}.{uuid.uuid4().hex[:6]}.tmp")
         tmp.write_text(json.dumps(doc))
         os.replace(tmp, self.path)
 
@@ -82,6 +84,8 @@ def _total_at(points: list, x: float) -> float:
 
 
 def report(window_s: float = 3600, flat_after_s: float = 3600, now: float | None = None) -> list[dict]:
+    if window_s > MAX_WINDOW_S:
+        raise ValueError(f"window {window_s/3600:.1f} h is longer than the {MAX_WINDOW_S/3600:.0f} h of history kept")
     now = now or time.time()
     out = []
     for p in sorted((DATA / "heartbeat").glob("*.json")):
@@ -89,7 +93,8 @@ def report(window_s: float = 3600, flat_after_s: float = 3600, now: float | None
         s = d["samples"]
         total = s[-1][1] if s else 0
         points = sorted(d.get("checkpoints", []) + s)
-        in_window = round(total - _total_at(points, now - window_s))
+        # a window reaching back before the worker's first beat counts from that beat: a resumed worker's cumulative count is not this window's work
+        in_window = round(total - _total_at(points, max(now - window_s, points[0][0] if points else 0)))
         from_samples = max((t for (t, n), (_, prev) in zip(s[1:], s[:-1]) if n > prev), default=d["started"])
         last_progress = max(from_samples, d.get("last_progress") or 0)
         flat = d["state"] == "running" and now - last_progress > flat_after_s

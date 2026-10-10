@@ -6,3 +6,5 @@ G8	train/select.py	s/    return ci\[0\] > prev/    return False/	tests/test_g8_s
 G8	train/select.py	s/        p = dict(p, score=independent_agreement(p, teacher_corr, max_corr))/        p = dict(p, score=sum(p["agree"].values()) \/ len(p["agree"]))/	tests/test_g8_select.py
 G8	train/select.py	s/^STRATUM = .*/STRATUM = ("archive",)/	tests/test_g8_select.py
 G8	train/select.py	s/                p = s\[next_page\[key\]\]/                p = s.pop(0)/	tests/test_g8_select.py
+G8	train/select.py	s/worst_archive_by_round\[-2\], worst_archive_by_round\[-1\]/worst_archive_by_round[0], worst_archive_by_round[-1]/	tests/test_g8_select.py
+G8	train/select.py	s/    return ci\[0\] > prev/    return ci[1] > prev/	tests/test_g8_select.py

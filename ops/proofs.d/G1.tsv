@@ -38,3 +38,13 @@ G1	ingest/store.py	s/ and el.find("Code") is not None//;s/== "Error"/== "Errorx"
 G1	ingest/repo_fetch.py	s/return f"fetch-{repo_id.replace(.\/., .__.)}-{revision\[:12\]}-{pats}"/return f"fetch-{repo_id.replace(\x27\/\x27, \x27__\x27)}"/	tests/test_repo_fetch.py
 G1	ingest/repo_fetch.py	s/if "not well-formed" not in str(e) or len(lines) < 2:/if True:/	tests/test_repo_fetch.py
 G1	ingest/repo_fetch.py	s/json.loads(line)  #/pass  #/	tests/test_repo_fetch.py
+G1	ingest/repo_fetch.py	s/if store.sniff(head) != kind and kind != "json":/if False:/	tests/test_repo_fetch.py
+G1	ingest/repo_fetch.py	s/filter_repo_objects(info\["siblings"\], allow_patterns=allow_patterns, key=lambda s: s\["rfilename"\])/[s for s in info["siblings"] if not allow_patterns or any(Path(s["rfilename"]).match(p) for p in allow_patterns)]/	tests/test_repo_fetch.py
+G1	ingest/repo_fetch.py	s/        if unverified:/        if False:/	tests/test_repo_fetch.py
+G1	ingest/repo_fetch.py	s/ and ".cache" not in p.relative_to(dest).parts//	tests/test_repo_fetch.py
+G1	ingest/store.py	s/            rows\[item\] = r$/            rows[item] = r if r["status"] != "failed" or item not in rows else rows[item]/	tests/test_g1_store.py
+G1	ingest/store.py	s/ or keys.get("fault"):/:/	tests/test_g1_store.py
+G1	ingest/store.py	s/    if keys.get("success") is False or keys.get("ok") is False:/    if False:/	tests/test_g1_store.py
+G1	ingest/store.py	s/any(_error_status(v) for v in codes)/bool(codes)/	tests/test_g1_store.py
+G1	ingest/store.py	s/{threading.get_ident()}.{uuid.uuid4().hex\[:6\]}.tmp/0.tmp/	tests/test_g1_store.py
+G1	ingest/repo_fetch.py	s/@{sha\[:12\]}-{_patterns_key(allow_patterns)}"/@{sha[:12]}"/	tests/test_repo_fetch.py

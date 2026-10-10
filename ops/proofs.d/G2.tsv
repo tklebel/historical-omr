@@ -11,10 +11,14 @@ G2	ingest/budget.py	s/used = measured_usage(root)$/used = measured_usage(root, f
 G2	ingest/budget.py	s/if out.returncode not in (0, 1) or/if out.returncode != 0 or/	tests/test_g2_budget.py
 G2	ingest/budget.py	s/or not out.stdout.split()\[0\].isdigit()/or False/	tests/test_g2_budget.py
 G2	ingest/budget.py	s/        (_dir() \/ "usage.json").unlink(missing_ok=True)/        pass/	tests/test_g2_budget.py
-G2	ingest/budget.py	s/        fcntl.lockf(f, fcntl.LOCK_EX)/        pass/	tests/test_g2_budget.py
+G2	ingest/budget.py	s/        fcntl.flock(f, fcntl.LOCK_EX)/        pass/	tests/test_g2_budget.py
 G2	ingest/budget.py	s/^MEASURE_MAX_AGE_S = 600/MEASURE_MAX_AGE_S = 10**12/	tests/test_g2_budget.py
 G2	ingest/budget.py	s/^    measured_usage(root)  # refresh.*$/    pass/	tests/test_g2_budget.py
 G2	ingest/budget.py	s/now - v\["at"\] <= limit}/now - v["at"] <= limit * 1000}/	tests/test_g2_budget.py
 G2	ingest/budget.py	s/ and c\["root"\] == str(root)//	tests/test_g2_budget.py
 G2	ingest/budget.py	s/now - v\["at"\] <= limit}/now - v["at"] < limit - 2}/	tests/test_g2_budget.py
 G2	ingest/budget.py	s/(_dir() \/ "usage.json").unlink(missing_ok=True)/pass/	tests/test_g2_budget.py
+G2	ingest/budget.py	s/^            _save(res)$/            pass/	tests/test_g2_budget.py
+G2	ingest/budget.py	s/return st.f_bavail \/ st.f_blocks/return st.f_bfree \/ st.f_blocks/	tests/test_g2_budget.py
+G2	ingest/budget.py	s/fcntl.flock(f, fcntl.LOCK_EX)/fcntl.lockf(f, fcntl.LOCK_EX)/	tests/test_g2_budget.py
+G2	ingest/budget.py	s/{threading.get_ident()}.{uuid.uuid4().hex\[:6\]}.tmp/0.tmp/	tests/test_g2_budget.py

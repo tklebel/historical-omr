@@ -3,7 +3,7 @@ G4	ingest/polite.py	s/if self.state(host)\["tripped"\]:/if False:/	tests/test_g4
 G4	ingest/polite.py	s/if not self._robots_allows(url, host, parts.scheme):/if False:/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/time.sleep(min(wait, BACKOFF_CAP_S))/pass/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/            if delay > 0:/            if False:/	tests/test_g4_polite.py
-G4	ingest/polite.py	s/                rp = None$/                rp = urllib.robotparser.RobotFileParser(); rp.parse(["User-agent: *", "Disallow: \/"])/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/return None, "robots unreachable, assumed open", True/return None, "robots unreachable, assumed open", False/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/if st\["consecutive_blocks"\] >= TRIP_AFTER:/if False:/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/^BLOCKING = {403, 429, 503}/BLOCKING = {429}/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/        self.session.headers\["User-Agent"\] = USER_AGENT//	tests/test_g4_polite.py
@@ -15,7 +15,7 @@ G4	ingest/polite.py	s/max(self.min_interval_s, self.crawl_delay.get(host, 0))/se
 G4	ingest/polite.py	s/                fcntl.flock(l.f, fcntl.LOCK_EX)/                pass/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/            fcntl.flock(f, fcntl.LOCK_EX)  # flock.*$/            pass/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/                wait = max(wait, float(retry_after))/                pass/	tests/test_g4_polite.py
-G4	ingest/polite.py	s/timeout=self.timeout_s, allow_redirects=False)$/timeout=self.timeout_s)/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/if hop_host not in allowed_hosts() or self.state(hop_host)\["tripped"\]:/if False:/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/NOTIFY, "beat"/NOTIFY, "mail"/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/                self._count_ok(host)/                pass/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/        if parts.scheme not in ("http", "https"):/        if False:/	tests/test_g4_polite.py
@@ -24,3 +24,11 @@ G4	ingest/polite.py	s/fcntl.flock(f, fcntl.LOCK_EX)  # flock is per open file.*$
 G4	ingest/polite.py	s/if parts.scheme not in ("http", "https"):/if parts.scheme not in ("http", "https", "file", "ftp"):/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/if st\["consecutive_blocks"\] >= TRIP_AFTER:/if st["consecutive_blocks"] >= TRIP_AFTER - 2:/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/st\["consecutive_blocks"\] = 0/st["consecutive_blocks"] = max(0, st["consecutive_blocks"] - 1) + 1/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/rp.can_fetch(USER_AGENT, url)/rp.can_fetch("*", url)/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/if r.status_code in (404, 410):/if r.status_code in (404, 410, 401, 403, 429):/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/if r.status_code >= 500:/if r.status_code >= 400:/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/if host not in _ROBOTS:/if True:/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/if not readable:/if False:/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/ttl = ROBOTS_TTL_S if rp is not None else ROBOTS_RETRY_S/ttl = ROBOTS_TTL_S/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/ttl = ROBOTS_TTL_S if rp is not None else ROBOTS_RETRY_S/ttl = ROBOTS_RETRY_S/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/ or _ROBOTS\[host\]\[4\] <= time.time()//	tests/test_g4_polite.py

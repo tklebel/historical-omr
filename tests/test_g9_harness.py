@@ -3,29 +3,49 @@
 import copy
 import importlib
 import json
+import shutil
 from pathlib import Path
 
 import music21 as m21
 import pytest
 
 WORKS = ["bach/bwv66.6", "bach/bwv7.7", "bach/bwv10.7", "bach/bwv11.6"]
+SEALED_WORKS = ["bach/bwv13.6", "bach/bwv26.6", "bach/bwv32.6", "bach/bwv36.8"]  # other pages: a sealed copy of a
+CONFIRM_WORKS = ["bach/bwv40.3", "bach/bwv44.7", "bach/bwv48.7", "bach/bwv57.8"]  # tuning page would now be refused
+
+
+def _write_work(work, path):
+    m21.converter.parse(m21.corpus.getWork(work)).write("musicxml", fp=str(path), makeNotation=False)
+
+
+@pytest.fixture(scope="module")
+def template(tmp_path_factory):
+    """Every ground-truth file written and parsed once (with the harness's content-key cache warmed), then copied per test."""
+    import eval.harness as hm
+    d = tmp_path_factory.mktemp("gt_template")
+    scores = {}
+    for i, w in enumerate(WORKS):
+        scores[i] = m21.converter.parse(m21.corpus.getWork(w))
+        scores[i].write("musicxml", fp=str(d / f"gt{i}.musicxml"), makeNotation=False)
+    for i in range(4):
+        _write_work(SEALED_WORKS[i], d / f"gt{i}.test.musicxml")
+        _write_work(CONFIRM_WORKS[i], d / f"gt{i}.confirm.musicxml")
+    for f in d.glob("*.musicxml"):
+        hm._gt_facts(f)
+    return d, scores
 
 
 @pytest.fixture
-def h(tmp_path, monkeypatch):
+def h(tmp_path, monkeypatch, template):
     monkeypatch.setenv("OMR_DATA", str(tmp_path))
     import eval.harness as hm
     hm = importlib.reload(hm)
     d = tmp_path / "eval" / "toy"
-    d.mkdir(parents=True)
+    shutil.copytree(template[0], d)
     rows, hm._gt, hm._gt_test = [], {}, {}
-    for i, w in enumerate(WORKS):
-        s = m21.converter.parse(m21.corpus.getWork(w))
-        gt = d / f"gt{i}.musicxml"
-        s.write("musicxml", fp=str(gt), makeNotation=False)
-        hm._gt[f"p{i}"] = (gt, s)
-        tgt = d / f"gt{i}.test.musicxml"  # the sealed copy of the page: own id, own file, own bytes
-        tgt.write_text(gt.read_text() + "<!-- test -->")
+    for i in range(4):
+        gt, tgt = d / f"gt{i}.musicxml", d / f"gt{i}.test.musicxml"  # sealed pages: own id, own file, own music
+        hm._gt[f"p{i}"] = (gt, template[1][i])
         hm._gt_test[f"p{i}@test"] = tgt
         rows.append({"page_id": f"p{i}", "gt": str(gt), "archive": "A" if i < 2 else "B", "tier": "tuning"})
         rows.append({"page_id": f"p{i}@test", "gt": str(tgt), "archive": "A" if i < 2 else "B", "tier": "test"})
@@ -104,7 +124,6 @@ def test_confirm_once_per_set_stage_checkpoint(h):
     confirm = {}
     for r in [r for r in rows if r["tier"] == "test"]:
         pid, gt = r["page_id"].replace("@test", "@confirm"), Path(r["gt"].replace(".test.", ".confirm."))
-        gt.write_text(Path(r["gt"]).read_text().replace("<!-- test -->", "<!-- confirm -->"))
         rows.append(dict(r, page_id=pid, gt=str(gt), tier="confirm"))
         confirm[pid] = gt
     (h._tmp / "eval" / "toy" / "manifest.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
@@ -116,7 +135,7 @@ def test_confirm_once_per_set_stage_checkpoint(h):
 
 
 def _fake(ned_per_page, ids):
-    return {"omr_ned": sum(ned_per_page) / len(ned_per_page),
+    return {"omr_ned": sum(ned_per_page) / len(ned_per_page), "harness_hash": "hhhh", "eval_set": "toy", "tier": "tuning",
             "pages": [{"page_id": i, "ed": int(e * 100), "numsyms": 100} for i, e in zip(ids, ned_per_page)]}
 
 
@@ -430,3 +449,81 @@ def test_checkpoint_directory_gets_one_sealed_look(h, tmp_path):
         h.score("m", "toy", "test", perfect(h, "test"), checkpoint=d)
     (d / "config.json").write_text('{"changed": true}')
     h.score("m", "toy", "test", perfect(h, "test"), checkpoint=d)  # a different model dir: its own look
+
+
+def test_bootstrap_ci_is_the_2_5_to_97_5_percentile_interval(h):  # N33
+    import random
+    pages = [{"page_id": str(i), "ed": e, "numsyms": 100} for i, e in enumerate([0, 5, 10, 40, 60, 90] * 5)]
+    lo, hi = h.bootstrap_ci(pages, n=2000, seed=0)
+    rnd = random.Random(0)
+    boot = sorted(h._ned([pages[rnd.randrange(len(pages))] for _ in pages]) for _ in range(2000))
+    assert (lo, hi) == (boot[50], boot[1950])
+    inside = sum(lo <= b <= hi for b in boot) / len(boot)
+    assert 0.94 <= inside <= 0.96, inside  # a 50% interval would hold half of them
+
+
+@pytest.mark.parametrize("variant", ["comment", "crlf", "date", "mxl"])
+def test_same_page_in_two_tiers_is_caught_after_comment_crlf_date_or_mxl_edits(h, variant):
+    path, rows = _manifest(h)
+    src = Path(rows[0]["gt"])
+    copy = h._tmp / "eval" / "toy" / f"variant.{'mxl' if variant == 'mxl' else 'musicxml'}"
+    text = src.read_text()
+    if variant == "comment":
+        copy.write_text(text + "\n<!-- re-export -->")
+    elif variant == "crlf":
+        copy.write_bytes(text.replace("\n", "\r\n").encode())
+    elif variant == "date":
+        copy.write_text(text.replace("<software>", "<encoding-date>1999-01-01</encoding-date><software>", 1)
+                        if "<software>" in text else text.replace("<work>", "<!--1999-01-01--><work>", 1))
+    else:
+        m21.converter.parse(str(src)).write("mxl", fp=str(copy))
+    assert copy.read_bytes() != src.read_bytes()
+    rows[1]["gt"] = str(copy)
+    _write(path, rows)
+    with pytest.raises(h.HarnessRefused, match="gt music content"):
+        h.load_manifest("toy", "test")
+
+
+@pytest.mark.parametrize("name,content", [
+    ("empty_score.musicxml", '<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1">'
+     '<part-name>x</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes>'
+     '<divisions>1</divisions></attributes></measure></part></score-partwise>'),
+    ("clef_only.krn", "**kern\n*clefG2\n*-\n")])
+def test_ground_truth_without_notes_is_refused_in_any_format(h, name, content):  # B12
+    path, rows = _manifest(h)
+    bad = h._tmp / "eval" / "toy" / name
+    bad.write_text(content)
+    [r for r in rows if r["page_id"] == "p2"][0]["gt"] = str(bad)
+    _write(path, rows)
+    preds = perfect(h)
+    if bad.suffix == ".krn":
+        preds["p2"] = h._tmp / "pred_p2.krn"
+        preds["p2"].write_text("**kern\n*clefG2\n4c\n*-\n")
+    with pytest.raises(h.HarnessRefused, match="p2"):
+        h.score("m", "toy", "tuning", preds)
+
+
+def test_paired_bootstrap_refuses_different_or_missing_harness_hashes(h):  # B14
+    ids = [f"p{i}" for i in range(10)]
+    a, b = _fake([0.1] * 10, ids), _fake([0.2] * 10, ids)
+    del a["harness_hash"], b["harness_hash"]
+    with pytest.raises(h.HarnessRefused, match="harness"):
+        h.paired_bootstrap(a, b)  # neither carries a hash
+    a["harness_hash"], b["harness_hash"] = "aaaa", "bbbb"
+    with pytest.raises(h.HarnessRefused, match="'aaaa'.*'bbbb'"):
+        h.paired_bootstrap(a, b)
+    b["harness_hash"] = "aaaa"
+    assert h.paired_bootstrap(a, b)["delta"] < 0
+
+
+def test_paired_bootstrap_refuses_different_eval_sets_or_tiers(h):
+    ids = [f"p{i}" for i in range(10)]
+    a, b = _fake([0.1] * 10, ids), _fake([0.2] * 10, ids)  # same page ids, same hash
+    b["eval_set"] = "other"
+    with pytest.raises(h.HarnessRefused, match="eval set.*'toy'.*'other'"):
+        h.paired_bootstrap(a, b)
+    b["eval_set"], b["tier"] = "toy", "confirm"
+    with pytest.raises(h.HarnessRefused, match="tier.*'tuning'.*'confirm'"):
+        h.paired_bootstrap(a, b)
+    b["tier"] = "tuning"
+    assert h.paired_bootstrap(a, b)["delta"] < 0

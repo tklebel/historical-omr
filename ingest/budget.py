@@ -12,6 +12,7 @@ import fcntl
 import json
 import os
 import subprocess
+import threading
 import time
 import uuid
 from contextlib import contextmanager
@@ -42,12 +43,16 @@ def _dir() -> Path:
 
 @contextmanager
 def _locked():
-    with open(_dir() / "lock", "a") as f:
-        fcntl.lockf(f, fcntl.LOCK_EX)
+    with open(_dir() / "lock", "a") as f:  # flock locks the open file, so threads (each with its own open) exclude each other; lockf is per process
+        fcntl.flock(f, fcntl.LOCK_EX)
         try:
             yield
         finally:
-            fcntl.lockf(f, fcntl.LOCK_UN)
+            fcntl.flock(f, fcntl.LOCK_UN)
+
+
+def _tmp_for(p: Path) -> Path:
+    return p.with_name(f".{p.name}.{os.getpid()}.{threading.get_ident()}.{uuid.uuid4().hex[:6]}.tmp")
 
 
 def _load() -> dict:
@@ -57,7 +62,7 @@ def _load() -> dict:
 
 def _save(res: dict):
     p = _dir() / "reservations.json"
-    tmp = p.with_name(f".{p.name}.{os.getpid()}.tmp")
+    tmp = _tmp_for(p)
     tmp.write_text(json.dumps(res, indent=1, sort_keys=True))
     os.replace(tmp, p)
 
@@ -74,7 +79,7 @@ def measured_usage(root: Path = PROJECT, force: bool = False) -> int:
     if out.returncode not in (0, 1) or not out.stdout.split() or not out.stdout.split()[0].isdigit():
         raise RuntimeError(f"du -sb {root} gave no number (exit {out.returncode}): {out.stderr[:200]}")
     n = int(out.stdout.split()[0])
-    tmp = cache.with_name(f".{cache.name}.{os.getpid()}.tmp")
+    tmp = _tmp_for(cache)
     tmp.write_text(json.dumps({"bytes": n, "at": time.time(), "root": str(root)}))
     os.replace(tmp, cache)
     return n

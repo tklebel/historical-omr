@@ -2,8 +2,10 @@
 
 - Only hosts on the allowlist are contacted (registry/allowed_hosts.txt, one host per line).
 - Per-host minimum interval (default 1 request/s), shared across processes through a lock file.
-- robots.txt: reachable and disallowing -> refused; unreachable -> proceed (Ruggero, 2026-09-25).
-  Which path each host took is recorded.
+- robots.txt: only an ABSENT answer (connection error, timeout, SSL error, 5xx) means proceed (Ruggero,
+  2026-09-25). A redirect is followed to the robots.txt it points at; 404/410 = no rules; a 4xx other than
+  404/410 (401/403/429...) or an HTML page instead of rules = cannot read the rules -> refused. Fetched once per
+  host per process, refetched after 24 h (rules) or 10 min (unreachable/unreadable). Which path each host took is recorded.
 - 403/429/503: exponential backoff (honouring Retry-After) with a cap. After TRIP_AFTER consecutive
   such answers the host is tripped: no further requests, one outbox note (level 'beat': logged, NOT
   emailed - a blocked site is not a hard failure; the loop tick lists tripped hosts), until
@@ -17,6 +19,7 @@ import fcntl
 import json
 import os
 import subprocess
+import threading
 import time
 import urllib.robotparser
 from pathlib import Path
@@ -35,6 +38,18 @@ TRIP_AFTER = 5
 BACKOFF_BASE_S = float(os.environ.get("OMR_BACKOFF_BASE_S", 2.0))
 BACKOFF_CAP_S = 300.0
 MAX_HOPS = 5
+ROBOTS_TTL_S = 24 * 3600         # rules read (or 404/410): refetch after a day
+ROBOTS_RETRY_S = 600             # unreachable (assumed open) or unreadable (refused): retry after 10 min
+
+
+_ROBOTS: dict = {}  # host -> (parser or None, crawl delay, path note, readable, expires_at)
+_ROBOTS_LOCKS: dict[str, threading.Lock] = {}
+_ROBOTS_LOCKS_GUARD = threading.Lock()
+
+
+def _robots_host_lock(host: str) -> threading.Lock:
+    with _ROBOTS_LOCKS_GUARD:
+        return _ROBOTS_LOCKS.setdefault(host, threading.Lock())
 
 
 class Refused(Exception):
@@ -56,7 +71,6 @@ class Polite:
         self.min_interval_s, self.timeout_s = min_interval_s, timeout_s
         self.session = requests.Session()
         self.session.headers["User-Agent"] = USER_AGENT
-        self.robots: dict[str, urllib.robotparser.RobotFileParser | None] = {}
         self.crawl_delay: dict[str, float] = {}
         self.dir = DATA / "polite"
         self.dir.mkdir(parents=True, exist_ok=True)
@@ -119,33 +133,51 @@ class Polite:
             fcntl.flock(f, fcntl.LOCK_UN)
 
     # -- robots ------------------------------------------------------------------------------------
-    def _robots_allows(self, url: str, host: str, scheme: str) -> bool:
-        if host not in self.robots:
-            rp = urllib.robotparser.RobotFileParser()
+    def _fetch_robots(self, host: str, scheme: str):
+        """Follow robots.txt redirects (each hop paced, allowlisted, not tripped). Returns (rp, path_note, readable):
+        absent answer -> (None, ..., True) proceed; 404/410 -> empty rules; rules -> parsed; anything else -> readable False."""
+        url = f"{scheme}://{host}/robots.txt"
+        for _ in range(MAX_HOPS + 1):
+            hop_host = urlsplit(url).netloc
+            if hop_host not in allowed_hosts() or self.state(hop_host)["tripped"]:
+                return None, f"robots unreadable (redirect to {hop_host}, not usable)", False
             try:
-                self._wait_turn(host)
-                r = self.session.get(f"{scheme}://{host}/robots.txt", timeout=self.timeout_s, allow_redirects=False)
-                if 300 <= r.status_code < 400:  # a redirecting robots.txt is not followed: treated as unreachable
-                    raise requests.RequestException("robots.txt redirects")
-                reachable = r.status_code < 500 and r.status_code not in BLOCKING
+                self._wait_turn(hop_host)
+                r = self.session.get(url, timeout=self.timeout_s, allow_redirects=False)
             except requests.RequestException:
-                reachable = False
-            if reachable and r.status_code == 200:
-                rp.parse(r.text.splitlines())
-                self.crawl_delay[host] = float(rp.crawl_delay(USER_AGENT) or 0)
-                path = "robots fetched"
-            elif reachable:  # 404 and similar: no robots file, everything allowed
+                return None, "robots unreachable, assumed open", True
+            if r.status_code in (301, 302, 303, 307, 308) and "Location" in r.headers:
+                url = urljoin(url, r.headers["Location"])
+                continue
+            if r.status_code >= 500:
+                return None, "robots unreachable, assumed open", True
+            rp = urllib.robotparser.RobotFileParser()
+            if r.status_code in (404, 410):
                 rp.parse([])
-                path = f"robots absent ({r.status_code})"
-            else:
-                rp = None
-                path = "robots unreachable, assumed open"
-            self.robots[host] = rp
-            with self._host_lock(host):
-                st = self.state(host)
-                st["robots_path"] = path
-                self._save_state(host, st)
-        rp = self.robots[host]
+                return rp, f"robots absent ({r.status_code})", True
+            looks_html = "html" in r.headers.get("Content-Type", "").lower() or r.text.lstrip().startswith("<")
+            if r.status_code == 200 and not looks_html:
+                rp.parse(r.text.splitlines())
+                return rp, "robots fetched", True
+            why = "an HTML page" if r.status_code == 200 else f"status {r.status_code}"
+            return None, f"robots unreadable ({why}), refused", False
+        return None, f"robots unreadable (more than {MAX_HOPS} redirects), refused", False
+
+    def _robots_allows(self, url: str, host: str, scheme: str) -> bool:
+        with _robots_host_lock(host):  # one fetch per host per process, shared by all threads and Polite instances
+            if host not in _ROBOTS or _ROBOTS[host][4] <= time.time():
+                rp, path, readable = self._fetch_robots(host, scheme)
+                delay = float(rp.crawl_delay(USER_AGENT) or 0) if rp else 0.0
+                ttl = ROBOTS_TTL_S if rp is not None else ROBOTS_RETRY_S
+                _ROBOTS[host] = (rp, delay, path, readable, time.time() + ttl)
+                with self._host_lock(host):
+                    st = self.state(host)
+                    st["robots_path"] = path
+                    self._save_state(host, st)
+        rp, delay, path, readable, _ = _ROBOTS[host]
+        self.crawl_delay[host] = delay
+        if not readable:
+            raise Refused(f"{host}: {path}; cannot read the rules, not fetching")
         return True if rp is None else rp.can_fetch(USER_AGENT, url)
 
     # -- the one entry point -----------------------------------------------------------------------

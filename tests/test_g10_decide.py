@@ -216,3 +216,18 @@ def test_three_arms_compared_against_the_runner_up_not_the_worst(dc):
     r = dc.decide(dc._pr)
     assert r["winner"] == "cheap" and "tie-break" in r["why"], r
     assert r["gap_ci95"][0] < 0 < r["gap_ci95"][1], r["gap_ci95"]
+
+
+def test_selection_reads_only_the_dev_set_file_it_names_never_confirm_or_test(dc):  # N38
+    for n, v in ((1000, 0.5), (3000, 0.4), (10000, 0.32)):
+        put(dc._tmp, "s1", "big", n, v - 0.1, spread=0.01)
+        put(dc._tmp, "s1", "cheap", n, v, spread=0.01)
+    before = dc.decide(dc._pr)
+    assert before["winner"] == "big"
+    for n in (1000, 3000, 10000):  # sealed-tier results sitting beside the dev file, sorting after it, saying the opposite
+        for arm, ned in (("big", 0.9), ("cheap", 0.1)):
+            d = dc._tmp / "eval" / "results" / f"s1.{arm}.n{n}"
+            for name in ("zz.confirm.json", "zz.test.json", "dev.test.json"):
+                page = {"page_id": "p0", "archive": "A", "ed": round(100 * ned), "numsyms": 100}
+                (d / name).write_text(json.dumps({"pages": [page] * 60, "scored_at": "2030-01-01T00:00:00Z"}))
+    assert dc.decide(dc._pr) == before

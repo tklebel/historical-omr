@@ -25,3 +25,6 @@ G5	ir/score_ir.py	s/"offset": _frac(el.offset),/"offset": "0\/1",/	tests/test_g5
 G5	ir/score_ir.py	s/                    out\["event_count"\] += 1/                    pass/	tests/test_g5_ir.py
 G5	ir/score_ir.py	s/                if len(va) != len(vb):/                if len(va) < len(vb):/	tests/test_g5_ir.py
 G5	ir/score_ir.py	s/"offset": _frac(el.offset),/"offset": _frac(el.offset) if el.offset < 1 else "0\/1",/	tests/test_g5_ir.py
+G5	ir/score_ir.py	s/"tie": \[(n.tie.type if n.tie else "") for n in notes\],/"tie": [(n.tie.type if n.tie else "") for n in notes[:1]],/	tests/test_g5_ir.py
+G5	ir/score_ir.py	s/    "kern": {"orn"},/    "kern": {"orn", "tie", "artic"},/	tests/test_g5_ir.py
+G5	ir/score_ir.py	s/"tie": \[(n.tie.type if n.tie else "") for n in notes\],/"tie": [bool(n.tie) for n in notes],/	tests/test_g5_ir.py

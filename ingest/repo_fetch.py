@@ -21,6 +21,8 @@ import sys
 import zipfile
 from pathlib import Path
 
+from huggingface_hub.utils import filter_repo_objects
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from ingest import budget, store  # noqa: E402
 from ingest.polite import Polite, Refused, allowed_hosts  # noqa: E402
@@ -42,10 +44,13 @@ KIND_BY_EXT = {".png": "png", ".jpg": "jpeg", ".jpeg": "jpeg", ".tif": "tiff", "
 BIG = 256 << 20  # above this a file is not read into memory; only its magic bytes are checked
 
 
+def _patterns_key(allow_patterns: list[str] | None) -> str:
+    return hashlib.sha256(json.dumps(sorted(allow_patterns or [])).encode()).hexdigest()[:8]
+
+
 def stage_name(repo_id: str, revision: str, allow_patterns: list[str] | None) -> str:
     """Ledger stage per repo + revision + patterns: a different file set is a different stage to reconcile."""
-    pats = hashlib.sha256(json.dumps(sorted(allow_patterns or [])).encode()).hexdigest()[:8]
-    return f"fetch-{repo_id.replace('/', '__')}-{revision[:12]}-{pats}"
+    return f"fetch-{repo_id.replace('/', '__')}-{revision[:12]}-{_patterns_key(allow_patterns)}"
 
 
 def _verify_json(data: bytes, nbytes: int) -> None:
@@ -115,15 +120,21 @@ def fetch_hf(kind: str, repo_id: str, revision: str = "main", allow_patterns: li
     if info.get("gated"):
         raise Refused(f"{repo_id} is gated ({info['gated']}): accepting terms is Ruggero's call")
     sha = info["sha"]
-    files = [s for s in info["siblings"] if not allow_patterns or any(Path(s["rfilename"]).match(p) for p in allow_patterns)]
+    # the same matcher snapshot_download uses, so the files we verify are the files that arrive
+    files = list(filter_repo_objects(info["siblings"], allow_patterns=allow_patterns, key=lambda s: s["rfilename"]))
     nbytes = sum(s.get("size") or 0 for s in files)
-    dest = store.ROOT / "raw" / "hf" / f"{repo_id.replace('/', '__')}@{sha[:12]}"
+    dest = store.ROOT / "raw" / "hf" / f"{repo_id.replace('/', '__')}@{sha[:12]}-{_patterns_key(allow_patterns)}"  # one folder per file set, so .fetch.json lists all of it
     led = store.Ledger(stage_name(repo_id, sha, allow_patterns), tool_version=sha[:12])
     rid = budget.reserve(f"repo_fetch {repo_id}", int(nbytes * 1.05) + 1)
     try:
         _snapshot_download(repo_id=repo_id, repo_type="dataset" if kind == "hf-dataset" else "model", revision=sha,
                            local_dir=dest, allow_patterns=allow_patterns)
         expected = {s["rfilename"]: s.get("size") for s in files}
+        on_disk = {str(p.relative_to(dest)) for p in dest.rglob("*") if p.is_file() and ".cache" not in p.relative_to(dest).parts
+                   and p.name != ".fetch.json"}
+        unverified = sorted(set(filter_repo_objects(on_disk, allow_patterns=allow_patterns)) - set(expected))
+        if unverified:
+            raise RuntimeError(f"{repo_id}: downloaded but not in the listing, so not verified: {unverified[:5]}")
         for name, size in expected.items():
             p = dest / name
             if not p.exists():

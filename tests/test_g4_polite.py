@@ -19,7 +19,15 @@ class Handler(BaseHTTPRequestHandler):
         if len([1 for p, _ in HITS if p == self.path]) > 12 and self.path != "/robots.txt":
             body, code = b"runaway client", 200  # a client that never stops retrying fails by assertion, not by timeout
         elif self.path == "/robots.txt" and getattr(Handler, "robots_redirect", False):
-            body, code, extra = b"", 302, {"Location": "/robots-real.txt"}
+            body, code, extra = b"", 302, {"Location": getattr(Handler, "robots_redirect_to", "/robots-real.txt")}
+        elif self.path == "/robots.txt" and getattr(Handler, "robots_status", None):
+            body, code = b"robots status", Handler.robots_status
+        elif self.path == "/robots.txt" and getattr(Handler, "robots_html", False):
+            body, code, extra = b"<html>login</html>", 200, {"Content-Type": "text/html"}
+        elif self.path == "/robots.txt" and getattr(Handler, "robots_named", False):
+            body, code = b"User-agent: historical-omr\nDisallow: /\n\nUser-agent: *\nAllow: /\n", 200
+        elif self.path == "/login.html":
+            body, code, extra = b"<html>please log in</html>", 200, {"Content-Type": "text/html"}
         elif self.path == "/robots-real.txt":
             body, code = b"User-agent: *\nDisallow: /\n", 200
         elif self.path == "/robots.txt":
@@ -237,10 +245,92 @@ def test_retry_after_is_honoured(polite, server, monkeypatch):
     assert max(sleeps) >= 7  # backoff base is 0.01 s here: only Retry-After can produce 7
 
 
-def test_robots_redirect_is_not_followed(polite, server, monkeypatch):
+def test_robots_redirect_is_followed_and_its_rules_apply(polite, server, monkeypatch):
+    monkeypatch.setattr(Handler, "robots_redirect", True, raising=False)  # -> /robots-real.txt: Disallow: /
+    with pytest.raises(polite.Refused, match="robots"):
+        polite.Polite(min_interval_s=0).get(f"http://{server}/fine")
+    assert "/robots-real.txt" in [p for p, _ in HITS] and "/fine" not in [p for p, _ in HITS]
+
+
+def test_robots_redirect_to_a_page_is_unreadable_and_refused(polite, server, monkeypatch):
     monkeypatch.setattr(Handler, "robots_redirect", True, raising=False)
-    assert polite.Polite(min_interval_s=0).get(f"http://{server}/fine").text == "ok"  # redirect = unreachable = proceed
-    assert "/robots-real.txt" not in [p for p, _ in HITS]
+    monkeypatch.setattr(Handler, "robots_redirect_to", "/login.html", raising=False)
+    c = polite.Polite(min_interval_s=0)
+    with pytest.raises(polite.Refused, match="cannot read"):
+        c.get(f"http://{server}/fine")
+    assert "/fine" not in [p for p, _ in HITS]
+    assert c.state(server)["robots_path"].startswith("robots unreadable")
+
+
+def test_robots_redirect_to_unlisted_host_is_unreadable_and_not_contacted(polite, server, monkeypatch):
+    port = server.split(":")[1]
+    monkeypatch.setattr(Handler, "robots_redirect", True, raising=False)
+    monkeypatch.setattr(Handler, "robots_redirect_to", f"http://localhost:{port}/robots-real.txt", raising=False)
+    with pytest.raises(polite.Refused, match="cannot read"):
+        polite.Polite(min_interval_s=0).get(f"http://{server}/fine")
+    assert [p for p, _ in HITS] == ["/robots.txt"]
+
+
+def test_robots_html_page_is_unreadable(polite, server, monkeypatch):
+    monkeypatch.setattr(Handler, "robots_html", True, raising=False)
+    with pytest.raises(polite.Refused, match="cannot read"):
+        polite.Polite(min_interval_s=0).get(f"http://{server}/fine")
+
+
+@pytest.mark.parametrize("status", [401, 403, 429])
+def test_robots_4xx_other_than_404_is_unreadable_and_refused(polite, server, monkeypatch, status):
+    monkeypatch.setattr(Handler, "robots_status", status, raising=False)
+    c = polite.Polite(min_interval_s=0)
+    with pytest.raises(polite.Refused, match="cannot read"):
+        c.get(f"http://{server}/fine")
+    assert "/fine" not in [p for p, _ in HITS]
+    assert str(status) in c.state(server)["robots_path"]
+
+
+@pytest.mark.parametrize("status,allowed", [(404, True), (410, True), (500, True), (503, True)])
+def test_robots_absent_or_5xx_means_proceed(polite, server, monkeypatch, status, allowed):
+    monkeypatch.setattr(Handler, "robots_status", status, raising=False)
+    assert polite.Polite(min_interval_s=0).get(f"http://{server}/private/x").text == "ok"
+
+
+def test_robots_rules_naming_our_agent_are_applied(polite, server, monkeypatch):
+    monkeypatch.setattr(Handler, "robots_named", True, raising=False)  # our name: Disallow /, everyone else: Allow /
+    with pytest.raises(polite.Refused, match="robots"):
+        polite.Polite(min_interval_s=0).get(f"http://{server}/fine")
+
+
+def test_robots_fetched_once_per_host_across_threads_and_instances(polite, server):
+    clients = [polite.Polite(min_interval_s=0) for _ in range(3)]
+    ths = [threading.Thread(target=c.get, args=(f"http://{server}/p{i}",)) for i, c in enumerate(clients) for _ in range(2)]
+    [t.start() for t in ths]
+    [t.join() for t in ths]
+    assert [p for p, _ in HITS].count("/robots.txt") == 1
+
+
+def test_assumed_open_is_retried_after_its_short_lifetime(polite, server, monkeypatch):
+    monkeypatch.setattr(Handler, "robots_status", 500, raising=False)
+    monkeypatch.setattr(polite, "ROBOTS_RETRY_S", 0)
+    c = polite.Polite(min_interval_s=0)
+    assert c.get(f"http://{server}/private/x").text == "ok"  # robots 5xx: assumed open
+    monkeypatch.setattr(Handler, "robots_status", None)
+    with pytest.raises(polite.Refused, match="robots"):  # the retry reads the real rules
+        c.get(f"http://{server}/private/x")
+
+
+def test_rules_read_are_kept_for_the_long_lifetime(polite, server, monkeypatch):
+    monkeypatch.setattr(polite, "ROBOTS_RETRY_S", 0)  # must not apply to successfully read rules
+    c = polite.Polite(min_interval_s=0)
+    c.get(f"http://{server}/a")
+    c.get(f"http://{server}/b")
+    assert [p for p, _ in HITS].count("/robots.txt") == 1
+
+
+def test_rules_read_expire_after_the_long_lifetime(polite, server, monkeypatch):
+    monkeypatch.setattr(polite, "ROBOTS_TTL_S", 0)
+    c = polite.Polite(min_interval_s=0)
+    c.get(f"http://{server}/a")
+    c.get(f"http://{server}/b")
+    assert [p for p, _ in HITS].count("/robots.txt") == 2
 
 
 CHILD = '''
