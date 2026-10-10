@@ -396,3 +396,4 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   - Encoded-slash test now expects refusal (safe side).
   - Proof row RED. Full suite passed.
   - round7_proofs started on 5783834; the polite change landed mid-run. After EXIT, re-run the G4 rows alone on the final code.
+- 20:35Z Sent the sources report to ruggsea-fd: ground truth (a) 4,966 exact-scan pages (1,667 usable now, 3,299 need access); scans only (b) ~4.80M / 17.2M / 0.48M; 803 places, 144 count-pending; grid 383/2,739 filled; 4 robots slips; engines failed. Storage 20.1 GB. round7 proofs at row ~75.
