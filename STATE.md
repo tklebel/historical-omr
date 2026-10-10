@@ -358,3 +358,13 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   - firewall 5ca79b2 (branch worktree-agent-a81d437c67735121d): only a "No. N" series clash blocks a title link; all 11 auditor arrangement pairs link. G6 file 99 passed; my mutation (drop "share none") RED.
   - claims b94befe (branch worktree-agent-a30d952414237a00b): a reproduced verdict must match the current gt_hash, published number and competitor score. My mutation (drop score check) RED; worker reports suite 474 passed and G9+G11 107/107 RED.
   - Known effect: the old Transcoda verdicts are now refused until the gate is rerun (intended).
+- 2026-10-10 19:45Z robots fix 53a6ddd (branch worktree-agent-a96118931af3b8eee): RFC 9309 matcher replaces urllib.robotparser in polite.py.
+  - My check on its Robots.allows with `Allow: /`, `Disallow: /p`, `/*/tree/`, `/*.pdf$`: /a/b/tree/x False, /x/y.pdf False, /x/y.pdf?z=1 True, /p/1 False, /q True (all correct).
+  - Worker reports suite 486 passed; G4 rows 47 RED of 49, and the 2 exceptions were fixed and re-run RED.
+  - ops/robots_recheck.py over probe_log.jsonl: 396 logged 200 fetches on 305 hosts, against today's robots.txt; 4 the new matcher refuses:
+    - bibliotecadigital.carm.es (x2)
+    - corpus-musicae-ottomanicae.de pow-challenge
+    - github.com/OpenScore/Lieder/tree/main/data
+  - All 4 were single discovery page reads (3 KB bodies); no data was stored from them.
+  - repo_fetch has only fetched huggingface.co repos (data/ledger: btrkeks polish-scores and transcoda), so no github /raw|/archive|/tarball downloads.
+  - Gap: downloads are not URL-logged, so robots_recheck only covers probe.py fetches.
