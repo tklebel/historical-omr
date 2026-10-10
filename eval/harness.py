@@ -82,6 +82,7 @@ def load_manifest(eval_set: str, tier: str) -> list[dict]:
     if not rows:
         raise HarnessRefused(f"{eval_set}/{tier}: empty manifest")
     _refuse_shared_pages(all_rows, eval_set)
+    _refuse_pages_in_another_tier_elsewhere(all_rows, eval_set)
     return rows
 
 
@@ -161,6 +162,35 @@ def _refuse_shared_pages(rows: list[dict], eval_set: str):
                                      f"(pages {seen[k]['page_id']!r} [{seen[k]['tier']}] and "
                                      f"{r['page_id']!r} [{r['tier']}])")
             seen[k] = r
+
+
+def _page_keys(r: dict) -> list[tuple]:
+    keys = [("gt path", str(Path(r["gt"]).resolve())), ("gt bytes", hashlib.sha256(Path(r["gt"]).read_bytes()).hexdigest())]
+    if r.get("image_sha256"):
+        keys.append(("image sha256", r["image_sha256"]))
+    return keys
+
+
+def _refuse_pages_in_another_tier_elsewhere(rows: list[dict], eval_set: str):
+    """A page may not be test (or confirm) in one eval set and tuning in another: that leaks the sealed page
+    into training. Every other manifest under data/eval/ is checked for a shared GT file, GT sha256 or image
+    sha256 sitting in a DIFFERENT tier. The same tier in two sets is allowed."""
+    mine = {}
+    for r in rows:
+        for k in _page_keys(r):
+            mine.setdefault(k, set()).add(r["tier"])
+    for other in sorted((DATA / "eval").glob("*/manifest.jsonl")):
+        other_set = other.parent.name
+        if other_set == eval_set:
+            continue
+        for line in other.read_text().splitlines():
+            if not line:
+                continue
+            r = json.loads(line)
+            for k in _page_keys(r):
+                if k in mine and r["tier"] not in mine[k]:
+                    raise HarnessRefused(f"{eval_set}: {k[0]} {k[1]!r} is tier {sorted(mine[k])} here but tier "
+                                         f"{r['tier']!r} in eval set {other_set!r} (page {r['page_id']!r})")
 
 
 _LEDGER = {"test": "sealed_access.jsonl", "confirm": "confirm_access.jsonl"}
