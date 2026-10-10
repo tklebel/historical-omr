@@ -122,6 +122,12 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
       /search ~4 (count marked not additive, not used), oregondigital.org /oai x1, oai.hab.de (robots 403 = must
       not fetch). Total robots slips today across 6 agents + me: ~30 hosts, all recorded in row notes/overrides.
       All 472 measuring rows merged; RISM extent lower bounds added for 56 uncounted places -> 115 counted.
+      16:35Z ops/probe.py: the only web access for search/counting workers from now on - one GET through
+      ingest/polite.py (robots first, 1 req/s per host, trips), any host allowed (discovery), every call logged to
+      data/polite/probe_log.jsonl. Shown: e-rara.ch/ refused exit 3 (robots Disallow: /), digitale-sammlungen.de 200.
+      Grid brief now names it instead of curl. data/sweep/grid/make_q.py -> q_00..q_47.txt (each country's empty
+      kinds listed first); run_one.sh runs a batch on local/qwen3-30b-local ONLY (no free-model fallback, they invented
+      rows). Launch when the hel engine answers on :18765; check each batch's URLs against probe_log.jsonl.
 - [~] M0 round 4 committed 5f5ca77 (suite 384 passed, data/logs/round4_suite.log). Verified myself: robots probe
       (fresh process per mode) REFUSED for None/301/429; budget thread probe 3/3 runs 5 ids = 5 held; repo_fetch
       probe: truncated PNG failed, reservation right. run_proofs on 5f5ca77 started ~16:00Z

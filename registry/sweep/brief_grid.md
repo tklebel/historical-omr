@@ -14,10 +14,12 @@ Kinds (use exactly these words):
 If, after searching, you find nothing for a (country, kind) pair, output a line with "name": null and
 "note": "none found: <what you searched>". Every country must get a line for every kind (11 lines minimum).
 
-Rules (hard): use plain curl only (no browsers, no headless tools); at most 1 request per second; at most ONE probe
-request per source URL (curl -s -o /dev/null -w '%{http_code}' -m 15 -A "historical-omr/0.1 (academic research
-crawler, IDea_Lab, University of Graz)" URL). Never get around a login or block. Never invent a name or URL: if you
-are unsure a source exists, leave it out. Do not write any file. Do not run git. Do not kill any process.
+Rules (hard): the ONLY way you may touch the web is this command, run from /data/nfs/ruggsea/historical-omr:
+   uv run python ops/probe.py URL --max-bytes 3000
+It reads robots.txt first, keeps 1 request/s per site and logs every call. Never use curl, wget, python requests or
+any browser. Exit code 3 / "refused" means robots.txt forbids it: do NOT try another path or tool on that site, just
+record probe "refused". At most ONE probe per source URL. Never get around a login or block. Never invent a name or
+URL: if you are unsure a source exists, leave it out. Do not write any file. Do not run git. Do not kill any process.
 
 Output: ONLY JSON Lines, nothing before or after, one object per line, keys exactly:
 {"country" (ISO 3166 alpha-2), "kind", "name" (or null), "url" (landing page of the DIGITISED collection, or null),
