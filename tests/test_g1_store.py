@@ -251,3 +251,59 @@ def test_reconcile_refuses_rows_not_in_inputs(store):
     led.record("stray", "done")
     with pytest.raises(RuntimeError, match="not in inputs"):
         led.reconcile({"a"})
+
+
+def test_body_longer_than_content_length_rejected(store):
+    data = jpeg(7)
+    with pytest.raises(store.Rejected, match="content-length"):
+        store.put(data, {"source": "t"}, expected_kind="jpeg", content_length=len(data) - 5)
+
+
+def test_sidecar_keeps_every_input_field_next_to_sha256(store):
+    data = jpeg(8)
+    record = {"source": "imslp", "url": "https://example.org/a.jpg", "era": "1850", "page": 3}
+    sha = store.put(data, record, expected_kind="jpeg")
+    meta = json.loads(store.path_for(sha).with_name(sha + ".json").read_text())
+    assert {k: meta[k] for k in record} == record and meta["sha256"] == sha
+
+
+def test_big_endian_tiff_accepted(store):
+    buf = io.BytesIO()
+    Image.new("L", (8, 8), 9).save(buf, "TIFF")
+    le = buf.getvalue()
+    assert le.startswith(b"II*\x00")
+    be = _tiff_big_endian()
+    assert be.startswith(b"MM\x00*")
+    assert store.verify(be, "tiff", len(be)) == "tiff"
+    store.put(be, {"source": "t"}, expected_kind="tiff")
+
+
+def _tiff_big_endian() -> bytes:
+    """Minimal 1x1 8-bit grayscale big-endian TIFF, hand-built (PIL only writes little-endian)."""
+    import struct
+    entries = [(256, 3, 1, 1), (257, 3, 1, 1), (258, 3, 1, 8), (262, 3, 1, 1),
+               (273, 4, 1, 8 + 2 + 12 * 8 + 4), (277, 3, 1, 1), (278, 3, 1, 1), (279, 4, 1, 1)]
+    out = b"MM\x00*" + struct.pack(">I", 8) + struct.pack(">H", len(entries))
+    for tag, typ, n, val in entries:
+        out += struct.pack(">HHI", tag, typ, n) + (struct.pack(">HH", val, 0) if typ == 3 else struct.pack(">I", val))
+    return out + struct.pack(">I", 0) + b"\x80"
+
+
+@pytest.mark.parametrize("body,kind", [
+    (b'{"message": "API rate limit exceeded for 1.2.3.4", "documentation_url": "https://docs.github.com/rest"}', "json"),
+    (b'<?xml version="1.0" encoding="UTF-8"?><Error><Code>NoSuchKey</Code><Message>gone</Message></Error>', "xml"),
+    (b'[{"error": "Not Found"}, {"error": "Not Found"}]', "json"),
+])
+def test_remaining_error_bodies_rejected(store, body, kind):
+    for k in (None, kind):
+        with pytest.raises(store.Rejected, match="error"):
+            store.put(body, {"source": "api"}, expected_kind=k)
+
+
+@pytest.mark.parametrize("body", [
+    b'{"items": [1], "errors": []}',
+    b'{"data": [1, 2], "error": null}',
+    b'[{"id": 1, "error": null}, {"id": 2, "error": null}]',
+])
+def test_valid_json_with_empty_error_fields_kept(store, body):
+    store.put(body, {"source": "api"}, expected_kind="json")

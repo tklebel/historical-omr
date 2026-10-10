@@ -266,3 +266,52 @@ def test_diff_flags_measure_count_even_when_leading_measures_match():
     b = copy.deepcopy(a)
     b["parts"][0]["measures"].pop()
     assert ir.diff(a, b) == {"measure_count": 1}
+
+
+# ---- third audit M16 / M18: time shifts and a dropped note inside a voice -------------------------
+
+def _shift_one_note(score):
+    """Pitches and durations intact, one note starts a sixteenth late (rest-free gap in its measure)."""
+    s = copy.deepcopy(score)
+    s.parts[0].measure(2).notes[-1].offset += 0.25
+    return s
+
+
+def _drop_one_note(score):
+    s = copy.deepcopy(score)
+    n = list(s.parts[0].measure(2).notes)[1]
+    s.parts[0].measure(2).remove(n)
+    return s
+
+
+def test_offsets_are_in_the_ir():
+    evs = ir.from_score(hand_built())["parts"][0]["measures"][0]["voices"]["1"]
+    assert [e["offset"] for e in evs] == ["0/1", "0/1", "1/1", "4/3", "5/3", "2/1"], [e["offset"] for e in evs]
+
+
+def test_converter_shifting_a_note_in_time_is_caught(tmp_path, monkeypatch):
+    real = ir.write_view
+    monkeypatch.setattr(ir, "write_view", lambda s, v, o: real(_shift_one_note(s), v, o))
+    d = ir.roundtrip(path("bach/bwv66.6"), "musicxml", tmp_path)
+    assert d["offset"] > 0 and d["pitches"] == 0, dict(d)
+
+
+def test_diff_flags_an_offset_only_difference():
+    a = ir.from_score(hand_built())
+    b = copy.deepcopy(a)
+    b["parts"][0]["measures"][0]["voices"]["1"][2]["offset"] = "5/4"
+    assert dict(ir.diff(a, b)) == {"offset": 1}
+
+
+def test_converter_dropping_one_note_inside_a_voice_is_caught(tmp_path, monkeypatch):
+    real = ir.write_view
+    monkeypatch.setattr(ir, "write_view", lambda s, v, o: real(_drop_one_note(s), v, o))
+    d = ir.roundtrip(path("bach/bwv66.6"), "musicxml", tmp_path)
+    assert d["event_count"] == 1, dict(d)
+
+
+def test_diff_counts_one_dropped_event():
+    a = ir.from_score(hand_built())
+    b = copy.deepcopy(a)
+    b["parts"][0]["measures"][0]["voices"]["1"].pop(2)
+    assert dict(ir.diff(a, b)) == {"event_count": 1}

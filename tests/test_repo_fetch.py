@@ -64,7 +64,7 @@ def fake_repo(rf, monkeypatch, files, listed_sizes=None, gated=False):
 def test_every_file_is_verified_and_failures_are_in_the_ledger(rf, monkeypatch):
     fake_repo(rf, monkeypatch, FILES)
     rf.fetch_hf("hf-dataset", "o/r")
-    latest = rf.store.Ledger("fetch-o__r").latest()
+    latest = rf.store.Ledger(rf.stage_name("o/r", "a" * 40, None)).latest()
     failed = {i for i, r in latest.items() if r["status"] == "failed"}
     assert failed == SHOULD_FAIL, {i: r["error"] for i, r in latest.items()}
     assert {i for i, r in latest.items() if r["status"] == "done"} == set(FILES) - SHOULD_FAIL
@@ -75,7 +75,7 @@ def test_every_file_is_verified_and_failures_are_in_the_ledger(rf, monkeypatch):
 def test_unverifiable_kind_is_marked_size_only(rf, monkeypatch):
     fake_repo(rf, monkeypatch, FILES)
     rf.fetch_hf("hf-dataset", "o/r")
-    latest = rf.store.Ledger("fetch-o__r").latest()
+    latest = rf.store.Ledger(rf.stage_name("o/r", "a" * 40, None)).latest()
     assert latest["README.md"]["verified"] == "size-only" and latest["ok.png"]["verified"] == "png"
 
 
@@ -85,7 +85,7 @@ def test_size_mismatch_and_missing_file_fail(rf, monkeypatch):
     monkeypatch.setattr(rf, "_snapshot_download",
                         lambda **kw: (real(**kw), (kw["local_dir"] / "b.png").unlink()))
     rf.fetch_hf("hf-dataset", "o/s")
-    latest = rf.store.Ledger("fetch-o__s").latest()
+    latest = rf.store.Ledger(rf.stage_name("o/s", "a" * 40, None)).latest()
     assert "size" in latest["a.png"]["error"] and "missing" in latest["b.png"]["error"]
 
 
@@ -106,3 +106,29 @@ def test_reservation_released_even_when_download_fails(rf, monkeypatch):
 
 def test_docstring_states_who_does_the_transfer(rf):
     assert "huggingface_hub" in rf.__doc__ and "not Polite" in rf.__doc__
+
+
+def test_jsonl_named_dot_json_verifies_but_broken_line_fails(rf, monkeypatch):
+    files = {"train.json": b'{"a": 1}\n{"a": 2}\n{"a": 3}\n', "bad.json": b'{"a": 1}\n{"a": \n'}
+    fake_repo(rf, monkeypatch, files)
+    rf.fetch_hf("hf-dataset", "o/jl")
+    latest = rf.store.Ledger(rf.stage_name("o/jl", "a" * 40, None)).latest()
+    assert latest["train.json"]["status"] == "done", latest["train.json"]
+    assert latest["bad.json"]["status"] == "failed"
+
+
+def test_second_fetch_with_other_patterns_or_revision_reconciles(rf, monkeypatch):
+    fake_repo(rf, monkeypatch, {"a.png": GOOD, "b.png": GOOD})
+    rf.fetch_hf("hf-dataset", "o/m", allow_patterns=["a.png"])
+    rf.fetch_hf("hf-dataset", "o/m", allow_patterns=["b.png"])   # other patterns: different file set
+    rf.fetch_hf("hf-dataset", "o/m")                             # everything
+    fake_repo(rf, monkeypatch, {"c.png": GOOD})                  # new revision with a different file set
+    monkeypatch.setattr(rf, "hf_info", lambda kind, rid, rev="main": {
+        "sha": "b" * 40, "gated": False, "siblings": [{"rfilename": "c.png", "size": len(GOOD)}]})
+    rf.fetch_hf("hf-dataset", "o/m")
+
+
+def test_jsonl_rows_shaped_like_messages_are_data(rf, monkeypatch):
+    fake_repo(rf, monkeypatch, {"chat.json": b'{"message": "hi"}\n{"message": "yo"}\n'})
+    rf.fetch_hf("hf-dataset", "o/ch")
+    assert rf.store.Ledger(rf.stage_name("o/ch", "a" * 40, None)).latest()["chat.json"]["status"] == "done"

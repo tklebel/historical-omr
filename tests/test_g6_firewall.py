@@ -332,3 +332,42 @@ def test_noisy_copies_link_and_different_works_do_not(noisy_lines):
 ])
 def test_work_identity_titles_and_spelling_variants(a, b, same):
     assert bool(fw.work_keys(a) & fw.work_keys(b)) == same, (fw.work_keys(a), fw.work_keys(b))
+
+
+# ---- round 3: B8 (every held-out split is protected), B9 (title key beside the catalogue key), M20 (3+ per key) ----
+
+@pytest.mark.parametrize("held_out", ["test", "confirm", "dev", "tuning", "calibration"])
+def test_training_item_linked_to_any_held_out_split_is_removed(held_out):
+    items = {"h": {"split": held_out, "meta": {"composer": "Bach", "title": "Cantata BWV 66"}},
+             "tr1": {"split": "train", "meta": {"composer": "J.S. Bach", "title": "Erschallet, ihr Lieder, BWV 66"}},
+             "tr2": {"split": "train", "meta": {"composer": "Bach", "title": "Cantata BWV 67"}}}
+    train, removed, per_key = fw.clean_split(items, fw.find_links(items, fw.IMG_THRESHOLD, fw.SYM_THRESHOLD))
+    assert removed == {"tr1"} and train == {"tr2"} and per_key == {"work": 1}
+
+
+def test_three_items_sharing_one_key_end_in_one_group():
+    meta = {"composer": "Bach", "title": "Cantata BWV 66"}
+    items = {"T": {"split": "test", "meta": meta}, "X": {"split": "train", "meta": meta},
+             "Y": {"split": "train", "meta": meta}, "Z": {"split": "train", "meta": {"composer": "Bach", "title": "BWV 99"}}}
+    train, removed, _ = fw.clean_split(items, fw.find_links(items, fw.IMG_THRESHOLD, fw.SYM_THRESHOLD))
+    assert removed == {"X", "Y"} and train == {"Z"}
+    train3 = {"A": {"split": "train", "meta": meta}, "B": {"split": "train", "meta": meta},
+              "C": {"split": "train", "meta": meta}, "T": {"split": "test", "meta": {"composer": "Bach", "title": "BWV 66"}}}
+    assert fw.clean_split(train3, fw.find_links(train3, fw.IMG_THRESHOLD, fw.SYM_THRESHOLD))[0] == set()
+
+
+@pytest.mark.parametrize("a,b,same", [
+    # the same work with and without a catalogue number
+    ({"composer": "Beethoven", "title": "Piano Sonata Op. 13 Pathetique"}, {"composer": "Beethoven", "title": "Sonate pathetique"}, True),
+    ({"composer": "Beethoven", "title": "Sonata No. 8 in C minor, Op. 13 'Pathétique'"}, {"composer": "Beethoven", "title": "Pathetique"}, True),
+    ({"composer": "Beethoven", "title": "Moonlight Sonata Op. 27 No. 2"}, {"composer": "Beethoven", "title": "Piano Sonata, Moonlight"}, True),
+    # generic titles with different numbers by one composer must not be linked by the title key
+    ({"composer": "Beethoven", "title": "Piano Sonata Op. 31 No. 2"}, {"composer": "Beethoven", "title": "Sonate Op. 53"}, False),
+    ({"composer": "Beethoven", "title": "Piano Sonata Op. 31 No. 2"}, {"composer": "Beethoven", "title": "Sonata"}, False),
+    ({"composer": "Mozart", "title": "Sonata K. 331"}, {"composer": "Mozart", "title": "Sonate KV 330"}, False),
+    ({"composer": "Haydn", "title": "Sonata Hob. XVI:35"}, {"composer": "Haydn", "title": "Sonata in C"}, False),
+    ({"composer": "Chopin", "title": "Nocturne Op. 9 No. 2"}, {"composer": "Chopin", "title": "Prelude Op. 28 No. 4"}, False),
+    ({"composer": "Beethoven", "title": "Pathetique Op. 13"}, {"composer": "Tchaikovsky", "title": "Pathetique"}, False),
+])
+def test_title_key_beside_catalogue_key(a, b, same):
+    assert bool(fw.work_keys(a) & fw.work_keys(b)) == same, (fw.work_keys(a), fw.work_keys(b))

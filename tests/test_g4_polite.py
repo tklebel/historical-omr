@@ -29,6 +29,9 @@ class Handler(BaseHTTPRequestHandler):
             body, code, extra = (b"wait", 429, {"Retry-After": "7"}) if first else (b"ok", 200, {})
         elif self.path.startswith("/limited"):
             body, code = b"slow down", 429
+        elif self.path.startswith("/flaky"):  # per path: 403 on the first hit, 200 on the second
+            odd = len([1 for q, _ in HITS if q == self.path]) == 1
+            body, code = (b"no", 403) if odd else (b"ok", 200)
         elif self.path == "/forbidden":
             body, code = b"no", 403
         elif self.path == "/unavailable":
@@ -88,16 +91,46 @@ def test_429_backs_off_trips_and_stops(polite, server):
     c = polite.Polite(min_interval_s=0)
     with pytest.raises(polite.HostTripped):
         c.get(f"http://{server}/limited")
-    limited = [t for path, t in HITS if path == "/limited"]
-    assert len(limited) == polite.TRIP_AFTER
-    gaps = [b - a for a, b in zip(limited, limited[1:])]
-    assert gaps[-1] > gaps[0] * 3  # exponential, not a tight retry
+    assert len([1 for path, _ in HITS if path == "/limited"]) == polite.TRIP_AFTER
     n = len(HITS)
     with pytest.raises(polite.HostTripped):  # stays stopped, even for good URLs, even in a new client
         polite.Polite(min_interval_s=0).get(f"http://{server}/fine")
     assert len(HITS) == n
     assert len(polite._mails.read_text().splitlines()) == 1
     assert polite._mails.read_text().startswith("beat ")   # logged for the tick, never emailed to Ruggero
+
+
+def test_backoff_waits_double_each_time(polite, server, monkeypatch):
+    sleeps = []
+    monkeypatch.setattr(polite.time, "sleep", sleeps.append)
+    with pytest.raises(polite.HostTripped):
+        polite.Polite(min_interval_s=0).get(f"http://{server}/limited")
+    waits = [s for s in sleeps if s > 0]  # computed values, not wall-clock; interval 0 adds no rate-limit sleeps
+    assert waits == pytest.approx([0.01 * 2 ** i for i in range(polite.TRIP_AFTER - 1)])
+
+
+def test_scattered_blocks_do_not_trip(polite, server):
+    c = polite.Polite(min_interval_s=0)
+    for i in range(polite.TRIP_AFTER + 2):  # each get = one 403 then a 200: 7 blocks in total, never 2 in a row
+        assert c.get(f"http://{server}/flaky{i}").text == "ok"
+    assert not c.state(server)["tripped"] and c.state(server)["consecutive_blocks"] == 0
+
+
+@pytest.mark.parametrize("url", ["file:///etc/passwd", "ftp://{server}/x", "gopher://{server}/x"])
+def test_non_http_schemes_refused(polite, server, url):
+    with pytest.raises(polite.Refused, match="scheme"):
+        polite.Polite(min_interval_s=0).get(url.format(server=server))
+    assert HITS == []
+
+
+def test_interval_holds_across_threads(polite, server):
+    c = polite.Polite(min_interval_s=0.3)
+    ts = [threading.Thread(target=c.get, args=(f"http://{server}/fine",)) for _ in range(4)]
+    [t.start() for t in ts]
+    [t.join() for t in ts]
+    times = sorted(t for _, t in HITS)  # server-side, robots.txt included
+    assert len(times) >= 5
+    assert min(y - x for x, y in zip(times, times[1:])) >= 0.25
 
 
 def test_unlisted_host_refused(polite):

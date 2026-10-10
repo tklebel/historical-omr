@@ -71,6 +71,8 @@ def verify(data: bytes, expected_kind: str | None, content_length: int | None) -
         except ET.ParseError as e:
             raise Rejected(f"xml not well-formed: {e}")
         for el in root.iter():  # OAI-PMH reports failures as <error code="..."> inside a 200 response
+            if el.tag.rsplit("}", 1)[-1] == "Error" and el.find("Code") is not None:  # S3/CloudFront
+                raise Rejected(f"xml error response (<Error><Code>{el.findtext('Code')}</Code>)")
             if el.tag.rsplit("}", 1)[-1] == "error" and "code" in el.attrib:
                 raise Rejected(f"xml error response (code {el.attrib['code']}): {(el.text or '')[:60]}")
     if kind == "json":
@@ -93,14 +95,18 @@ def verify(data: bytes, expected_kind: str | None, content_length: int | None) -
     return kind
 
 
-ERROR_ONLY_KEYS = {"message", "status", "code", "detail", "statusCode", "title"}
+ERROR_ONLY_KEYS = {"message", "status", "code", "detail", "statusCode", "title", "documentation_url"}
 
 
 def _is_error_envelope(doc) -> bool:
-    """{"error": ...}, {"errors": ...}, or a dict made only of message/status/code-style keys."""
+    """One rule: the body says it is an error only if an error field is FILLED (non-empty "error"/"errors"),
+    or the whole object is nothing but message/status/code-style keys, or it is a list of such error objects.
+    An empty "errors": [] or "error": null inside a data payload is a valid answer, not a failure."""
+    if isinstance(doc, list):
+        return bool(doc) and all(isinstance(d, dict) and bool(d.get("error")) for d in doc)
     if not isinstance(doc, dict) or not doc:
         return False
-    return "error" in doc or "errors" in doc or set(doc) <= ERROR_ONLY_KEYS
+    return bool(doc.get("error")) or bool(doc.get("errors")) or set(doc) <= ERROR_ONLY_KEYS
 
 
 def path_for(sha: str) -> Path:

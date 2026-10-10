@@ -74,10 +74,10 @@ def commit_at(cfg, date, msg="c"):
     subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", msg], cwd=cfg, check=True, env=env)
 
 
-def mark_unusable(cl, declared_date, committed_at, commit=True):
+def mark_unusable(cl, declared_date, committed_at, commit=True, reason="ground truth not released"):
     cfg = cl._tmp / "cfg"
     (cfg / "unusable_sets.jsonl").write_text(json.dumps({"eval_set": "setB", "date": declared_date,
-                                                         "reason": "ground truth not released"}))
+                                                         "reason": reason}))
     if commit:
         commit_at(cfg, committed_at)
     (cl._tmp / "eval" / "results" / "ours" / "setB.confirm.json").unlink()  # we have no result on setB
@@ -165,5 +165,13 @@ def test_no_baselines_file_accepts_no_unusable_entry(cl):
                                                                   "reason": "hide it"}))
     (cl._tmp / "eval" / "results" / "ours" / "setB.confirm.json").unlink()
     assert not (cl._tmp / "eval" / "baselines.jsonl").exists()
+    assert cl.valid_unusable() == {}
+    assert "NO SOTA CLAIM" in cl.render("ours", "confirm")
+
+
+@pytest.mark.parametrize("reason", ["", None, "   "])
+def test_unusable_entry_without_a_reason_is_refused(cl, reason):
+    first_baseline(cl)
+    mark_unusable(cl, declared_date="2026-10-01", committed_at="2026-10-09T00:00:00Z", reason=reason)
     assert cl.valid_unusable() == {}
     assert "NO SOTA CLAIM" in cl.render("ours", "confirm")

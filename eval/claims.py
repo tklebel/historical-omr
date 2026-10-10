@@ -66,7 +66,7 @@ def valid_unusable() -> dict[str, dict]:
     for when, row in _git_added_rows(UNUSABLE):
         first_commit.setdefault(row["eval_set"], when)
     return {u["eval_set"]: u for u in _jsonl(UNUSABLE)
-            if u["eval_set"] in first_commit and first_commit[u["eval_set"]] < first_run and u.get("reason")}
+            if u["eval_set"] in first_commit and first_commit[u["eval_set"]] < first_run and (u.get("reason") or "").strip()}
 
 
 def removed_rows() -> list[tuple[str, str]]:

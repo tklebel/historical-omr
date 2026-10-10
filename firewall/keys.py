@@ -41,6 +41,20 @@ ARRANGEMENT_WORDS = {"arr", "arranged", "arrangement", "transcription", "transcr
                      "solo", "version", "edition", "ed", "reduction", "vocal", "score", "the", "a", "in", "of",
                      "major", "minor", "no", "nr", "op", "opus", "and", "und", "pour", "per", "fur", "flat",
                      "sharp", "dur", "moll"}
+# Generic words (genre, instrument, tempo, volume, in several languages) that many different works share: a title
+# made only of these says nothing about which work it is, so it never makes a title key beside a catalogue number.
+GENERIC_TITLE_WORDS = {
+    "sonata", "sonate", "sonatina", "sonatine", "prelude", "preludes", "preludio", "praeludium", "fugue", "fuge", "fuga",
+    "nocturne", "nocturno", "symphony", "symphonie", "sinfonie", "sinfonia", "concerto", "konzert", "concert",
+    "quartet", "quartett", "quatuor", "quartetto", "trio", "quintet", "quintett", "quintette", "suite", "partita",
+    "etude", "etudes", "etuden", "waltz", "walzer", "valse", "mazurka", "polonaise", "ballade", "ballad", "scherzo",
+    "rondo", "variations", "variationen", "variation", "fantasy", "fantasie", "fantasia", "impromptu", "lied", "lieder",
+    "mass", "messe", "missa", "cantata", "kantate", "overture", "ouverture", "minuet", "menuett", "dance", "march",
+    "marsch", "serenade", "romance", "intermezzo", "capriccio", "toccata", "invention", "rhapsody", "rhapsodie",
+    "piece", "pieces", "stuck", "album", "songs", "song", "works", "violin", "violine", "violon", "cello", "flute",
+    "organ", "orgel", "orchestra", "klavier", "pianoforte", "allegro", "adagio", "andante", "presto", "largo",
+    "movement", "mvt", "vol", "volume", "book", "part", "complete", "selected",
+}
 
 
 # Spelling variants of one composer (after accent folding, lower case) -> the form used in the work key.
@@ -81,10 +95,18 @@ def work_keys(meta: dict) -> set[str]:
             keys.add(f"{owner}|{tag}:" + ".".join(g for g in m.groups() if g))
             if tag == "op" and m.group(1):  # opus-level key too: a whole-opus volume must meet any piece of it
                 keys.add(f"{owner}|op:{m.group(1)}")
-    if sn and not any(k.startswith(sn + "|") for k in keys):
-        words = sorted({w for w in re.findall(r"[a-z]+", title) if w not in ARRANGEMENT_WORDS and len(w) > 2})
-        if words:
-            keys.add(f"{sn}|title:" + " ".join(words))
+    if sn:
+        has_catalogue = any(k.startswith(sn + "|") for k in keys)
+        bare = title
+        for pat, _ in CATALOGUE:  # catalogue tokens (and their numbers) are not title words
+            bare = re.sub(pat, " ", bare)
+        words = sorted({w for w in re.findall(r"[a-z]+", bare) if w not in ARRANGEMENT_WORDS and len(w) > 2})
+        distinctive = [w for w in words if w not in GENERIC_TITLE_WORDS]
+        # No catalogue number: any title words make the key. With one: only distinctive words, so two different
+        # "Sonata" with different opus numbers are never linked by title alone.
+        use = distinctive if has_catalogue or distinctive else words
+        if use:
+            keys.add(f"{sn}|title:" + " ".join(use))
     return keys
 
 
@@ -194,13 +216,14 @@ def find_links(items: dict[str, dict], img_threshold: int, sym_threshold: float,
 
 
 def clean_split(items: dict[str, dict], links: list) -> tuple[set, set, dict]:
-    """Union all links into clusters; any cluster touching a test item leaves training entirely.
+    """Union all links into clusters; any cluster touching a held-out item (any split that is not "train": test,
+    confirm, dev, tuning, calibration) leaves training entirely.
     per_key counts links that cross the split, per key: the number of real leaks each key found."""
     uf = UnionFind()
     for a, b, _, _ in links:
         uf.union(a, b)
-    test_roots = {uf.find(i) for i, d in items.items() if d["split"] == "test"}
-    train = {i for i, d in items.items() if d["split"] == "train" and uf.find(i) not in test_roots}
+    held_out_roots = {uf.find(i) for i, d in items.items() if d["split"] != "train"}
+    train = {i for i, d in items.items() if d["split"] == "train" and uf.find(i) not in held_out_roots}
     removed = {i for i, d in items.items() if d["split"] == "train"} - train
     per_key = defaultdict(int)
     for a, b, k, _ in links:

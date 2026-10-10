@@ -18,7 +18,9 @@ import time
 from pathlib import Path
 
 DATA = Path(os.environ.get("OMR_DATA", Path(__file__).resolve().parent.parent / "data"))
-KEEP = 500
+KEEP = 500                 # recent beats kept at full resolution
+CHECKPOINT_EVERY_S = 60    # older history is kept as (time, total) checkpoints at least this far apart
+MAX_WINDOW_S = 24 * 3600   # checkpoints older than this (bar one, as the left edge) are dropped; longer windows are not supported
 
 
 def _path(stage: str, worker: str) -> Path:
@@ -33,6 +35,7 @@ class Heartbeat:
         self.worker = worker or f"{socket.gethostname()}-{os.getpid()}"
         self.path = _path(stage, self.worker)
         self.samples: list = []
+        self.checkpoints: list = []   # coarse (time, total) history; the window count is read from it, not from the capped samples
         self.started = None        # first beat time and last progress time are kept apart from the capped samples
         self.last_progress = None
         self._write("running")
@@ -41,8 +44,16 @@ class Heartbeat:
         now = time.time()
         if self.samples and total_done > self.samples[-1][1]:
             self.last_progress = now
+            prev = self.samples[-1]
+            if self.checkpoints and prev[1] == self.checkpoints[-1][1] and prev[0] > self.checkpoints[-1][0]:
+                self.checkpoints.append(prev)   # end of a flat stretch, so interpolation never smears a stall into progress
         self.started = self.started or now
-        self.samples = (self.samples + [[time.time(), total_done]])[-KEEP:]
+        if not self.checkpoints or now - self.checkpoints[-1][0] >= CHECKPOINT_EVERY_S:
+            self.checkpoints.append([now, total_done])
+        cutoff = now - MAX_WINDOW_S
+        while len(self.checkpoints) > 1 and self.checkpoints[1][0] <= cutoff:
+            self.checkpoints.pop(0)
+        self.samples = (self.samples + [[now, total_done]])[-KEEP:]
         self._write("running")
 
     def finish(self):
@@ -51,10 +62,23 @@ class Heartbeat:
     def _write(self, state: str):
         doc = {"stage": self.stage, "worker": self.worker, "state": state, "pid": os.getpid(), "host": socket.gethostname(),
                "started": min([t for t in (self.started, self.samples[0][0] if self.samples else None) if t] or [time.time()]),
-               "last_progress": self.last_progress, "samples": self.samples}
+               "last_progress": self.last_progress, "samples": self.samples, "checkpoints": self.checkpoints}
         tmp = self.path.with_name(f".{self.path.name}.{os.getpid()}.tmp")
         tmp.write_text(json.dumps(doc))
         os.replace(tmp, self.path)
+
+
+def _total_at(points: list, x: float) -> float:
+    """Items done at time x, interpolated between the surrounding (time, total) points; 0 before the first."""
+    left = [p for p in points if p[0] <= x]
+    if not left:
+        return 0
+    (t0, n0) = left[-1]
+    right = [p for p in points if p[0] > x]
+    if not right:
+        return n0
+    (t1, n1) = right[0]
+    return n0 + (n1 - n0) * (x - t0) / (t1 - t0)
 
 
 def report(window_s: float = 3600, flat_after_s: float = 3600, now: float | None = None) -> list[dict]:
@@ -64,8 +88,8 @@ def report(window_s: float = 3600, flat_after_s: float = 3600, now: float | None
         d = json.loads(p.read_text())
         s = d["samples"]
         total = s[-1][1] if s else 0
-        before = [n for t, n in s if t <= now - window_s]
-        in_window = total - (before[-1] if before else 0)
+        points = sorted(d.get("checkpoints", []) + s)
+        in_window = round(total - _total_at(points, now - window_s))
         from_samples = max((t for (t, n), (_, prev) in zip(s[1:], s[:-1]) if n > prev), default=d["started"])
         last_progress = max(from_samples, d.get("last_progress") or 0)
         flat = d["state"] == "running" and now - last_progress > flat_after_s
