@@ -44,7 +44,7 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 4. Requests in his name: Mozarteum eval set, Detmold MeasureDetector corpus, licence of Craig Sapp repos.
 
 ## Notes
-- 2026-10-10 ~09Z: artemis local disk / is 96% full (614 GB free of 14 TB). Nothing of ours goes there;
+- 2026-10-10 00:45Z: artemis local disk / is 96% full (614 GB free of 14 TB). Nothing of ours goes there;
   tests use sparse files. Told the manager.
 
 ## Decisions log (date — decision — one-line why)
