@@ -397,3 +397,11 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   - Proof row RED. Full suite passed.
   - round7_proofs started on 5783834; the polite change landed mid-run. After EXIT, re-run the G4 rows alone on the final code.
 - 20:35Z Sent the sources report to ruggsea-fd: ground truth (a) 4,966 exact-scan pages (1,667 usable now, 3,299 need access); scans only (b) ~4.80M / 17.2M / 0.48M; 803 places, 144 count-pending; grid 383/2,739 filled; 4 robots slips; engines failed. Storage 20.1 GB. round7 proofs at row ~75.
+
+## 2026-10-10 21:45Z audit 6 final (on 5783834): NOT REACHED, one robots case — already fixed in e603661
+- Must-fix: rule "Disallow: /wiki/Special%3A" let /wiki/Special:Search through. On the current code it is refused, as are /%7Euser and /~user (checked 21:42Z).
+- Its two GREEN rows are now RED via new tests (a8f6725):
+  - G4: an encoded Allow rule (/%7Eme) must still open /~me.
+  - G6: "Die Messe" vs "Die Forelle" (Schubert) must not link. Keeping "die" over-linked them, so the change was not equivalent as first thought.
+- Lower findings L1-L13 are already issues #5-#16. L15 is closed by the G6 test.
+- Asked audit6 to re-check a8f6725. Round7 proof run at 355/447 rows (21:41Z), still running, 2 GREEN so far (both now covered). M0 is still pending.
