@@ -102,6 +102,21 @@ if (SWEEP / "resolved_prefixes.jsonl").exists():
             add(h, "rism-resolver", name=r.get("holder_name"), url=r.get("final_url"))
             places[h]["rism_sources"] = places[h].get("rism_sources", 0) + r["sources"]
 
+# RISM lower bound: each holding library's digitised RISM sources x their median extent (300 field), credited to the
+# library's main scan host; used only where the place has no measured count. Never double counted: one host per library.
+rism_holders = SWEEP / "rism_holders.jsonl"
+rism_pages: dict[str, int] = {}
+for r in jsonl(rism_holders) if rism_holders.exists() else []:
+    if r.get("est_pages") and r["hosts"]:
+        h = next(iter(r["hosts"]))
+        rism_pages[h] = rism_pages.get(h, 0) + r["est_pages"]
+for h, n in rism_pages.items():
+    p = places.get(h)
+    if p is not None and p.get("est_pages") is None and p.get("status") != "not_worth":
+        p["est_pages"] = n
+        p["est_basis"] = "lower bound from RISM: digitised RISM sources of the libraries whose scans are here x median extent in their RISM records (registry/rism_holders.py)"
+        p["count_from_rism"] = True
+
 # corrections checked by hand overwrite everything above
 if (SWEEP / "overrides.jsonl").exists():
     for r in jsonl(SWEEP / "overrides.jsonl"):
