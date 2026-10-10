@@ -12,14 +12,25 @@ Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
 
 ## Now / next (F0, first 72 h)
 - [x] repo + folders + remote + STATE.md
-- [ ] G1 store + ledger, G2 budget, G4 politeness, G12 heartbeat — build + failing proof each
+- [x] G1 store + ledger, G2 budget, G4 politeness, G12 heartbeat — build + failing proof each (2026-10-10)
 - [ ] G5 IR + converters on PDMX/OpenScore/Polish, round-trip suite
 - [ ] G9 harness, pinned efficient-musicdiff; non-gated eval sets; LEGATO + Transcoda reproduction
 - [ ] pi workers: registry rows from scouted candidates; RISM composer enumeration
 - [ ] canaries: IA, BSB, Polona, NB Norway, NDL (only after G1/G2/G3/G4 proven)
 
 ## Guarantee proofs (G#, date, what was broken, what went red)
-(none yet)
+Method: `ops/mutate.sh <file> <sed> <tests>` copies the repo, breaks one check, runs the tests; RED = caught.
+All proofs run against temp dirs, never real data.
+- G1 2026-10-10 — 5/5 breaks caught (full image decode off, HTML check off, reconcile off, resume-skip off,
+  Content-Length check off). First run caught only 2/5: tests were too weak (half-JPEG failed in the header,
+  HTML caught by a second check, no assertion that resume skips work) and mutate.sh copied stale pycache. Fixed.
+- G2 2026-10-10 — 6/6 caught (pause line off, reservations ignored, mail-once flag off, du returns 0,
+  filesystem-free check off, oversize-request check off). Fake 1 GB budget: 2 GB request refused without
+  pausing; filling to 795 MB then asking 20 MB pauses, 3 refusals send exactly 1 mail.
+- G4 2026-10-10 — 7/7 caught (allowlist off, tripped-host check off, robots off, backoff sleep off, per-host
+  interval off, unreachable-robots treated as disallow, circuit breaker off -> retries forever, caught by timeout).
+- G12 2026-10-10 — 3/3 caught (FLAT never set, progress = any beat, window count = lifetime total).
+  Proof: SIGSTOPped worker flagged FLAT after 2 s with a 1 s window; a beating-but-not-progressing stage too.
 
 ## Storage budget
 Budget 1 TB under /data/nfs/ruggsea/historical-omr (Ruggero). Binding measure: `du -sb` of the project
@@ -31,6 +42,10 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 2. Accept Hugging Face terms on gated eval sets: guangyangmusic/*, PRAIG/SMB, PRAIG/polish-scores.
 3. Storage beyond 1 TB on the `data` server — only when measured survivors-per-TB justify it.
 4. Requests in his name: Mozarteum eval set, Detmold MeasureDetector corpus, licence of Craig Sapp repos.
+
+## Notes
+- 2026-10-10 ~09Z: artemis local disk / is 96% full (614 GB free of 14 TB). Nothing of ours goes there;
+  tests use sparse files. Told the manager.
 
 ## Decisions log (date — decision — one-line why)
 - 2026-10-10 — repo on NFS (artemis), private GitHub ruggsea/historical-omr — plan Part F.
