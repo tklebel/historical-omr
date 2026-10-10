@@ -15,3 +15,4 @@ out=data/proofs/PROOFS.md; mkdir -p data/proofs
   echo '```'
 } > "$out" 2>&1
 grep -c "^G.* RED" "$out" | sed 's/^/caught: /'; grep -c "GREEN\|DID NOT APPLY" "$out" | sed 's/^/blind or not applied: /'
+grep -c "RED (timeout)" "$out" | sed "s/^/  of which caught only by timeout: /"
