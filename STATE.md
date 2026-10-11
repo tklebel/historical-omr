@@ -744,3 +744,8 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 - Full suite 14:35Z: 591 passed (n=1 run; 6th consecutive clean run).
 - NEXT: (1) #22 each tick; on EXIT_CODE 0 compare summary.json omr_ned with 80.16 (tol 3.0). (2) Gate probe (command in
   step 15). (3) Audit issues cheapest first: #20, #9, #7, #5, #6, #14, #10 (#10 is a design decision before chant sets).
+
+## 2026-10-11 ~15:10Z Cadence change (Ruggero via manager): tick every 4 h, message the manager only on result/failure/his action
+- Cron 3a87a49f (hourly) replaced by ee78e1c2 (every 4 h at :23, session-only, re-arm on restart; expires 2026-10-18).
+- Answered manager: dataset list not finalized (27 registry rows; 4,966 exact-GT scan pages inventoried, 1,667 usable now;
+  grid 317/~2,740 filled); no training data downloaded by design (M2 comes after M1 baselines). On disk: eval sets only.
