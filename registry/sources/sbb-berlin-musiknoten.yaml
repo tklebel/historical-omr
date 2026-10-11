@@ -1,0 +1,17 @@
+id: sbb-berlin-musiknoten
+name: Staatsbibliothek zu Berlin - Musiknoten (OAI set musiknoten)
+url: https://digital.staatsbibliothek-berlin.de
+tier: scans
+adapter: oai_pmh
+enumerate:
+  endpoint: https://oai.sbb.berlin/   # digital.staatsbibliothek-berlin.de/oai redirects here
+  params: {set: musiknoten}
+  pagination: resumptionToken
+  count_measured: 16483   # completeListSize, measuring pass 2026-10-10 (places.jsonl), before this robots check
+  count_query_date: 2026-10-10
+item_to_images: manifest https://content.staatsbibliothek-berlin.de/dc/<PPN>/manifest (IIIF v2; not re-verified, my one sample PPN gave 404)
+image_request: IIIF Image API v2 on content.staatsbibliothek-berlin.de
+sample_ok: false
+walled: "BLOCKED BY ROBOTS, 2026-10-11, no adapter written. The only enumeration route (OAI) is on oai.sbb.berlin, whose /robots.txt answers HTTP 200 with an HTML page instead of rules, so ingest/polite.py refuses it ('robots unreadable (an HTML page), refused'). Not bypassed; no other route to the same list was looked for."
+robots: "oai.sbb.berlin/robots.txt = 200 HTML (unreadable, refused); digital.staatsbibliothek-berlin.de/robots.txt 404 (no rules), but that site is a JavaScript app with no data route (sitemap.xml and search?format=json both return the app shell); content.staatsbibliothek-berlin.de/robots.txt = 200 text/plain, a description of the image server with no Disallow line (image path allowed)"
+notes: Reopen only if oai.sbb.berlin serves a readable robots.txt, or the project rule for an HTML robots answer changes (ingest/polite.py).
