@@ -752,3 +752,4 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 
 ## 2026-10-11 ~15:40Z Dataset list frozen: registry/DATASETS_FINAL.md (manager request; Ruggero deadline was 10-10)
 - Sections: symbolic-to-render, real scans exact, scans matched to transcriptions, unlabelled scans, calibration, sealed test, rejected (with reason), needs-Ruggero access list.
+- ~15:45Z DATASETS_FINAL section 4 now has page estimates from registry/places.jsonl: ~4.60M pages downloadable now (56 places), ~17.23M needing access (14; IMSLP 15.96M), ~0.48M walled; RISM IIIF ~9.98M left out as overlap. registry/ACCESS_REQUESTS.md: 7 web-form requests for the manager to file (5 PRAIG HF gates, Llama, Trove key); email-only sources dropped per Ruggero.
