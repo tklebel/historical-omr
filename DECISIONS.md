@@ -1,0 +1,25 @@
+# DECISIONS
+
+One line of context, the decision, who made it, and when. Newest last.
+
+## 2026-10-11 Legato baselines (Ruggero, relayed by the manager)
+- Legato 1 is skipped entirely. Its base, meta-llama/Llama-3.2-11B-Vision, refused us at 15:36Z ("403 You cannot access this model from your country"), because the Llama 3.2 multimodal licence excludes people based in the EU. Issue #18 is moot. No workaround will be tried.
+- Legato 2 (guangyangmusic/legato-2): the HF request stays pending (filed 2026-10-11 06:31Z).
+- Only copies the authors published or allow are acceptable; no unofficial re-uploads of gated files. Checked 2026-10-11 ~16:00Z through ops/probe.py:
+  - github.com/guang-yng/legato has 0 releases and was last pushed 2026-09-28;
+  - the authors' HF account holds legato-2 and legato-1.5, both manually gated;
+  - the demo Space guangyangmusic/legato-demo loads guangyangmusic/legato (Legato 1), not Legato 2;
+  - the author's site repo has no weights link (last commit 2026-10-09, NeurIPS 2026 acceptance note);
+  - Zenodo search is disallowed by robots.txt for us, and ModelScope is not on our allowed hosts. Neither is searched.
+  Result: no legitimate public copy found.
+- If access does not come, reimplementing Legato 2 from its paper (arXiv 2607.05769) as our own baseline is acceptable. It is written up as a GitHub issue first: what the paper gives, compute cost, and the label "our reimplementation of Legato 2, not the authors' model".
+
+## 2026-10-11 Download now, before the M1 baselines (Ruggero, relayed by the manager)
+- Download everything in registry/DATASETS_FINAL.md marked downloadable today, without waiting for M1. The list is frozen: no more source hunting.
+- Order: real scans with exact transcriptions first, then symbolic corpora, then unlabelled library scans.
+- Rules unchanged:
+  - the test firewall (eval pages never enter a training pool; checked when pools are built);
+  - robots-aware fetching at 1 request/s per host;
+  - storage reservations, with a pause at 80% of 1 TB;
+  - the ledger, and a canary batch per library before its bulk download.
+- Consequence: unlabelled library scans (~4.60M estimated pages) are stored as grey JPEG at reduced size and may not all fit under the 800 GB pause. If they do not, the sample is spread across libraries rather than taken from the first libraries reached.
