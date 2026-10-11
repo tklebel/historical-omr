@@ -564,3 +564,25 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   "measured, no published number" is justified (lean: leave it out, it is far behind Transcoda). (2) Lieder has no
   competitor row: Audiveris unreproduced (0.605 vs 0.858); Legato/SMT++ need gated weights -> consider quoted Legato
   rows for Lieder/Quartets from Legato 2 Table 1. (3) Re-check HF gates.
+
+## 2026-10-11 ~05:45Z M1 step 7: Audiveris movement-join bug fixed; Audiveris Polish reference number
+- Built musicxml2hum from local humlib clone @3f0dfc3b (data/raw/git/humlib/bin). MusicXML -> kern converter choice,
+  on answer files only (old Polish xml answers converted back, scored vs kern answers, pooled): musicxml2hum 0.0738
+  (112/112), converter21 0.1084 (102/112; converter21 fixupBadDurations IndexError on 10). Most of the 0.074 is the
+  xml answers' own losses (14,321 whole-staff ED, same under both; dropped slurs). New eval/convert_musicxml.py:
+  musicxml2hum, fallback converter21. Our model pays this cost if it writes MusicXML (in the conservative direction).
+- FOUND, mine: eval/run_audiveris.py join_movements left parts of unequal length when a part was absent from a
+  movement. Affected: Lieder 0/64, Quartets 6/252, Polish 18/112. Fixed (pad with empty measures after each
+  movement; tests/test_audiveris_join.py 3 tests, 2 G9 proof rows RED). Quartets look NOT retaken; bound: those 6
+  pages perfect -> 0.7546, now 0.7713, both within 0.754 +- 0.03, verdict holds. Posted on #17.
+- `--rejoin` mode re-joins from kept movement files: data/runs/audiveris-5.9.0/polish-rejoined (18 changed, 82
+  identical), -> polish-kern (94 musicxml2hum, 6 converter21, 0 failed).
+- Look: Audiveris on polish-scores test = 0.858 (95% CI 0.817-0.897), 112 pages, 12 no output, n=1. Reference only,
+  NO competitor row (no published Audiveris Polish number). eval/score_kern_predictions.py gained a directory mode.
+- Full suite 572 passed (05:4xZ).
+- NEXT: (1) Lieder has no competitor row; Quartets has Audiveris only. Read Legato 2 (arXiv 2607.05769) Table 1 at
+  source and add quoted rows (Legato, SMT++ where given) for Lieder/Quartets camera, and quoted SMT++/Legato for Polish
+  from the btrkeks README, noting each was scored by a different scorer (quoted rows compare our CI to their point;
+  check whether a quoted number from a buggy scorer should be allowed at all -> maybe a quoted row needs the scorer
+  named and the claim text must flag it). (2) M1 email only when the generated baseline table is complete.
+  (3) Re-check HF gates.
