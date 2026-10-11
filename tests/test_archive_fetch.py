@@ -255,6 +255,14 @@ def test_git_reserves_from_the_api_size_records_sha_and_one_ledger_row(env, monk
     assert env.am.fetch("git", "https://github.com/o/r", client=env.client) == dest and len(env.reserved) == 1
 
 
+def test_git_reservation_factor_can_be_raised_for_a_big_working_tree(env, monkeypatch):
+    # OpenScore/StringQuartets checks out to more than 4x its pack, so one run needs a larger factor
+    github_repo(env, size_kb=100)
+    monkeypatch.setenv("OMR_GIT_FACTOR", "10")
+    monkeypatch.setattr(env.am, "_clone", fake_clone({"a.xml": b"<x/>"}))
+    env.am.fetch("git", "https://github.com/o/r", client=env.client)
+    assert env.reserved == [10 * 100 * 1024 + (1 << 20)]
+
 def test_git_refuses_when_robots_disallows_the_clone_path(env, monkeypatch):
     github_repo(env)
     env.routes["/ghapi/repos/o/r"]["size"] = 1
