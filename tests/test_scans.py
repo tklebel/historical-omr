@@ -331,3 +331,23 @@ def test_anti_bot_challenge_pages_stop_the_run_after_three_and_are_not_stored(en
     assert len([u for u in http.requests if "/img/" in u]) == 3 and not [u for u in http.requests if "GetRecord" in u and "=j" in u]
     assert not (data / "store").exists() or not [p for p in (data / "store").rglob("*") if p.is_file()]
     assert not (data / "quarantine").exists()
+
+
+def test_challenge_page_instead_of_metadata_stops_the_run(env):
+    sc, mods, _ = env
+    lib = slub(sc)
+    wall = Resp(b"<!doctype html><html><title>Making sure you're not a bot!</title></html>", 200, {"Content-Type": "text/html"})
+    http = FakeHTTP(lambda url: wall)
+    out = sc.run(http, lib, [{"id": "i"}, {"id": "j"}])
+    assert "anti-bot" in out["stopped"] and len(http.requests) == 1
+    assert not mods["store"].Ledger("scans_items_slub-oai").latest()
+
+
+def test_canary_that_stopped_early_is_not_judged(env):
+    sc, mods, data = env
+    lib = slub(sc)
+    wall = Resp(b"<!doctype html><html></html>", 200, {"Content-Type": "text/html"})
+    http = FakeHTTP(lambda url: list_xml(["a", "b"]) if "ListIdentifiers" in url else wall)
+    out = sc.run_canary(http, lib)
+    assert out["verdict"] is None and out["run"]["stopped"]
+    assert not (data / "canary" / "verdicts.jsonl").exists() and not mods["canary"].bulk_allowed("slub-oai", "scans")

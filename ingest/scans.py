@@ -70,11 +70,13 @@ def loc(el) -> str:
 def ok(r, url=""):
     if r.status_code != 200:
         raise ValueError(f"http {r.status_code} for {url[:150]}")
+    if r.content[:512].lstrip().lower().startswith((b"<!doctype html", b"<html")):
+        raise polite.HostTripped(f"anti-bot challenge page instead of data from {urlsplit(url).netloc}; stopping, nothing more is sent")
     return r
 
 
 def parse_xml(r) -> ET.Element:
-    return ET.fromstring(ok(r).content)
+    return ET.fromstring(ok(r, getattr(r, "url", "")).content)
 
 
 def get_json(http, url: str):
@@ -420,7 +422,9 @@ def process_item(http, lib: Lib, row: dict, items_l: store.Ledger, pages_l: stor
     except Skip as s:
         items_l.record(iid, "skipped", s.reason, library=lib.id, rights=s.rights)
         return "skipped"
-    except (requests.RequestException, polite.Refused, ValueError, KeyError, RuntimeError) as e:
+    except polite.HostTripped:
+        raise
+    except (ET.ParseError, requests.RequestException, polite.Refused, ValueError, KeyError, RuntimeError) as e:
         items_l.record(iid, "failed", f"resolve: {type(e).__name__}: {e}"[:300], library=lib.id)
         return "failed"
     rights = info.get("rights") or hint
@@ -535,6 +539,8 @@ def run_canary(http, lib: Lib, n_items: int = CANARY_ITEMS) -> dict:
     enumerate_items(http, lib, limit=n_items)
     rows = read_items(lib)[:n_items]
     result = run(http, lib, rows)
+    if result["stopped"]:   # a run that ended early is not a canary: do not judge (or write a verdict for) a part-finished set
+        return {"run": result, "summary": summarise(lib, rows), "verdict": None}
     pages_l = store.Ledger(f"scans_pages_{lib.id}")
     ids = {r["id"] for r in rows}
     meta = {k: {} for k in pages_l.latest() if k.split("#")[0] in ids}
