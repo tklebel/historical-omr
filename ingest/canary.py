@@ -24,7 +24,7 @@ GATE = {  # written down before any canary ran; change only with a dated line in
     "max_duplicate_rate": 0.30,
     "min_checker_pass_rate": 0.50,   # only when a checker applies to the source
     "min_survivors_per_gb": 2000,    # pages kept per GB stored (~500 KB/page or smaller)
-    "max_seconds_per_item": 5.0,
+    "max_seconds_per_item": 10.0,    # was 5.0; raised 2026-10-11 (STATE): 1 req/s per host + robots per node host make 5 s unreachable for IA
 }
 
 
