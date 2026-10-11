@@ -48,13 +48,14 @@ class BulkRefused(Exception):
 
 # ---- rights -------------------------------------------------------------------------------------------------------
 CLOSED = re.compile(r"copyrighted|(?<!not_)(?<!not )\bin[_ ]copyright|rightsstatements\.org/vocab/inc|all rights reserved|"
-                    r"/by-nc|/by-nd|nc-nd|-nc\b|-nd\b|restricted-access|urheberrechtlich gesch|\bprivate\b|\bnoc-nc|\bcnc\b", re.I)
-OPEN = re.compile(r"public ?domain|\bpdm\b|\bcc0\b|noc-us|noc-oklr|no copyright|licenses/by(-sa)?/|cc[- ]by(-sa)?\b|"
+                    r"/by-nd|/by-nc-nd|nc-nd|-nd\b|restricted-access|urheberrechtlich gesch|\bprivate\b|\bcnc\b", re.I)
+OPEN = re.compile(r"public ?domain|\bpdm\b|\bcc0\b|noc-us|noc-oklr|noc-nc|no copyright|licenses/by(-nc)?(-sa)?/|cc[- ]by(-nc)?(-sa)?\b|"
                   r"kein urheberrecht|gemeinfrei|domaine public|not_in_copyright|\bpolicy:public\b|open access", re.I)
 
 
 def classify_rights(text: str | None) -> str:
-    """'open' (public domain or CC0/CC-BY/CC-BY-SA), 'closed', or 'unknown' (nothing to judge). Closed wins over open."""
+    """'open' (public domain, CC0, CC-BY, -SA, -NC: non-commercial research may use NC, DECISIONS 2026-10-11),
+    'closed' (in copyright, no-derivatives, restricted) or 'unknown' (nothing to judge). Closed wins over open."""
     if not text or not text.strip():
         return "unknown"
     if CLOSED.search(text):

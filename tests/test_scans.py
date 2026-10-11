@@ -271,7 +271,11 @@ def test_rights_classifier():
     assert sc.classify_rights("Public Domain Mark 1.0 http://creativecommons.org/publicdomain/mark/1.0/") == "open"
     assert sc.classify_rights("http://creativecommons.org/licenses/by-sa/4.0/") == "open"
     assert sc.classify_rights("NOT_IN_COPYRIGHT") == "open"
-    assert sc.classify_rights("http://creativecommons.org/licenses/by-nc-nd/4.0/") == "closed"
+    assert sc.classify_rights("http://creativecommons.org/licenses/by-nc-nd/4.0/") == "closed"   # no derivatives
+    # non-commercial is fine for non-commercial research (DECISIONS 2026-10-11); the licence is kept on every page
+    assert sc.classify_rights("CC BY-NC-SA 3.0 https://creativecommons.org/licenses/by-nc-sa/3.0/ | cc-by-nc-sa") == "open"
+    assert sc.classify_rights("https://creativecommons.org/licenses/by-nc/4.0/") == "open"
+    assert sc.classify_rights("https://creativecommons.org/licenses/by-nd/4.0/") == "closed"
     assert sc.classify_rights("In Copyright http://rightsstatements.org/vocab/InC/1.0/") == "closed"
     assert sc.classify_rights("license=copyrighted; isPublicDomain=False") == "closed"
     assert sc.classify_rights("license=publicdomain; accessAllowedFrom=NORWAY; restricted-access") == "closed"
@@ -311,9 +315,9 @@ def test_internet_archive_json_path_keeps_licensed_skips_unlicensed_and_survives
     http = FakeHTTP(routes)
     assert sc.enumerate_items(http, lib) == 6
     out = sc.run(http, lib, sc.read_items(lib))
-    assert (out["done"], out["skipped"], out["failed"]) == (2, 3, 1)
+    assert (out["done"], out["skipped"], out["failed"]) == (3, 2, 1)
     items = mods["store"].Ledger("scans_items_internet_archive").latest()
-    assert items["nolic"]["error"].startswith("rights field missing") and items["nc"]["error"] == "rights not open"
+    assert items["nolic"]["error"].startswith("rights field missing") and items["nc"]["status"] == "done"
     assert "503" in items["down"]["error"] and items["pd"]["pages"] == 2 and items["unk"]["pages"] == 3
     assert [u for u in http.requests if "/download/pd/page/" in u] == [f"https://archive.org/download/pd/page/n{i}_w1500.jpg" for i in (0, 1)]
 
