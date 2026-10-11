@@ -4,9 +4,9 @@ url: https://archive.org
 tier: scans
 adapter: ia
 enumerate:
-  endpoint: https://archive.org/advancedsearch.php
-  params: {q: 'mediatype:texts AND subject:"sheet music"', 'fl[]': identifier, rows: 100, output: json}
-  pagination: page=N (or scrape API cursor for >10k)
+  endpoint: https://archive.org/services/search/v1/scrape
+  params: {q: 'mediatype:texts AND subject:"sheet music"'}
+  pagination: scrape API cursor (advancedsearch.php caps at 10,000 results; bulk died there 2026-10-11 18:4xZ)
   count_measured: 15446   # subject:"sheet music" alone; with mediatype:texts 14336; broader (sheet music OR musical scores OR scores, texts) 56077
   count_query_date: 2026-10-10
 item_to_images: IIIF v3 manifest https://iiif.archive.org/iiif/3/<id>/manifest.json (v2 also 200), or `ia download` of the *.pdf / *_jp2.zip
