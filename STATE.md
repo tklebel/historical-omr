@@ -494,3 +494,19 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   tuning; (2) parse-count check of test outputs (no GT); (3) ONE scored look per test set, checkpoint = the .deb
   (note: the look key is the .deb sha; tessdata is part of the setup, recorded on #17); reproduction_gate tol 0.03;
   post verdict on #17.
+
+## 2026-10-11 ~02:40Z M1 step 4: Audiveris verdicts (#17)
+- OCR rerun done 02:2xZ (all EXIT 0); same 35 pages without score as the no-OCR run; text now present (Lieder <words> 0 -> 59).
+- Polish tuning (sanity): OMR-NED 0.725 (ci 0.685-0.764), 12/112 placeholders, n=1.
+- Parse check (no GT): Lieder 63/63 outputs parse except p005, Quartets 230 except p100 (Audiveris's own F clefs on
+  lines 6/0/-1); musicdiff scores unparseable predictions as empty = worst, same as a crash. No change.
+- ONE test look each (checkpoint .deb, harness a54b911a), n=1:
+  Quartets 0.771 (ci 0.753-0.790, 22/252 no score) vs published 0.754 -> REPRODUCED (tol 0.03).
+  Lieder 0.605 (ci 0.535-0.668, 1/64 no score) vs published 0.858 -> UNREPRODUCED, ours 0.25 better. Images have vocal
+  staves masked and GT is piano-only, as in Legato 1 Sec. 5, so no visible data mismatch.
+- competitors.jsonl: Quartets/audiveris-5.9.0 reproduced 0.754 tol 0.03 written. Lieder/audiveris row HELD (rows are
+  immutable; Legato 0.449 is the binding Lieder bar). Verdict posted on #17, left open for the auditor.
+- NEXT: Legato (#18, needs Ruggero's DOB + job title for the Llama 3.2 Vision form) and SMT++ (#19, HF approval) still
+  blocked: re-check HF access each tick. Meanwhile: quoted rows for Legato/Legato-small/SMT++ on both sets? NO: write
+  only after their reproduction attempt or a decision that they cannot be run. Next concrete work: Polish set
+  splits into tuning/confirm/test (own splits), Transcoda re-gate under harness a54b911a (#4).
