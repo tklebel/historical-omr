@@ -3,7 +3,9 @@
 Per page: treat the raster as 72 DPI and scale it by min(300/72, sqrt(20e6 / (w*h))) with Lanczos (no other cleanup),
 tag the effective DPI, run `Audiveris -batch -transcribe -export` on it alone. Audiveris splits a page into
 "movements" where a system starts indented; the movement files are joined in order into one MusicXML page (part k of
-each movement appended to part k; a movement with more parts adds them as new parts). Pages run in parallel, one JVM each. Resumable: a page with an output or a
+each movement appended to part k; a movement with more parts adds them as new parts). OCR (lyrics, titles, text) uses Tesseract with "eng", Audiveris's default language, from
+tesseract-ocr/tessdata (data/tools/audiveris-5.9.0/tessdata); a page whose log does not show it loaded fails the run.
+Pages run in parallel, one JVM each, at the shipped heap (-Xmx8G). Resumable: a page with an output or a
 recorded failure is skipped.
 
 usage: python eval/run_audiveris.py <audiveris launcher> <out_dir> <image> [<image> ...]
@@ -11,6 +13,8 @@ usage: python eval/run_audiveris.py <audiveris launcher> <out_dir> <image> [<ima
 """
 import json
 import math
+import os
+import re
 import shutil
 import subprocess
 import sys
@@ -25,6 +29,8 @@ from PIL import Image
 SRC_DPI, TARGET_DPI, MAX_PIXELS = 72, 300, 20_000_000
 PAGE_TIMEOUT_S = 900
 WORKERS = 16
+TESSDATA = Path(__file__).resolve().parent.parent / "data" / "tools" / "audiveris-5.9.0" / "tessdata"
+OCR_LANGS = "eng"
 
 
 def upscale(src: Path, dst: Path) -> dict:
@@ -76,13 +82,21 @@ def run_page(launcher: str, image: Path, out_dir: Path) -> dict:
     t0 = time.time()
     try:
         r = subprocess.run([launcher, "-batch", "-transcribe", "-export", "-output", str(work), "--", str(work / f"{page}.png")],
-                           capture_output=True, text=True, timeout=PAGE_TIMEOUT_S)
+                           capture_output=True, text=True, timeout=PAGE_TIMEOUT_S,
+                           env={**os.environ, "TESSDATA_PREFIX": str(TESSDATA)})
         rc, tail = r.returncode, (r.stdout + r.stderr)[-2000:]
+        langs = re.search(r"Installed OCR languages: (\S+)", r.stdout + r.stderr)
+        if not langs or langs.group(1) != OCR_LANGS:
+            raise RuntimeError(f"{page}: OCR languages {langs and langs.group(1)!r}, expected {OCR_LANGS!r}")
     except subprocess.TimeoutExpired:
         rc, tail = "timeout", ""
     mxls = sorted(work.rglob("*.mxl"))
     row = {"page": page, "image": str(image), **prep, "rc": rc, "seconds": round(time.time() - t0, 1),
            "mxl_files": [m.name for m in mxls]}
+    log_text = "".join(p.read_text(errors="replace") for p in work.glob("*.log"))
+    cause = re.findall(r"Caused by: ([\w.$]+)", log_text) or (["no score created"] if "Created scores: []" in log_text else [])
+    if cause:
+        row["audiveris_error"] = cause[-1]
     if mxls:
         join_movements(mxls, out_dir / f"{page}.musicxml")
     else:
@@ -94,6 +108,8 @@ def run_page(launcher: str, image: Path, out_dir: Path) -> dict:
 
 def main():
     launcher, out_dir, images = sys.argv[1], Path(sys.argv[2]), [Path(p) for p in sys.argv[3:]]
+    if not (TESSDATA / f"{OCR_LANGS}.traineddata").is_file():
+        sys.exit(f"missing {TESSDATA / OCR_LANGS}.traineddata (python ops/get_tool.py, see STATE)")
     out_dir.mkdir(parents=True, exist_ok=True)
     log = out_dir / "runs.jsonl"
     done = {json.loads(l)["page"] for l in log.read_text().splitlines()} if log.exists() else set()

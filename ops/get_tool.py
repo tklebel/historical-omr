@@ -5,7 +5,8 @@ data/tools/downloads.jsonl. Refuses to overwrite an existing file.
 usage: python ops/get_tool.py URL NAME EXPECTED_BYTES [FILENAME]
   A GitHub release asset is fetched through the REST API (api.github.com/repos/O/R/releases/assets/ID, which has no
   robots.txt and is GitHub's route for programs) because github.com's robots.txt disallows /*/download; FILENAME
-  names the file then.
+  names the file then. A file inside a repo is fetched as a git blob (api.github.com/repos/O/R/git/blobs/SHA), the same
+  way, and FILENAME names it too.
 """
 import hashlib
 import json
@@ -25,7 +26,8 @@ if dest.exists():
 dest.parent.mkdir(parents=True, exist_ok=True)
 rid = budget.reserve(f"get_tool {name}", int(expected * 1.05))
 try:
-    headers = {"Accept": "application/octet-stream"} if "/releases/assets/" in url else {}
+    headers = ({"Accept": "application/octet-stream"} if "/releases/assets/" in url
+               else {"Accept": "application/vnd.github.raw"} if "/git/blobs/" in url else {})
     r = Polite(timeout_s=600).get(url, headers=headers)
     r.raise_for_status()
     data = r.content

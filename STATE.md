@@ -475,3 +475,22 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   (2) parse-count check of the test outputs (music21 parse only, no GT); then ONE scored look per set with
   checkpoint = the .deb; reproduction_gate(tolerance 0.03); post verdict on #17;
   (3) Polish into tuning/confirm/test by its own splits; Transcoda re-gate under the new harness hash.
+
+## 2026-10-11 ~01:45Z M1 step 3: first Audiveris run discarded (no OCR); rerun with OCR running
+- First run (00:41-01:25Z, all 3 EXIT 0) had NO OCR language installed (log: "No installed OCR languages"), so no
+  lyrics/titles/text. Legato 2 uses Audiveris as its text-capable baseline (Sec. 4, Table 2), so its run had OCR. Outputs
+  set aside UNSCORED (test sets never compared with GT) in data/runs/audiveris-5.9.0/no-ocr-discarded/.
+- Fix: data/tools/audiveris-5.9.0/tessdata/eng.traineddata ("eng" = Audiveris Language.defaultSpecification; from
+  tesseract-ocr/tessdata, the repo its installer uses), git blob f4744c20 sha1-checked, sha256 daa0c97d...c047, fetched
+  via ops/get_tool.py (now also takes api.github.com git/blobs URLs, raw). Runner passes TESSDATA_PREFIX and fails if a
+  page's log does not show "Installed OCR languages: eng"; records the Java exception for pages with no score.
+- First-run failures (kept as Audiveris failures, worst score, not retried): 35/428 no score with exit 0 (Polish 12,
+  Lieder 1, Quartets 22): NPE 19, no score created 8, heap OOM 4 (shipped -Xmx8G kept), negative array 2, graph 1,
+  timeout 1. Amendment posted on #17 at 01:36Z before any score.
+- Plumbing check (tuning tier, allowed): no-OCR Polish 112 pages scored through harness: OMR-NED 0.722 (ci95 0.681-0.761),
+  12 placeholders, n=1 run, harness a54b911a. Results file data/eval/results/audiveris-5.9.0-no-ocr/.
+- Rerun with OCR started 01:34Z (nohup data/runs/audiveris-5.9.0/run_all.sh > data/logs/audiveris_run_ocr.log), ~50 min.
+- NEXT (next tick, re-check by reading data/logs/audiveris_run_ocr.log for the three EXIT lines): (1) score OCR Polish
+  tuning; (2) parse-count check of test outputs (no GT); (3) ONE scored look per test set, checkpoint = the .deb
+  (note: the look key is the .deb sha; tessdata is part of the setup, recorded on #17); reproduction_gate tol 0.03;
+  post verdict on #17.
