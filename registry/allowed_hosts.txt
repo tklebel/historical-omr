@@ -61,3 +61,4 @@ commons.wikimedia.org  # commons-sheet-music (MediaWiki API)
 upload.wikimedia.org  # commons-sheet-music (image files)
 *.us.archive.org  # internet_archive: BookReader page images redirect to numbered node hosts (ia801508.us.archive.org)
 *.eu.archive.org  # internet_archive: downloads redirect to dnNNNNNN.eu.archive.org
+api.kramerius.mzk.cz    # mzk-kramerius: Kramerius v7 API + IIIF (registry/sources/mzk-kramerius.yaml; places.jsonl row kramerius.mzk.cz)

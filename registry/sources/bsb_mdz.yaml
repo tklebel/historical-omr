@@ -1,19 +1,22 @@
 id: bsb_mdz
-name: BSB / MDZ Munich
+name: BSB / MDZ Munich (scores)
 url: https://www.digitale-sammlungen.de
 tier: scans
 adapter: iiif
 enumerate:
-  endpoint: https://api.digitale-sammlungen.de/iiif/presentation/v2/collection/top
-  params: {}
-  pagination: "'next' link in collection (paged manifests list)"
-  count_measured: null   # whole-library total is 3209373; no machine music filter found (no OAI at /oai, collection/musik 404, search is HTML only)
-  count_query_date: 2026-10-10
-item_to_images: manifest https://api.digitale-sammlungen.de/iiif/presentation/v2/<bsbid>/manifest ; page images via IIIF Image v2 canvas ids
+  endpoint: https://www.digitale-sammlungen.de/api/search
+  params: {query: "", handler: simple-all, filter: 'type_content:"score"', sortField: scanDate, sortOrder: asc, ocrContext: 0, pageSize: 100}
+  pagination: "startPage= (0-based) with pageSize; docs[].id is the bsb id; numTotal is the count"
+  count_measured: 80490   # /api/search/facet?field=type_content value 'score'; numTotal of the filtered search is the same
+  count_query_date: 2026-10-11
+item_to_images: manifest https://api.digitale-sammlungen.de/iiif/presentation/v2/<bsbid>/manifest ; page images via IIIF Image v2 canvas service ids
 image_request: https://api.digitale-sammlungen.de/iiif/image/v2/<bsbid>_<00001>/full/!1500,1500/0/gray.jpg
-metadata: {composer: manifest metadata, title: label, date: navDate, work_id: bsb id}
-rate_limit: "chosen conservatively 2 req/s; robots.txt allows all"
-sample_request: https://api.digitale-sammlungen.de/iiif/image/v2/bsb12188411_00001/full/!1500,1500/0/gray.jpg
-sample_ok: false   # pixels/manifest fetch OK, but music-only enumeration unresolved
+metadata: {composer: manifest metadata Creator, title: label, date: navDate, work_id: bsb id}
+rights: manifest 'license' (a rightsstatements.org URL, e.g. NoC-NC/1.0), recorded verbatim; classify_rights decides
+rate_limit: "1 req/s (ingest/polite.py default)"
+sample_request: https://api.digitale-sammlungen.de/iiif/image/v2/bsb11509873_00001/full/!1500,1500/0/gray.jpg
+sample_ok: true   # 2026-10-11: enumeration, manifest and (canary) images answered through ingest/polite.py
 walled: false
-notes: To get music only, route via RISM (digitisation links to MDZ), Europeana/DDB with BSB provider + music type, or the MDZ search UI facet (type Musikdruck) which is HTML. MDZ IIIF v3 at /iiif/presentation/v3 also exists.
+robots: "www.digitale-sammlungen.de/robots.txt = 'User-agent: *' 'Disallow:' (allow all); api.digitale-sammlungen.de/robots.txt 404 (no rules); checked 2026-10-11 with ops/probe.py"
+notes: Music-only enumeration was "unresolved" on 2026-10-10; found 2026-10-11 as GET /api/search?filter=type_content:"score" (the call the MDZ search page makes; 80,490 items; the DDB count 61,056 is a different index). Items include manuscripts as well as prints.
+# canary: 2026-10-11, 30 items -> 24 kept (14 CC BY-NC-SA 4.0, 10 PD mark), 6 skipped (rightsstatements InC), 977 pages stored, 0 failed, verdict PASS

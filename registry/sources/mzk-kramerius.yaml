@@ -1,0 +1,22 @@
+id: mzk-kramerius
+name: Moravian Library Kramerius v7 (sheet music, accessibility public)
+url: https://api.kramerius.mzk.cz
+tier: scans
+adapter: json_api
+enumerate:
+  endpoint: https://api.kramerius.mzk.cz/search/api/client/v7.0/search
+  params: {q: "model:sheetmusic AND accessibility:public", fl: "pid,title.search,accessibility,licenses,count_page", rows: 100, sort: "pid asc", wt: json}
+  pagination: start= offset on Solr (numFound)
+  count_measured: 2432   # numFound of the query above; all model:sheetmusic is 7252, of which 4737 are accessibility:private (never fetched)
+  count_query_date: 2026-10-11
+item_to_images: GET search?q=own_parent.pid:"<pid>" AND model:page&sort=rels_ext_index.sort asc -> page pids
+image_request: https://api.kramerius.mzk.cz/search/iiif/<page_pid>/full/!1500,1500/0/default.jpg   # info.json answers; gray also offered
+metadata: {composer: not fetched, title: title.search, date: date.str, work_id: pid}
+rights: "row fields 'accessibility' and 'licenses' recorded verbatim as 'accessibility:public; licenses:public'; accessibility:public counts as open (same reading as nkp-kramerius policy:public)"
+rate_limit: "1 req/s (ingest/polite.py default)"
+sample_request: https://api.kramerius.mzk.cz/search/api/client/v7.0/search?q=model%3Asheetmusic%20AND%20accessibility%3Apublic&rows=2
+sample_ok: true   # 2026-10-11: search, children and IIIF info.json answered 200 through ingest/polite.py
+walled: false
+robots: "api.kramerius.mzk.cz/robots.txt 404 (no rules); checked 2026-10-11 with ops/probe.py. kramerius.mzk.cz redirects to the digitalniknihovna.cz portal and is not used."
+notes: "'public' is the library's own access class, not a statement that copyright has expired; the fields are recorded verbatim so a later rule can re-judge. info.json carries an http:// @id, so the harvester builds URLs from this yaml and never from info.json."
+# canary: 2026-10-11, 30 items -> 30 kept, 1299 pages stored, 0 failed, verdict PASS
