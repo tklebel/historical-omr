@@ -293,9 +293,9 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 ## RUGGERO_ASKS (waiting on him; the project works around these)
 1. Email the IMSLP admin about a research mirror (until then: IMSLP MediaWiki metadata API + other sources).
 2. (HF sign-off: DONE by us, Ruggero 2026-10-10 via manager "make it get hf signoff too".) Granted 10-10: IMSLP
-   Piano, OpenScore Lieder, OpenScore Quartets, legato, legato-small; PRAIG/SMB granted (read OK 2026-10-11 06:32Z).
-   Filed, waiting on owners: SMT++ mozarteum, SMT++ polish, legato-2 (filed 2026-10-11 06:31Z). Terms in
-   registry/sources/*.yaml.
+   Piano, OpenScore Lieder, OpenScore Quartets, legato, legato-small. Filed, waiting on owners (all GATED on their
+   largest file at 2026-10-11 07:34Z, ops/hf_gate_probe.py): PRAIG/SMB, SMT++ mozarteum, SMT++ polish, legato-2
+   (filed 2026-10-11 06:31Z), Llama-3.2-11B-Vision not requested. Terms in registry/sources/*.yaml.
    NEW DECISION FOR HIM: Legato needs meta-llama/Llama-3.2-11B-Vision; Meta's Llama 3.2 Acceptable Use Policy
    withholds the multimodal licence rights from people domiciled / companies based in the EU. Its gate form also
    asks date of birth + job title, which we must not invent. Options: (a) skip running Legato, compare on the
@@ -612,3 +612,29 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   on access, run #21 (convert check on answer files first: abc2xml + MuseScore 3.6.2 on CPU). (2) SMB: look at it
   (pages, composers, era, format) and decide if it becomes an eval set (eval-only; firewall its works). (3) Diff
   their eval_pipeline_OMR-NED.py against our harness scorer. (4) M1 email only when the baseline table is complete.
+
+## 2026-10-11 ~07:40Z M1 step 9: SMB "granted" was WRONG (reverted); scorer versions checked
+- MY ERROR in step 8: PRAIG/SMB is NOT granted. The 06:32Z check read README.md, which gated repos serve to anyone;
+  metadata.jsonl and the parquet still answer 403 "awaiting review". registry/sources/smb.yaml was set to
+  "ACCESS GRANTED" (the text repo_fetch treats as permission) in pushed commit 21f8777 for ~1 h; reverted now.
+  Nothing was downloaded (repo_fetch.granted() now lists only guangyangmusic/legato; no SMB under data/raw/hf).
+- New ops/hf_gate_probe.py: asks for the headers of a repo's LARGEST file (weights/data). A first version that only
+  skipped README/.gitattributes reported Llama-3.2-11B-Vision open off its public LICENSE.txt, hence "largest".
+  3 tests; flipping max->min fails 2 of them. 07:34Z: SMB, legato-2, smtpp x2, Llama GATED; OpenScore-Lieder and
+  legato OPEN (positive controls). Use only this for gate checks.
+- Legato's scorer (github guang-yng/legato scripts/compute_OMR-NED.py) = `python -m musicdiff --ml_training_evaluation`
+  on guang-yng/efficient-musicdiff, same as ours. Their fork HEAD 3d21fe86 (v5.2) vs our pin 646bef94 (v5.1): the
+  only code change is an opt-in NoteStaffPosition detail level, not in the default, so the default score is unchanged.
+  music21 9.7.1 (their card) vs ours 10.5.0, measured on answer files only (57 Lieder answers vs their own
+  musicxml2hum -> hum2xml round trip; 7 pages failed the round trip, musicxml2hum segfaults on one): pooled NED
+  0.14881 (ours) vs 0.14864 (theirs), 4/57 pages differ, max 0.004 per page. Negligible vs tolerance 0.03.
+  Their setup.py requires music21>=9.9.1, so the card's "9.7.1" may be a typo; both were tested anyway (9.7.1 with
+  converter21 3.5.0, musicdiff 5.2 --no-deps). Remaining known difference for #21: their ABC route (abc2xml +
+  MuseScore 3.6.2 rewrite, card says 1-2 points).
+- SMB card (readable): 685 pages, printed modern notation, kern per page + region boxes, "page_texture" field,
+  CC-BY-NC, test split only. Decide on it once readable.
+- NEXT: (1) each tick: ops/hf_gate_probe.py on the 5 pending repos + check guang-yng/legato for Legato 2 code.
+  (2) Prepare #21's converter now (CPU): abc2xml + MuseScore 3.6.2 AppImage, run on answer files only.
+  (3) M1 email only when the baseline table is complete.
+- Suite 2026-10-11 ~07:50Z: run 1 "1 failed, 574 passed", run 2 "575 passed" on the same tree. The failing test's
+  name was not captured (I ran without -rf). An intermittent test exists; next full run uses -rf to name it.
