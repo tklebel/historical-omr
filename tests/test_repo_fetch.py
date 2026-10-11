@@ -278,3 +278,14 @@ def test_every_real_registry_row_parses_with_a_url():
     for f in rows:
         row = yaml.safe_load(f.read_text())
         assert isinstance(row, dict) and row.get("url"), f
+
+
+def test_file_with_no_listed_size_is_refused_before_any_reservation_or_download(rf, monkeypatch):
+    """Issue #12: a file the listing gives no size for used to reserve 0 bytes and skip its size check."""
+    fake_repo(rf, monkeypatch, {"a.png": GOOD, "big.bin": b"x" * 10}, listed_sizes={"a.png": len(GOOD), "big.bin": None})
+    downloads, reservations = [], []
+    monkeypatch.setattr(rf, "_snapshot_download", lambda **kw: downloads.append(kw))
+    monkeypatch.setattr(rf.budget, "reserve", lambda *a, **k: reservations.append(a))
+    with pytest.raises(RuntimeError, match="big.bin"):
+        rf.fetch_hf("hf-dataset", "o/nosize")
+    assert downloads == [] and reservations == []

@@ -142,7 +142,10 @@ def fetch_hf(kind: str, repo_id: str, revision: str = "main", allow_patterns: li
     files = list(filter_repo_objects(info["siblings"], allow_patterns=allow_patterns, key=lambda s: s["rfilename"]))
     if not files:  # a typo'd pattern (case, trailing slash) must not come back as a successful empty fetch
         raise RuntimeError(f"{repo_id}@{sha[:12]}: allow_patterns {allow_patterns} matches no file of its {len(info['siblings'])}")
-    nbytes = sum(s.get("size") or 0 for s in files)
+    unsized = [s["rfilename"] for s in files if s.get("size") is None]
+    if unsized:  # no size means no reservation and no size check (issue #12): refuse before reserving anything
+        raise RuntimeError(f"{repo_id}@{sha[:12]}: listing gives no size for {unsized[:5]}; cannot budget or verify")
+    nbytes = sum(s["size"] for s in files)
     dest = store.ROOT / "raw" / "hf" / f"{repo_id.replace('/', '__')}@{sha[:12]}-{_patterns_key(allow_patterns)}"  # one folder per file set, so .fetch.json lists all of it
     led = store.Ledger(stage_name(repo_id, sha, allow_patterns), tool_version=sha[:12])
     rid = budget.reserve(f"repo_fetch {repo_id}", int(nbytes * 1.05) + 1)
