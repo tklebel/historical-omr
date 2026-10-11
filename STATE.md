@@ -769,3 +769,9 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 - ~18:00Z Downloads done (each .fetch.json ledger done, failed 0): MusiCorpus 15.10 GB, OLiMPiC 1.38 GB, GrandStaff 0.53 GB, FP-GrandStaff 0.21 GB, and 6 GitHub repos (OpenScore Lieder and StringQuartets, gregobase, humdrum-polish-scores, Mutopia, jrp-scores).
   StringQuartets overran the 4x reservation; retried with OMR_GIT_FACTOR=10 (new test, red then green).
   PDMX: Zenodo cut data.tar.gz twice (at 2.17 GB, then at 0.99 GB). Added Range resume that accepts only a 206 from the exact byte: 2 new tests, both red first; G2 proof row RED; suite 607 passed. Retrying PDMX (data/logs/dl/zenodo.log).
+- ~18:40Z tick: #20 fixed (number and string words are generic title words; 5 new cases red on old code; G6 proof row RED). scans.py harvester merged (d096fe3, suite 628 passed).
+  Canaries (gate unchanged): internet_archive FAIL (194 pages < 200; 7.2 s/page > 5). slub-oai stopped by anti-bot challenge pages after 4 items, so no bulk there: go around, never through.
+  Now running canaries for blb-karlsruhe, muenster, dilibri (data/logs/dl/canary_*.log). Not live-testable: brown and commons (robots disallow), nkp (robots.txt answers HTML), oregon (SSL error), frankfurt (OAI HTTP 500).
+  PDMX is slow (1.9 GB of data.tar.gz after ~2 h; Zenodo throughput low); still running.
+  #22 SMT++ at 42/112 (page time varies 10 s to 21 min; ~05Z 10-12 by its average).
+  new-baselines worker: copista-28m/2m, rokot-omr-2b training data and leak check; leaderboard procedure.
