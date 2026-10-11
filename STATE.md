@@ -777,3 +777,16 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   new-baselines worker: copista-28m/2m, rokot-omr-2b training data and leak check; leaderboard procedure.
 - 2026-10-11 ~20:30Z GATE CHANGE (G3 canary, ingest/canary.py): max_seconds_per_item 5.0 -> 10.0. Reason: the 5 s limit was set before any canary ran. At 1 req/s per host, IA needs about 2-3 requests per page plus a robots.txt fetch for each node host it redirects to, so 5 s cannot be reached politely. Speed changes the schedule, not data quality. No other threshold changed. IA canary rerun with --max-items 30 (194 pages from 20 items was under the 200 minimum).
 - Library scans: BLB Karlsruhe, dilibri and Münster all use the Visual Library platform, whose robots.txt disallows /download/ (and /image/). Every page refused, 0 stored, so all three are dropped; we do not use the unlisted IIIF path to get round it. Usable scan sources today: Internet Archive only (rerunning). The big ones (BSB/MDZ 0.85M pages, SBB Berlin 0.74M, Polona 0.48M, Moravian Kramerius 0.37M) have no adapter yet. Next step.
+
+## 2026-10-11 18:00Z (date -u) copista-28m scored (#24); copista-2m running (#25)
+(Clock note: the entries above stamped ~18:40Z, ~19:50Z and ~20:30Z were written earlier than those times. They are mislabelled; their order is right.)
+- copista-28m, CPU, 1 seed, 428 pages, 0 failed runs. One sealed look per set, checkpoint small/v7_obj-recall-30m_best.pt. Pooled OMR-NED:
+  quartets 0.0900 (n=252, CI 0.0817-0.1001); Lieder 0.1844 (n=64); Polish kern 0.5599 (n=112, 6 pages unconvertible and scored as worst).
+  Published numbers reproduce: quartets 8.647 vs 9.00 (`reproduced` row in competitors.jsonl and baselines.jsonl); Lieder on their 55 pages 16.88 vs 16.79.
+  Without PDMX works: quartets n=226 0.0931; Lieder n=19 0.2112. Posted on #24 (left open).
+- PDMX overlap redone with ops/pdmx_overlap.py -> data/eval/pdmx_overlap.json: Lieder 45/64 pages (was 19), quartets 26/252. DECISIONS corrected.
+- copista-2m running (data/runs/copista-2m-1.3.4/run_all.sh, run.log; ~11 s/page). Polish and Lieder done, quartets running.
+  Next: score it the same way (camera sets: scratchpad eval/score_musicxml_predictions.py; Polish via convert_musicxml.py -> score_kern_predictions.py), checkpoint small/v7_obj-recall_best.pt.
+- IA trial FAIL again only on size (199 pages < 200; 7.1 s/page, decode 1.0, duplicates 0). Rerunning with --max-items 60, gate unchanged.
+- PDMX still downloading (data, metadata, mid done; mxl at 1.29 GB). #22 SMT++ still running (PID 3925708).
+- Storage 49.3 GB of 1 TB (du -sb, 17:55Z).
