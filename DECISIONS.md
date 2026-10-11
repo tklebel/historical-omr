@@ -49,3 +49,12 @@ Compared with PLAN_v2 section 3 (synthetic renders, randomised layout, many font
 - ADDED: a short final training phase with extra weight on rare symbols (tuplets, grace notes, ornaments, octave clefs, multi-voice). Reason: rare symbols drive a large share of the OMR-NED errors on historical pages, and a short final phase is cheap.
 - Both are compared against the plain recipe in Phase 4 (M4), seed counts stated, not assumed to help.
 - 2026-10-11 ~19:00Z (mine): library scans under non-commercial licences (CC BY-NC, BY-NC-SA, rightsstatements NoC-NC) are usable. Reason: this is non-commercial research, and the frozen list already trains on NC sets (MusiCorpus, SMB). The licence is recorded on every page, and a model trained on NC pages is released non-commercially. No-derivatives (ND) and in-copyright stay closed. Trigger: dilibri's canary rejected all 20 items, all CC BY-NC-SA 3.0.
+
+## 2026-10-11 ~19:30Z A held-out test of handwritten historical music (manager's question)
+- MusiCorpus v1.0 (downloaded, CC BY-NC-SA 4.0) has page-level MusicXML transcriptions and the authors' own splits:
+  - CVC.Dolores: 1,209 handwritten pages (train 724 / validation 186 / test 299);
+  - UFAL.OmniOMR: 100 pages, 78 handwritten and 22 printed (60 / 20 / 20).
+  Counted from the zip's splits.json and metadata.json.
+- DECISION (mine): the authors' 319-page test split becomes a SEALED test set ("musicorpus-test"), scored once per checkpoint like the others. Its train and validation splits are training and calibration data, after the firewall check. Before sealing, check whether any competitor trained on MusiCorpus (new-baselines worker).
+- Chant: AMNLT staff-level sets (requested 2026-10-11, awaiting review) can give a chant test once granted. Mensural (Capitan, Guatemala, BNE, Zaragoza, SEILS): no web-form route today, so no mensural test yet. SEILS has a git route to recheck.
+- Münster dropped for scans: its robots.txt disallows /download/, /image/ and /oai/ (read 2026-10-11). The library plainly does not want bots taking images, so we do not use its unlisted IIIF path either.
