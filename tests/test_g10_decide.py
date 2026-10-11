@@ -6,10 +6,10 @@ import json
 import pytest
 
 
-def put(tmp, stage, arm, n, ned, spread=0.0, pages=60):
+def put(tmp, stage, arm, n, ned, spread=0.0, pages=60, harness="h1", gt="g1"):
     eds = [round(100 * (ned + (spread if i % 2 else -spread))) for i in range(pages)]
     r = {"pages": [{"page_id": f"p{i}", "archive": "A", "ed": e, "numsyms": 100} for i, e in enumerate(eds)],
-         "scored_at": "2030-01-01T00:00:00Z"}
+         "scored_at": "2030-01-01T00:00:00Z", "harness_hash": harness, "gt_hash": gt}
     d = tmp / "eval" / "results" / f"{stage}.{arm}.n{n}"
     d.mkdir(parents=True, exist_ok=True)
     (d / "dev.tuning.json").write_text(json.dumps(r))
@@ -242,3 +242,17 @@ def test_gap_interval_is_the_95_percent_one_not_a_narrower_one(dc):  # R49
     r = dc.decide(dc._pr)
     assert r["gap_ci95"][1] > 0 and r["winner"] == "cheap", r
     assert r["gap_ci95"][0] < -0.10  # 2.5th percentile: a 25-75% interval would give about -0.05
+
+
+def _three_sizes(dc, **odd):
+    for n, v in ((1000, 0.5), (3000, 0.4), (10000, 0.32)):
+        put(dc._tmp, "s1", "big", n, v - 0.1, spread=0.01, **(odd if n == 3000 else {}))
+        put(dc._tmp, "s1", "cheap", n, v, spread=0.01)
+
+
+@pytest.mark.parametrize("odd", [{"harness": "h2"}, {"gt": "g2"}, {"harness": None}, {"gt": None}])
+def test_results_scored_by_another_harness_or_ground_truth_are_refused(dc, odd):
+    """Issue #15: arms are compared only if every result carries the same harness_hash and gt_hash."""
+    _three_sizes(dc, **odd)
+    with pytest.raises(dc.RuleViolation, match="harness_hash|gt_hash"):
+        dc.decide(dc._pr)

@@ -554,3 +554,12 @@ def test_an_own_scorer_verdict_does_not_count_for_a_reproduced_row(cl):
 def test_an_unknown_kind_is_refused(cl):  # e.g. "measured": no rule says when it counts, so it never does
     _rescored(cl, kind="measured")
     _refused(cl, needle="unknown kind")
+
+
+def test_claim_line_names_its_tier(cl):
+    """Issue #16: a claim made on the tuning or confirm tier must not read like a test-tier claim."""
+    (line,) = [l for l in cl.render("ours", "confirm").splitlines() if l.startswith("CLAIM:")]
+    assert line.endswith("Tier: confirm.")
+    (cl._tmp / "eval" / "results" / "ours" / "setB.confirm.json").unlink()
+    (line,) = [l for l in cl.render("ours", "confirm").splitlines() if l.startswith("NO SOTA CLAIM:")]
+    assert line.endswith("Tier: confirm.")

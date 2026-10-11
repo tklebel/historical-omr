@@ -59,3 +59,4 @@ G11	eval/claims.py	s/    if c\["kind"\] == "rescored" and status != "reproduced"
 G11	eval/claims.py	s/and not math.isclose(c\["ned"\], theirs\["omr_ned"\], abs_tol=1e-9)/and False/	tests/test_g11_claims.py
 G11	eval/claims.py	s/ if c\["kind"\] in ("reproduced", "rescored") else None/ if c["kind"] == "reproduced" else None/	tests/test_g11_claims.py
 G11	eval/claims.py	s/    if c\["kind"\] not in ("reproduced", "rescored", "quoted"):/    if False:/	tests/test_g11_claims.py
+G11	eval/claims.py	s/    claim += f" Tier: {tier}."/    pass/	tests/test_g11_claims.py

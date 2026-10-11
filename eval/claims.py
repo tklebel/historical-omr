@@ -250,6 +250,7 @@ def render(model: str, tier: str) -> str:
         claim = (f"NO SOTA CLAIM: {verdicts.count('win')} win, {verdicts.count('tie')} tie, "
                  f"{verdicts.count('loss')} loss, {verdicts.count('not run')} not run, "
                  f"{verdicts.count('no competitor listed')} no competitor listed, of {len(cs)} cells.")
+    claim += f" Tier: {tier}."   # a tuning- or confirm-tier claim must not read as a test-tier one (#16)
     excluded = valid_unusable()
     lines += ["", claim, "", "Sets excluded as unusable (committed before the first baseline run): " +
               (", ".join(f"{k} ({v['date']}: {v['reason']})" for k, v in excluded.items()) or "none")]

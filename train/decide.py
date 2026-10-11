@@ -115,6 +115,17 @@ def _points(pr: dict, arm: str) -> list[tuple[int, list[dict]]]:
     return sorted(pts)
 
 
+def _one_scoring(pr: dict) -> None:
+    """Every compared result must come from the same harness and the same ground truth, as eval/claims.py
+    requires (#15); a missing hash counts as different."""
+    files = [d / f"{pr['dev_set']}.{pr['tier']}.json" for arm in pr["arms"]
+             for d in (DATA / "eval" / "results").glob(f"{pr['stage']}.{arm}.n*")]
+    for field in ("harness_hash", "gt_hash"):
+        seen = {f.parent.name: json.loads(f.read_text()).get(field) for f in files}
+        if None in seen.values() or len(set(seen.values())) > 1:
+            raise RuleViolation(f"results differ in {field} (or lack it): {seen}")
+
+
 def _predict(points: list[tuple[int, float]], target: int) -> float:
     xs = [math.log(n) for n, _ in points]
     ys = [math.log(max(v, 1e-6)) for _, v in points]
@@ -127,6 +138,7 @@ def decide(pr: dict, n_boot: int = 1000, seed: int = 0) -> dict:
     _require_tuning_tier(pr)
     rnd = random.Random(seed)
     pts = {arm: _points(pr, arm) for arm in pr["arms"]}
+    _one_scoring(pr)
     point = {arm: _predict([(n, _ned(pages)) for n, pages in p], pr["target_size"]) for arm, p in pts.items()}
     ranked = sorted(point, key=point.get)
     best, second = ranked[0], ranked[1]
