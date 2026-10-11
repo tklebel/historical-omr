@@ -128,11 +128,10 @@ def oai_page(http, lib, cur):
 
 
 def ia_page(http, lib, cur):
-    page, rows_per = (cur or 1), 100
-    q = {"q": lib.params["q"], "fl[]": "identifier", "rows": rows_per, "page": page, "output": "json", "sort[]": "identifier asc"}
-    resp = get_json(http, oai_url(lib.endpoint, **q))["response"]
-    docs = resp["docs"]
-    return [{"id": d["identifier"]} for d in docs], (page + 1 if docs and page * rows_per < resp["numFound"] else None)
+    """archive.org scrape API: cursor paging with no result cap (advancedsearch.php stops at 10,000)."""
+    q = {"q": lib.params["q"], "fields": "identifier", "count": 1000, **({"cursor": cur} if cur else {})}
+    resp = get_json(http, oai_url(lib.endpoint, **q))
+    return [{"id": d["identifier"]} for d in resp["items"]], resp.get("cursor")
 
 
 def solr_page(http, lib, cur):

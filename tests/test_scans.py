@@ -4,6 +4,7 @@ never requested, plus the happy path (grey JPEG <= 1500 px with its record) and 
 import importlib
 import io
 import json
+from urllib.parse import parse_qsl, urlsplit
 import random
 from urllib.parse import parse_qs, urlsplit
 
@@ -302,8 +303,8 @@ def test_internet_archive_json_path_keeps_licensed_skips_unlicensed_and_survives
             "unk": {"licenseurl": "http://creativecommons.org/licenses/publicdomain/"}}
 
     def routes(url):
-        if "advancedsearch" in url:
-            return json.dumps({"response": {"numFound": 6, "docs": [{"identifier": i} for i in [*meta, "down"]]}}).encode()
+        if "/services/search/v1/scrape" in url:
+            return json.dumps({"items": [{"identifier": i} for i in [*meta, "down"]], "count": 6, "total": 6}).encode()
         if url.endswith("/metadata/down"):
             return Resp(b"", 503)
         if "/metadata/" in url:
@@ -320,6 +321,22 @@ def test_internet_archive_json_path_keeps_licensed_skips_unlicensed_and_survives
     assert items["nolic"]["error"].startswith("rights field missing") and items["nc"]["status"] == "done"
     assert "503" in items["down"]["error"] and items["pd"]["pages"] == 2 and items["unk"]["pages"] == 3
     assert [u for u in http.requests if "/download/pd/page/" in u] == [f"https://archive.org/download/pd/page/n{i}_w1500.jpg" for i in (0, 1)]
+
+
+def test_internet_archive_listing_follows_the_scrape_cursor_past_the_10000_result_search_cap(env):
+    sc, _, _ = env
+    lib = sc.Lib("internet_archive")
+    pages = {None: (["a", "b"], "c1"), "c1": (["c"], None)}
+
+    def routes(url):
+        assert "/services/search/v1/scrape" in url, url   # advancedsearch.php stops at 10,000 results
+        cursor = dict(parse_qsl(urlsplit(url).query)).get("cursor")
+        ids, nxt = pages[cursor]
+        return json.dumps({"items": [{"identifier": i} for i in ids], "count": len(ids), "total": 3,
+                           **({"cursor": nxt} if nxt else {})}).encode()
+    http = FakeHTTP(routes)
+    assert sc.enumerate_items(http, lib) == 3
+    assert len(http.requests) == 2 and "cursor=c1" in http.requests[1]
 
 
 def test_anti_bot_challenge_pages_stop_the_run_after_three_and_are_not_stored(env):
