@@ -3,7 +3,9 @@ ledger, nothing touches the network (hf_info and the snapshot download are faked
 import importlib
 import io
 import json
+from pathlib import Path
 
+import yaml
 import pytest
 from PIL import Image
 
@@ -267,3 +269,12 @@ def test_pattern_matching_no_file_fails_loudly(rf, monkeypatch, patterns):
     with pytest.raises(RuntimeError, match="matches no file"):
         rf.fetch_hf("hf-dataset", "o/none", allow_patterns=patterns)
     assert not list((rf.store.ROOT / "raw").rglob(".fetch.json"))   # no manifest claiming success
+
+
+def test_every_real_registry_row_parses_with_a_url():
+    # granted() reads every row; one unparseable row (an unquoted "a: b" value) made every gated fetch crash
+    rows = sorted((Path(__file__).resolve().parent.parent / "registry" / "sources").glob("*.yaml"))
+    assert rows
+    for f in rows:
+        row = yaml.safe_load(f.read_text())
+        assert isinstance(row, dict) and row.get("url"), f

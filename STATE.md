@@ -510,3 +510,26 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   blocked: re-check HF access each tick. Meanwhile: quoted rows for Legato/Legato-small/SMT++ on both sets? NO: write
   only after their reproduction attempt or a decision that they cannot be run. Next concrete work: Polish set
   splits into tuning/confirm/test (own splits), Transcoda re-gate under harness a54b911a (#4).
+
+## 2026-10-11 ~04:10Z M1 step 5: Polish set sealed as test; registry YAML bug fixed
+- HF access re-checked 03:30Z with a real file (config.json / a parquet), NOT a README (README of a gated repo is
+  public; my first probe this tick wrongly said Llama-3.2-11B-Vision and SMB were open). Still 403 at 03:3xZ:
+  Llama-3.2-11B-Vision, antoniorv6/smtpp_mozarteum, antoniorv6/smtpp_polish_scores, PRAIG/SMB.
+- DECISION (mine, 2026-10-11): btrkeks/polish-scores (112 pages) goes WHOLE into tier "test" as eval set
+  `polish-scores` (eval/ingest_polish.py, GT = MusicXML column, byte-identical to the old issue4 xml GT, same order).
+  Reason: one unsplit table released "evaluation only", published competitor numbers in its README (SMT++ 80.16,
+  Legato 86.73, Transcoda-59M beam 63.97, FCMAE 60.7), and it covers nearly all of upstream PRAIG/polish-scores
+  (train 83 + val 10 + test 24 = 117), so there are no disjoint Polish pages for tuning/confirm. Consequence:
+  the plan line "Polish into tuning/confirm/test by its own splits" is void; tuning/confirm pages must come from
+  our own held-out set. Note: SMT++'s Polish model trained on upstream train = most of these 112 pages, so its
+  published 80.16 is on partly seen pages.
+- Old tuning-tier copies (used only for baselines, never our model) moved to data/eval_retired/ with a README.
+- Registry: added polish-scores-eval.yaml. FOUND: audiveris-tool.yaml (mine, last tick) was invalid YAML, which made
+  repo_fetch.granted() crash on every gated fetch; quoted the value. New test: every real registry row parses with a
+  url; proof row in G4.tsv RED. Full suite 558 passed (04:0xZ).
+- NEXT: (1) Transcoda #4 under the harness on `polish-scores` test: its published 65.76 is from its own scorer,
+  which empties 33/112 GT pages; our harness gives 52.40 on the same predictions. A strict gate vs 65.76 would say
+  unreproduced for a scorer reason. Plan: comment on #4 proposing the gate compares our harness against their own
+  scorer's per-page terms recomputed with the end-aware GT reader, preregistered BEFORE the test look; then one look.
+  (2) Audiveris on polish-scores: outputs exist; no published Audiveris Polish number -> needs a "measured" kind or
+  stays out of competitors.jsonl. (3) Re-check HF gates (real-file probe).
