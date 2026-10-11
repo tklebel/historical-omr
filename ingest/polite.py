@@ -119,10 +119,17 @@ class HostTripped(Refused):
     pass
 
 
+class _Hosts(set):
+    """The allowlist. An entry `*.example.org` allows any subdomain of example.org (not example.org itself): Internet
+    Archive redirects every download to a numbered node host (ia801508.us.archive.org, dn760009.eu.archive.org)."""
+    def __contains__(self, host):
+        return super().__contains__(host) or any(h.startswith("*.") and host.endswith(h[1:]) for h in self)
+
+
 def allowed_hosts() -> set[str]:
     if not ALLOWLIST.exists():
-        return set()
-    return {l.split("#")[0].strip() for l in ALLOWLIST.read_text().splitlines() if l.split("#")[0].strip()}
+        return _Hosts()
+    return _Hosts(l.split("#")[0].strip() for l in ALLOWLIST.read_text().splitlines() if l.split("#")[0].strip())
 
 
 class Polite:

@@ -1,0 +1,289 @@
+"""ingest/scans.py proofs, no real network: OAI resumption after a crash, non-open rights skipped and logged, budget
+refusal stops cleanly, bulk refused without a passing canary, undecodable image quarantined, robots-disallowed image
+never requested, plus the happy path (grey JPEG <= 1500 px with its record) and the allowlist wildcard."""
+import importlib
+import io
+import json
+import random
+from urllib.parse import parse_qs, urlsplit
+
+import pytest
+from PIL import Image
+
+PD = "http://creativecommons.org/publicdomain/mark/1.0/"
+CLOSED = "http://rightsstatements.org/vocab/InC/1.0/"
+ENDPOINT = "https://digital.slub-dresden.de/oai/"
+
+
+def image_bytes(seed=0, size=(240, 320), fmt="PNG"):
+    rnd = random.Random(seed)
+    im = Image.new("RGB", size)
+    im.putdata([(rnd.randrange(256),) * 3 for _ in range(size[0] * size[1])])
+    out = io.BytesIO()
+    im.save(out, fmt)
+    return out.getvalue()
+
+
+def list_xml(ids, token=None):
+    hs = "".join(f"<header><identifier>{i}</identifier></header>" for i in ids)
+    t = f"<resumptionToken>{token}</resumptionToken>" if token else ""
+    return f'<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/"><ListIdentifiers>{hs}{t}</ListIdentifiers></OAI-PMH>'.encode()
+
+
+def mets_xml(page_urls, rights_text):
+    files = "".join(f'<mets:file MIMETYPE="image/jpeg"><mets:FLocat xlink:href="{u}"/></mets:file>' for u in page_urls)
+    ac = f'<mods:accessCondition xlink:href="">{rights_text}</mods:accessCondition>' if rights_text else ""
+    return (f'<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/"><GetRecord><record><metadata>'
+            f'<mets:mets xmlns:mets="http://www.loc.gov/METS/" xmlns:xlink="http://www.w3.org/1999/xlink" '
+            f'xmlns:mods="http://www.loc.gov/mods/v3">{ac}<mets:fileSec><mets:fileGrp USE="DEFAULT">{files}</mets:fileGrp>'
+            f'</mets:fileSec></mets:mets></metadata></record></GetRecord></OAI-PMH>').encode()
+
+
+class Resp:
+    def __init__(self, body, status=200, headers=None):
+        self.content, self.status_code, self.headers = body, status, headers or {}
+
+    def json(self):
+        return json.loads(self.content)
+
+
+class FakeHTTP:
+    """`routes(url) -> bytes | Resp`; every url asked for is kept in .requests."""
+    def __init__(self, routes):
+        self.routes, self.requests = routes, []
+
+    def get(self, url):
+        self.requests.append(url)
+        out = self.routes(url)
+        return out if isinstance(out, Resp) else Resp(out)
+
+
+@pytest.fixture
+def env(tmp_path, monkeypatch):
+    data = tmp_path / "data"
+    data.mkdir()
+    monkeypatch.setenv("OMR_DATA", str(data))
+    monkeypatch.setenv("OMR_FS_MIN_FREE", "0")  # the test disk is 97% full
+    mods = {}
+    for name in ("store", "budget", "canary", "polite"):
+        mods[name] = importlib.reload(importlib.import_module(f"ingest.{name}"))
+    sc = importlib.import_module("ingest.scans")
+    return sc, mods, data
+
+
+def slub(sc):
+    return sc.Lib("slub-oai")
+
+
+def query(url):
+    return {k: v[0] for k, v in parse_qs(urlsplit(url).query).items()}
+
+
+def mets_site(items, pages_per_item=3):
+    """items: {oai_id: rights_text|None}. Pages are noise PNGs served under https://digital.slub-dresden.de/img/<id>/<n>."""
+    def routes(url):
+        if "/img/" in url:
+            return image_bytes(seed=hash(url) % 10_000)
+        q = query(url)
+        if q.get("verb") == "GetRecord":
+            i = q["identifier"]
+            return mets_xml([f"https://digital.slub-dresden.de/img/{i}/{n}" for n in range(pages_per_item)], items[i])
+        raise AssertionError(url)
+    return routes
+
+
+# ---- the five proofs the brief asks for ----------------------------------------------------------------------------
+def test_oai_resumes_after_a_crash_without_repeating_or_duplicating(env):
+    sc, _, _ = env
+    lib, crash = slub(sc), {"on": True}
+
+    def routes(url):
+        q = query(url)
+        if "resumptionToken" not in q:
+            return list_xml(["a", "b"], "T1")
+        if q["resumptionToken"] == "T1":
+            if crash["on"]:
+                raise ConnectionError("network died")
+            return list_xml(["c", "d"], "T2")
+        return list_xml(["e"])
+    http = FakeHTTP(routes)
+    with pytest.raises(ConnectionError):
+        sc.enumerate_items(http, lib)
+    assert [r["id"] for r in sc.read_items(lib)] == ["a", "b"]
+    crash["on"], http.requests[:] = False, []
+    assert sc.enumerate_items(http, lib) == 5
+    assert [r["id"] for r in sc.read_items(lib)] == list("abcde")
+    assert not any("resumptionToken" not in query(u) for u in http.requests), "restarted from page 1"
+    assert [query(u).get("resumptionToken") for u in http.requests] == ["T1", "T2"]
+    assert sc.enumerate_items(http, lib) == 5 and len(http.requests) == 2, "a finished enumeration must not ask again"
+
+
+def test_closed_item_is_skipped_and_logged_and_its_pages_never_fetched(env):
+    sc, mods, _ = env
+    lib = slub(sc)
+    http = FakeHTTP(mets_site({"open1": f"Public Domain Mark 1.0 {PD}", "shut1": f"In Copyright {CLOSED}", "nolicence": None}))
+    rows = [{"id": i} for i in ("open1", "shut1", "nolicence")]
+    out = sc.run(http, lib, rows)
+    assert (out["done"], out["skipped"], out["failed"], out["stopped"]) == (2, 1, 0, None)
+    latest = mods["store"].Ledger("scans_items_slub-oai").latest()
+    assert latest["shut1"]["status"] == "skipped" and CLOSED in latest["shut1"]["rights"] and latest["shut1"]["error"] == "rights not open"
+    assert latest["nolicence"]["status"] == "done" and latest["nolicence"]["rights"] == "rights unknown"
+    assert latest["open1"]["rights"] == f"Public Domain Mark 1.0 {PD}"
+    assert not [u for u in http.requests if "/img/shut1/" in u]
+
+
+def test_budget_refusal_stops_cleanly_with_no_partial_file(env, monkeypatch, tmp_path):
+    sc, mods, data = env
+    monkeypatch.setenv("OMR_BUDGET_BYTES", str(7_000_000))   # 80% = 5.6 MB: one 3-page item reserves 6 MB, so it is refused at once
+    importlib.reload(mods["budget"])
+    lib = slub(sc)
+    http = FakeHTTP(mets_site({"i1": PD, "i2": PD}))
+    out = sc.run(http, lib, [{"id": "i1"}, {"id": "i2"}])
+    assert out["stopped"].startswith("budget refused") and out["done"] == 0
+    assert not (data / "store").exists() or not [p for p in (data / "store").rglob("*") if p.is_file()]
+    assert not [u for u in http.requests if "/img/" in u], "pages were fetched without a reservation"
+    assert not list(data.rglob(".*tmp")) and not (data / "quarantine").exists()
+    assert not [i for i in mods["store"].Ledger("scans_items_slub-oai").latest()], "a refused item must stay unrecorded so a re-run takes it"
+    assert (data / "budget" / "PAUSED").exists()
+
+
+def test_bulk_refused_without_passed_canary(env):
+    sc, mods, _ = env
+    lib = slub(sc)
+    http = FakeHTTP(lambda url: pytest.fail("bulk touched the network without a canary"))
+    with pytest.raises(sc.BulkRefused):
+        sc.run_bulk(http, lib)
+    assert http.requests == []
+    mods["canary"].judge_measured("slub-oai", "other-stage", {"n": 1000, "decode_rate": 1, "duplicate_rate": 0, "checker_pass_rate": None,
+                                                              "survivors_per_gb": 5000, "seconds_per_item": 1})
+    with pytest.raises(sc.BulkRefused):   # a pass for another stage does not count
+        sc.run_bulk(http, lib)
+    mods["canary"].judge_measured("slub-oai", "scans", {"n": 1000, "decode_rate": 0.2, "duplicate_rate": 0, "checker_pass_rate": None,
+                                                        "survivors_per_gb": 5000, "seconds_per_item": 1})
+    with pytest.raises(sc.BulkRefused):   # latest verdict is a FAIL
+        sc.run_bulk(http, lib)
+
+
+def test_bulk_runs_after_a_passing_canary(env):
+    sc, mods, _ = env
+    lib = slub(sc)
+    mods["canary"].judge_measured("slub-oai", "scans", {"n": 1000, "decode_rate": 1, "duplicate_rate": 0, "checker_pass_rate": None,
+                                                        "survivors_per_gb": 5000, "seconds_per_item": 1})
+
+    def routes(url):
+        return list_xml(["x1"]) if "ListIdentifiers" in url else mets_site({"x1": PD})(url)
+    out = sc.run_bulk(FakeHTTP(routes), lib, max_items=5)
+    assert out["summary"]["items_kept"] == 1 and out["summary"]["pages_stored"] == 3
+
+
+def test_undecodable_image_is_quarantined_not_stored(env):
+    sc, mods, data = env
+    lib = slub(sc)
+    bad = b"\xff\xd8\xff\xe0" + b"this is not a jpeg" * 20
+
+    def routes(url):
+        return bad if url.endswith("/1") else mets_site({"i": PD})(url)
+    http = FakeHTTP(routes)
+    out = sc.run(http, lib, [{"id": "i"}])
+    pages = mods["store"].Ledger("scans_pages_slub-oai").latest()
+    assert pages["i#0001"]["status"] == "failed" and "does not decode" in pages["i#0001"]["error"]
+    assert pages["i#0000"]["status"] == "done" and pages["i#0002"]["status"] == "done"
+    stored = {p.name for p in (data / "store").rglob("*") if p.is_file() and not p.name.endswith(".json")}
+    quarantined = [p for p in (data / "quarantine").rglob("*") if p.is_file() and not p.name.endswith(".json")]
+    assert len(quarantined) == 1 and quarantined[0].read_bytes() == bad and quarantined[0].name not in stored
+    assert len(stored) == 2 and out["done"] == 1
+
+
+class FakeSession:
+    def __init__(self, files):
+        self.files, self.requests, self.headers = files, [], {}
+
+    def get(self, url, timeout=None, allow_redirects=True, **kw):
+        self.requests.append(url)
+        body = self.files.get(urlsplit(url).path)
+        if body is None:
+            return Resp(b"", 404)
+        return Resp(body, 200, {"Content-Type": "image/png" if url.endswith(".png") else "text/plain"})
+
+
+def test_robots_disallowed_image_is_never_requested(env, tmp_path, monkeypatch):
+    sc, mods, _ = env
+    polite = mods["polite"]
+    allow = tmp_path / "allow.txt"
+    allow.write_text("digital.slub-dresden.de\n")
+    monkeypatch.setattr(polite, "ALLOWLIST", allow)
+    monkeypatch.setattr(polite, "_ROBOTS", {})
+    sess = FakeSession({"/robots.txt": b"User-agent: *\nDisallow: /img/secret/\n",
+                        "/img/open/0": image_bytes(1), "/img/secret/0": image_bytes(2)})
+    p = polite.Polite(min_interval_s=0)
+    p.session = sess
+    lib = slub(sc)
+
+    def mets_for(i):
+        return Resp(mets_xml([f"https://digital.slub-dresden.de/img/{i}/0"], PD))
+    meta = {"open": mets_for("open"), "secret": mets_for("secret")}
+    real_get = p.get
+
+    class Http:   # metadata comes from the stub, images go through the real Polite on the fake session
+        def get(self, url):
+            if "verb=GetRecord" in url:
+                return meta[query(url)["identifier"]]
+            return real_get(url)
+    out = sc.run(Http(), lib, [{"id": "open"}, {"id": "secret"}])
+    assert "https://digital.slub-dresden.de/img/secret/0" not in sess.requests
+    assert "https://digital.slub-dresden.de/img/open/0" in sess.requests
+    pages = mods["store"].Ledger("scans_pages_slub-oai").latest()
+    assert pages["open#0000"]["status"] == "done" and pages["secret#0000"]["status"] == "failed"
+    assert "robots" in pages["secret#0000"]["error"] and out["done"] == 1 and out["failed"] == 1
+
+
+# ---- the rest ------------------------------------------------------------------------------------------------------
+def test_page_is_grey_jpeg_with_long_side_1500_and_a_full_record(env):
+    sc, mods, _ = env
+    lib = slub(sc)
+    big = image_bytes(3, size=(1800, 3000), fmt="PNG")
+    http = FakeHTTP(lambda url: big if "/img/" in url else mets_site({"i": PD}, pages_per_item=1)(url))
+    sc.run(http, lib, [{"id": "i"}])
+    row = mods["store"].Ledger("scans_pages_slub-oai").latest()["i#0000"]
+    meta = json.loads(mods["store"].path_for(row["sha"]).with_name(row["sha"] + ".json").read_text())
+    im = Image.open(mods["store"].path_for(row["sha"]))
+    assert im.format == "JPEG" and im.mode == "L" and max(im.size) == 1500
+    assert {"library", "item_id", "page_index", "manifest_url", "image_url", "rights"} <= meta.keys()
+    assert (meta["library"], meta["item_id"], meta["page_index"]) == ("slub-oai", "i", 0)
+
+
+def test_canary_judges_pages_and_a_pass_unlocks_bulk(env):
+    sc, mods, _ = env
+    lib = slub(sc)
+    ids = [f"id{n:02d}" for n in range(25)]
+
+    def routes(url):
+        if "ListIdentifiers" in url:
+            return list_xml(ids)
+        return mets_site({i: PD for i in ids}, pages_per_item=11)(url)
+    out = sc.run_canary(FakeHTTP(routes), lib)
+    assert out["summary"]["items_considered"] == 20 and out["summary"]["pages_stored"] == 220
+    assert out["verdict"]["verdict"] == "PASS" and mods["canary"].bulk_allowed("slub-oai", "scans")
+
+
+def test_rights_classifier():
+    sc = importlib.import_module("ingest.scans")
+    assert sc.classify_rights("Public Domain Mark 1.0 http://creativecommons.org/publicdomain/mark/1.0/") == "open"
+    assert sc.classify_rights("http://creativecommons.org/licenses/by-sa/4.0/") == "open"
+    assert sc.classify_rights("NOT_IN_COPYRIGHT") == "open"
+    assert sc.classify_rights("http://creativecommons.org/licenses/by-nc-nd/4.0/") == "closed"
+    assert sc.classify_rights("In Copyright http://rightsstatements.org/vocab/InC/1.0/") == "closed"
+    assert sc.classify_rights("license=copyrighted; isPublicDomain=False") == "closed"
+    assert sc.classify_rights("license=publicdomain; accessAllowedFrom=NORWAY; restricted-access") == "closed"
+    assert sc.classify_rights("some rights field nobody recognises") == "closed"
+    assert sc.classify_rights("") == "unknown" and sc.classify_rights(None) == "unknown"
+
+
+def test_allowlist_wildcard_matches_subdomains_only(env, tmp_path, monkeypatch):
+    polite = env[1]["polite"]
+    f = tmp_path / "a.txt"
+    f.write_text("*.us.archive.org  # nodes\narchive.org\n")
+    monkeypatch.setattr(polite, "ALLOWLIST", f)
+    hosts = polite.allowed_hosts()
+    assert "ia801508.us.archive.org" in hosts and "archive.org" in hosts
+    assert "us.archive.org" not in hosts and "evilus.archive.org" not in hosts and "ia1.eu.archive.org" not in hosts
