@@ -191,7 +191,7 @@ def test_undecodable_image_is_quarantined_not_stored(env):
     stored = {p.name for p in (data / "store").rglob("*") if p.is_file() and not p.name.endswith(".json")}
     quarantined = [p for p in (data / "quarantine").rglob("*") if p.is_file() and not p.name.endswith(".json")]
     assert len(quarantined) == 1 and quarantined[0].read_bytes() == bad and quarantined[0].name not in stored
-    assert len(stored) == 2 and out["done"] == 1
+    assert len(stored) == 2 and (out["done"], out["failed"]) == (0, 1)   # a partly stored item is failed, so a re-run takes only its missing page
 
 
 class FakeSession:
@@ -287,3 +287,47 @@ def test_allowlist_wildcard_matches_subdomains_only(env, tmp_path, monkeypatch):
     hosts = polite.allowed_hosts()
     assert "ia801508.us.archive.org" in hosts and "archive.org" in hosts
     assert "us.archive.org" not in hosts and "evilus.archive.org" not in hosts and "ia1.eu.archive.org" not in hosts
+
+
+def test_internet_archive_json_path_keeps_licensed_skips_unlicensed_and_survives_a_503(env):
+    sc, mods, _ = env
+    lib = sc.Lib("internet_archive")
+    meta = {"pd": {"licenseurl": "http://creativecommons.org/licenses/publicdomain/", "imagecount": 2},
+            "nolic": {"imagecount": 2}, "nc": {"licenseurl": "https://creativecommons.org/licenses/by-nc/4.0/", "imagecount": 2},
+            "noimg": {"licenseurl": "http://creativecommons.org/licenses/publicdomain/"},
+            "unk": {"licenseurl": "http://creativecommons.org/licenses/publicdomain/"}}
+
+    def routes(url):
+        if "advancedsearch" in url:
+            return json.dumps({"response": {"numFound": 6, "docs": [{"identifier": i} for i in [*meta, "down"]]}}).encode()
+        if url.endswith("/metadata/down"):
+            return Resp(b"", 503)
+        if "/metadata/" in url:
+            i = url.split("/")[-1]
+            return json.dumps({"metadata": meta[i], "files": [{"format": "Single Page Processed JP2 ZIP"}] if i == "unk" else []}).encode()
+        if "/download/unk/page/n" in url:   # an item with no imagecount: 3 pages, then the server wraps round to page 0 (as archive.org does)
+            return image_bytes(100 + int(url.split("/page/n")[1].split("_")[0]) % 3)
+        return image_bytes(len(url))
+    http = FakeHTTP(routes)
+    assert sc.enumerate_items(http, lib) == 6
+    out = sc.run(http, lib, sc.read_items(lib))
+    assert (out["done"], out["skipped"], out["failed"]) == (2, 3, 1)
+    items = mods["store"].Ledger("scans_items_internet_archive").latest()
+    assert items["nolic"]["error"].startswith("rights field missing") and items["nc"]["error"] == "rights not open"
+    assert "503" in items["down"]["error"] and items["pd"]["pages"] == 2 and items["unk"]["pages"] == 3
+    assert [u for u in http.requests if "/download/pd/page/" in u] == [f"https://archive.org/download/pd/page/n{i}_w1500.jpg" for i in (0, 1)]
+
+
+def test_anti_bot_challenge_pages_stop_the_run_after_three_and_are_not_stored(env):
+    sc, mods, data = env
+    lib = slub(sc)
+    wall = b"<!doctype html><html><head><title>Making sure you're not a bot!</title></head></html>"
+
+    def routes(url):
+        return Resp(wall, 200, {"Content-Type": "text/html"}) if "/img/" in url else mets_site({"i": PD}, pages_per_item=10)(url)
+    http = FakeHTTP(routes)
+    out = sc.run(http, lib, [{"id": "i"}, {"id": "j"}])
+    assert out["stopped"].startswith("host tripped") and "anti-bot" in out["stopped"]
+    assert len([u for u in http.requests if "/img/" in u]) == 3 and not [u for u in http.requests if "GetRecord" in u and "=j" in u]
+    assert not (data / "store").exists() or not [p for p in (data / "store").rglob("*") if p.is_file()]
+    assert not (data / "quarantine").exists()
