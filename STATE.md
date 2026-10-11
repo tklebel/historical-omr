@@ -766,3 +766,6 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   zenodo.log PDMX record 15571083 (latest version, 7 files, 14.4 GB incl. 9.6 GB of rendered PDFs).
   Not fetched: FLSS (not on the frozen list); humdrum-tools/humdrum-data is a 262 KB stub, so KernScores needs its collection repos (to do); DCML is many repos (to do).
   FIREWALL NOTE: humdrum-polish-scores is the source of the Polish eval set's answers; it must be excluded by firewall/keys.py when training pools are built.
+- ~18:00Z Downloads done (each .fetch.json ledger done, failed 0): MusiCorpus 15.10 GB, OLiMPiC 1.38 GB, GrandStaff 0.53 GB, FP-GrandStaff 0.21 GB, and 6 GitHub repos (OpenScore Lieder and StringQuartets, gregobase, humdrum-polish-scores, Mutopia, jrp-scores).
+  StringQuartets overran the 4x reservation; retried with OMR_GIT_FACTOR=10 (new test, red then green).
+  PDMX: Zenodo cut data.tar.gz twice (at 2.17 GB, then at 0.99 GB). Added Range resume that accepts only a 206 from the exact byte: 2 new tests, both red first; G2 proof row RED; suite 607 passed. Retrying PDMX (data/logs/dl/zenodo.log).
