@@ -754,3 +754,10 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 - Sections: symbolic-to-render, real scans exact, scans matched to transcriptions, unlabelled scans, calibration, sealed test, rejected (with reason), needs-Ruggero access list.
 - ~15:45Z DATASETS_FINAL section 4 now has page estimates from registry/places.jsonl: ~4.60M pages downloadable now (56 places), ~17.23M needing access (14; IMSLP 15.96M), ~0.48M walled; RISM IIIF ~9.98M left out as overlap. registry/ACCESS_REQUESTS.md: 7 web-form requests for the manager to file (5 PRAIG HF gates, Llama, Trove key); email-only sources dropped per Ruggero.
 - 15:36Z (manager): 5 PRAIG HF requests filed, awaiting review. Llama-3.2-11B-Vision refused (403 "cannot access this model from your country"; the licence excludes the EU), so #21 Legato only runs if its released weights need no Llama download. Trove not filed.
+
+## 2026-10-11 ~16:10Z Downloads started before M1 (Ruggero via manager; DECISIONS.md)
+- Done: PRAIG/grandstaff and PRAIG/fp-grandstaff (MIT) via ingest/repo_fetch.py, EXIT 0, ledger in .fetch.json.
+- Building (sonnet workers in worktrees, merge after review):
+  - dl-adapters: ingest/archive_fetch.py (Zenodo, DSpace/LINDAT, git) for MusiCorpus, OLiMPiC, FLSS, OpenScore, GregoBase, DCML, humdrum, Mutopia;
+  - scan-harvester: ingest/scans.py (OAI/IIIF library scans, canary before bulk).
+- legato2-paper: reads arXiv 2607.05769 in full and drafts the reimplementation issue (fallback if the weights stay gated).
