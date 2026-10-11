@@ -69,8 +69,17 @@ def test_pause_mails_once_when_called_directly(budget):
     assert len(budget._mails.read_text().splitlines()) == 1
 
 
+def held_elsewhere(budget):
+    """Rewrite every hold as taken on another host, where liveness cannot be checked and the age limit applies."""
+    res = budget._load()
+    for v in res.values():
+        v["holder"]["host"] = "another-host"
+    budget._save(res)
+
+
 def test_reservations_expire_and_are_logged(budget, tmp_path, monkeypatch):
     budget.reserve("crashed", 700 * 10**6, root=tmp_path)
+    held_elsewhere(budget)
     monkeypatch.setenv("OMR_RESERVATION_MAX_AGE_S", "0")
     import time; time.sleep(0.01)
     st = budget.status(root=tmp_path)
@@ -239,6 +248,7 @@ def test_threads_measuring_at_once_do_not_collide_on_the_cache_temp(budget, tmp_
 def test_purge_of_expired_holds_is_saved_even_when_the_request_is_refused(budget, tmp_path, monkeypatch):
     """N09: a refused reserve must still persist the purge, or the same hold is logged as expired on every call."""
     budget.reserve("crashed", 10**6, root=tmp_path)
+    held_elsewhere(budget)
     monkeypatch.setenv("OMR_RESERVATION_MAX_AGE_S", "0")
     import time; time.sleep(0.01)
     for _ in range(2):
@@ -294,3 +304,31 @@ def test_release_between_changed_at_read_and_cache_write_does_not_leave_stale_ca
     with pytest.raises(budget.BudgetRefused):  # true usage 500 MB + 450 MB > 800 MB pause line
         budget.reserve("b", 450 * 10**6, root=tmp_path)
     assert fired
+
+
+def test_hold_of_a_running_process_outlives_the_age_limit(budget, tmp_path, monkeypatch):
+    """#13: a download still running past 48 h keeps its bytes; others cannot be granted the same space."""
+    budget.reserve("long download", 700 * 10**6, root=tmp_path)   # held by this (live) test process
+    monkeypatch.setenv("OMR_RESERVATION_MAX_AGE_S", "0")
+    import time; time.sleep(0.01)
+    assert budget.status(root=tmp_path)["reserved"] == 700 * 10**6
+    with pytest.raises(budget.BudgetRefused):
+        budget.reserve("next", 700 * 10**6, root=tmp_path)
+
+
+def test_hold_of_a_dead_process_is_dropped_at_once(budget, tmp_path):
+    import subprocess
+    gone = subprocess.Popen(["true"])
+    gone.wait()
+    budget._save({"dead": {"owner": "crashed", "bytes": 700 * 10**6, "at": 9e18,   # young: only liveness can drop it
+                           "holder": {"host": budget.socket.gethostname(), "pid": gone.pid, "start": "1"}}})
+    assert list(budget.status(root=tmp_path)["expired_open"]) == ["dead"]
+    budget.reserve("next", 700 * 10**6, root=tmp_path)
+
+
+def test_reused_pid_does_not_keep_a_dead_hold(budget, tmp_path):
+    import os
+    me = budget._holder()
+    budget._save({"old": {"owner": "o", "bytes": 1, "at": 9e18, "holder": dict(me, start=str(int(me["start"]) - 1))}})
+    assert list(budget.status(root=tmp_path)["expired_open"]) == ["old"]
+    assert me["pid"] == os.getpid()

@@ -704,3 +704,15 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 - Full suite 11:42Z: 580 passed (n=1 run; 3rd consecutive clean run).
 - NEXT: (1) #22 progress each tick; on EXIT_CODE 0 compare summary.json omr_ned with 80.16 (tol 3.0). (2) Gate probe.
   (3) While waiting: #13 (reservation expires after 48 h while its download runs), then #11 (rism_dump uncapped stream).
+
+## 2026-10-11 ~12:50Z M1 step 14: issue #13 fixed (reservations last as long as their process)
+- Gate check 12:30Z: same 5 repos GATED; guang-yng/legato pushed_at 2026-09-28. Storage 22.8 GB, 0 open holds. No laptop rows.
+- #22 SMT++ Polish at 12:24Z: 15/112 pages after 2h47m, runner ETA 18h (end ~2026-10-12 06-08Z); PID 3925708 alive.
+- Issue #13 fixed in ingest/budget.py: each hold records its holder (host, pid, /proc start time). On this host a hold
+  lasts exactly as long as that process (a live 3-day download keeps its bytes; a dead or pid-reused holder's hold is
+  dropped at once); the 48 h age limit applies only where liveness cannot be checked (another host, or old rows).
+  3 new tests failed on the old code (shown: live hold dropped at age 0; dead and pid-reused holds kept), pass now. Two
+  older expiry tests now mark their hold as taken on another host, so they still test the age limit.
+- Full suite 12:47Z: 583 passed (n=1 run; 4th consecutive clean run).
+- NEXT: (1) #22 progress each tick; on EXIT_CODE 0 compare summary.json omr_ned with 80.16 (tol 3.0). (2) Gate probe.
+  (3) While waiting: #11 (rism_dump uncapped stream), then the remaining open audit issues cheapest first.

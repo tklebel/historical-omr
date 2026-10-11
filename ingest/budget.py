@@ -11,6 +11,7 @@ Usage is `du -sb` of the project directory — the number our 1 TB allowance is 
 import fcntl
 import json
 import os
+import socket
 import subprocess
 import threading
 import time
@@ -107,9 +108,36 @@ def measured_usage(root: Path = PROJECT, force: bool = False) -> int:
     raise RuntimeError(f"du of {root} kept straddling reservation changes (5 tries)")
 
 
+def _start_time(pid: int) -> str | None:
+    """Field 22 of /proc/<pid>/stat (start time in clock ticks): with the pid, it names one process even after pid reuse."""
+    try:
+        return Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[19]
+    except FileNotFoundError:
+        return None
+
+
+def _holder() -> dict:
+    return {"host": socket.gethostname(), "pid": os.getpid(), "start": _start_time(os.getpid())}
+
+
+def _holder_alive(v: dict) -> bool | None:
+    """True/False when the holder ran on this host; None when we cannot tell (another host, or a row without a holder)."""
+    h = v.get("holder")
+    if not h or h["host"] != socket.gethostname():
+        return None
+    return _start_time(h["pid"]) == h["start"]
+
+
+def _is_live(v: dict, now: float, limit: float) -> bool:
+    """A hold lasts as long as the process that took it (issue #13: a 3-day download kept its bytes); the age limit
+    only applies where liveness cannot be checked."""
+    alive = _holder_alive(v)
+    return alive if alive is not None else now - v["at"] <= limit
+
+
 def _split_expired(res: dict) -> tuple[dict, dict]:
     now, limit = time.time(), max_reservation_age_s()
-    live = {k: v for k, v in res.items() if now - v["at"] <= limit}
+    live = {k: v for k, v in res.items() if _is_live(v, now, limit)}
     return live, {k: v for k, v in res.items() if k not in live}
 
 
@@ -136,7 +164,7 @@ def reserve(owner: str, nbytes: int, root: Path = PROJECT) -> str:
         if (_dir() / "PAUSED").exists():
             raise BudgetRefused("paused: remove data/budget/PAUSED after clearing space")
         res, expired = _split_expired(_load())
-        if expired:  # a crashed job's bytes would otherwise be held forever
+        if expired:  # a crashed job's bytes would otherwise be held forever (dead holder, or past the age limit)
             with open(_dir() / "expired.jsonl", "a") as f:
                 for k, v in expired.items():
                     f.write(json.dumps(dict(v, id=k, purged_at=time.time())) + "\n")
@@ -152,7 +180,7 @@ def reserve(owner: str, nbytes: int, root: Path = PROJECT) -> str:
                    f"{held/1e9:.2f} GB would cross {PAUSE_AT:.0%} of {BUDGET/1e9:.0f} GB")
             raise BudgetRefused("pause line reached")
         rid = uuid.uuid4().hex[:12]
-        res[rid] = {"owner": owner, "bytes": nbytes, "at": time.time()}
+        res[rid] = {"owner": owner, "bytes": nbytes, "at": time.time(), "holder": _holder()}
         _save(res)
         return rid
 
