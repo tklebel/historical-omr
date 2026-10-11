@@ -694,3 +694,13 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 - NEXT: (1) #22 progress each tick; on EXIT_CODE 0 compare summary.json omr_ned with 80.16 (tol 3.0). (2) Gate probe.
   (3) While waiting: next audit bugs, cheapest first: #8 (no test for ops/probe.py), #13 (reservation expiry),
   #11 (rism_dump uncapped stream).
+
+## 2026-10-11 ~11:45Z M1 step 13: issue #8 fixed (test for ops/probe.py)
+- Gate check 11:30Z: same 5 repos GATED; guang-yng/legato pushed_at 2026-09-28. Storage 22.8 GB. No laptop rows.
+- #22 SMT++ Polish at 11:26Z: 9/112 pages after 1h50m, runner ETA 20h54m (end ~2026-10-12 08Z); PID 3925708 alive.
+- Issue #8 fixed: tests/test_probe.py runs ops/probe.py against a local server. A robots-disallowed URL exits 3, is
+  logged as refused, and is never requested; an allowed URL is fetched only after robots.txt. Proof: with
+  p.get swapped for requests.get (the bypass the auditor named), both tests failed; restored, both pass.
+- Full suite 11:42Z: 580 passed (n=1 run; 3rd consecutive clean run).
+- NEXT: (1) #22 progress each tick; on EXIT_CODE 0 compare summary.json omr_ned with 80.16 (tol 3.0). (2) Gate probe.
+  (3) While waiting: #13 (reservation expires after 48 h while its download runs), then #11 (rism_dump uncapped stream).
