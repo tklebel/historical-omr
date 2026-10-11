@@ -113,6 +113,14 @@ def test_cluster_is_transitive():
     ({"title": "Concerto RV 269"}, {"composer": "Antonio Vivaldi", "title": "Spring, RV 269"}, True),
     ({"title": "Sonata K. 331"}, {"composer": "Mozart", "title": "Sonata K. 331"}, False),  # bare K. is ambiguous: no key
     ({"composer": "Schubert", "title": "Sonata in A major, D 959"}, {"composer": "Haydn", "title": "Sonata D 959"}, False),
+    # number words and scoring words name no work (issue #20): with an opus number the title key keeps only
+    # distinctive words, so "Fünf" or "String" alone must not be one
+    ({"composer": "Brahms", "title": "Fünf Lieder, Op.49"}, {"composer": "Brahms", "title": "Fünf Lieder, Op.105"}, False),
+    ({"composer": "Schumann", "title": "Drei Romanzen, Op.28"}, {"composer": "Schumann", "title": "Drei Romanzen, Op.94"},True),  # shared distinctive word: over-link kept, safe side
+    ({"composer": "Fauré", "title": "Trois mélodies, Op.7"}, {"composer": "Fauré", "title": "Trois mélodies, Op.23"},True),  # shared distinctive word: over-link kept, safe side
+    ({"composer": "Dvořák", "title": "String Quartet, Op.96"}, {"composer": "Dvořák", "title": "String Quintet, Op.97"}, False),
+    ({"composer": "Mozart", "title": "Twelve Variations, K. 265"}, {"composer": "Mozart", "title": "Twelve Variations, K. 500"}, False),
+    ({"composer": "Beethoven", "title": "Six Bagatelles, Op.126"}, {"composer": "Beethoven", "title": "Seven Bagatelles, Op.33"}, True),  # 'bagatelles' is distinctive: over-link kept, safe side
 ])
 def test_work_identity(a, b, same):
     assert bool(fw.work_keys(a) & fw.work_keys(b)) == same, (fw.work_keys(a), fw.work_keys(b))
