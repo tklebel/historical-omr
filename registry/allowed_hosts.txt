@@ -45,3 +45,6 @@ api.bl.uk               # British Library
 bl.uk                   # British Library
 iiif.slub-dresden.de    # SLUB Dresden IIIF manifests (measuring pass)
 oai.sbb.berlin          # SBB Berlin OAI-PMH (redirect target of digital.staatsbibliothek-berlin.de/oai)
+# --- release assets for baseline tools (registry/sources/audiveris-tool.yaml) ---
+release-assets.githubusercontent.com  # GitHub release download redirect
+objects.githubusercontent.com         # GitHub release download redirect (older)

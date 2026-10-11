@@ -1,0 +1,10 @@
+id: audiveris-tool
+name: Audiveris (open-source rule-based OMR, baseline)
+url: https://github.com/Audiveris/audiveris/releases
+tier: baseline
+adapter: tool (ops/get_tool.py: one release .deb, unpacked under data/tools/)
+access: "public release assets; AGPL-3.0"
+hosts: "github.com (release page) -> release-assets.githubusercontent.com / objects.githubusercontent.com (asset redirect)"
+terms: "AGPL-3.0. We only run the released binary on our eval pages; no modification, no redistribution."
+pages: "-"
+firewall: "not a data source"
