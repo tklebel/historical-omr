@@ -663,3 +663,20 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   readable: #21 run (GPU lane via pick-lane.sh), outputs through eval/convert_abc.py, scored by the harness.
   (3) M1 email only when the baseline table is complete. (4) Next CPU step while waiting: re-read PLAN_v2 build order
   for the next unbuilt item.
+
+## 2026-10-11 ~09:40Z M1 step 11: SMT++ on Polish (issue #22) running on CPU
+- Gate check 09:30Z: all 5 pending repos still GATED; guang-yng/legato pushed_at 2026-09-28 (no Legato 2 code). 22.8 GB.
+- While #21 waits: the one runnable, ungated baseline with a published bar is SMT++ on Polish, Transcoda README
+  headline 80.16 (102 scores, public checkpoint PRAIG/smt-fp-grandstaff, no fine-tuning). Preregistered as #22
+  (tolerance 3.0, their scorer, same data/route as #4).
+- Setup finding (amendment posted on #22 BEFORE any page ran): antoniorv6/SMT-plusplus loads this checkpoint with
+  the WHOLE decoder randomly initialised (old weight names; transformers only warns). The matching public code is
+  antoniorv6/SMT @20d8240c (data/raw/git/smt): 0 missing / 0 unexpected weights. Transcoda's adapter calls
+  predict(image_sizes=...), which no public SMT branch has, so Transcoda ran an unpublished copy.
+  eval/smt_shim/smt_model wraps the public code, drops image_sizes, refuses batches >1 (CPU default batch is 1).
+  Linked at transcoda/models/external/praig-smt (gitignored there). Lesson for every HF-loaded competitor: check
+  output_loading_info / "newly initialized" before running; a random decoder only warns.
+- Running since 09:36Z: data/runs/issue22/run1.sh -> run1.log (EXIT_CODE line at end), CPU 16 threads.
+  Re-check: next tick reads run1.log; if EXIT_CODE 0, compare summary.json omr_ned with 80.16 (tol 3.0), post on #22.
+- NEXT: (1) #22 result -> verdict comment; if reproduced, one look on polish-scores test via score_kern_predictions.py,
+  rescored competitor row. (2) Gate probe each tick. (3) M1 email only when the baseline table is complete.
