@@ -3,7 +3,8 @@ copies of music sources, according to the MARC 856 links of every RISM source re
 
 This replaces querying rism.online/search, which its robots.txt disallows ("Disallow: /search?", checked
 2026-10-10). The export is one file; it is fetched through Polite (allowlist, robots, 1 req/s), with a budget
-reservation, and checked against the sha1 RISM publishes in files.json before it is used.
+reservation, and checked against the sha1 RISM publishes in files.json before it is used. The reservation is the
+response's Content-Length (DEFAULT_RESERVE when none is sent), and the download stops before writing past it.
 
 usage: python -m ingest.rism_dump fetch            # download source-latest.xml.gz, verify sha1
        python -m ingest.rism_dump hosts <dump.gz>  # -> data/discovery/rism_dump_hosts.jsonl
@@ -25,6 +26,7 @@ PROJECT = Path(__file__).resolve().parent.parent
 DATA = Path(os.environ.get("OMR_DATA", PROJECT / "data"))
 EXPORTS = "https://rism.digital/exports/"
 MARC = "{http://www.loc.gov/MARC21/slim}"
+DEFAULT_RESERVE = 700 * 2**20   # source-2026-10-01.xml.gz was 567,857,548 bytes
 
 
 def fetch(name: str = "source-latest.xml.gz") -> Path:
@@ -34,20 +36,28 @@ def fetch(name: str = "source-latest.xml.gz") -> Path:
     if out.exists():
         return out
     out.parent.mkdir(parents=True, exist_ok=True)
-    rid = budget.reserve(f"rism_dump {name}", 700 * 2**20)
+    r = client.get(EXPORTS + name, stream=True)
+    r.raise_for_status()
+    reserved = int(r.headers.get("Content-Length") or DEFAULT_RESERVE)
+    rid = budget.reserve(f"rism_dump {name}", reserved)
     try:
-        tmp, h = out.with_name(f".{out.name}.{os.getpid()}.tmp"), hashlib.sha1()
-        r = client.get(EXPORTS + name, stream=True)
-        r.raise_for_status()
+        tmp, h, written = out.with_name(f".{out.name}.{os.getpid()}.tmp"), hashlib.sha1(), 0
         with open(tmp, "wb") as f:
             for chunk in r.iter_content(1 << 20):
+                written += len(chunk)
+                if written > reserved:
+                    break
                 f.write(chunk)
                 h.update(chunk)
+        if written > reserved:
+            tmp.unlink()
+            raise RuntimeError(f"{name}: download ran past its reservation of {reserved} bytes; stopped")
         if h.hexdigest() != entry["sha1"]:
             tmp.unlink()
             raise RuntimeError(f"{name}: sha1 {h.hexdigest()} != published {entry['sha1']}")
         os.replace(tmp, out)
     finally:
+        r.close()
         budget.release(rid)
     return out
 

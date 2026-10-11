@@ -716,3 +716,17 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 - Full suite 12:47Z: 583 passed (n=1 run; 4th consecutive clean run).
 - NEXT: (1) #22 progress each tick; on EXIT_CODE 0 compare summary.json omr_ned with 80.16 (tol 3.0). (2) Gate probe.
   (3) While waiting: #11 (rism_dump uncapped stream), then the remaining open audit issues cheapest first.
+
+## 2026-10-11 ~13:40Z M1 step 15: issue #11 fixed (RISM dump download capped at its reservation)
+- Gate check 13:30-13:31Z: all 5 GATED. Exact command (repo ids are easy to get wrong; SMT++ ones are MODELS under
+  antoniorv6): `uv run python ops/hf_gate_probe.py dataset:PRAIG/SMB model:guangyangmusic/legato-2
+  model:antoniorv6/smtpp_mozarteum model:antoniorv6/smtpp_polish_scores model:meta-llama/Llama-3.2-11B-Vision`.
+  guang-yng/legato pushed_at 2026-09-28T04:56Z. Storage 22.8 GB, 0 open holds. No new laptop rows (newest 10-10 12:46).
+- #22 SMT++ Polish at 13:05Z: 17/112 after 3h28m, runner ETA 19h25m (end ~2026-10-12 08Z); PID 3925708 alive, ~1450% CPU.
+- Issue #11 fixed in ingest/rism_dump.py: reserves the response's Content-Length (700 MiB only when none is sent) and
+  stops before writing a byte past it, deleting the partial file. The real dump (source-2026-10-01.xml.gz, 567,857,548
+  bytes) matched RISM's published sha1 of the .gz, so requests does not decompress it and the cap cannot misfire.
+  3 new tests failed on the old code ("DID NOT RAISE" x2; reserved 734003200 instead of 230), pass now.
+- Full suite 13:37Z: 586 passed (n=1 run; 5th consecutive clean run).
+- NEXT: (1) #22 progress each tick; on EXIT_CODE 0 compare summary.json omr_ned with 80.16 (tol 3.0). (2) Gate probe
+  (command above). (3) Remaining open audit issues cheapest first: #5, #6, #7, #9, #10, #14, #15, #16, #20.
