@@ -29,3 +29,4 @@ G2	tests/conftest.py	s/        if argv0.endswith(REAL_NOTIFY_SUFFIX):/        if
 G2	ingest/budget.py	s/os.environ.get("OMR_NOTIFY", NOTIFY)/NOTIFY/	tests/test_no_real_mail.py
 G2	ingest/budget.py	s/ and c\["at"\] > _changed_at()//	tests/test_g2_budget.py
 G2	ingest/archive_fetch.py	s/if written and (r.status_code != 206 or/if False and (r.status_code != 206 or/	tests/test_archive_fetch.py
+G2	ingest/budget.py	s/    return n + _released_since(started)/    return n/	tests/test_g2_budget.py

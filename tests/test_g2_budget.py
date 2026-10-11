@@ -332,3 +332,18 @@ def test_reused_pid_does_not_keep_a_dead_hold(budget, tmp_path):
     budget._save({"old": {"owner": "o", "bytes": 1, "at": 9e18, "holder": dict(me, start=str(int(me["start"]) - 1))}})
     assert list(budget.status(root=tmp_path)["expired_open"]) == ["old"]
     assert me["pid"] == os.getpid()
+
+
+def test_du_that_keeps_straddling_releases_adds_the_released_bytes_instead_of_failing(budget, tmp_path, monkeypatch):
+    """Several downloads releasing every few seconds made every du straddle a release, and reserve() crashed
+    (blb-karlsruhe canary, 2026-10-11). Now the last du counts plus every byte released since it began: an upper bound."""
+    rids = [budget.reserve(f"d{i}", 100 * 10**6, root=tmp_path) for i in range(6)]
+    calls = []
+
+    def busy_du(root):
+        calls.append(1)
+        budget.release(rids[len(calls) - 1])   # one download finishes during every walk
+        return 10 * 10**6
+    monkeypatch.setattr(budget, "_du", busy_du)
+    assert budget.measured_usage(tmp_path, force=True) == 10 * 10**6 + 100 * 10**6   # last du + the release during it
+    assert len(calls) == 5
