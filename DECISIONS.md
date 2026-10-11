@@ -86,3 +86,15 @@ confidence interval and never on its own.
 ## 2026-10-11 ~19:10Z Unlabelled scans: storage share and the BSB cap
 Unlabelled library scans get about 250 GB of the 1 TB, leaving room for rendered training data, which is the larger need. Sizes come from each trial run: Internet Archive 0.22 MB/page, 14,341 items (~100 GB); MZK Kramerius 0.39 MB/page, 2,432 public items (~41 GB); BSB/MDZ 12 MB/item, 80,490 score items (~960 GB if taken whole).
 So BSB is capped at 8,000 items (~100 GB), taken in scan-date order. SBB Berlin and Polona are not fetched: their robots.txt answers an HTML page, which our fetcher refuses (see STATE).
+
+## 2026-10-11 ~21:05Z MusiCorpus test split is a sealed eval set; MZK books holding its pages never train
+MusiCorpus v1.0 (arXiv 2605.18436) test split = the pages each site's splits.json names "test": CVC.Dolores 299 (Catalan
+archive manuscripts) + UFAL.OmniOMR 20 (Moravian Library scans) = 319, scored at page level against its page-level
+transcription.musicxml (eval/ingest_musicorpus.py -> data/eval/musicorpus-test, tier test). No competitor repo we hold
+mentions MusiCorpus (grep of data/raw/git, 21:00Z); copista trained on PDMX-style engraved scores only.
+Leak found while building it: all 19 MZK books that hold an OmniOMR test page, and 17 of the 18 holding a validation
+page, are in our MZK Kramerius download (data/scans/mzk-kramerius/items.jsonl). Neighbouring pages of the same book
+share hand, layout and often the piece, so a page-level split is not enough. Rule: every MZK book named by a
+MusiCorpus test or validation page (31 books, listed in firewall/excluded_source_items.txt) is excluded whole from every
+training and self-training pool. The pool builder does not exist yet; it must enforce this and show the check failing
+once (G-proof row) before the first pool is built. MusiCorpus train pages stay usable for training, as the paper intends.

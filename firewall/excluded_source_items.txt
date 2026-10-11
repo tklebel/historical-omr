@@ -1,0 +1,33 @@
+# Whole source items (library books) that never enter a training or self-training pool. One per line.
+# MusiCorpus v1.0 UFAL.OmniOMR test + validation books (splits.json), DECISIONS 2026-10-11 ~21:05Z.
+mzk:uuid:028ac720-8af7-4ecc-9884-edeaf6dce2ae
+mzk:uuid:049fd427-418f-4ef8-8944-4108b977d7be
+mzk:uuid:11ccf60d-cc2e-4843-806c-f647e910fa13
+mzk:uuid:13abc7f9-5e3f-4e85-b753-0dab090728fe
+mzk:uuid:1d507bc2-87e7-4b61-8bea-6126616c4851
+mzk:uuid:334c2e20-cadf-4b30-8c21-8426a686b950
+mzk:uuid:33c9e218-519a-4e5d-8f6e-d4de89f4fc87
+mzk:uuid:3bb9e322-bc61-4307-856b-6f8fb1a640df
+mzk:uuid:426ae104-28f2-4e24-a334-005273a626b7
+mzk:uuid:48788ad8-de8b-4d01-ace1-4adffc7ed0ad
+mzk:uuid:4999d1c0-152e-4a69-a84f-dae0ba05c798
+mzk:uuid:4b494e80-4cd2-11ea-a3ba-005056827e52
+mzk:uuid:50be6710-c25e-11e8-bbaa-005056827e52
+mzk:uuid:5895c292-1b64-41d6-acdf-c2cc77c18f71
+mzk:uuid:5c5a6d8c-b434-4496-a9ac-67d518230273
+mzk:uuid:66bab537-b95d-4701-a331-72ee94517dbd
+mzk:uuid:8136b106-6283-42c6-99eb-2f46c519c931
+mzk:uuid:81c9f683-28d1-4e73-8e25-e37333408f5a
+mzk:uuid:82ab6fe0-ea75-11ed-9f31-5ef3fc9bb22f
+mzk:uuid:93736ae0-d1c5-11ec-8264-005056827e51
+mzk:uuid:99ad2b5f-0270-46c8-b00e-a773dc2291f0
+mzk:uuid:ae6834fa-f241-4c24-8a11-a025281b6112
+mzk:uuid:afa71e12-60cf-4a13-b3f7-1ba8b25b152f
+mzk:uuid:b7a6b759-d2bf-4659-bec1-a5fa8de64d4b
+mzk:uuid:bf5ef9ce-00ba-4c9f-bbb3-57e542354222
+mzk:uuid:ca625f33-b4e1-49a9-bbc4-63130ba0fe70
+mzk:uuid:d87d7a75-e0e8-46bd-9edb-c6764874b4db
+mzk:uuid:d9fede70-b9f0-11ea-b68c-005056827e52
+mzk:uuid:dd8e642f-ff62-4b2a-b5a9-640fca0b3a52
+mzk:uuid:e1543dc3-229d-43a0-9b3a-f9d17b89cf09
+mzk:uuid:f0eb92d3-24ff-4aa8-bb21-cdebb709a276
