@@ -31,3 +31,20 @@ One line of context, the decision, who made it, and when. Newest last.
 - RESULTS.md carries a compute table generated from those manifests (not typed by hand).
 - CPU baseline reruns (Audiveris, SMT++, Transcoda) log wall-hours only.
 - Before the first GPU job: add the fields to the manifest writer, plus a test that a manifest missing them is refused.
+
+## 2026-10-11 IMSLP-Piano leaderboard and new open baselines (Ruggero, relayed by the manager)
+- The guangyangmusic IMSLP-Piano-Scores leaderboard (32 typeset piano pages, private answers, OMR-NED, 5 submissions/day) is an extra public reference test.
+  - At most one submission per model version. Never tuned on.
+  - Reported beside our sealed sets. The paper says it is 32 typeset pages, noisy and not historical.
+- New baselines, each rerun by us on our sealed sets, one GitHub issue each before any GPU:
+  - kobimusic/copista-28m (0.164 on the leaderboard, Apache-2.0, 28M params);
+  - kobimusic/copista-2m (0.220);
+  - rokotmidi/rokot-omr-2b (0.441, CC-BY-NC).
+  The private entries (singkumodel 0.345, NSOMR 0.282, clefscan 0.353) are only quoted. Training-data and leak check per model in registry/sources/ (in progress).
+
+## 2026-10-11 Recipe additions after reading copista-28m's recipe (manager's request; not copied, compared)
+Compared with PLAN_v2 section 3 (synthetic renders, randomised layout, many fonts incl. historical-style, real-paper composites).
+- Random engraving styles: already in the plan (randomised layout, many fonts). No change.
+- ADDED: on-the-fly corruption of the decoder's conditioning context. Our model reads the image plus the previous system's transcription, so during training we corrupt that context (drop, swap or insert symbols, shift accidentals and durations). Reason: at test time the context is the model's own errorful output, so training on a clean context teaches it to trust a context it will not get.
+- ADDED: a short final training phase with extra weight on rare symbols (tuplets, grace notes, ornaments, octave clefs, multi-voice). Reason: rare symbols drive a large share of the OMR-NED errors on historical pages, and a short final phase is cheap.
+- Both are compared against the plain recipe in Phase 4 (M4), seed counts stated, not assumed to help.
