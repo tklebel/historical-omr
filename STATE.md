@@ -448,3 +448,30 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   pick-lane.sh; (3) firewall: extract composer/title of the 316 eval pages so training pools exclude these works
   (and the OpenScore Lieder/Quartets corpora entirely); (4) Polish set into tuning/confirm/test per its splits;
   (5) Transcoda re-gate under the new harness hash.
+
+## 2026-10-11 ~00:45Z M1 step 2: baselines preregistered; Audiveris rerun running (CPU)
+- LEGATO paper (arXiv 2506.19065v2) and Legato 2 (2607.05769) read in full, saved under data/discovery/papers/ (fetched via
+  ops/probe.py). Published OMR-NED (lower better), Camera Quartets 252 / Camera Lieder 64:
+  Legato 58.2 / 44.9; Legato-small 93.5 / 83.5; SMT++ (smtpp_mozarteum) 94.7 / 84.1 (LEGATO T1);
+  Audiveris 75.4 / 85.8 (Legato 2 T1; App. B: 72->300 DPI upscale capped at 20 MP, no other cleanup; version not stated).
+- Issues (tolerance 0.03 fixed in each before any number): #17 Audiveris 5.9.0 (runnable, CPU); #18 Legato + small
+  (BLOCKED: Llama-3.2-11B-Vision gate; needs Ruggero's DOB + job title); #19 SMT++ (BLOCKED: HF manual approval;
+  auth_check 00:3xZ still GatedRepoError; PRAIG/SMB also still gated).
+- competitors.jsonl deliberately still empty: claims.py refuses forever if a row's kind is ever edited, so a row is
+  written only once its gate verdict is known (quoted vs reproduced). Tolerances live in the issues (timestamped).
+- Audiveris 5.9.0 fetched via the GitHub REST API asset endpoint (api.github.com has no robots.txt and is GitHub's
+  route for programs; github.com's robots.txt disallows /*/download, which we respected). sha256 matches GitHub's
+  digest. New: ops/get_tool.py (budget reservation, polite, URL logged to data/tools/downloads.jsonl);
+  allowlist + registry/sources/audiveris-tool.yaml for the release-asset hosts.
+- Runner eval/run_audiveris.py. Debug on 11 Polish pages: 10 gave MusicXML, 1 Audiveris crash (-> NED 1). Two
+  fixes recorded on #17 before scoring: size rounded down (20,000,998 px was refused), movement files joined at
+  XML level (2/10 pages split). ~80 s per page per JVM, 16 in parallel.
+- RUNNING since 00:41Z: data/runs/audiveris-5.9.0/run_all.sh (nohup) -> data/logs/audiveris_run.log; Polish 112
+  (tuning), then Lieder 64 and Quartets 252 (test; outputs only, NOT scored). Expected ~40 min.
+- eval/eval_works.jsonl: 17 works (composer, title+opus) of the 316 sealed pages for the training firewall; Satie
+  Socrate filled from page credits. Over-link noted as issue #20 (number words like "Fünf").
+- NEXT (next tick, re-check by reading data/logs/audiveris_run.log for the three EXIT lines):
+  (1) score Polish tuning (issue4_polish_gt_transcription_xml manifest, tier tuning): sanity of pipeline, any number;
+  (2) parse-count check of the test outputs (music21 parse only, no GT); then ONE scored look per set with
+  checkpoint = the .deb; reproduction_gate(tolerance 0.03); post verdict on #17;
+  (3) Polish into tuning/confirm/test by its own splits; Transcoda re-gate under the new harness hash.
