@@ -1,0 +1,1 @@
+{"eval_set": "openscore-quartets-camera", "competitor": "audiveris-5.9.0", "ned": 0.754, "kind": "reproduced", "tolerance": 0.03, "source": "Legato 2, arXiv 2607.05769 Table 1, Audiveris row (75.4); our run 0.771, issue #17"}
