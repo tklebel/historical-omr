@@ -761,3 +761,8 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   - dl-adapters: ingest/archive_fetch.py (Zenodo, DSpace/LINDAT, git) for MusiCorpus, OLiMPiC, FLSS, OpenScore, GregoBase, DCML, humdrum, Mutopia;
   - scan-harvester: ingest/scans.py (OAI/IIIF library scans, canary before bulk).
 - legato2-paper: reads arXiv 2607.05769 in full and drafts the reimplementation issue (fallback if the weights stay gated).
+- ~17:20Z archive_fetch merged (c700633; worker's 13 tests each shown red by a one-line break; full suite 604 passed on merged main). Downloads running (logs data/logs/dl/):
+  lindat.log MusiCorpus 15.1 GB then OLiMPiC 1.38 GB; github.log OpenScore Lieder, StringQuartets, gregobase, humdrum-polish-scores, Mutopia, jrp-scores;
+  zenodo.log PDMX record 15571083 (latest version, 7 files, 14.4 GB incl. 9.6 GB of rendered PDFs).
+  Not fetched: FLSS (not on the frozen list); humdrum-tools/humdrum-data is a 262 KB stub, so KernScores needs its collection repos (to do); DCML is many repos (to do).
+  FIREWALL NOTE: humdrum-polish-scores is the source of the Polish eval set's answers; it must be excluded by firewall/keys.py when training pools are built.
