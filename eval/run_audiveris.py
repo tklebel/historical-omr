@@ -10,6 +10,8 @@ recorded failure is skipped.
 
 usage: python eval/run_audiveris.py <audiveris launcher> <out_dir> <image> [<image> ...]
   -> <out_dir>/<page>.musicxml per page that produced MusicXML, <out_dir>/runs.jsonl one row per page.
+       python eval/run_audiveris.py --rejoin <run_dir> <out_dir>
+  -> re-joins the movement files kept in <run_dir>/work/<page>/ into <out_dir>/<page>.musicxml (no OCR rerun).
 """
 import json
 import math
@@ -54,23 +56,30 @@ def join_movements(mxls: list[Path], out: Path):
     movements = sorted(mxls, key=lambda m: int(m.name.split(".mvt")[1].split(".")[0]) if ".mvt" in m.name else 0)
     score = _score_xml(movements[0])
     parts, part_list = score.findall("part"), score.find("part-list")
+    done = _pad(parts, max(len(p.findall("measure")) for p in parts))
     for n, m in enumerate(movements[1:], start=2):
         other = _score_xml(m)
         for k, part in enumerate(other.findall("part")):
-            if k < len(parts):
-                last = len(parts[k].findall("measure"))
-                for i, measure in enumerate(part.findall("measure")):
-                    measure.set("number", str(last + i + 1))
-                    parts[k].append(measure)
-            else:   # more parts than so far: add the part under a fresh id
+            if k >= len(parts):   # more parts than so far: add the part under a fresh id, empty until this movement
                 new_id = f"{part.get('id')}_mvt{n}"
                 sp = other.find(f"part-list/score-part[@id='{part.get('id')}']")
                 sp.set("id", new_id)
-                part.set("id", new_id)
                 part_list.append(sp)
-                score.append(part)
-                parts.append(part)
+                parts.append(ET.SubElement(score, "part", id=new_id))
+                _pad([parts[k]], done)
+            for i, measure in enumerate(part.findall("measure")):
+                measure.set("number", str(done + i + 1))
+                parts[k].append(measure)
+        # a part absent from this movement (or shorter in it) gets empty measures, so all parts stay the same length
+        done = _pad(parts, max(len(p.findall("measure")) for p in parts))
     ET.ElementTree(score).write(out, encoding="utf-8", xml_declaration=True)
+
+
+def _pad(parts: list, length: int) -> int:
+    for p in parts:
+        for i in range(len(p.findall("measure")), length):
+            ET.SubElement(p, "measure", number=str(i + 1))
+    return length
 
 
 def run_page(launcher: str, image: Path, out_dir: Path) -> dict:
@@ -106,7 +115,21 @@ def run_page(launcher: str, image: Path, out_dir: Path) -> dict:
     return row
 
 
+def rejoin(run_dir: Path, out_dir: Path):
+    if out_dir.exists():
+        sys.exit(f"{out_dir} exists; refusing to overwrite")
+    tmp = out_dir.with_name(out_dir.name + ".partial")
+    tmp.mkdir(parents=True, exist_ok=True)
+    for work in sorted((run_dir / "work").iterdir()):
+        mxls = sorted(work.glob("*.mxl"))
+        if mxls:
+            join_movements(mxls, tmp / f"{work.name}.musicxml")
+    tmp.rename(out_dir)
+
+
 def main():
+    if sys.argv[1] == "--rejoin":
+        return rejoin(Path(sys.argv[2]), Path(sys.argv[3]))
     launcher, out_dir, images = sys.argv[1], Path(sys.argv[2]), [Path(p) for p in sys.argv[3:]]
     if not (TESSDATA / f"{OCR_LANGS}.traineddata").is_file():
         sys.exit(f"missing {TESSDATA / OCR_LANGS}.traineddata (python ops/get_tool.py, see STATE)")

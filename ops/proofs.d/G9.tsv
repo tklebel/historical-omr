@@ -62,3 +62,5 @@ G9	eval/harness.py	s/    return keys + _music_key(r)  # same music/    return ke
 G9	eval/harness.py	s/    return a\["tier"\] == b\["tier"\] and (/    return (/	tests/test_g9_harness.py
 G9	eval/harness.py	s/(a.get("same_music_as") == b\["page_id"\] or b.get("same_music_as") == a\["page_id"\])/(bool(a.get("same_music_as")) or bool(b.get("same_music_as")))/	tests/test_g9_harness.py
 G9	eval/harness.py	s/            if k in seen and k\[0\] == "gt music content" and _declared_repeat(r, seen\[k\]):/            if k in seen and _declared_repeat(r, seen[k]):/	tests/test_g9_harness.py
+G9	eval/run_audiveris.py	s/^        done = _pad(parts, max(len(p.findall("measure")) for p in parts))$/        pass/	tests/test_audiveris_join.py
+G9	eval/run_audiveris.py	s/^                _pad(\[parts\[k\]\], done)$/                pass/	tests/test_audiveris_join.py
