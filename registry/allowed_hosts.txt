@@ -49,3 +49,15 @@ oai.sbb.berlin          # SBB Berlin OAI-PMH (redirect target of digital.staatsb
 release-assets.githubusercontent.com  # GitHub release download redirect
 objects.githubusercontent.com         # GitHub release download redirect (older)
 wim.vree.org  # xml2abc/abc2xml author's site (Legato's ABC converters), added 2026-10-11 for issue #21
+# --- ingest/scans.py harvester, 2026-10-11 (each host names its registry/sources row) ---
+digital.blb-karlsruhe.de  # blb-karlsruhe (OAI + page images)
+repository.library.brown.edu  # brown-bdr-sheetmusic (search API, IIIF manifests/images)
+oregondigital.org  # oregon-digital-sheetmusic (OAI-PMH)
+iiif.oregondigital.org  # oregon-digital-sheetmusic (IIIF images)
+sammlungen.ulb.uni-muenster.de  # muenster (OAI + page images)
+www.dilibri.de  # dilibri (OAI + page images)
+sammlungen.ub.uni-frankfurt.de  # frankfurt (OAI + page images)
+commons.wikimedia.org  # commons-sheet-music (MediaWiki API)
+upload.wikimedia.org  # commons-sheet-music (image files)
+*.us.archive.org  # internet_archive: BookReader page images redirect to numbered node hosts (ia801508.us.archive.org)
+*.eu.archive.org  # internet_archive: downloads redirect to dnNNNNNN.eu.archive.org
