@@ -355,3 +355,14 @@ def test_canary_that_stopped_early_is_not_judged(env):
     out = sc.run_canary(http, lib)
     assert out["verdict"] is None and out["run"]["stopped"]
     assert not (data / "canary" / "verdicts.jsonl").exists() and not mods["canary"].bulk_allowed("slub-oai", "scans")
+
+
+def test_an_item_skipped_under_an_older_rights_rule_is_judged_again():
+    """dilibri's 20 CC BY-NC-SA items stayed skipped after NC became usable, because a skip was final."""
+    sc = importlib.import_module("ingest.scans")
+    nc = "CC BY-NC-SA 3.0 https://creativecommons.org/licenses/by-nc-sa/3.0/ | cc-by-nc-sa"
+    latest = {"a": {"status": "skipped", "error": "rights not open", "rights": nc},
+              "b": {"status": "skipped", "error": "rights not open", "rights": "In Copyright http://rightsstatements.org/vocab/InC/1.0/"},
+              "c": {"status": "done"}, "d": {"status": "failed", "error": "503"},
+              "e": {"status": "skipped", "error": "item is dark or access-restricted"}}
+    assert sc.finished_items(latest) == {"b", "c", "e"}
