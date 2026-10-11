@@ -730,3 +730,17 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 - Full suite 13:37Z: 586 passed (n=1 run; 5th consecutive clean run).
 - NEXT: (1) #22 progress each tick; on EXIT_CODE 0 compare summary.json omr_ned with 80.16 (tol 3.0). (2) Gate probe
   (command above). (3) Remaining open audit issues cheapest first: #5, #6, #7, #9, #10, #14, #15, #16, #20.
+
+## 2026-10-11 ~14:40Z M1 step 16: issues #16 (claim names its tier) and #15 (decide refuses mixed scoring) fixed
+- Gate check 14:30Z: all 5 GATED; legato pushed_at 2026-09-28. Storage 22.8 GB, 0 holds. No new laptop rows.
+- #22 SMT++ Polish at 14:28Z: 22/112 after ~4h51m (~7 min/page); end ~2026-10-12 08Z. PID 3925708 alive.
+  The 4 h background waiter (busdqs2r6) hit its cap at ~13:37Z; not re-armed, the hourly tick reads run1.log.
+- #16: eval/claims.py's verdict line now ends "Tier: <tier>." (CLAIM and NO SOTA CLAIM alike). New test failed on
+  the old code, passes now.
+- #15: train/decide.py refuses to compare arms unless every result file carries one and the same harness_hash and
+  gt_hash (a missing one counts as different). 4 new tests (other harness, other gt, missing each) failed on the old
+  code, pass now; test fixture now writes both hashes.
+- Both added to ops/proofs.d (G10, G11) and shown caught: RED by ops/mutate.sh.
+- Full suite 14:35Z: 591 passed (n=1 run; 6th consecutive clean run).
+- NEXT: (1) #22 each tick; on EXIT_CODE 0 compare summary.json omr_ned with 80.16 (tol 3.0). (2) Gate probe (command in
+  step 15). (3) Audit issues cheapest first: #20, #9, #7, #5, #6, #14, #10 (#10 is a design decision before chant sets).
