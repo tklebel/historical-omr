@@ -680,3 +680,17 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   Re-check: next tick reads run1.log; if EXIT_CODE 0, compare summary.json omr_ned with 80.16 (tol 3.0), post on #22.
 - NEXT: (1) #22 result -> verdict comment; if reproduced, one look on polish-scores test via score_kern_predictions.py,
   rescored competitor row. (2) Gate probe each tick. (3) M1 email only when the baseline table is complete.
+
+## 2026-10-11 ~10:50Z M1 step 12: #22 slow on CPU (kept running); issue #12 fixed
+- Gate check 10:31Z: same 5 repos GATED; guang-yng/legato pushed_at 2026-09-28. Storage 22.8 GB. No laptop rows.
+- #22 SMT++ Polish: 4/112 pages in 52 min (~63 s/page; this SMT code re-runs the whole sequence per token, up to
+  4,353 tokens). Runner ETA 23-30 h. Kept on CPU (exact preregistered route, no GPU): earliest GPU was musica-lnz
+  13:54Z and would need a Linz env + a decode/score split; callisto's 4 cards each held 40 GB. Budget note on #22.
+  Expected end ~2026-10-12 10Z. Background waiter (4 h cap) will expire first; next ticks read run1.log progress.
+- Issue #12 fixed: ingest/repo_fetch.py refuses a fetch whose listing has a file with no size, before reserving or
+  downloading (it used to reserve 0 bytes and skip the size check). Test added; it failed on the old code (shown),
+  passes now. Live check: OpenScore-Lieder (3 files) and smt-fp-grandstaff (4 files) list a size for every file.
+- Full suite 10:48Z: 578 passed (n=1 run; 2nd consecutive clean run since the unnamed intermittent failure).
+- NEXT: (1) #22 progress each tick; on EXIT_CODE 0 compare summary.json omr_ned with 80.16 (tol 3.0). (2) Gate probe.
+  (3) While waiting: next audit bugs, cheapest first: #8 (no test for ops/probe.py), #13 (reservation expiry),
+  #11 (rism_dump uncapped stream).
