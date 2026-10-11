@@ -383,3 +383,89 @@ def test_an_item_skipped_under_an_older_rights_rule_is_judged_again():
               "c": {"status": "done"}, "d": {"status": "failed", "error": "503"},
               "e": {"status": "skipped", "error": "item is dark or access-restricted"}}
     assert sc.finished_items(latest) == {"b", "c", "e"}
+
+
+# ---- BSB / MDZ and MZK Kramerius (2026-10-11) ---------------------------------------------------------------------
+MDZ_IIIF = "https://api.digitale-sammlungen.de/iiif"
+
+
+def mdz_manifest(bsb_id, license_url, n_pages):
+    canvases = [{"images": [{"resource": {"@id": f"{MDZ_IIIF}/image/v2/{bsb_id}_{n:05d}/full/full/0/default.jpg",
+                                          "service": {"@id": f"{MDZ_IIIF}/image/v2/{bsb_id}_{n:05d}"}}}]} for n in range(1, n_pages + 1)]
+    return json.dumps({"license": license_url, "sequences": [{"canvases": canvases}]}).encode()
+
+
+def test_bsb_mdz_search_resumes_closed_manifest_skipped_and_gray_image_urls(env):
+    sc, mods, _ = env
+    lib, crash = sc.Lib("bsb_mdz"), {"on": True}
+    shelf = {0: ["bsb1", "bsb2"], 1: ["bsb3"]}      # two search pages of 2 + 1 items; the yaml's pageSize 100 is overridden here
+    lib.params["pageSize"] = 2
+
+    def routes(url):
+        if "/api/search" in url:
+            q = query(url)
+            assert q["filter"] == 'type_content:"score"' and q["sortField"] == "scanDate" and q["sortOrder"] == "asc"
+            if int(q["startPage"]) == 1 and crash["on"]:
+                raise ConnectionError("network died")
+            return json.dumps({"numTotal": 3, "docs": [{"id": i, "title": f"t {i}"} for i in shelf[int(q["startPage"])]]}).encode()
+        if url.endswith("/manifest"):
+            i = url.split("/")[-2]
+            return mdz_manifest(i, "https://rightsstatements.org/vocab/InC/1.0/" if i == "bsb2" else "https://rightsstatements.org/vocab/NoC-NC/1.0/", 2)
+        return image_bytes(len(url))
+    http = FakeHTTP(routes)
+    with pytest.raises(ConnectionError):
+        sc.enumerate_items(http, lib)
+    assert [r["id"] for r in sc.read_items(lib)] == ["bsb1", "bsb2"]
+    crash["on"], http.requests[:] = False, []
+    assert sc.enumerate_items(http, lib) == 3
+    assert [query(u)["startPage"] for u in http.requests] == ["1"], "resume must ask only for the page after the saved one"
+    http.requests[:] = []
+    out = sc.run(http, lib, sc.read_items(lib))
+    assert (out["done"], out["skipped"], out["failed"]) == (2, 1, 0)
+    assert mods["store"].Ledger("scans_items_bsb_mdz").latest()["bsb2"]["rights"] == "https://rightsstatements.org/vocab/InC/1.0/"
+    assert not [u for u in http.requests if "bsb2_" in u], "pages of a closed item must never be requested"
+    assert [u for u in http.requests if "/image/" in u and "bsb1_" in u] == [
+        f"{MDZ_IIIF}/image/v2/bsb1_{n:05d}/full/!1500,1500/0/gray.jpg" for n in (1, 2)]
+
+
+MZK_API = "https://api.kramerius.mzk.cz/search/api/client/v7.0/search"
+
+
+def test_mzk_kramerius_search_resumes_private_item_skipped_and_iiif_urls(env):
+    sc, mods, _ = env
+    lib, crash = sc.Lib("mzk-kramerius"), {"on": True}
+    lib.params["rows"] = 2
+    docs = [{"pid": "uuid:a", "accessibility": "public", "licenses": ["public"]},
+            {"pid": "uuid:b", "accessibility": "private", "licenses": ["dnnt"]},
+            {"pid": "uuid:c", "accessibility": "public", "licenses": ["public"]}]
+
+    def routes(url):
+        if "/search/iiif/" in url:
+            return image_bytes(len(url))
+        assert url.startswith(MZK_API)
+        q = query(url)
+        if "own_parent.pid" in q["q"]:     # the pages of one item; its second page is not public and must not be fetched
+            pid = q["q"].split('"')[1]
+            return json.dumps({"response": {"docs": [{"pid": f"{pid}-p1", "accessibility": "public"}, {"pid": f"{pid}-p2", "accessibility": "private"},
+                                                     {"pid": f"{pid}-p3", "accessibility": "public"}]}}).encode()
+        assert q["q"] == "model:sheetmusic AND accessibility:public"
+        start = int(q["start"])
+        if start == 2 and crash["on"]:
+            raise ConnectionError("network died")
+        return json.dumps({"response": {"numFound": 3, "docs": docs[start:start + 2]}}).encode()
+    http = FakeHTTP(routes)
+    with pytest.raises(ConnectionError):
+        sc.enumerate_items(http, lib)
+    assert [r["id"] for r in sc.read_items(lib)] == ["uuid:a", "uuid:b"]
+    crash["on"], http.requests[:] = False, []
+    assert sc.enumerate_items(http, lib) == 3
+    assert [query(u)["start"] for u in http.requests] == ["2"], "resume must continue at the saved offset"
+    http.requests[:] = []
+    out = sc.run(http, lib, sc.read_items(lib))
+    assert (out["done"], out["skipped"], out["failed"]) == (2, 1, 0)
+    items = mods["store"].Ledger("scans_items_mzk-kramerius").latest()
+    assert items["uuid:b"]["status"] == "skipped" and items["uuid:b"]["rights"] == "accessibility:private; licenses:dnnt"
+    assert items["uuid:a"]["rights"] == "accessibility:public; licenses:public"
+    assert not [u for u in http.requests if "uuid:b" in u], "a private item must cost no request at all"
+    assert [u for u in http.requests if "/search/iiif/" in u and "uuid:a" in u] == [
+        f"https://api.kramerius.mzk.cz/search/iiif/uuid:a-p{n}/full/!1500,1500/0/default.jpg" for n in (1, 3)]

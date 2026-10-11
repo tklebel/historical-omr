@@ -1,0 +1,17 @@
+id: polona-nuty
+name: Polona (National Library of Poland) - Nuty
+url: https://polona.pl
+tier: scans
+adapter: json_api
+enumerate:
+  endpoint: https://polona.pl/api/search-service/search/simple
+  params: {}
+  pagination: not tested
+  count_measured: 43791   # category facet 'Nuty', measuring pass 2026-10-10 (places.jsonl), before this robots check
+  count_query_date: 2026-10-10
+item_to_images: not identified (api/entities/{id} gave 404 in the measuring pass)
+image_request: not identified
+sample_ok: false
+walled: "BLOCKED BY ROBOTS, 2026-10-11, no adapter written. polona.pl/robots.txt answers HTTP 200 with an HTML page (the site's JavaScript app) instead of rules, so ingest/polite.py refuses every polona.pl path ('robots unreadable (an HTML page), refused'). Search, manifest and image routes all sit on polona.pl, so nothing was fetched. Not bypassed; polona2.pl (a RISM-linked IIIF host) was not probed."
+robots: "polona.pl/robots.txt = 200 HTML (unreadable, refused), two separate processes 2026-10-11 with ops/probe.py"
+notes: Reopen only if Polona serves a readable robots.txt, or the project rule for an HTML robots answer changes (ingest/polite.py).
