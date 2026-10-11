@@ -62,6 +62,13 @@ GENERIC_TITLE_WORDS = {
     "organ", "orgel", "orchestra", "klavier", "pianoforte", "allegro", "adagio", "andante", "presto", "largo",
     "movement", "mvt", "vol", "volume", "book", "part", "complete", "selected",
     "klaviersonate", "klaviersonaten", "pianosonata", "pianosonate", "sonates", "sonatas", "sonaten", "klavierstucke",
+    "string", "strings", "streicher", "cordes", "archi",
+    # number words (issue #20): "Fünf Lieder, Op.49" must not link every Brahms opus whose title starts "Fünf"
+    "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "twenty", "first",
+    "second", "third", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf",
+    "deux", "trois", "quatre", "cinq", "sept", "huit", "neuf", "dix", "douze", "premier", "premiere", "seconde",
+    "due", "tre", "quattro", "cinque", "sei", "sette", "otto", "nove", "dieci", "dodici", "primo", "secondo",
+    "duo", "tres", "quinque", "sex", "septem", "octo", "novem", "decem", "duodecim",
 }
 
 
