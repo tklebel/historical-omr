@@ -83,6 +83,14 @@ def _mark_changed():
     os.replace(tmp, _dir() / "changed_at")
 
 
+def _released_since(t: float) -> int:
+    """Bytes of every reservation released at or after time t (releases.jsonl, written under the lock by release())."""
+    p = _dir() / "releases.jsonl"
+    if not p.exists():
+        return 0
+    return sum(r["bytes"] for r in map(json.loads, p.read_text().splitlines()) if r["at"] >= t)
+
+
 def _changed_at() -> float:
     p = _dir() / "changed_at"
     return float(p.read_text()) if p.exists() else 0.0
@@ -105,7 +113,9 @@ def measured_usage(root: Path = PROJECT, force: bool = False) -> int:
             tmp.write_text(json.dumps({"bytes": n, "at": started, "root": str(root)}))
             os.replace(tmp, cache)
             return n
-    raise RuntimeError(f"du of {root} kept straddling reservation changes (5 tries)")
+    # Every walk overlapped a release (parallel downloads): the last du may have missed bytes written by jobs that
+    # released during it, so add their whole reservations. An upper bound, never cached.
+    return n + _released_since(started)
 
 
 def _start_time(pid: int) -> str | None:
@@ -190,8 +200,11 @@ def release(rid: str):
     The stamp makes any cached usage that began before this release unusable (see measured_usage), so the next reservation re-measures rather than undercounting."""
     with _locked():
         res = _load()
-        res.pop(rid, None)
+        held = res.pop(rid, None)
         _save(res)
+        if held:
+            with open(_dir() / "releases.jsonl", "a") as f:
+                f.write(json.dumps({"at": time.time(), "bytes": held["bytes"], "rid": rid}) + "\n")
         _mark_changed()
 
 
