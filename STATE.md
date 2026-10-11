@@ -790,3 +790,5 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 - IA trial FAIL again only on size (199 pages < 200; 7.1 s/page, decode 1.0, duplicates 0). Rerunning with --max-items 60, gate unchanged.
 - PDMX still downloading (data, metadata, mid done; mxl at 1.29 GB). #22 SMT++ still running (PID 3925708).
 - Storage 49.3 GB of 1 TB (du -sb, 17:55Z).
+- ~18:25Z copista-2m scored (#25, posted, left open): quartets 0.1127 (n=252; README 11.083 -> `reproduced`), Lieder 0.1826 (n=64; their 55 pages 16.84 vs 16.973), Polish kern 0.6166 (n=112, 15 unconvertible scored worst). Without PDMX works: quartets 0.1155 (n=226), Lieder 0.2234 (n=19).
+  Note for the Polish column: MusicXML->kern conversion failures (6 for 28m, 15 for 2m) count as worst pages; the converter is part of the frozen route, so this stays, but the count is reported beside the number.
