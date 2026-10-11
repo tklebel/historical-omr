@@ -1,0 +1,47 @@
+id: rokotmidi-rokot-omr-2b
+name: rokot-omr-2b (RokoTMIDI, Qwen3-VL-2B full fine-tune, one system to rokot-ABC)
+url: https://huggingface.co/rokotmidi/rokot-omr-2b
+tier: baseline
+access: open (not gated; hf_gate_probe 2026-10-11T17:02Z OPEN on model.safetensors)
+terms: 'CC BY-NC 4.0 (card: ''Released under CC BY-NC 4.0 - free to use, share and build on for non-commercial purposes with
+  attribution. For commercial licensing, get in touch via rokotmidi.com.''). Base model Qwen/Qwen3-VL-2B-Instruct (card: ''Apache-2.0
+  base''). Research evaluation is non-commercial; do not train on its outputs or redistribute without reading CC-NC implications.'
+files:
+  model.safetensors: 4255140312
+  rokot-omr-2b-f16.gguf: 3447350176
+  rokot-omr-2b-Q8_0.gguf: 1834427296
+  mmproj-rokot-omr-2b-f16.gguf: 819394752
+  tokenizer.json: 11422650
+  README.md: 7225
+code: 'No code repository linked from the card. HF repo author has 1 model, 0 datasets, 0 spaces. The page-level pipeline
+  is NOT released: card says ''The model reads one system at a time... Turning a whole page or PDF into a single score additionally
+  needs page segmentation and measure-wise joining - that''s a pipeline around the model, not the model itself.'' and ''The
+  score is produced by our full-page pipeline: staff-system detection, per-system transcription with this model, and measure-wise
+  joining into one MusicXML per page''.'
+inputs_outputs: 'Input: an image of ONE system (one line of music cropped to the staff, about 1400 px wide), prompt ''Transcribe
+  this staff to rokot-ABC.'' Output: rokot-ABC, ''a strict, canonical profile of ABC notation that converts losslessly to
+  MusicXML'' (conversion tool not published; abc2xml-style tools read it). Up to 2 voices per staff, one part only; no handwriting,
+  percussion/TAB, nested tuplets. To score pages we must write our own system detector and measure-wise joiner (our eval cannot
+  reproduce their 0.4409).'
+training_data:
+- quote: It is a full fine-tune of Qwen/Qwen3-VL-2B-Instruct (2.1 B parameters, Apache-2.0 base), trained on a large synthetic
+    corpus of engraved scores rendered with realistic page degradation
+  source: https://huggingface.co/rokotmidi/rokot-omr-2b/raw/main/README.md
+- quote: the completed second training run - 47,532 steps over 1.5M samples spanning engraved scores, lead sheets with chords
+    and lyrics, and pianoform music.
+  source: https://huggingface.co/rokotmidi/rokot-omr-2b/raw/main/README.md (v2 release note, 17 Jul 2026)
+datasets_named:
+- NONE named. No dataset, source corpus or paper is named in the card; HF account has no datasets.
+leak_check: 'Checked 2026-10-11. Training corpus is not identified, so overlap with any of our sealed sets is UNKNOWABLE from
+  public information. CERTAIN: nothing. POSSIBLE: any of the sets, in particular OpenScore Lieder/Quartets and Polish if the
+  ''synthetic corpus of engraved scores'' was rendered from MuseScore/PDMX/OpenScore/kern sources (typical sources; pure inference,
+  not stated). IMSLP piano 32: the model is on the public leaderboard (0.4409). Process caveat, measured from results.csv:
+  the same submitter (nticaric) made 9 rokot-omr-2b submissions with 0.7611, 0.6241, 0.6386, 0.5973, 0.6052, 0.5664, 0.4469,
+  0.4447, 0.4409 (lowest 0.4409) across 3 recorded model shas (420ad31..., e78069d..., cc947b4...; one row has no sha), i.e. iterating against the hidden
+  test scores; the card reports only the best. Treat 0.4409 as tuned on the test set. HOW TO MEASURE: ask the author for the
+  corpus list (contact via rokotmidi.com), or probe memorisation: run it on our OpenScore camera pages vs rendered clean engravings
+  of the same works and on works known not to be on MuseScore.'
+run_notes: 'CPU feasible only as GGUF: rokot-omr-2b-Q8_0.gguf (1.83 GB) + mmproj (0.82 GB) with llama.cpp or LM Studio; transformers
+  path (Qwen3VLForConditionalGeneration, bf16) in the card. ''Q4 visibly degraded it'', no 4-bit builds. Card table (IMSLP-32,
+  20 Jul 2026): rokot 0.4409, homr 0.9050, Gemini 2.5 Pro 0.9403, GPT-5 0.9438. Needs our own page-to-system cropping and
+  ABC-to-MusicXML conversion before it can enter our harness.'
