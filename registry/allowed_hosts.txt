@@ -3,7 +3,7 @@ huggingface.co          # dataset/model APIs; file transfer goes through hugging
 github.com
 api.github.com
 zenodo.org
-lindat.mff.cuni.cz
+lindat.mff.cuni.cz      # ground_truth.jsonl rows OLiMPiC and MusiCorpus (both handles resolve here; ingest/archive_fetch.py)
 rism.online
 rism.digital           # RISM monthly MARCXML open-data exports (CC-BY 3.0); robots.txt 404 on 2026-10-10
 # --- measuring pass 2026-10-10 (metadata/count queries only) ---
