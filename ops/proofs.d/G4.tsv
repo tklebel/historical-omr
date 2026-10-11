@@ -55,3 +55,5 @@ G4	ingest/repo_fetch.py	s/        if u.netloc == "huggingface.co" and "ACCESS GR
 G4	ingest/repo_fetch.py	s/            if (parts\[0\] == "datasets") == (kind == "hf-dataset"):/            if True:/	tests/test_repo_fetch.py
 G4	ingest/repo_fetch.py	s/repo_id not in granted(kind)/not any(g.startswith(repo_id) for g in granted(kind))/	tests/test_repo_fetch.py
 G4	registry/sources/audiveris-tool.yaml	s/^adapter: "\(.*\)"$/adapter: \1/	tests/test_repo_fetch.py
+G4	ingest/scans.py	s/ for d in docs if d.get("accessibility") == "public"\]/ for d in docs]/	tests/test_scans.py
+G4	ingest/scans.py	s/quality="gray", manifest/quality="default", manifest/	tests/test_scans.py
