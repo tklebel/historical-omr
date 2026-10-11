@@ -1,0 +1,99 @@
+id: kobimusic-copista-28m
+name: copista-28m (KobiMusic OMR, 28.7M detector + 2.03M evidence model)
+url: https://huggingface.co/kobimusic/copista-28m
+tier: baseline
+access: open (not gated; hf_gate_probe 2026-10-11T17:02Z OPEN on the weights file)
+terms: 'Apache-2.0. Card: ''The weights in this repository are released under the Apache License 2.0, like the copisteria
+  code. You may use, fine-tune and redistribute them, commercially too, as long as you keep the copyright notice and the NOTICE
+  file that credits KobiMusic, and say what you changed.'' NOTICE: ''Credit KobiMusic and link the repository above in any
+  work that uses or is derived from these weights, and keep this NOTICE file with it, as section 4(d) of the Apache License
+  2.0 asks.'''
+files:
+  small/v7_obj-recall-30m_best.pt: 115352175
+  evidence-2m.pt: 8145299
+  README.md: 12570
+  LICENSE: 11358
+  NOTICE: 360
+  images/compare-scans.png: 193603
+  images/compare-renders.png: 144710
+code: 'https://github.com/kobimusic/copisteria (Apache-2.0, v1.3.4; Python>=3.12; the page-to-MusicXML reader, front end +
+  evidence model + MusicXML writer; weights are NOT in the repo). Card: ''The weights run with the copisteria reader.'''
+inputs_outputs: 'Input: a page image (PNG/JPEG, 300 dpi plenty, reader rescales) or a PDF (needs poppler). Output per page:
+  <page>.musicxml, .reading.json, .html viewer. Page text (title, composer, tempo words) only if a <page>.texts.json OCR file
+  sits beside the image; without it music is read the same and text is left out. Lyrics are not written.'
+training_data:
+- quote: 'The evidence model: 31,800 pages rendered from 28,000 [PDMX](https://zenodo.org/records/15571083) scores in random
+    engraving styles with scan effects, each with labels that say what every symbol means in the score.'
+  source: 'https://huggingface.co/kobimusic/copista-28m/raw/main/README.md, section Training (same sentence in ARCHITECTURE.md
+    section 6 ''Data'': ''The released model saw 31,800 pages rendered from 28,000 PDMX scores, in random engraving styles
+    with scan effects (ink bleed, warps, rotation, noise, show-through)... 2 % of the scores (by a hash of the source) are
+    held out for validation.'')'
+- quote: 'The symbol detector (28.7M parameters): every notation symbol on the page (270 classes) with the note heads'' attributes
+    (staff position, stem direction, dots, voice). Trained on 87K pages.'
+  source: https://huggingface.co/kobimusic/copista-28m/raw/main/README.md, file table. The 87K pages' source is NOT stated
+    anywhere we could read (card, README, ARCHITECTURE.md, detector/small/export.py and data.py say only 'the corpus'). No
+    paper for copista (the two arXiv tags are the Legato papers 2506.19065 and 2607.05769).
+datasets_named:
+- PDMX (Zenodo 15571083), 28,000 scores; detector corpus (87K pages) unnamed
+leak_check: 'Checked 2026-10-11. NOT MEASURED against a PDMX title/id list: PDMX.csv is 225.4 MB and metadata.tar.gz 159.4
+  MB (Zenodo record 15571083 file table), both over the 50 MB limit for this task, and the Zenodo API is refused by robots.txt
+  (ops/probe.py: ''robots.txt disallows https://zenodo.org/api/records/15571083''). Needs a go-ahead to fetch PDMX.csv (or
+  an adapter run through ingest/polite.py), then firewall.keys.work_keys over its title/composer columns vs eval/eval_works.jsonl.
+  FACTS. (1) Training source is PDMX (MuseScore public-domain/CC0 scrape, ''over 250K'' / 254K scores, arXiv 2409.10831).
+  (2) Our OpenScore ground-truth MusicXML files are MuseScore uploads: their <source> element carries musescore.com score
+  URLs and the quartets carry <rights>OpenScore (CC0)</rights>. Lieder GT: 18 distinct score URLs for 64 pages (1 page has
+  no <source>); quartets GT: 7 distinct score URLs for 252 pages (list in `eval_musescore_sources`). (3) The copista cards
+  themselves report scores on exactly these sets (quartets 252, Lieder 55 of 64, Polish 112) and say nothing about overlap
+  with training. CERTAIN: nothing proven. CERTAIN that the model is evaluated by its authors on our OpenScore sets and that
+  OpenScore scores are of the kind PDMX collects (CC0 MuseScore uploads). POSSIBLE, HIGH for OpenScore Lieder and Quartets:
+  these exact MuseScore scores sit inside PDMX (CC0 scores would pass PDMX''s Public Domain Mark/CC0 filter; not verified,
+  PDMX paper never mentions OpenScore). If present, evidence-model chance of having seen each is about 28,000/254,000 = 11%
+  (subset chosen by an unpublished selection; 2% held out by hash). The detector (''Trained on 87K pages'', source not named
+  in card, README or ARCHITECTURE.md) could have seen all of PDMX; its data is UNKNOWN. IMSLP piano 32: Legato paper (arXiv
+  2506.19065, section 6, ''Evaluation on IMSLP Piano Scores'') says ''We ensure there is no overlap with PDMX-Synth and it
+  includes only scans produced before the adoption of modern typesetting software such as MuseScore or Verovio.'' PDMX-Synth
+  is rendered from all of PDMX (238,386 pairs), so if the claim holds there is no PDMX overlap for ANY PDMX subset. Their
+  check is not reproducible by us (private ground truth), taken on trust. Polish 112: no evidence either way; scans of Polish
+  Digital Library scores. A MuseScore arrangement of the same work (e.g. a Chopin piece) would be work-level overlap, not
+  page-level. HOW TO MEASURE: download PDMX.csv; run firewall.keys.work_keys on each row (title, composer_name) and intersect
+  with the 316 rows of eval/eval_works.jsonl (10 Lieder titles, 7 quartets); also grep PDMX metadata for the 26 musescore
+  score ids/URLs below if the metadata carries them (unchecked whether it does). Even a hit shows only presence in PDMX, not
+  in the 28,000-score training draw. Warning sign: copista-28m scores 8.7% (quartet scans) against Legato 58.2% and 17.7%
+  Lieder against 42-45%; Polish (no PDMX link known) is also far ahead (34.4% vs 48.3% homr), so the gap alone is not proof
+  of leakage.'
+run_notes: 'CPU feasible: card says ''On a desktop CPU a page takes about 15 seconds and 1.5 GB of memory, start-up included'';
+  GPU used automatically. Setup: git clone copisteria; pip install torch (cpu) + -e .; hf download kobimusic/copista-28m --include
+  ''*.pt'' --local-dir models; python -m copisteria.pipeline page.png --out out. Card benchmark (error rate = OMR-NED, lower
+  better): quartet scans 8.7%, quartet renders 5.8%, Lieder scans 17.7% (55 pages: 64 less 9 ''broken'' pages), Lieder renders
+  14.6%, Polish 34.4%. Newer GitHub README (v1.3.4) gives different numbers (8.6 / 5.8 / 16.9 / 14.5 / 31.5): the HF card
+  is older than the code. Public leaderboard row: copista-28m-1.3.4 OMR-NED 0.16431727975776422 submitted by hidude562, not
+  by the authors. Same detector corrupted-readings training means the evidence model was trained on 28m''s detector, so 2m
+  is a mismatch.'
+eval_musescore_sources:
+  openscore-lieder-camera:
+  - musescore.com/user/27638568/scores/5098713
+  - musescore.com/user/27638568/scores/5667944
+  - musescore.com/user/27638568/scores/6212196
+  - musescore.com/user/27638568/scores/6478624
+  - musescore.com/user/27638568/scores/6583477
+  - musescore.com/user/27638568/scores/6834630
+  - musescore.com/user/27638568/scores/6984262
+  - musescore.com/user/27638568/scores/6984553
+  - musescore.com/user/27638568/scores/6984631
+  - musescore.com/user/27638568/scores/6985082
+  - musescore.com/user/27638568/scores/6986302
+  - musescore.com/user/27913572/scores/6200718
+  - musescore.com/user/27913572/scores/6200724
+  - musescore.com/user/27913572/scores/6200741
+  - musescore.com/user/27913572/scores/6200748
+  - musescore.com/user/27913572/scores/6200754
+  - musescore.com/user/788211/scores/7044582
+  - musescore.com/user/9151956/scores/6481093
+  openscore-quartets-camera:
+  - musescore.com/user/37221589/scores/10502527
+  - musescore.com/user/37221589/scores/12772795
+  - musescore.com/user/37221589/scores/7362818
+  - musescore.com/user/37221589/scores/8071278
+  - musescore.com/user/37221589/scores/9137469
+  - musescore.com/user/37221589/scores/9608209
+  - musescore.com/scores/franz-schubert/string-quartet-in-d-minor-d-810-death-and-the-maiden-673399154794304

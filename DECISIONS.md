@@ -58,3 +58,12 @@ Compared with PLAN_v2 section 3 (synthetic renders, randomised layout, many font
 - DECISION (mine): the authors' 319-page test split becomes a SEALED test set ("musicorpus-test"), scored once per checkpoint like the others. Its train and validation splits are training and calibration data, after the firewall check. Before sealing, check whether any competitor trained on MusiCorpus (new-baselines worker).
 - Chant: AMNLT staff-level sets (requested 2026-10-11, awaiting review) can give a chant test once granted. Mensural (Capitan, Guatemala, BNE, Zaragoza, SEILS): no web-form route today, so no mensural test yet. SEILS has a git route to recheck.
 - Münster dropped for scans: its robots.txt disallows /download/, /image/ and /oai/ (read 2026-10-11). The library plainly does not want bots taking images, so we do not use its unlisted IIIF path either.
+
+## 2026-10-11 ~19:50Z Measured: PDMX contains some works from our OpenScore test sets
+Method: PDMX.csv (Zenodo 15571083, 254,077 rows) checked two ways (one-off run; script to be committed with the PDMX ingest):
+- by MuseScore score id against the `<source>` URLs in our answer files: Lieder 2 of 18 scores in PDMX (Brahms Op.49 No.2 and No.3, cc-zero); quartets 0 of 7;
+- by firewall.keys.work_keys (composer + title) against eval/eval_works.jsonl: 16 PDMX rows match 4 works (Brahms Op.49, Beach Op.44, Satie "Je te veux", Haydn Op.76). They cover 19 of 64 Lieder camera pages and 26 of 252 quartet camera pages.
+Consequences:
+- Any model trained on PDMX (Legato's PDMX-Synth, copista's evidence model) may have seen those works, as a different engraving of the same notes. Every competitor and our own models are reported on the full set AND on the "PDMX-clean" subset (Lieder 45 pages, quartets 226).
+- Our own training excludes those PDMX rows via the firewall (work keys), as for every test work.
+- The IMSLP-piano leaderboard set is claimed PDMX-free by the Legato authors (arXiv 2506.19065 sec 6). Their check is not reproducible by us (private answers).
