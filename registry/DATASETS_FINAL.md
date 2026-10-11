@@ -47,7 +47,7 @@ How to read the columns:
 | FMT-C / FMT-M (Fondo de Música Tradicional) | 86 + 205 | yes | none | not found |
 | SMT++ Mozarteum pages | 101 | yes | access (on request) | not stated |
 
-Rows with Access "none" are kept on the list. We e-mail the owners only through Ruggero (see the end of this file).
+Rows with Access "none" are listed but dropped for now: they can only be requested by e-mail (see registry/ACCESS_REQUESTS.md).
 
 ## 3. Training: real scans matched to an existing transcription of the same edition
 
@@ -151,6 +151,4 @@ Per guarantee G7 of the plan, these sets are only used to measure the checkers.
 | btrkeks/transcoda zero-shot model repo | A model, not data (used only as a competitor). |
 
 ## Needs Ruggero (access only he can request)
-- **"access" rows from manual-approval gates:** SMB, JAZZMUS, AMNLT and PrIMuS. The SMB request was filed on 2026-10-10 and is pending.
-- **"none" rows:** an e-mail to the authors (PRAIG/Alicante for the mensural sets, IMF-CSIC for FMT, Mozarteum, ETH Library).
-- **IMSLP:** joining the mirror program, or asking for a dump.
+See `registry/ACCESS_REQUESTS.md`. Only web forms are used (Ruggero, 2026-10-11). Sources reachable only by e-mail, including IMSLP's mirror, are dropped for now.
