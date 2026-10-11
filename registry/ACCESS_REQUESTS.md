@@ -30,7 +30,7 @@ The PRAIG forms ask only for Affiliation. None of the seven forms has a purpose 
 
 | Dataset | Why |
 |---|---|
-| IMSLP bulk PDFs (~16M pages; the largest single source) | The mirror arrangement has no web form we could find: `IMSLP:Mirror_Program` returns 404. Dropped: email only, unless Ruggero knows a form. |
+| IMSLP bulk PDFs (~16M pages; the largest single source) | Dropped: email only. IMSLP:Mirroring (read 2026-10-11 through the imslp.org API, robots-allowed) is a scheme for hosting a public IMSLP mirror, not a download route. It asks for a 24/7 data-centre server with a static IP, at least 100 GB, ssh and web servers, and an e-mail to User:Feldmahler with the server address and ssh credentials. No web form. |
 | Europeana API key | Its sign-up page (pro.europeana.eu) refuses our client (robots.txt 403), so the form was not read. The public demo key covers counting; a key is not needed yet. |
 | SEILS / Il Lauro Secco (151 mensural pages) | Zenodo 3527868 is open but holds only the paper. The registry lists a git route for the data. No form exists; to be rechecked as an open download. |
 | Capitan, Guatemala choirbook OMR set, BNE polyphony books, Zaragoza manuscripts (PRAIG/Alicante mensural sets) | Dropped: email only. |
