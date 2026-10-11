@@ -1,0 +1,11 @@
+id: legato2-model
+name: Legato 2 weights (baseline; transcriber + YOLO system segmenter in one repo)
+url: https://huggingface.co/guangyangmusic/legato-2
+tier: eval
+adapter: repo
+access: "manual-gated (contact info only, no form fields); REQUEST FILED 2026-10-11 06:31Z; PENDING owner review"
+terms: "Apache-2.0 (model card). Architecture is Llama-3.2-11B-Vision's (paper arXiv 2607.05769 App. A); model.safetensors is 1.9 GB, so the vision encoder is probably inside and the separate Llama gate may not be needed (to check on access). Llama 3.2 research use: Ruggero 2026-10-10 \"it's ok u can use it for research\"."
+decision: "Same scope as legato-model: research evaluation baseline only; scored on our eval sets with our harness; no training on its outputs; no redistribution."
+pages: "-"
+firewall: eval-only. Never in any training pool.
+terms_copy: data/registry/gated_terms/guangyangmusic__legato-2_README.md

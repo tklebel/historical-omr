@@ -293,8 +293,9 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 ## RUGGERO_ASKS (waiting on him; the project works around these)
 1. Email the IMSLP admin about a research mirror (until then: IMSLP MediaWiki metadata API + other sources).
 2. (HF sign-off: DONE by us, Ruggero 2026-10-10 via manager "make it get hf signoff too".) Granted 10-10: IMSLP
-   Piano, OpenScore Lieder, OpenScore Quartets, legato, legato-small. Filed, waiting on owners: PRAIG/SMB,
-   SMT++ mozarteum, SMT++ polish. Terms in registry/sources/*.yaml.
+   Piano, OpenScore Lieder, OpenScore Quartets, legato, legato-small; PRAIG/SMB granted (read OK 2026-10-11 06:32Z).
+   Filed, waiting on owners: SMT++ mozarteum, SMT++ polish, legato-2 (filed 2026-10-11 06:31Z). Terms in
+   registry/sources/*.yaml.
    NEW DECISION FOR HIM: Legato needs meta-llama/Llama-3.2-11B-Vision; Meta's Llama 3.2 Acceptable Use Policy
    withholds the multimodal licence rights from people domiciled / companies based in the EU. Its gate form also
    asks date of birth + job title, which we must not invent. Options: (a) skip running Legato, compare on the
@@ -586,3 +587,28 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   check whether a quoted number from a buggy scorer should be allowed at all -> maybe a quoted row needs the scorer
   named and the claim text must flag it). (2) M1 email only when the generated baseline table is complete.
   (3) Re-check HF gates.
+
+## 2026-10-11 ~06:40Z M1 step 8: Legato 2 is released; no quoted rows; PRAIG/SMB access granted
+- Read Legato 2 (arXiv 2607.05769) Table 1 at source (camera OMR-NED): Quartets Legato 2 31.6, Legato 1 58.2,
+  Audiveris 75.4, Gemini 3.1 Pro 94.1; Lieder 43.6 / 44.9 / 85.8 / 91.7. Legato 1 paper Table 1 (camera OMR-NED):
+  Quartets SMT++ 94.7, Legato-small 93.5, GPT-5 97.6; Lieder SMT++ 84.1, Legato-small 83.5, GPT-5 97.6. No SMT++ in Legato 2.
+- FOUND: guangyangmusic/legato-2 on HF (created 2026-10-05, Apache-2.0, manual gate, 1.9 GB transcriber + YOLO
+  segmenter; probably self-contained, so maybe no separate Llama gate). Access requested 06:31Z (pending). Its model
+  card (modified today 04:26Z) gives NEW numbers: camera Quartets Legato 2 31.6, Legato 1 58.3, Audiveris 69.3;
+  camera Lieder 38.3 / 49.0 / 52.1; scorer musicdiff 5.2 + music21 9.7.1, ABC -> abc2xml -> MuseScore 3.6.2 rewrite.
+  Their code for it (legato.pipeline) is not in github.com/guang-yng/legato yet (last push 09-28); that repo does have
+  scripts/eval_pipeline_OMR-NED.py (their scorer; worth diffing against ours).
+- DECISION (mine): NO quoted rows for Legato/Legato 2/SMT++ now. Why: Legato 2 can be run, and a quoted row is
+  immutable and would permanently block its reproduced row. Quoted is only for competitors that cannot be run.
+  Polish quoted SMT++/Legato numbers from the btrkeks README: refused for good, its scorer reads 33/112 answers as
+  empty (#4), so they are not on our scale; Polish competitors get rescored rows instead.
+- Preregistered #21 (Legato 2 reproduction): bars from the model card, Quartets 0.316, Lieder 0.383 (stricter than the
+  paper's 0.436), tolerance 0.03, under 2 GPU-h. BLOCKED on HF access + code release.
+- Audiveris: authors' revision 75.4 -> 69.3 (Quartets) and 85.8 -> 52.1 (Lieder) posted on #17. Our 0.771 / 0.605
+  are 0.078 / 0.084 off the revised numbers. The Quartets competitors.jsonl row stays (immutable, not the bar).
+- PRAIG/SMB (Sheet Music Benchmark, 685 pages, CC-BY-NC, eval-only) access granted; registry row updated.
+  Terms copied to data/registry/gated_terms/.
+- NEXT: (1) each tick: real-file probe legato-2 / smtpp x2 / Llama, and check guang-yng/legato for the Legato 2 code;
+  on access, run #21 (convert check on answer files first: abc2xml + MuseScore 3.6.2 on CPU). (2) SMB: look at it
+  (pages, composers, era, format) and decide if it becomes an eval set (eval-only; firewall its works). (3) Diff
+  their eval_pipeline_OMR-NED.py against our harness scorer. (4) M1 email only when the baseline table is complete.
