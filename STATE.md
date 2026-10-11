@@ -533,3 +533,34 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   scorer's per-page terms recomputed with the end-aware GT reader, preregistered BEFORE the test look; then one look.
   (2) Audiveris on polish-scores: outputs exist; no published Audiveris Polish number -> needs a "measured" kind or
   stays out of competitors.jsonl. (3) Re-check HF gates (real-file probe).
+
+## 2026-10-11 ~04:55Z M1 step 6: Polish answers switched to kern; Transcoda's Polish row written (kind "rescored")
+- FOUND: the Polish MusicXML column (made from kern by hum2xml) has 0 slurs (kern: 3,962 slur starts) and 0 tuplet
+  brackets. Counts over 112 pages: hum2xml xml keeps 43,281/43,283 notes, 0 slurs; converter21 xml keeps 43,247 notes,
+  3,580 slurs. Scored against each other (musicdiff, pooled): converter21(kern answers) vs xml answers 0.1089,
+  hum2xml(kern answers) vs xml answers 0.0118. hum2xml also refuses 101/112 Transcoda outputs (voice durations do
+  not add up).
+- DECISION (mine): `polish-scores` answers = kern column `transcription_kern` + ensure_humdrum_document. Why: it is
+  the original annotation, every published Polish number was scored in kern, and conversion error then falls on
+  MusicXML-writing models (ours included), never in our favour. Rebuilt before any look (sealed_access had no Polish
+  row); xml build in data/eval_retired/polish-scores-musicxml/ with README. Kern answers byte-identical to the issue4
+  kern answers (112/112 md5), images identical.
+- claims.py: new kind `rescored` (competitor's own outputs scored by our harness; counts only with an own-scorer
+  reproduced verdict at the row's tolerance and ned == its result file); unknown kinds refused. 7 new tests,
+  6 sabotage rows in ops/proofs.d/G11.tsv, each RED (the unknown-kind one was GREEN until its test was added).
+  New scripts: eval/own_scorer_verdict.py, eval/score_kern_predictions.py, eval/convert_kern.py (kern -> MusicXML,
+  hum2xml then converter21 with hidden >=16-quarter filler rests dropped; all 112 Transcoda outputs convert; not used
+  for any scored number yet).
+- #4 preregistered (comment 6105558948) BEFORE the look; look taken 04:4xZ: Transcoda-59M greedy on polish-scores
+  test = 0.5240 (95% CI 0.480-0.566), 112 pages, 0 empty, n=1 (greedy is deterministic), harness a54b911a. Same as
+  the old-harness 0.5240, so the preregistered check (|diff| <= 0.01) passes. Own-scorer verdict 0.6742 vs 0.6576
+  published, tol 0.03 -> reproduced. Row appended to competitors.jsonl (kind rescored). claims.py renders it with
+  no refusal. Full suite 569 passed (04:5xZ).
+- HF real-file probe 04:52Z: Llama-3.2-11B-Vision, smtpp_mozarteum, smtpp_polish_scores, PRAIG/SMB all still
+  GatedRepoError.
+- NEXT: (1) Audiveris on polish-scores: its MusicXML outputs must be converted to kern (G5 kern view, ir/score_ir.py
+  write_view) before scoring; its old 0.725 was on the dropped xml answers. Then decide a row: no published Audiveris
+  Polish number exists, so it cannot be reproduced/rescored -> stays out of competitors.jsonl unless a kind for
+  "measured, no published number" is justified (lean: leave it out, it is far behind Transcoda). (2) Lieder has no
+  competitor row: Audiveris unreproduced (0.605 vs 0.858); Legato/SMT++ need gated weights -> consider quoted Legato
+  rows for Lieder/Quartets from Legato 2 Table 1. (3) Re-check HF gates.

@@ -492,3 +492,65 @@ def test_g11b_d_verdict_at_another_tolerance_does_not_count(cl):
 
 def test_g11b_clean_complete_fixture_still_claims(cl):
     assert "CLAIM: beats every" in cl.render("ours", "confirm")
+
+
+# ---- kind "rescored": the competitor's own outputs scored by our harness (its published number came from another
+# scorer, so it cannot be a bar); it counts only if a rerun reproduced the published number on the competitor's
+# OWN scorer (an "own-scorer" verdict in baselines.jsonl) and the row's ned is its result file's number.
+
+def own(status="reproduced", **kw):
+    return {"model": "transcoda", "eval_set": "setB", "status": status, "scorer": "own", "at": "2026-10-12T00:00:00Z",
+            "tolerance": 0.03, "published": 0.6576, "ours": 0.6742, **kw}
+
+
+def _rescored(cl, ned=TRANSCODA_NED, tolerance=0.03, verdicts=None, kind="rescored"):
+    cfg = cl.COMPETITORS.parent
+    subprocess.run(["rm", "-rf", str(cfg / ".git")], check=True)
+    git(cfg, "init", "-q")
+    cl.COMPETITORS.write_text("\n".join(json.dumps(c) for c in [
+        {"eval_set": "setA", "competitor": "legato", "ned": 0.44, "kind": "quoted", "source": "paper T2"},
+        {"eval_set": "setB", "competitor": "transcoda", "ned": ned, "kind": kind, "tolerance": tolerance,
+         "source": "their outputs, our harness"}]))
+    git(cfg, "add", "-A")
+    git(cfg, "commit", "-qm", "rows")
+    _set_baselines(cl, *([own()] if verdicts is None else verdicts))
+
+
+def test_rescored_with_own_scorer_reproduction_and_matching_file_claims(cl):
+    _rescored(cl)
+    assert "CLAIM: beats every" in cl.render("ours", "confirm")
+
+
+def test_rescored_is_paired_against_the_result_file(cl):  # theirs better than ours -> a loss, not a quoted compare
+    _rescored(cl)
+    write_result(cl._tmp, "ours", "setB", [40 + i % 3 for i in range(40)])
+    assert "| loss |" in cl.render("ours", "confirm")
+
+
+@pytest.mark.parametrize("verdicts", [[], [own("unreproduced")], [own(tolerance=0.5)],
+                                      [gate("reproduced")],   # a harness verdict is not an own-scorer verdict
+                                      [own(), own("unreproduced", at="2026-10-13T00:00:00Z")]])
+def test_rescored_without_a_current_own_scorer_reproduction_is_refused(cl, verdicts):
+    _rescored(cl, verdicts=verdicts)
+    _refused(cl, needle="setB/transcoda: competitors.jsonl says rescored")
+
+
+def test_rescored_ned_must_equal_its_result_file(cl):
+    _rescored(cl, ned=0.6576)   # the published number typed in instead of our harness's
+    _refused(cl, needle="result file")
+
+
+def test_rescored_without_result_file_is_refused(cl):
+    _rescored(cl)
+    _result_path(cl, "transcoda", "setB").unlink()
+    _refused(cl, needle="no result file")
+
+
+def test_an_own_scorer_verdict_does_not_count_for_a_reproduced_row(cl):
+    _set_baselines(cl, dict(gate("reproduced"), scorer="own"))
+    _refused(cl, needle="says reproduced")
+
+
+def test_an_unknown_kind_is_refused(cl):  # e.g. "measured": no rule says when it counts, so it never does
+    _rescored(cl, kind="measured")
+    _refused(cl, needle="unknown kind")
