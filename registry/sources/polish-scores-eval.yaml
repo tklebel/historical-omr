@@ -1,0 +1,9 @@
+id: polish-scores-eval
+name: Polish Historical-Scan OMR Benchmark (btrkeks, from PRAIG/polish-scores)
+url: https://huggingface.co/datasets/btrkeks/polish-scores
+tier: eval
+adapter: repo
+access: "open (not gated); fetched 2026-10-10 @55428225335e"
+terms: "license: other (upstream PRAIG/polish-scores declares none; its gate form asks non-commercial use). Research evaluation only."
+pages: "112 (upstream train 83 + val 10 + test 24 = 117, merged and curated)"
+firewall: "eval-only, whole set sealed test (eval/ingest_polish.py). Upstream PRAIG/polish-scores holds the same pages, so it never enters any training pool either."

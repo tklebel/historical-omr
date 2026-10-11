@@ -54,3 +54,4 @@ G4	ingest/repo_fetch.py	s/    if info.get("gated") and repo_id not in granted(ki
 G4	ingest/repo_fetch.py	s/        if u.netloc == "huggingface.co" and "ACCESS GRANTED" in str(row.get("access")):/        if u.netloc == "huggingface.co":/	tests/test_repo_fetch.py
 G4	ingest/repo_fetch.py	s/            if (parts\[0\] == "datasets") == (kind == "hf-dataset"):/            if True:/	tests/test_repo_fetch.py
 G4	ingest/repo_fetch.py	s/repo_id not in granted(kind)/not any(g.startswith(repo_id) for g in granted(kind))/	tests/test_repo_fetch.py
+G4	registry/sources/audiveris-tool.yaml	s/^adapter: "\(.*\)"$/adapter: \1/	tests/test_repo_fetch.py
