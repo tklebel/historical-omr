@@ -14,13 +14,16 @@ ROBOTS = "User-agent: *\nDisallow: /private/\nDisallow: /blocked/\n"
 
 class Server:
     def __init__(self):
-        self.routes, self.requests = {}, []
+        self.routes, self.requests, self.handlers, self.headers = {}, [], {}, []
         outer = self
 
         class H(BaseHTTPRequestHandler):
             def do_GET(self):
                 path = unquote(urlsplit(self.path).path)
                 outer.requests.append(path)
+                outer.headers.append((path, dict(self.headers)))
+                if path in outer.handlers:
+                    return outer.handlers[path](self)
                 if path == "/robots.txt":
                     status, body = 200, ROBOTS.encode()
                 elif path in outer.routes:
@@ -294,3 +297,50 @@ def test_clone_past_the_reservation_is_killed_and_leaves_nothing(env, tmp_path):
     with pytest.raises(env.am.Overrun):
         env.am._clone(f"file://{tmp_path / 'src'}", "main", tmp_path / "out", 100_000)
     assert not (tmp_path / "out").exists()
+
+
+def dropping(body, cut, honour_range=True):
+    """A file handler whose first answer promises the whole body but stops after `cut` bytes (a dropped connection);
+    later requests with a Range header get the rest as 206 (or the whole body as 200 if honour_range is False)."""
+    calls = []
+
+    def handle(h):
+        rng = h.headers.get("Range")
+        calls.append(rng)
+        if rng is None:
+            h.send_response(200)
+            h.send_header("Content-Length", str(len(body)))
+            h.end_headers()
+            h.wfile.write(body[:cut])
+            h.wfile.flush()
+            h.close_connection = True
+            return
+        start = int(rng.split("=")[1].rstrip("-"))
+        part = body[start:] if honour_range else body
+        h.send_response(206 if honour_range else 200)
+        if honour_range:
+            h.send_header("Content-Range", f"bytes {start}-{len(body) - 1}/{len(body)}")
+        h.send_header("Content-Length", str(len(part)))
+        h.end_headers()
+        h.wfile.write(part)
+    return handle, calls
+
+
+def test_a_dropped_connection_resumes_from_the_byte_it_reached(env):
+    body = bytes(range(256)) * 400
+    zenodo_record(env, {"a.bin": body})
+    env.am.CHUNK = 1000   # the 30,000 bytes before the drop arrive as whole chunks
+    env.handlers["/records/7/files/a.bin"], calls = dropping(body, 30000)
+    dest = env.am.fetch("zenodo", "7", client=env.client)
+    assert (dest / "a.bin").read_bytes() == body
+    assert calls == [None, "bytes=30000-"]
+
+
+def test_a_server_that_ignores_the_range_request_fails_instead_of_appending(env):
+    body = bytes(range(256)) * 400
+    zenodo_record(env, {"a.bin": body})
+    env.am.CHUNK = 1000   # the 30,000 bytes before the drop arrive as whole chunks
+    env.handlers["/records/7/files/a.bin"], calls = dropping(body, 30000, honour_range=False)
+    with pytest.raises(RuntimeError, match="a.bin failed: resume at byte 30000 refused: HTTP 200"):
+        env.am.fetch("zenodo", "7", client=env.client)
+    assert raw_entries(env) == [] and calls == [None, "bytes=30000-"]

@@ -196,29 +196,45 @@ class Overrun(RuntimeError):
     pass
 
 
+CHUNK = 1 << 20    # bytes per read; bytes of a chunk cut off by a broken connection are fetched again on resume
+MAX_RESUMES = 20   # a dropped connection is picked up with a Range request from the byte reached (Zenodo dropped PDMX twice)
+
+
 def _stream_to(client: Polite, item: Item, path: Path) -> str | None:
     """Stream one file to `path`, never writing more than the advertised size. Returns the hex digest of the
-    item's checksum algorithm (None if it has none). Raises Overrun (partial deleted) past the cap."""
-    r = _get(client, item.url, stream=True, headers={"Accept-Encoding": "identity"})
-    try:
-        if r.status_code != 200:
-            raise RuntimeError(f"HTTP {r.status_code}")
-        h = hashlib.new(item.checksum[0]) if item.checksum else None
-        written = 0
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with open(path, "wb") as f:
-            for chunk in r.iter_content(1 << 20):
-                written += len(chunk)
-                if written > item.size:
-                    f.close()
-                    path.unlink()
-                    raise Overrun(f"{item.name}: more than the advertised {item.size} bytes; stopped and deleted")
-                f.write(chunk)
-                if h:
-                    h.update(chunk)
-        return h.hexdigest() if h else None
-    finally:
-        r.close()
+    item's checksum algorithm (None if it has none). Raises Overrun (partial deleted) past the cap. A connection
+    that breaks mid-file is resumed from the byte reached, but only if the server answers 206 from exactly there."""
+    h = hashlib.new(item.checksum[0]) if item.checksum else None
+    written = 0
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "wb") as f:
+        for attempt in range(MAX_RESUMES + 1):
+            headers = {"Accept-Encoding": "identity"}
+            if written:
+                headers["Range"] = f"bytes={written}-"
+            r = _get(client, item.url, stream=True, headers=headers)
+            try:
+                if written == 0 and r.status_code != 200:
+                    raise RuntimeError(f"HTTP {r.status_code}")
+                if written and (r.status_code != 206 or not r.headers.get("Content-Range", "").startswith(f"bytes {written}-")):
+                    raise RuntimeError(f"resume at byte {written} refused: HTTP {r.status_code} "
+                                       f"Content-Range {r.headers.get('Content-Range')!r}")
+                for chunk in r.iter_content(CHUNK):
+                    written += len(chunk)
+                    if written > item.size:
+                        f.close()
+                        path.unlink()
+                        raise Overrun(f"{item.name}: more than the advertised {item.size} bytes; stopped and deleted")
+                    f.write(chunk)
+                    if h:
+                        h.update(chunk)
+                return h.hexdigest() if h else None
+            except (requests.exceptions.ChunkedEncodingError, requests.exceptions.ConnectionError) as e:
+                if attempt == MAX_RESUMES:
+                    raise
+                _log_request(item.url, f"connection broke at byte {written}: {str(e)[:120]}; resuming")
+            finally:
+                r.close()
 
 
 def _sha256(p: Path) -> str:
