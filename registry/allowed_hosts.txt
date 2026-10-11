@@ -48,3 +48,4 @@ oai.sbb.berlin          # SBB Berlin OAI-PMH (redirect target of digital.staatsb
 # --- release assets for baseline tools (registry/sources/audiveris-tool.yaml) ---
 release-assets.githubusercontent.com  # GitHub release download redirect
 objects.githubusercontent.com         # GitHub release download redirect (older)
+wim.vree.org  # xml2abc/abc2xml author's site (Legato's ABC converters), added 2026-10-11 for issue #21

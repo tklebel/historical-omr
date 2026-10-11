@@ -638,3 +638,28 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   (3) M1 email only when the baseline table is complete.
 - Suite 2026-10-11 ~07:50Z: run 1 "1 failed, 574 passed", run 2 "575 passed" on the same tree. The failing test's
   name was not captured (I ran without -rf). An intermittent test exists; next full run uses -rf to name it.
+
+## 2026-10-11 ~09:10Z M1 step 10: #21's ABC converter built and measured on answer files
+- Gate check 08:30Z (ops/hf_gate_probe.py): SMB, legato-2, smtpp_mozarteum, smtpp_polish_scores, Llama-3.2-11B-Vision
+  all GATED. guang-yng/legato pushed_at still 2026-09-28T04:56Z (no Legato 2 code). Storage 22.2 GB. No jobs running.
+- eval/convert_abc.py: Legato's own ABC -> MusicXML route (github guang-yng/legato utils/convert.py blob 0248927e,
+  identical to scripts copy): their cleanup_abc (imported) -> their abc2xml.py v245 -> MuseScore 3.6.2 rewrite.
+  Tools in data/tools (all via ops/get_tool.py, logged in downloads.jsonl): MuseScore-3.6.2.548021370 AppImage
+  (sha256 c59a41ee...), legato-utils/{abc2xml,convert}.py, xml2abc 177 (wim.vree.org, added to allowed_hosts).
+  Xvfb from Ubuntu .debs (apt-get download, no install): xvfb, libxfont2, libfontenc1, x11-xkb-utils, xserver-common.
+  No root, so Xvfb.xkbpath = copy of Xvfb with its one "/usr/bin" string (xkbcomp's directory) changed to /tmp/xkb,
+  a symlink to our xkbcomp. A PyQt5 5.9.2 offscreen Qt plugin was tried first and segfaulted MuseScore (data/tools/
+  pyqt5-5.9.2, mscore-qpa: unused, can be deleted).
+- Answer files only (GT MusicXML -> xml2abc -d 8 -b 5, as Legato 1 paper sec 3.2 -> convert_abc -> musicdiff vs GT,
+  pinned scorer run directly, no model outputs): pooled OMR-NED Lieder 0.0137 (n=63; p035 gets no voice from their
+  cleanup_abc, empty), Quartets 0.0126 (n=252, all converted). Same without the MuseScore step: 0.0338 / 0.0465.
+  So the rewrite is real and worth 2-3 points on perfect input (card says 1-2 on model output).
+- Their cleanup_abc raises IndexError on some ABC (Lieder p026 when the text kept xml2abc's trailing blank line);
+  their script would stop there. Ours sends the raw ABC on and logs "(cleanup_abc failed, raw ABC used)".
+- tests/test_convert_abc.py: 2 tests; replacing the MuseScore call with `true` fails 1 (proof shown), restored.
+- Full suite 09:05Z with -rf: 577 passed (n=1 run). Intermittent failure from step 9 still unnamed; suspect (unproven)
+  test_g9_harness::test_concurrent_sealed_calls_only_one_gets_the_look (fork-in-threaded-process warning).
+- NEXT: (1) each tick: gate probe on the 5 repos + guang-yng/legato pushed_at. (2) When Legato 2 code + weights are
+  readable: #21 run (GPU lane via pick-lane.sh), outputs through eval/convert_abc.py, scored by the harness.
+  (3) M1 email only when the baseline table is complete. (4) Next CPU step while waiting: re-read PLAN_v2 build order
+  for the next unbuilt item.
