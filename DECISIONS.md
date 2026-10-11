@@ -73,3 +73,12 @@ Consequences:
 - ADDED to preprocessing: scale every page so a staff space is a fixed number of pixels before the model sees it. Reason: cheap, and historical scans vary widely in resolution.
 - ADDED as a Phase 4 candidate: rescore the model's N-best transcriptions with bar-length rhythm arithmetic (each bar must add up to the metre). Reason: copista gets its rhythm right with this kind of rule decoding. Common-practice notation only; not for mensural or chant.
 - NOT taken: a symbol detector with box labels (expensive, and copista's own notes say structure learned from renders did not transfer to other engravings), and its 270 modern-notation classes.
+
+## 2026-10-11 ~17:55Z Correction: the PDMX overlap is larger for Lieder (45 of 64 pages, not 19)
+The ~19:50Z entry above was a one-off that matched PDMX `title` only. ops/pdmx_overlap.py (committed) also matches
+`song_name` and falls back to `artist_name` when `composer_name` is empty, and writes data/eval/pdmx_overlap.json.
+Result: Lieder 45 of 64 pages from 6 works (adds Satie "Socrate", a true match: PDMX row "Erik Satie - Socrate";
+and Schumann Op.96, linked only through the shared title word "Gesänge" to PDMX rows of Op.27 and Op.59, the
+firewall's deliberate over-link, as for "Romanzen"). Quartets unchanged: 26 of 252 pages (Haydn Op.76 No.2).
+So the PDMX-clean subsets are Lieder 19 pages and quartets 226 pages. 19 pages is small; it is reported with its
+confidence interval and never on its own.
