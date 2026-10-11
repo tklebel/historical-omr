@@ -499,10 +499,17 @@ def process_item(http, lib: Lib, row: dict, items_l: store.Ledger, pages_l: stor
     return "done" if ok_all else "failed"
 
 
+def finished_items(latest: dict) -> set:
+    """Items not to touch again: done, or skipped. A skip for rights is final only while the current rule still
+    calls those rights closed, so a rule change (NC made usable, 2026-10-11) re-judges the items it skipped."""
+    return {i for i, r in latest.items() if r["status"] == "done" or (r["status"] == "skipped" and not (
+            r.get("error") == "rights not open" and classify_rights(r.get("rights")) == "open"))}
+
+
 def run(http, lib: Lib, rows: list[dict]) -> dict:
     """Process items not yet finished. Returns counts plus `stopped` (None, or why the run ended early)."""
     items_l, pages_l = store.Ledger(f"scans_items_{lib.id}"), store.Ledger(f"scans_pages_{lib.id}")
-    finished = {i for i, r in items_l.latest().items() if r["status"] in ("done", "skipped")}
+    finished = finished_items(items_l.latest())
     counts, stopped = {"done": 0, "skipped": 0, "failed": 0}, None
     for row in rows:
         if row["id"] in finished:
