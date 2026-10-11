@@ -82,3 +82,7 @@ and Schumann Op.96, linked only through the shared title word "Gesänge" to PDMX
 firewall's deliberate over-link, as for "Romanzen"). Quartets unchanged: 26 of 252 pages (Haydn Op.76 No.2).
 So the PDMX-clean subsets are Lieder 19 pages and quartets 226 pages. 19 pages is small; it is reported with its
 confidence interval and never on its own.
+
+## 2026-10-11 ~19:10Z Unlabelled scans: storage share and the BSB cap
+Unlabelled library scans get about 250 GB of the 1 TB, leaving room for rendered training data, which is the larger need. Sizes come from each trial run: Internet Archive 0.22 MB/page, 14,341 items (~100 GB); MZK Kramerius 0.39 MB/page, 2,432 public items (~41 GB); BSB/MDZ 12 MB/item, 80,490 score items (~960 GB if taken whole).
+So BSB is capped at 8,000 items (~100 GB), taken in scan-date order. SBB Berlin and Polona are not fetched: their robots.txt answers an HTML page, which our fetcher refuses (see STATE).
