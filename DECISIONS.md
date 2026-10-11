@@ -67,3 +67,9 @@ Consequences:
 - Any model trained on PDMX (Legato's PDMX-Synth, copista's evidence model) may have seen those works, as a different engraving of the same notes. Every competitor and our own models are reported on the full set AND on the "PDMX-clean" subset (Lieder 45 pages, quartets 226).
 - Our own training excludes those PDMX rows via the firewall (work keys), as for every test work.
 - The IMSLP-piano leaderboard set is claimed PDMX-free by the Legato authors (arXiv 2506.19065 sec 6). Their check is not reproducible by us (private answers).
+
+## 2026-10-11 ~20:10Z What we take from copista (docs/COPISTA_NOTES.md; claims checked against its code)
+- Already in the plan since the earlier entry today: corrupting the conditioning context during training, and a final phase weighting rare symbols.
+- ADDED to preprocessing: scale every page so a staff space is a fixed number of pixels before the model sees it. Reason: cheap, and historical scans vary widely in resolution.
+- ADDED as a Phase 4 candidate: rescore the model's N-best transcriptions with bar-length rhythm arithmetic (each bar must add up to the metre). Reason: copista gets its rhythm right with this kind of rule decoding. Common-practice notation only; not for mensural or chant.
+- NOT taken: a symbol detector with box labels (expensive, and copista's own notes say structure learned from renders did not transfer to other engravings), and its 270 modern-notation classes.
