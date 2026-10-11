@@ -792,3 +792,4 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 - Storage 49.3 GB of 1 TB (du -sb, 17:55Z).
 - ~18:25Z copista-2m scored (#25, posted, left open): quartets 0.1127 (n=252; README 11.083 -> `reproduced`), Lieder 0.1826 (n=64; their 55 pages 16.84 vs 16.973), Polish kern 0.6166 (n=112, 15 unconvertible scored worst). Without PDMX works: quartets 0.1155 (n=226), Lieder 0.2234 (n=19).
   Note for the Polish column: MusicXML->kern conversion failures (6 for 28m, 15 for 2m) count as worst pages; the converter is part of the frozen route, so this stays, but the count is reported beside the number.
+- 18:35Z IA trial (ia-3, --max-items 60) PASS: 676 pages from 21 items kept, decode 1.0, duplicates 0, 5.0 s/page (24 items skipped for a missing rights field). 18:38Z IA bulk harvest started: data/logs/dl/bulk_internet_archive.log (budget reservations and 80% pause as for every fetch).
