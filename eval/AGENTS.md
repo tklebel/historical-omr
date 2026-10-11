@@ -2,3 +2,9 @@
 G9 frozen evaluation harness and G11 claim ledger. Tiers: tuning-dev, confirmation-dev, sealed test.
 Do not: change scorer commit, converters or crop rules without bumping the harness hash; open the sealed
 test except for a final candidate.
+
+Competitor rows (competitors.jsonl, append-only, never edited): kind `reproduced` (our harness matched the published
+number), `rescored` (published number came from another scorer: the competitor's own outputs scored by our harness,
+valid only with an own-scorer reproduction verdict from own_scorer_verdict.py), `quoted` (number only).
+Polish (`polish-scores`) is scored in kern: score_kern_predictions.py for kern-writing competitors. convert_kern.py
+(kern -> MusicXML, hum2xml then converter21) is for kern competitors on MusicXML sets.

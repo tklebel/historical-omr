@@ -53,3 +53,9 @@ G11	eval/claims.py	s/    if not same(v.get("published"), c\["ned"\]):/    if Fal
 G11	eval/claims.py	s/    if not same(v.get("ours"), theirs.get("omr_ned")):/    if False:/	tests/test_g11_claims.py
 G11	eval/claims.py	s/        elif ours and theirs and (refusal := verdict_binding_problem(/        elif False and (refusal := verdict_binding_problem(/	tests/test_g11_claims.py
 G11	eval/claims.py	s/isinstance(a, (int, float)) and isinstance(b, (int, float)) and math.isclose(a, b, abs_tol=1e-9)/True/	tests/test_g11_claims.py
+G11	eval/claims.py	s/                and (b.get("scorer") == "own") == (c\["kind"\] == "rescored")\]/                ]/	tests/test_g11_claims.py
+G11	eval/claims.py	s/        verdicts = \[(b, i) for b, i in verdicts if b.get("tolerance") == c\["tolerance"\]\]$/        pass/	tests/test_g11_claims.py
+G11	eval/claims.py	s/    if c\["kind"\] == "rescored" and status != "reproduced":/    if False:/	tests/test_g11_claims.py
+G11	eval/claims.py	s/and not math.isclose(c\["ned"\], theirs\["omr_ned"\], abs_tol=1e-9)/and False/	tests/test_g11_claims.py
+G11	eval/claims.py	s/ if c\["kind"\] in ("reproduced", "rescored") else None/ if c["kind"] == "reproduced" else None/	tests/test_g11_claims.py
+G11	eval/claims.py	s/    if c\["kind"\] not in ("reproduced", "rescored", "quoted"):/    if False:/	tests/test_g11_claims.py

@@ -2,8 +2,13 @@
 
 Inputs
 - data/eval/results/<model>/<set>.<tier>[.<seed>].json   (written by eval/harness.py)
-- eval/competitors.jsonl  {"eval_set", "competitor", "ned", "kind": reproduced|quoted, "source"}
-  (reproduced competitors also have their own results/<competitor>/ files; then the comparison is paired)
+- eval/competitors.jsonl  {"eval_set", "competitor", "ned", "kind": reproduced|rescored|quoted, "source"}
+  (reproduced and rescored competitors also have their own results/<competitor>/ files; then the comparison is paired)
+- kind "rescored": the competitor's own outputs scored by our harness, for a competitor whose published number came
+  from a different scorer (so our harness cannot reproduce it). It counts only if (a) the latest verdict in
+  baselines.jsonl with "scorer": "own" for the pair is `reproduced` at the row's tolerance (our rerun matched the
+  published number on the competitor's own scorer, written by eval/own_scorer_verdict.py), and (b) the row's ned
+  equals its result file's omr_ned. Any other kind is refused.
 - eval/eval_sets.jsonl {"eval_set"} — every usable eval set; one with no competitor row is a
   "no competitor listed" cell and blocks the claim.
 - A competitor of kind "reproduced" is a bar only if data/eval/baselines.jsonl holds a `reproduced` gate verdict
@@ -123,7 +128,10 @@ def verdict_binding_problem(where: str, v: dict, c: dict, ours: dict | None, the
 
 
 def _latest_verdict(c: dict, baselines: list[dict]) -> dict | None:
-    verdicts = [(b, i) for i, b in enumerate(baselines) if b.get("model") == c["competitor"] and b.get("eval_set") == c["eval_set"]]
+    verdicts = [(b, i) for i, b in enumerate(baselines) if b.get("model") == c["competitor"] and b.get("eval_set") == c["eval_set"]
+                and (b.get("scorer") == "own") == (c["kind"] == "rescored")]
+    if c["kind"] == "rescored":
+        verdicts = [(b, i) for b, i in verdicts if b.get("tolerance") == c["tolerance"]]
     if c["kind"] == "reproduced":
         current = harness_hash()
         verdicts = [(b, i) for b, i in verdicts if b.get("harness_hash") == current and b.get("tolerance") == c["tolerance"]]
@@ -132,12 +140,16 @@ def _latest_verdict(c: dict, baselines: list[dict]) -> dict | None:
 
 def gate_disagreement(c: dict, baselines: list[dict]) -> str | None:
     where = f"{c['eval_set']}/{c['competitor']}"
-    if c["kind"] == "reproduced" and c.get("tolerance") is None:
+    if c["kind"] not in ("reproduced", "rescored", "quoted"):
+        return f"{where}: unknown kind {c['kind']!r}"
+    if c["kind"] in ("reproduced", "rescored") and c.get("tolerance") is None:
         return f"{where}: no tolerance fixed for this competitor in competitors.jsonl"
     latest = _latest_verdict(c, baselines)
     status = latest["status"] if latest else None
     if c["kind"] == "reproduced" and status != "reproduced":
         return f"{where}: competitors.jsonl says reproduced but baselines.jsonl has {status or 'no verdict at the current harness hash and fixed tolerance'}"
+    if c["kind"] == "rescored" and status != "reproduced":
+        return f"{where}: competitors.jsonl says rescored but baselines.jsonl has {status or 'no own-scorer verdict at the fixed tolerance'}"
     if c["kind"] == "quoted" and status == "reproduced":
         return f"{where}: competitors.jsonl says quoted but baselines.jsonl has a reproduced verdict"
     return None
@@ -178,13 +190,16 @@ def cells(model: str, tier: str) -> list[dict]:
     for c in competitors:
         ours = _result(model, c["eval_set"], tier)
         cell = dict(c, ours=None, verdict="not run")
-        theirs = _result(c["competitor"], c["eval_set"], tier) if c["kind"] == "reproduced" else None
+        theirs = _result(c["competitor"], c["eval_set"], tier) if c["kind"] in ("reproduced", "rescored") else None
         refusal = ned_problem(c) or gate_disagreement(c, baselines)
         if not refusal and ours:
             refusal = content_problem(ours, model, c["eval_set"], tier)
-            if c["kind"] == "reproduced":
-                refusal = refusal or (f"{c['eval_set']}/{c['competitor']}: reproduced but no result file" if theirs is None
+            if c["kind"] in ("reproduced", "rescored"):
+                refusal = refusal or (f"{c['eval_set']}/{c['competitor']}: {c['kind']} but no result file" if theirs is None
                                       else content_problem(theirs, c["competitor"], c["eval_set"], tier))
+            if c["kind"] == "rescored" and theirs and not math.isclose(c["ned"], theirs["omr_ned"], abs_tol=1e-9):
+                refusal = refusal or (f"{c['eval_set']}/{c['competitor']}: rescored ned {c['ned']} differs from its "
+                                      f"result file {theirs['omr_ned']}")
         if refusal:
             cell.update(verdict="refused", refusal=refusal)
         elif ours and any(r is not None and r.get("harness_hash") != current for r in (ours, theirs)):
@@ -194,7 +209,7 @@ def cells(model: str, tier: str) -> list[dict]:
         elif ours and theirs and (not ours.get("gt_hash") or ours.get("gt_hash") != theirs.get("gt_hash")):
             cell.update(verdict="refused", refusal=f"{c['eval_set']}/{c['competitor']}: gt_hash missing or different "
                         f"(ours {ours.get('gt_hash')}, theirs {theirs.get('gt_hash')}); scored against different ground truth")
-        elif ours and theirs and (refusal := verdict_binding_problem(
+        elif ours and theirs and c["kind"] == "reproduced" and (refusal := verdict_binding_problem(
                 f"{c['eval_set']}/{c['competitor']}", _latest_verdict(c, baselines), c, ours, theirs)):
             cell.update(verdict="refused", refusal=refusal)
         elif ours:
