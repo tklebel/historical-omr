@@ -3,7 +3,7 @@ name: Sheet Music Benchmark (PRAIG)
 url: https://huggingface.co/datasets/PRAIG/SMB
 tier: eval
 adapter: repo
-access: "manual-gated; request filed 2026-10-10; ACCESS GRANTED by the owner (first real-file read OK 2026-10-11 06:32Z)"
+access: "manual-gated; REQUEST FILED 2026-10-10 (affiliation: University of Graz, IDea_Lab, research evaluation of OMR); PENDING owner approval (re-checked 2026-10-11 07:45Z on metadata.jsonl: 403 awaiting review; the 06:32Z \"OK\" read only README.md, which gated repos serve to anyone)"
 terms: "CC-BY-NC-4.0 (non-commercial)."
 pages: "685"
 firewall: eval-only. Never in any training pool; its source corpus is checked by firewall/keys.py before training.
