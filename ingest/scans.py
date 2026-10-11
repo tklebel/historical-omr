@@ -19,7 +19,7 @@ import sys
 import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from urllib.parse import quote, urlencode, urljoin
+from urllib.parse import quote, urlencode, urlsplit
 
 import requests
 import yaml
@@ -67,8 +67,18 @@ def loc(el) -> str:
     return el.tag.rsplit("}", 1)[-1]
 
 
+def ok(r, url=""):
+    if r.status_code != 200:
+        raise ValueError(f"http {r.status_code} for {url[:150]}")
+    return r
+
+
 def parse_xml(r) -> ET.Element:
-    return ET.fromstring(r.content)
+    return ET.fromstring(ok(r).content)
+
+
+def get_json(http, url: str):
+    return ok(http.get(url), url).json()
 
 
 def flat(v) -> str:
@@ -117,7 +127,7 @@ def oai_page(http, lib, cur):
 def ia_page(http, lib, cur):
     page, rows_per = (cur or 1), 100
     q = {"q": lib.params["q"], "fl[]": "identifier", "rows": rows_per, "page": page, "output": "json", "sort[]": "identifier asc"}
-    resp = http.get(oai_url(lib.endpoint, **q)).json()["response"]
+    resp = get_json(http, oai_url(lib.endpoint, **q))["response"]
     docs = resp["docs"]
     return [{"id": d["identifier"]} for d in docs], (page + 1 if docs and page * rows_per < resp["numFound"] else None)
 
@@ -128,7 +138,7 @@ def solr_page(http, lib, cur):
     rf = lib.opts.get("rights_field")
     if rf:
         q["fl"] = f"{q['fl']},{rf}"
-    resp = http.get(oai_url(lib.endpoint, **q)).json()["response"]
+    resp = get_json(http, oai_url(lib.endpoint, **q))["response"]
     id_field = lib.opts["id_field"]
     rows = []
     for d in resp["docs"]:
@@ -144,7 +154,7 @@ def solr_page(http, lib, cur):
 
 
 def nb_page(http, lib, cur):
-    r = http.get(cur or oai_url(lib.endpoint, **lib.params)).json()
+    r = get_json(http, cur or oai_url(lib.endpoint, **lib.params))
     rows = []
     for it in r["_embedded"]["items"]:
         a = it.get("accessInfo", {})
@@ -164,7 +174,7 @@ def commons_page(http, lib, cur):
     q = dict(lib.params, cmtitle=cat, cmtype="file|subcat")
     if cur["cont"]:
         q["cmcontinue"] = cur["cont"]
-    r = http.get(oai_url(lib.endpoint, **q)).json()
+    r = get_json(http, oai_url(lib.endpoint, **q))
     rows = []
     for m in r["query"]["categorymembers"]:
         if m["ns"] == 14 and m["title"] not in cur["seen"]:
@@ -222,7 +232,7 @@ def iiif_pages(m: dict) -> list[str]:
 
 def iiif_resolve(http, lib, row):
     url = row.get("manifest_url") or lib.opts["manifest"].format(id=row["id"])
-    m = http.get(url).json()
+    m = get_json(http, url)
     rights = [flat(m.get(k)) for k in ("rights", "license") if m.get(k)]
     for e in m.get("metadata", []):
         if re.search(r"right|licen|copyright|nutzung|access", flat(e.get("label")), re.I):
@@ -231,14 +241,19 @@ def iiif_resolve(http, lib, row):
 
 
 def ia_resolve(http, lib, row):
-    url = f"https://archive.org/metadata/{quote(row['id'])}/metadata"
-    md = http.get(url).json().get("result", {})
+    url = f"https://archive.org/metadata/{quote(row['id'])}"
+    doc = get_json(http, url)
+    md, formats = doc.get("metadata", {}), {f.get("format") for f in doc.get("files", [])}
     rights = " | ".join(f"{k}={flat(md[k])}" for k in ("licenseurl", "possible-copyright-status", "rights") if md.get(k))
+    if doc.get("is_dark") or md.get("access-restricted-item") in ("true", True):
+        raise Skip("item is dark or access-restricted", rights or None)
     n = int(md.get("imagecount") or 0)
-    if not n:
-        raise Skip("no page images (no imagecount in item metadata)", rights or None)
-    return {"rights": rights or None, "manifest_url": url,   # the IIIF host is refused by its robots.txt; BookReader pages are served from archive.org
-            "pages": [f"https://archive.org/download/{quote(row['id'])}/page/n{i}_w{LONG_SIDE}.jpg" for i in range(n)]}
+    if not n and "Single Page Processed JP2 ZIP" not in formats:
+        raise Skip("no page-image derivative (no imagecount, no page JP2 zip)", rights or None)
+    # the IIIF host is refused by its robots.txt; BookReader pages are served from archive.org (redirect to node hosts).
+    # Without an imagecount the page count is unknown: pages are asked for in order until the server errors or repeats a page.
+    return {"rights": rights or None, "manifest_url": url, "open_ended": not n,
+            "pages": [f"https://archive.org/download/{quote(row['id'])}/page/n{i}_w{LONG_SIDE}.jpg" for i in range(n or MAX_PAGES)]}
 
 
 def oregon_resolve(http, lib, row):
@@ -256,11 +271,11 @@ def oregon_resolve(http, lib, row):
 
 def kramerius_resolve(http, lib, row):
     api = lib.opts["api"]
-    item = http.get(f"{api}/item/{row['id']}").json()
+    item = get_json(http, f"{api}/item/{row['id']}")
     rights = f"policy:{item.get('policy')}"
     if item.get("policy") != "public":
         raise Skip("kramerius policy is not public", rights)
-    kids = http.get(f"{api}/item/{row['id']}/children").json()
+    kids = get_json(http, f"{api}/item/{row['id']}/children")
     return {"rights": rights, "manifest_url": f"{api}/item/{row['id']}/children",
             "pages": [f"{api}/item/{k['pid']}/streams/IMG_FULL" for k in kids if k.get("model") == "page"]}
 
@@ -269,7 +284,7 @@ def commons_resolve(http, lib, row):
     q = {"action": "query", "titles": row["id"], "prop": "imageinfo", "iiprop": "url|mime|extmetadata",
          "iiurlwidth": LONG_SIDE, "format": "json"}
     url = oai_url(lib.endpoint, **q)
-    page = next(iter(http.get(url).json()["query"]["pages"].values()))
+    page = next(iter(get_json(http, url)["query"]["pages"].values()))
     ii = (page.get("imageinfo") or [None])[0]
     if not ii:
         raise Skip("no imageinfo")
@@ -312,6 +327,7 @@ class Lib:
         self.unknown_ok = self.opts.pop("unknown_ok", True)
         self.pager, self.resolver = PAGERS[self.opts.pop("pager")], RESOLVERS[self.opts.pop("resolver")]
         self.dir = store.ROOT / "scans" / library_id
+        self.walls = 0   # consecutive anti-bot challenge answers
 
 
 # ---- step 1: enumerate --------------------------------------------------------------------------------------------
@@ -371,10 +387,17 @@ def fetch_page(http, url: str) -> bytes:
     r = http.get(url)
     if r.status_code != 200:
         raise PageError(f"http {r.status_code}", r.status_code)
+    head = r.content[:512].lstrip().lower()
+    if "html" in r.headers.get("Content-Type", "").lower() or head.startswith((b"<!doctype html", b"<html")):
+        raise PageError("html page instead of an image (anti-bot challenge?)", WALL)
     cl = r.headers.get("Content-Length")
     if cl and not r.headers.get("Content-Encoding") and int(cl) != len(r.content):
         raise PageError(f"truncated: {len(r.content)} of {cl} bytes")
     return r.content
+
+
+WALL = "wall"   # PageError.status for an html answer where an image was asked for
+WALL_STOP_AFTER = 3  # consecutive such answers end the run: we never work our way through a challenge page
 
 
 class PageError(Exception):
@@ -414,8 +437,10 @@ def process_item(http, lib: Lib, row: dict, items_l: store.Ledger, pages_l: stor
         return "skipped"
     rid = budget.reserve(f"scans:{lib.id}:{iid}", len(pages) * BYTES_PER_PAGE, root=budget.DATA.parent)  # BudgetRefused ends the run
     try:
-        done = pages_l.done()
-        n_ok = 0
+        latest = pages_l.latest()
+        done = {k for k, r in latest.items() if r["status"] == "done"}
+        seen = {r["sha"] for k, r in latest.items() if r["status"] == "done" and k.startswith(f"{iid}#")}   # for open-ended items
+        n_ok, n_bad = 0, 0
         for idx, url in enumerate(pages):
             key = f"{iid}#{idx:04d}"
             if key in done:
@@ -426,14 +451,23 @@ def process_item(http, lib: Lib, row: dict, items_l: store.Ledger, pages_l: stor
             try:
                 raw = fetch_page(http, url)
             except PageError as e:
-                if info.get("open_ended") and e.status == 404 and idx > 0:
+                if e.status == WALL:
+                    lib.walls += 1
+                    pages_l.record(key, "failed", str(e), **rec, seconds=time.perf_counter() - t0)
+                    if lib.walls >= WALL_STOP_AFTER:
+                        raise polite.HostTripped(f"{WALL_STOP_AFTER} anti-bot challenge pages in a row from {urlsplit(url).netloc}; stopping, nothing more is sent")
+                    n_bad += 1
+                    continue
+                if info.get("open_ended") and isinstance(e.status, int) and e.status != 200 and idx > 0:   # first error after page 0 ends the item
                     break   # past the last page of an item whose page count the library does not state
                 pages_l.record(key, "failed", str(e), **rec, seconds=time.perf_counter() - t0)
+                n_bad += 1
                 continue
             except (requests.RequestException, polite.Refused) as e:
                 if isinstance(e, polite.HostTripped):
                     raise
                 pages_l.record(key, "failed", f"{type(e).__name__}: {e}"[:300], **rec, seconds=time.perf_counter() - t0)
+                n_bad += 1
                 continue
             try:
                 jpeg = to_jpeg(raw)
@@ -443,15 +477,21 @@ def process_item(http, lib: Lib, row: dict, items_l: store.Ledger, pages_l: stor
                 except store.Rejected:
                     pass   # put() quarantined it (expected_kind can never match); recorded as failed below
                 pages_l.record(key, "failed", f"does not decode: {type(e).__name__}", **rec, seconds=time.perf_counter() - t0)
+                n_bad += 1
                 continue
             sha = store.put(jpeg, rec, expected_kind="jpeg")
+            if info.get("open_ended") and sha in seen:
+                break   # past the last page the server repeats earlier pages (archive.org answers 200 with page 0 again)
+            seen.add(sha)
             pages_l.record(key, "done", **rec, sha=sha, bytes=len(jpeg), seconds=time.perf_counter() - t0)
+            lib.walls = 0
             n_ok += 1
     finally:
         budget.release(rid)
-    items_l.record(iid, "done" if n_ok else "failed", "" if n_ok else "no page could be stored", library=lib.id, rights=rights,
-                   pages=n_ok, pages_listed=len(info["pages"]), truncated=len(info["pages"]) > MAX_PAGES)
-    return "done" if n_ok else "failed"
+    ok_all = n_ok > 0 and n_bad == 0   # a partly stored item is "failed" so a re-run fetches just its missing pages
+    items_l.record(iid, "done" if ok_all else "failed", "" if ok_all else f"{n_bad} of {n_ok + n_bad} pages not stored" if n_ok else "no page could be stored",
+                   library=lib.id, rights=rights, pages=n_ok, pages_listed=len(info["pages"]), truncated=len(info["pages"]) > MAX_PAGES)
+    return "done" if ok_all else "failed"
 
 
 def run(http, lib: Lib, rows: list[dict]) -> dict:
