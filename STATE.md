@@ -749,3 +749,6 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 - Cron 3a87a49f (hourly) replaced by ee78e1c2 (every 4 h at :23, session-only, re-arm on restart; expires 2026-10-18).
 - Answered manager: dataset list not finalized (27 registry rows; 4,966 exact-GT scan pages inventoried, 1,667 usable now;
   grid 317/~2,740 filled); no training data downloaded by design (M2 comes after M1 baselines). On disk: eval sets only.
+
+## 2026-10-11 ~15:40Z Dataset list frozen: registry/DATASETS_FINAL.md (manager request; Ruggero deadline was 10-10)
+- Sections: symbolic-to-render, real scans exact, scans matched to transcriptions, unlabelled scans, calibration, sealed test, rejected (with reason), needs-Ruggero access list.
