@@ -186,7 +186,7 @@ def git_plan(url: str, ref: str | None, client: Polite) -> Plan:
         _log_request(u, "robots ok (requested by git)")
     advertised = info["size"] * 1024
     return Plan("git", urlsplit(GITHUB).netloc, slug.replace("/", "__"), sha[:12], [],
-                reserve=GIT_FACTOR * advertised + (1 << 20),
+                reserve=_git_factor() * advertised + (1 << 20),
                 meta={"slug": slug, "ref": ref, "sha": sha, "advertised_bytes": advertised, "url": f"{GITHUB}/{slug}.git"})
 
 
@@ -289,6 +289,11 @@ def fetch_files(plan: Plan, client: Polite) -> Path:
     return dest
 
 
+def _git_factor() -> int:
+    """GIT_FACTOR, or OMR_GIT_FACTOR for a repo whose checkout is bigger than 4x its pack."""
+    return int(os.environ.get("OMR_GIT_FACTOR", GIT_FACTOR))
+
+
 def _tree_bytes(root: Path) -> int:
     total = 0
     for dirpath, _, names in os.walk(root):
@@ -378,7 +383,7 @@ def describe(plan: Plan) -> str:
     if plan.kind == "git":
         out.append(f"GitHub API size {plan.meta['advertised_bytes']:,} bytes (pack, full history); ref {plan.meta['ref']} = {plan.meta['sha']}; "
                    f"file list known only after cloning")
-        out.append(f"reservation (x{GIT_FACTOR} + 1 MiB): {plan.reserve:,} bytes")
+        out.append(f"reservation (x{_git_factor()} + 1 MiB): {plan.reserve:,} bytes")
     else:
         out.append(f"{len(plan.items)} files, total {sum(i.size for i in plan.items):,} bytes; reservation {plan.reserve:,} bytes")
     return "\n".join(out)
