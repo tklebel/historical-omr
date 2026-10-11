@@ -50,7 +50,7 @@ class BulkRefused(Exception):
 CLOSED = re.compile(r"copyrighted|(?<!not_)(?<!not )\bin[_ ]copyright|rightsstatements\.org/vocab/inc|all rights reserved|"
                     r"/by-nd|/by-nc-nd|nc-nd|-nd\b|restricted-access|urheberrechtlich gesch|\bprivate\b|\bcnc\b", re.I)
 OPEN = re.compile(r"public ?domain|\bpdm\b|\bcc0\b|noc-us|noc-oklr|noc-nc|no copyright|licenses/by(-nc)?(-sa)?/|cc[- ]by(-nc)?(-sa)?\b|"
-                  r"kein urheberrecht|gemeinfrei|domaine public|not_in_copyright|\bpolicy:public\b|open access", re.I)
+                  r"kein urheberrecht|gemeinfrei|domaine public|not_in_copyright|\bpolicy:public\b|\baccessibility:public\b|open access", re.I)
 
 
 def classify_rights(text: str | None) -> str:
@@ -192,7 +192,28 @@ def commons_page(http, lib, cur):
     return rows, (cur if cur["todo"] else None)
 
 
-PAGERS = {"oai": oai_page, "ia": ia_page, "solr": solr_page, "nb": nb_page, "commons": commons_page}
+def mdz_page(http, lib, cur):
+    """BSB / MDZ search API (the one the MDZ web page itself calls): type_content:"score" is the music filter, scanDate asc keeps
+    the order stable while new scans are added at the end. Pages are 0-based; the cursor is the next page number."""
+    page = cur or 0
+    r = get_json(http, oai_url(lib.endpoint, **lib.params, startPage=page))
+    rows = [{"id": d["id"], "title": flat(d.get("title"))} for d in r["docs"]]
+    return rows, (page + 1 if r["docs"] and (page + 1) * lib.params["pageSize"] < r["numTotal"] else None)
+
+
+def kramerius7_page(http, lib, cur):
+    """Kramerius v7 Solr search: the row carries the rights fields verbatim (accessibility, licenses), so a non-public item is
+    skipped before any page is looked up."""
+    start, rows_per = (cur or 0), lib.params["rows"]
+    r = get_json(http, oai_url(lib.endpoint, **lib.params, start=start))["response"]
+    rows = [{"id": d["pid"], "title": flat(d.get("title.search")),
+             "rights": f"accessibility:{d.get('accessibility')}; licenses:{','.join(d.get('licenses') or [])}"} for d in r["docs"]]
+    nxt = start + rows_per
+    return rows, (nxt if r["docs"] and nxt < r["numFound"] else None)
+
+
+PAGERS = {"oai": oai_page, "ia": ia_page, "solr": solr_page, "nb": nb_page, "commons": commons_page,
+          "mdz": mdz_page, "kramerius7": kramerius7_page}
 
 
 # ---- item resolvers: (http, lib, row) -> {"rights", "manifest_url", "pages": [url]} ---------------------------------
@@ -216,20 +237,20 @@ def mets_resolve(http, lib, row):
     return {"rights": " | ".join(r for r in rights if r) or None, "manifest_url": url, "pages": pages}
 
 
-def iiif_pages(m: dict) -> list[str]:
+def iiif_pages(m: dict, quality: str = "default") -> list[str]:
     out = []
     if "sequences" in m:  # presentation v2
         for cv in m["sequences"][0]["canvases"]:
             res = cv["images"][0]["resource"]
             svc = res.get("service")
             svc = svc[0] if isinstance(svc, list) else svc
-            out.append(f"{(svc['@id'] if '@id' in svc else svc['id']).rstrip('/')}/full/!{LONG_SIDE},{LONG_SIDE}/0/default.jpg" if svc else res["@id"])
+            out.append(f"{(svc['@id'] if '@id' in svc else svc['id']).rstrip('/')}/full/!{LONG_SIDE},{LONG_SIDE}/0/{quality}.jpg" if svc else res["@id"])
     else:                 # presentation v3
         for cv in m["items"]:
             body = cv["items"][0]["items"][0]["body"]
             svc = body.get("service")
             svc = svc[0] if isinstance(svc, list) and svc else None
-            out.append(f"{(svc.get('id') or svc['@id']).rstrip('/')}/full/!{LONG_SIDE},{LONG_SIDE}/0/default.jpg" if svc else body["id"])
+            out.append(f"{(svc.get('id') or svc['@id']).rstrip('/')}/full/!{LONG_SIDE},{LONG_SIDE}/0/{quality}.jpg" if svc else body["id"])
     return out
 
 
@@ -240,7 +261,7 @@ def iiif_resolve(http, lib, row):
     for e in m.get("metadata", []):
         if re.search(r"right|licen|copyright|nutzung|access", flat(e.get("label")), re.I):
             rights.append(f"{flat(e.get('label'))}: {flat(e.get('value'))}")
-    return {"rights": " | ".join(rights) or None, "manifest_url": url, "pages": iiif_pages(m)}
+    return {"rights": " | ".join(rights) or None, "manifest_url": url, "pages": iiif_pages(m, lib.opts.get("quality", "default"))}
 
 
 def ia_resolve(http, lib, row):
@@ -283,6 +304,16 @@ def kramerius_resolve(http, lib, row):
             "pages": [f"{api}/item/{k['pid']}/streams/IMG_FULL" for k in kids if k.get("model") == "page"]}
 
 
+def kramerius7_resolve(http, lib, row):
+    """Pages of one item: its public children of model page, in order; each image is the library's IIIF image at 1500 px."""
+    q = {"q": f'own_parent.pid:"{row["id"]}" AND model:page', "fl": "pid,accessibility", "rows": MAX_PAGES + 1,
+         "sort": "rels_ext_index.sort asc"}
+    url = oai_url(lib.endpoint, **q)
+    docs = get_json(http, url)["response"]["docs"]
+    return {"rights": row.get("rights"), "manifest_url": url,
+            "pages": [f"{lib.opts['iiif']}/{d['pid']}/full/!{LONG_SIDE},{LONG_SIDE}/0/default.jpg" for d in docs if d.get("accessibility") == "public"]}
+
+
 def commons_resolve(http, lib, row):
     q = {"action": "query", "titles": row["id"], "prop": "imageinfo", "iiprop": "url|mime|extmetadata",
          "iiurlwidth": LONG_SIDE, "format": "json"}
@@ -300,7 +331,7 @@ def commons_resolve(http, lib, row):
 
 
 RESOLVERS = {"mets": mets_resolve, "iiif": iiif_resolve, "ia": ia_resolve, "oregon": oregon_resolve,
-             "kramerius": kramerius_resolve, "commons": commons_resolve}
+             "kramerius": kramerius_resolve, "kramerius7": kramerius7_resolve, "commons": commons_resolve}
 
 # how each registry row is handled (the yaml gives endpoint and params; this says which pager / resolver reads them)
 RECIPES = {
@@ -316,6 +347,8 @@ RECIPES = {
     "nb-noter": dict(pager="nb", resolver="iiif"),
     "nkp-kramerius": dict(pager="solr", resolver="kramerius", id_field="PID", api="https://kramerius5.nkp.cz/search/api/v5.0"),
     "commons-sheet-music": dict(pager="commons", resolver="commons"),
+    "bsb_mdz": dict(pager="mdz", resolver="iiif", quality="gray", manifest="https://api.digitale-sammlungen.de/iiif/presentation/v2/{id}/manifest"),
+    "mzk-kramerius": dict(pager="kramerius7", resolver="kramerius7", unknown_ok=False, iiif="https://api.kramerius.mzk.cz/search/iiif"),
 }
 
 
