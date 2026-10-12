@@ -817,3 +817,19 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 - #22 (SMT++ Polish) at 107/112 at 00:47Z, ETA ~01:35Z; watcher blokh0nx0. Bulk downloads (IA/MZK/BSB) all alive at
   00:53Z; storage 68.3 GB of 1 TB at 00:52Z. No new handoff rows (newest 2026-10-10).
 - NEXT: (1) #22 verdict vs 80.16 (tol 3.0). (2) Score the three musicorpus runs. (3) Downloads/storage. (4) Gate probe.
+
+## 2026-10-12 ~01:50Z musicorpus-test scored: copista-28m, copista-2m, Audiveris (one look each, n=1, CPU)
+- Set is 309 pages (10 of the 319-page split left out before any look: 1 rests-only, 9 whose key signatures crash
+  the pinned musicdiff; DECISIONS 2026-10-12). Two earlier attempts were refused by the harness, no look consumed.
+- Harness output (pooled OMR-NED, lower is better; Dolores 289 pages, OmniOMR 20; files data/eval/results/<model>/musicorpus-test.test.json):
+  audiveris-5.9.0   {"n_pages": 309, "n_replaced_by_placeholder": 203, "omr_ned": 0.9788174989814431, "ci95": [0.967682930990943, 0.9869979307703928]}
+  copista-28m-1.3.4 {"n_pages": 309, "n_replaced_by_placeholder": 1, "omr_ned": 0.8678733728722176, "ci95": [0.8489304712949404, 0.8857574057233519]}
+  copista-2m-1.3.4  {"n_pages": 309, "n_replaced_by_placeholder": 0, "omr_ned": 0.8774484686499073, "ci95": [0.8586177769945491, 0.8943302203385027]}
+  per archive: audiveris {'CVC.Dolores': 0.9860107206119008, 'UFAL.OmniOMR': 0.9123520182570247}
+               copista-28m {'CVC.Dolores': 0.8860860467884372, 'UFAL.OmniOMR': 0.6522093914591627}
+               copista-2m {'CVC.Dolores': 0.8962541220115416, 'UFAL.OmniOMR': 0.6566776722030395}
+- Reading: on handwritten Dolores manuscripts all three tools are close to useless (NED 0.89-0.99, 1.0 = everything
+  wrong); copista does better on printed OmniOMR (0.65). Audiveris produced no score for 203 of 309 pages.
+  This is the gap the project targets. Not added to competitors.jsonl (that file holds published numbers only).
+- NEXT: (1) #22 verdict vs 80.16 (tol 3.0), watcher blokh0nx0. (2) Downloads/storage. (3) Gate probe.
+  (4) Pool builder: enforce MZK + PDMX exclusions with failing proofs.
