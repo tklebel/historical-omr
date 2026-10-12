@@ -50,3 +50,7 @@ G6	firewall/keys.py	s/else f"{sn or owner}|alias:{i}"/else f"{owner}|alias:{i}"/
 G6	firewall/keys.py	s/("don_giovanni", "Mozart"/("magic_flute", "Mozart"/	tests/test_g6_firewall.py
 G6	firewall/keys.py	s/ | quattro stagioni//	tests/test_g6_firewall.py
 G6	firewall/keys.py	s/"two", "three", "four", "five"/"two", "three", "four"/; s/"zwei", "drei", "vier", "fünf",/"zwei", "drei", "vier",/	tests/test_g6_firewall.py
+G6	firewall/pool.py	s/            if source_key(lib, r\["item_id"\]) in excluded:/            if False:/	tests/test_pool.py
+G6	firewall/pool.py	s/    if leaked:/    if False:/	tests/test_pool.py
+G6	firewall/pool.py	s/        if pdmx_row_keys(row) \& eval_keys:/        if False:/	tests/test_pool.py
+G6	firewall/pool.py	s/    if unknown:/    if False:/	tests/test_pool.py

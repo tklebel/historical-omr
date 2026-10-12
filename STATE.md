@@ -860,3 +860,21 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   - The MZK unit was restarted at 09:32Z with MemoryMax=8G. Of the 13 pages it fetched by 09:34Z, 13 are done, all from items that had failed before. Failed items are retried automatically, so the 1,950 failed pages get refetched.
 - **Llama 3.2 Vision dropped** (manager, 2026-10-12): Meta refuses it to EU users and we do not misstate the country. It is off the gated list (ACCESS_REQUESTS row 6, legato-model.yaml, RUGGERO_ASKS 2). Gated list now 9: PRAIG/SMB, legato-2, smtpp_mozarteum, smtpp_polish_scores, JAZZMUS, PrIMuS, Einsiedeln/Salzinnes/Solesmes staffLevel.
 - CURRENT_PROGRAMS.md historical-omr section (written by the manager) checked against STATE: correct.
+
+## 2026-10-12 ~13:10Z Tick: pool builder with the MZK and PDMX exclusions (G6), proven failing first
+- **Downloads at 12:53Z** (latest row per page): all three units active.
+  - IA: 239 items done / 294 skipped / 3 failed; 6,675 pages; 2.05 GB.
+  - MZK: 541 done / 5 skipped / 0 failed; 20,496 pages; 7.51 GB. Since 09:35Z: 5,966 pages done, 0 failed, so the IIIF fix holds.
+  - BSB: 233 / 16 / 2; 14,124 pages; 4.03 GB.
+  - Project 77.2 GB of 1 TB (du -sb 12:53Z).
+  - Page rates over 09:35-12:53Z: IA ~400/h, MZK ~1,800/h, BSB ~1,340/h. The IA item rate is slower than the 09:30Z estimate (~9 items/h done+skipped vs 48), so IA would take weeks. To look at.
+- **New `firewall/pool.py`.** Training reads pools in data/pools/, never ledgers.
+  - `scans` drops every page of a book listed in firewall/excluded_source_items.txt. It refuses an exclusion prefix with no ledger, so a typo can't silently exclude nothing.
+  - `pdmx` drops PDMX rows whose work keys meet any eval work.
+  - Both re-check their own output independently and write nothing if an excluded row is still there.
+  - tests/test_pool.py: 5 pass. Proofs: 4 sabotages (no book drop, no re-check, no PDMX drop, no prefix check) via ops/mutate.sh, all RED (caught); rows appended to ops/proofs.d/G6.tsv.
+- **First real pools:**
+  - data/pools/scans.jsonl: 41,155 pages (bsb 14,191, IA 6,680, MZK 19,979, slub 305). 668 MZK pages dropped as excluded books.
+  - data/pools/pdmx.jsonl: 254,054 rows; 23 dropped. The works are Brahms Op.49, Beach Op.44, Haydn Op.76, Satie Je te veux and Socrate, and Schumann songs. The Schumann rows matched on a generic "Gesänge" title key, so some may be over-excluded. That errs on the safe side.
+- **Not done yet for G6 on scans:** image near-duplicate and symbolic checks of the scan pool against the eval pages. They are needed before any self-training round; the source-item rule covers the known MZK leak.
+- NEXT: (1) IA slowness. (2) G6 image near-duplicate pass of the scans pool against all eval page images. (3) Gate probe.
