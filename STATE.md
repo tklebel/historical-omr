@@ -879,3 +879,22 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 - **Not done yet for G6 on scans:** image near-duplicate and symbolic checks of the scan pool against the eval pages. They are needed before any self-training round; the source-item rule covers the known MZK leak.
 - NEXT: (1) IA slowness. (2) G6 image near-duplicate pass of the scans pool against all eval page images. (3) Gate probe.
 - Gate probe 12:57Z (ops/hf_gate_probe.py): all 9 still GATED (SMB, legato-2, smtpp_mozarteum, smtpp_polish_scores, JAZZMUS, Einsiedeln/Salzinnes/Solesmes staffLevel, PrIMuS). Next tick: cron ee78e1c2 at 16:23Z.
+
+## 2026-10-12 ~17:20Z Tick: G6 image check of the scans pool against all eval pages
+- **Downloads at 16:53Z:** all three units active.
+  - IA: 290 items done / 420 skipped / 8 failed; 7,672 pages; 2.36 GB.
+  - MZK: 705 / 7 / 0; 26,469 pages; 9.74 GB.
+  - BSB: 278 / 18 / 2; 17,597 pages; 5.07 GB.
+  - Project 80.8 GB of 1 TB.
+  - IA over 12:53-16:53Z: 182 items processed (~45/h, 126 skipped mostly "rights field missing"), so ~12 more days, as estimated at 09:30Z. Pages there are slow on their side (median 3.5 s, p90 12 s), not on ours.
+- **New firewall/image_check.py:** for each scans-pool page (41,155; 41,034 distinct images), the nearest of the 737 eval page images (4 sets), by pHash with centre crops.
+  - Hashes are cached in data/firewall/phash.jsonl. Output: data/firewall/scan_vs_eval.jsonl.
+  - Unit test (vectorised search = pairwise keys.hash_distance) plus 2 sabotages, both RED; rows appended to G6.tsv. Run time ~5 min, 16 processes, MemoryMax=32G.
+- **Finding: the synthetic threshold (keys.IMG_THRESHOLD 60) does not transfer to real scans.**
+  - It flags 5,514 pool pages. The closest ones, looked at by eye, are blank or near-empty pages matching sparse test pages (p307, p020, ...).
+  - Real positives: the 5 OmniOMR test pages we already hold as MZK downloads (p299-p303, from excluded books, matched by page uuid) are 2, 2, 2, 4, 8 bits from their own copy. The nearest unrelated pool page is 18. The other 15 OmniOMR test pages are not downloaded yet.
+  - So REAL_SCAN_THRESHOLD = 12 (positives n=5, negatives n=41,155). The script exits 1 if any pool page is within it.
+- **Result: 0 pool pages within 12 of any eval page.**
+  - Proof: a pool holding the real MZK copy of test page p300 makes it exit 1 and name p300 at distance 2. Without that page it exits 0.
+- **Not covered:** a different scan of the same page (another library's copy of an eval work). pHash will not catch it; it needs the embedding key (firewall/embed.py), calibrated the same way. Required before self-training.
+- NEXT: (1) Embedding key on the scans pool, calibrated on real positives. Only same-scan positives exist so far; look for cross-library copies of eval works. (2) Gate probe. (3) Downloads/storage.
