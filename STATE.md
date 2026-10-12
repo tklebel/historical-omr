@@ -912,3 +912,4 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   - **Not yet seen live:** systemd actually restarting on 75. Check the first time a STALLED line appears in data/logs/dl/bulk_*.log.
 - All three units restarted at 21:20Z on the new code, with MemoryMax=8G. A restart begins a new pass, so the MZK failures are retried.
 - NEXT: (1) Embedding key on the scans pool (G6, calibrated on the real same-page pairs). (2) Gate probe. (3) Downloads/storage; look for STALLED lines.
+- Gate probe ~21:25Z: all 9 still GATED. Next tick: cron ee78e1c2 at 00:23Z.
