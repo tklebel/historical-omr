@@ -304,6 +304,8 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
    ANSWERED 2026-10-10, Ruggero via manager: "it's ok u can use it for research". So LEGATO runs as a research
    evaluation baseline only (our eval sets, our scorer, no training on its outputs, no redistribution). Still
    needed from him for the Meta Llama 3.2 Vision form: date of birth and job title (manager is asking).
+   DROPPED 2026-10-12 (manager): Meta refuses Llama 3.2 Vision to EU users; we do not misstate the country. Nothing
+   more is needed from him for it; Legato 1 stays skipped (DECISIONS.md).
 3. Storage beyond 1 TB on the `data` server — only when measured survivors-per-TB justify it.
 4. Requests in his name: Mozarteum eval set, Detmold MeasureDetector corpus, licence of Craig Sapp repos.
 
@@ -849,3 +851,12 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 - **#22 verdict: not reproduced with public code.** SMT++ (PRAIG/smt-fp-grandstaff, greedy, public SMT @20d8240c + image_sizes shim) on Polish 112 pages, their scorer: omr_ned 96.58 vs published 80.16 (tolerance 3.0); 93/112 pages >= 99; n=1. Posted on #22; left open for the auditor. No `rescored` row.
 - **Gated datasets, probe 08:44Z:** all 10 still gated (PRAIG/SMB, guangyangmusic/legato-2, smtpp_mozarteum, smtpp_polish_scores, Llama-3.2-11B-Vision, JAZZMUS, Einsiedeln/Salzinnes/Solesmes staffLevel, PrIMuS).
 - **Loop.** Cron ee78e1c2 every 4 h at :23 (session-only, expires 10-18).
+
+## 2026-10-12 ~09:40Z MZK "http 400" fixed; Llama 3.2 Vision dropped
+- **MZK http 400 was ours, not a rate limit and not a change on their side.** Their IIIF 3 server answers 400 "IIIF: upscaling should be prefixed with ^" to `full/!1500,1500` for a page smaller than 1500 px (example: uuid:39f34a50…, 926×1338). Failures clustered by item (34 items, one with 798 pages), not by time.
+  - Fix: `ingest/scans.py::fetch_page` asks for that page at `full/max` instead (one extra request, only on that exact 400). Nothing is upscaled.
+  - Test `test_iiif3_page_smaller_than_1500_px_is_asked_for_at_its_own_size`: failed before the fix, passes after; 20/20 scan tests pass.
+  - Live check: probe.py on `full/max` for the failing page gave 200, image/jpeg, 349,661 B.
+  - The MZK unit was restarted at 09:32Z with MemoryMax=8G. Of the 13 pages it fetched by 09:34Z, 13 are done, all from items that had failed before. Failed items are retried automatically, so the 1,950 failed pages get refetched.
+- **Llama 3.2 Vision dropped** (manager, 2026-10-12): Meta refuses it to EU users and we do not misstate the country. It is off the gated list (ACCESS_REQUESTS row 6, legato-model.yaml, RUGGERO_ASKS 2). Gated list now 9: PRAIG/SMB, legato-2, smtpp_mozarteum, smtpp_polish_scores, JAZZMUS, PrIMuS, Einsiedeln/Salzinnes/Solesmes staffLevel.
+- CURRENT_PROGRAMS.md historical-omr section (written by the manager) checked against STATE: correct.

@@ -420,6 +420,9 @@ def to_jpeg(raw: bytes) -> bytes:
 
 def fetch_page(http, url: str) -> bytes:
     r = http.get(url)
+    if r.status_code == 400 and b"upscaling" in r.content and "/full/!" in url:
+        # IIIF 3 forbids !w,h from upscaling: a page under 1500 px is asked for at its own size (MZK, 2026-10-12)
+        return fetch_page(http, re.sub(r"/full/!\d+,\d+/", "/full/max/", url))
     if r.status_code != 200:
         raise PageError(f"http {r.status_code}", r.status_code)
     head = r.content[:512].lstrip().lower()

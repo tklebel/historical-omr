@@ -469,3 +469,25 @@ def test_mzk_kramerius_search_resumes_private_item_skipped_and_iiif_urls(env):
     assert not [u for u in http.requests if "uuid:b" in u], "a private item must cost no request at all"
     assert [u for u in http.requests if "/search/iiif/" in u and "uuid:a" in u] == [
         f"https://api.kramerius.mzk.cz/search/iiif/uuid:a-p{n}/full/!1500,1500/0/default.jpg" for n in (1, 3)]
+
+
+def test_iiif3_page_smaller_than_1500_px_is_asked_for_at_its_own_size(env):
+    """MZK (IIIF 3) answers 400 "upscaling should be prefixed with ^" to !1500,1500 for a page under 1500 px;
+    1,950 MZK pages failed this way by 2026-10-12. The page is then asked for at max, and nothing is upscaled."""
+    sc, _, _ = env
+    small = "https://iiif.example/uuid:p/full/!1500,1500/0/default.jpg"
+
+    def routes(url):
+        if "/full/!" in url:
+            return Resp(b"IIIF: upscaling should be prefixed with ^", status=400)
+        if "/full/max/" in url:
+            return b"JPEGBYTES"
+        return Resp(b"not found", status=404)
+
+    http = FakeHTTP(routes)
+    assert sc.fetch_page(http, small) == b"JPEGBYTES"
+    assert http.requests == [small, "https://iiif.example/uuid:p/full/max/0/default.jpg"]
+    other = FakeHTTP(lambda u: Resp(b"bad request", status=400))   # any other 400 still fails, with one request
+    with pytest.raises(sc.PageError, match="http 400"):
+        sc.fetch_page(other, small)
+    assert len(other.requests) == 1
