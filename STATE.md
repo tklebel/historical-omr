@@ -898,3 +898,17 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   - Proof: a pool holding the real MZK copy of test page p300 makes it exit 1 and name p300 at distance 2. Without that page it exits 0.
 - **Not covered:** a different scan of the same page (another library's copy of an eval work). pHash will not catch it; it needs the embedding key (firewall/embed.py), calibrated the same way. Required before self-training.
 - NEXT: (1) Embedding key on the scans pool, calibrated on real positives. Only same-scan positives exist so far; look for cross-library copies of eval works. (2) Gate probe. (3) Downloads/storage.
+
+## 2026-10-12 ~21:25Z Tick: BSB download hung 50 min; stall watchdog added to the downloader (G12)
+- **Downloads at 21:15Z:** project 84.0 GB of 1 TB (du -sb 21:2xZ).
+  - IA: 375 items done / 966 skipped / 18 failed; 8,671 pages; 2.68 GB.
+  - MZK: 827 / 8 / 2; 31,505 pages, 401 failed; 11.55 GB.
+  - BSB: 322 / 20 / 2; 20,588 pages; 6.01 GB.
+- **BSB hung.** Its unit was "active", but no ledger write since 20:26:39Z (50 min). The process sat in poll() with one HTTPS socket in CLOSE-WAIT to 138.246.102.22 (the server had closed it). py-spy was refused (no ptrace), so the exact line is unknown. Stopped by unit and restarted; it resumes from the ledgers.
+- **MZK 401 failures:** 400 are "http 500" on every page of one book (uuid:4ccf129d-4c60-4a52-a9f6-531032d4549f, 17:41-19:15Z), 1 is a read timeout. A server fault on that book, not a pattern; failed items are retried on the next pass.
+- **Fix: stall watchdog in ingest/scans.py (bulk mode).** If neither of the library's two ledgers has been written for 30 min (STALL_S), the process exits 75. The units now carry RestartForceExitStatus=75 and RestartSec=60, so systemd restarts them on that code only. A wall or a refusal still ends the run.
+  - Unit test of `stalled()`: 2 sabotages RED, rows appended to ops/proofs.d/G12.tsv.
+  - End-to-end: a 2 s window with no writes gave exit 75; writing every 0.5 s kept it running (exit 0).
+  - **Not yet seen live:** systemd actually restarting on 75. Check the first time a STALLED line appears in data/logs/dl/bulk_*.log.
+- All three units restarted at 21:20Z on the new code, with MemoryMax=8G. A restart begins a new pass, so the MZK failures are retried.
+- NEXT: (1) Embedding key on the scans pool (G6, calibrated on the real same-page pairs). (2) Gate probe. (3) Downloads/storage; look for STALLED lines.
