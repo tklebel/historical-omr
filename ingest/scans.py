@@ -16,6 +16,7 @@ import json
 import os
 import re
 import sys
+import threading
 import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -599,6 +600,28 @@ def run_bulk(http, lib: Lib, max_items: int | None = None) -> dict:
     return {"run": run(http, lib, rows), "summary": summarise(lib, rows)}
 
 
+STALL_S = 1800    # a bulk run whose ledgers have not grown for this long has hung (BSB 2026-10-12: 50 min on a closed socket)
+STALL_EXIT = 75   # the unit restarts on this code only (RestartForceExitStatus=75); a wall or refusal still ends the run
+
+
+def stalled(ledgers: list[Path], now: float, stall_s: float = STALL_S) -> bool:
+    """True when none of the ledger files has been written for stall_s seconds (a missing file counts as not written)."""
+    return now - max((p.stat().st_mtime for p in ledgers if p.exists()), default=0) > stall_s
+
+
+def watch_for_stall(lib: Lib, stall_s: float = STALL_S, every_s: float = 60):
+    ledgers = [store.Ledger(f"scans_items_{lib.id}").path, store.Ledger(f"scans_pages_{lib.id}").path]
+    start = time.time()
+
+    def loop():
+        while True:
+            time.sleep(every_s)
+            if time.time() - start > stall_s and stalled(ledgers, time.time(), stall_s):
+                print(f"STALLED: no ledger write for {stall_s:.0f} s; exiting {STALL_EXIT} so the unit restarts", file=sys.stderr, flush=True)
+                os._exit(STALL_EXIT)
+    threading.Thread(target=loop, daemon=True).start()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("library")
@@ -608,6 +631,8 @@ def main():
     if ".claude/worktrees" in str(store.ROOT) and not os.environ.get("OMR_DATA"):
         sys.exit("refusing: data/ here is a worktree copy; set OMR_DATA to the main project's data/")
     lib, http = Lib(a.library), polite.Polite()
+    if a.mode == "bulk":
+        watch_for_stall(lib)
     try:
         out = run_canary(http, lib, a.max_items or CANARY_ITEMS) if a.mode == "canary" else run_bulk(http, lib, a.max_items)
     except BulkRefused as e:

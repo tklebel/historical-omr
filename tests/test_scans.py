@@ -1,6 +1,7 @@
 """ingest/scans.py proofs, no real network: OAI resumption after a crash, non-open rights skipped and logged, budget
 refusal stops cleanly, bulk refused without a passing canary, undecodable image quarantined, robots-disallowed image
 never requested, plus the happy path (grey JPEG <= 1500 px with its record) and the allowlist wildcard."""
+import os
 import importlib
 import io
 import json
@@ -491,3 +492,17 @@ def test_iiif3_page_smaller_than_1500_px_is_asked_for_at_its_own_size(env):
     with pytest.raises(sc.PageError, match="http 400"):
         sc.fetch_page(other, small)
     assert len(other.requests) == 1
+
+
+def test_stall_is_declared_only_when_no_ledger_has_been_written_for_the_whole_window(env, tmp_path):
+    sc, _, _ = env
+    a, b = tmp_path / "items.jsonl", tmp_path / "pages.jsonl"
+    a.write_text("x\n")
+    b.write_text("y\n")
+    os.utime(a, (1000, 1000))
+    os.utime(b, (1000, 1000))
+    assert not sc.stalled([a, b], now=1000 + 1799, stall_s=1800)
+    assert sc.stalled([a, b], now=1000 + 1801, stall_s=1800)
+    os.utime(b, (2700, 2700))   # one ledger written recently is enough
+    assert not sc.stalled([a, b], now=2801, stall_s=1800)
+    assert sc.stalled([tmp_path / "missing.jsonl"], now=10_000, stall_s=1800)

@@ -25,3 +25,5 @@ G12	ops/heartbeat.py	s/        retire(args\[1\], args\[2\])/        pass/	tests/
 G12	ops/heartbeat.py	s/            self.started, self.last_progress = d\["started"\], d\["last_progress"\]/            pass/	tests/test_g12_heartbeat.py
 G12	ops/heartbeat.py	s/            self.samples, self.checkpoints = d\["samples"\], d\["checkpoints"\]/            pass/	tests/test_g12_heartbeat.py
 G12	ops/heartbeat.py	s/in_window = round(total - _total_at(points, max(now - window_s, points\[0\]\[0\] if points else 0)))/in_window = total/	tests/test_g12_heartbeat.py
+G12	ingest/scans.py	s/default=0) > stall_s/default=0) < stall_s/	tests/test_scans.py
+G12	ingest/scans.py	s/(p.stat().st_mtime for p in ledgers if p.exists())/(p.stat().st_mtime for p in ledgers[:1] if p.exists())/	tests/test_scans.py
