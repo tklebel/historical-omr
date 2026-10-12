@@ -101,3 +101,6 @@ once (G-proof row) before the first pool is built. MusiCorpus train pages stay u
 
 ## 2026-10-12 — no Hugging Face uploads until Ruggero lifts it
 Ruggero, relayed by the manager 2026-10-12: "Dont use hf to upload shit in the near future." No uploads, public or private; store on artemis NFS; downloads are fine. Checked: no script in the repo uploads (only ops/hf_gate_probe.py, which reads repo_info). docs/PLAN_v2.md line 229 marked suspended.
+
+## 2026-10-12 ~01:35Z musicorpus-test is 318 pages: p047 left out (rests-only ground truth)
+The first scoring of copista-28m/2m and Audiveris was refused by the harness: p047 (CVC.Dolores/UAB_LICEU_185546.064) has 17 rests and no notes. The refusal consumed no look (sealed_access.jsonl rows are "attempted"/"failed", no "scored"). The ingester now leaves out no-note pages and keeps page ids positional, so p047 stays unused and every other page keeps its id and its existing competitor outputs. The 319-page build was moved to data/eval/retired/musicorpus-test-v0-319 (out of the harness duplicate scan, one level deeper). Rebuilt manifest = old manifest minus p047, byte-identical otherwise (diff checked).
