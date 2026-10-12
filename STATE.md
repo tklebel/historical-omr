@@ -806,3 +806,14 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 - #22 SMT++ Polish at 75/112 (its ETA ~02:30Z 10-12). Gates 20:54Z: all 9 still GATED.
 - HTML-robots question deferred: SBB (oai.sbb.berlin) and Polona would not fit anyway; the 250 GB unlabelled share is taken by IA+MZK+BSB.
 - NEXT: (1) #22 on exit: compare omr_ned with 80.16 (tol 3.0). (2) Competitor runs on musicorpus-test (copista-28m/2m, Audiveris; CPU), one look each. (3) Bulk downloads: exits and 80% storage. (4) Gate probe each tick.
+
+## 2026-10-12 ~01:00Z Competitor runs on musicorpus-test started (CPU)
+- copista-28m, copista-2m (sequential, 12 workers x 4 threads) and Audiveris 5.9.0 (16 JVMs, in parallel) on the 319
+  musicorpus-test pages, same code/weights/settings as #24/#25/#17 (comments posted on each). Script
+  data/runs/musicorpus/run_competitors.sh, log data/runs/musicorpus/run.log (+ audiveris.log). Outputs under
+  data/runs/<model>/musicorpus-test/. Watcher: background task b9crp2pyu fires on exit; then score each with
+  eval/score_musicxml_predictions.py (one sealed look each) and append reference rows (kind "ours-run", no published
+  number on this split yet).
+- #22 (SMT++ Polish) at 107/112 at 00:47Z, ETA ~01:35Z; watcher blokh0nx0. Bulk downloads (IA/MZK/BSB) all alive at
+  00:53Z; storage 68.3 GB of 1 TB at 00:52Z. No new handoff rows (newest 2026-10-10).
+- NEXT: (1) #22 verdict vs 80.16 (tol 3.0). (2) Score the three musicorpus runs. (3) Downloads/storage. (4) Gate probe.
