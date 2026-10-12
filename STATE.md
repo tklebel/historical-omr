@@ -833,3 +833,19 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   This is the gap the project targets. Not added to competitors.jsonl (that file holds published numbers only).
 - NEXT: (1) #22 verdict vs 80.16 (tol 3.0), watcher blokh0nx0. (2) Downloads/storage. (3) Gate probe.
   (4) Pool builder: enforce MZK + PDMX exclusions with failing proofs.
+
+## 2026-10-12 ~09:30Z After the 02:06Z session exit: downloads restarted, #22 scored (not reproduced), artemis OOM caused by #22
+- **Restart.** The session exit at 02:06Z killed all three downloads and the #22 scoring. The downloads were restarted ~08:43Z as systemd user units (`omr-bulk-internet_archive`, `omr-bulk-mzk-kramerius`, `omr-bulk-bsb_mdz` with --max-items 8000), so a session exit no longer stops them. Ledgers were growing at 09:30Z.
+- **Download counts at 09:30Z** (ledgers):
+  - IA: items 221 done / 281 skipped / 6 failed of 14,341; 5,281 pages, 10 failed; 1.61 GB.
+  - MZK: items 362 / 3 / 66 of 2,432; 14,415 pages, 1,950 failed (all "http 400"); 5.33 GB.
+  - BSB: items 171 / 14 / 4 of 8,000; 9,626 pages; 2.81 GB.
+  - Project total (du -sb) 73.3 GB of 1 TB.
+- **Rates.** Measured over runs that include the 6 dead hours, so these are pessimistic: IA ~48 items/h (~12 days), MZK ~26 items/h (~3 days), BSB ~11 items/h (~29 days, ~120 GB at 8,000).
+- **MZK http 400.** 23 of the last 400 page requests (09:19-09:30Z) returned 400. Failures cluster by item, the IIIF image URL for the page pid. Next tick: find out why.
+- **#22 OOM incident (my fault).** Run 2 (scoring only, 8 metric workers × 16 threads, no memory cap) peaked near 995 GB of artemis's 1,133 GB. It was OOM-killed at 09:24Z, and other projects' processes died too (manager report).
+  - Rule from now on: every scoring or CPU job runs in a systemd unit with MemoryMax (64G here) and MemorySwapMax=0.
+  - Run 3: `data/runs/issue22/run3_score.sh` in unit omr-issue22-score3, 2 workers, each page in a child capped at 24 GB / 900 s (`capped_metrics.py`, shown firing on a 4 GB allocation and a 30 s sleep). 0 pages hit the cap, 147 s wall.
+- **#22 verdict: not reproduced with public code.** SMT++ (PRAIG/smt-fp-grandstaff, greedy, public SMT @20d8240c + image_sizes shim) on Polish 112 pages, their scorer: omr_ned 96.58 vs published 80.16 (tolerance 3.0); 93/112 pages >= 99; n=1. Posted on #22; left open for the auditor. No `rescored` row.
+- **Gated datasets, probe 08:44Z:** all 10 still gated (PRAIG/SMB, guangyangmusic/legato-2, smtpp_mozarteum, smtpp_polish_scores, Llama-3.2-11B-Vision, JAZZMUS, Einsiedeln/Salzinnes/Solesmes staffLevel, PrIMuS).
+- **Loop.** Cron ee78e1c2 every 4 h at :23 (session-only, expires 10-18).
