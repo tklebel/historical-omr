@@ -8,9 +8,11 @@ crops are derived from it). All pages go to tier "test" (sealed).
 OmniOMR pages are scans from the Moravian Library (MZK), which we also download as unlabelled scans. Their eval_works rows
 carry source_item "mzk:uuid:<book uuid>" so whole books holding a test page are kept out of every training pool.
 
-A page whose ground truth has no notes (rests only; the harness refuses to score those) is left out and printed;
-page ids stay positional (p047 stays unused) so ids never shift. 2026-10-12: one such page, CVC.Dolores
-UAB_LICEU_185546.064 (17 rests), so the set is 318 pages.
+Pages the frozen scorer cannot score are left out and printed; page ids stay positional so ids never shift:
+- ground truth with no notes (rests only; the harness refuses those). 2026-10-12: p047 (17 rests).
+- ground truth the pinned musicdiff crashes on even against the placeholder prediction (it cannot read a
+  non-traditional key signature, <key-step>: keysig.sharps is None). 2026-10-12: 9 pages, p045 p057 p091 p101
+  p116 p126 p217 p223 p251. So the set is 309 pages.
 
 Fails loudly on an undecodable image or a ground truth music21 cannot parse. Writes into a temp folder and renames it into
 place; refuses to overwrite an existing set.
@@ -21,7 +23,9 @@ import hashlib
 import io
 import json
 import shutil
+import subprocess
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -32,6 +36,21 @@ from eval import harness  # noqa: E402
 
 EVAL_SET = "musicorpus-test"
 SITES = {"CVC.Dolores": 299, "UFAL.OmniOMR": 20}   # test pages per site, README tables
+
+
+
+def scorer_crashes(gt: Path) -> bool:
+    """True if the pinned musicdiff exits non-zero scoring this ground truth against the harness placeholder."""
+    with tempfile.TemporaryDirectory(dir=harness.DATA / "eval") as w:
+        w = Path(w)
+        for sub in ("gt", "pred", "out"):
+            (w / sub).mkdir()
+        shutil.copy(gt, w / "gt" / f"0{gt.suffix}")
+        (w / "pred" / f"0{gt.suffix}").write_text(harness.PLACEHOLDER)
+        return subprocess.run([sys.executable, "-m", "musicdiff", "--ml_training_evaluation", "--ground_truth_folder", "gt",
+                               "--predicted_folder", "pred", "--output_folder", "out"], cwd=w,
+                              capture_output=True).returncode != 0
+
 
 zpath = Path(sys.argv[1])
 final = harness.DATA / "eval" / EVAL_SET
@@ -57,8 +76,10 @@ for site, n_test in SITES.items():
         gt = tmp / "gt" / f"{page_id}.musicxml"
         gt.write_bytes(z.read(d + "transcription.musicxml"))
         harness._parsed_gt(gt)
-        if harness._gt_facts(gt)["notes"] == 0:
-            print("left out, no notes in ground truth:", page_id, f"{site}/{name}")
+        reason = ("no notes in ground truth" if harness._gt_facts(gt)["notes"] == 0 else
+                  "pinned musicdiff crashes on this ground truth" if scorer_crashes(gt) else None)
+        if reason:
+            print(f"left out, {reason}:", page_id, f"{site}/{name}")
             gt.unlink()
             (tmp / "images" / f"{page_id}.jpg").unlink()
             continue
