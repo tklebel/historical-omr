@@ -226,7 +226,7 @@ Hard failures that need a human (bans, quota, broken access) also email, once ea
 ## Part F — Execution rules for the loop
 - Repo on artemis (git, private GitHub under ruggsea), AGENTS.md per folder, files ≤ ~500 lines.
 - Python via uv; GPUs only per fleet rules (fleet-ownership.yaml, nvidia-smi before use, artemis GPU 0
-  eval lane); W&B entity `ruggero`, project `historical-omr`; HF artefacts to `idealab-cs2`.
+  eval lane); W&B entity `ruggero`, project `historical-omr`; HF artefacts to `idealab-cs2` (SUSPENDED: Ruggero 2026-10-12 "Dont use hf to upload shit in the near future." Store on artemis NFS; downloads fine).
 - Mechanical bulk work (scraper adapters, converters, boilerplate) delegated to pi workers; judgement,
   verification and anything a claim rests on stays with Claude.
 - Reports to the manager after each real step; emails only for milestones/hard failures via

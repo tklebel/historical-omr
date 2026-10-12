@@ -325,6 +325,9 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   tests use sparse files. Told the manager.
 
 ## Decisions log (date — decision — one-line why)
+2026-10-12 — NO Hugging Face uploads, public or private, until Ruggero lifts it (his words via manager: "Dont use hf
+  to upload shit in the near future."). Checkpoints, datasets and results stay on artemis NFS. Downloads and read-only
+  checks (ops/hf_gate_probe.py) are fine. Checked 2026-10-12: no script or job in the repo uploads to HF.
 2026-10-10 17:20Z — Every page count is split (Ruggero via manager: "distinguish the ones for which we have already a
   golden transcription and ones for which we don't"): (a) gt_exact_pages = real scans with a transcription made from /
   aligned to THAT scan (training-grade), (a2) gt_other_edition_pages = same work from another source, (b)

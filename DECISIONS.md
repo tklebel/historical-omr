@@ -98,3 +98,6 @@ share hand, layout and often the piece, so a page-level split is not enough. Rul
 MusiCorpus test or validation page (31 books, listed in firewall/excluded_source_items.txt) is excluded whole from every
 training and self-training pool. The pool builder does not exist yet; it must enforce this and show the check failing
 once (G-proof row) before the first pool is built. MusiCorpus train pages stay usable for training, as the paper intends.
+
+## 2026-10-12 — no Hugging Face uploads until Ruggero lifts it
+Ruggero, relayed by the manager 2026-10-12: "Dont use hf to upload shit in the near future." No uploads, public or private; store on artemis NFS; downloads are fine. Checked: no script in the repo uploads (only ops/hf_gate_probe.py, which reads repo_info). docs/PLAN_v2.md line 229 marked suspended.
