@@ -878,3 +878,4 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   - data/pools/pdmx.jsonl: 254,054 rows; 23 dropped. The works are Brahms Op.49, Beach Op.44, Haydn Op.76, Satie Je te veux and Socrate, and Schumann songs. The Schumann rows matched on a generic "Gesänge" title key, so some may be over-excluded. That errs on the safe side.
 - **Not done yet for G6 on scans:** image near-duplicate and symbolic checks of the scan pool against the eval pages. They are needed before any self-training round; the source-item rule covers the known MZK leak.
 - NEXT: (1) IA slowness. (2) G6 image near-duplicate pass of the scans pool against all eval page images. (3) Gate probe.
+- Gate probe 12:57Z (ops/hf_gate_probe.py): all 9 still GATED (SMB, legato-2, smtpp_mozarteum, smtpp_polish_scores, JAZZMUS, Einsiedeln/Salzinnes/Solesmes staffLevel, PrIMuS). Next tick: cron ee78e1c2 at 16:23Z.
