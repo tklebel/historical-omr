@@ -8,6 +8,10 @@ crops are derived from it). All pages go to tier "test" (sealed).
 OmniOMR pages are scans from the Moravian Library (MZK), which we also download as unlabelled scans. Their eval_works rows
 carry source_item "mzk:uuid:<book uuid>" so whole books holding a test page are kept out of every training pool.
 
+A page whose ground truth has no notes (rests only; the harness refuses to score those) is left out and printed;
+page ids stay positional (p047 stays unused) so ids never shift. 2026-10-12: one such page, CVC.Dolores
+UAB_LICEU_185546.064 (17 rests), so the set is 318 pages.
+
 Fails loudly on an undecodable image or a ground truth music21 cannot parse. Writes into a temp folder and renames it into
 place; refuses to overwrite an existing set.
 
@@ -39,7 +43,7 @@ shutil.rmtree(tmp, ignore_errors=True)
 (tmp / "gt").mkdir()
 
 z = zipfile.ZipFile(zpath)
-manifest, works = [], []
+manifest, works, n_seen = [], [], 0
 for site, n_test in SITES.items():
     names = json.loads(z.read(f"musicorpus_v1.0/{site}/splits.json"))["test"]
     assert len(names) == n_test, (site, len(names))
@@ -47,11 +51,17 @@ for site, n_test in SITES.items():
         d = f"musicorpus_v1.0/{site}/{name}/"
         img = z.read(d + "image.jpg")
         Image.open(io.BytesIO(img)).load()
-        page_id = f"p{len(manifest):03d}"
+        page_id = f"p{n_seen:03d}"
+        n_seen += 1
         (tmp / "images" / f"{page_id}.jpg").write_bytes(img)
         gt = tmp / "gt" / f"{page_id}.musicxml"
         gt.write_bytes(z.read(d + "transcription.musicxml"))
         harness._parsed_gt(gt)
+        if harness._gt_facts(gt)["notes"] == 0:
+            print("left out, no notes in ground truth:", page_id, f"{site}/{name}")
+            gt.unlink()
+            (tmp / "images" / f"{page_id}.jpg").unlink()
+            continue
         meta = json.loads(z.read(d + "metadata.json"))
         manifest.append({"page_id": page_id, "source_filename": f"{site}/{name}", "archive": site, "tier": "test",
                          "gt": str(final / "gt" / gt.name), "image": str(final / "images" / f"{page_id}.jpg"),
@@ -68,4 +78,4 @@ assert f'"eval_set": "{EVAL_SET}"' not in works_p.read_text(), "eval_works alrea
 tmp.rename(final)
 with open(works_p, "a") as f:
     f.write("".join(json.dumps(w, ensure_ascii=False) + "\n" for w in works))
-print(EVAL_SET, len(manifest), "pages")
+print(EVAL_SET, len(manifest), "pages of", n_seen)
