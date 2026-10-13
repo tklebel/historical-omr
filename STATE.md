@@ -941,3 +941,16 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   - Also still to write: the builder of eval_grams from the answer files (MusicXML/kern via music21).
 - NEXT: (1) eval_grams builder + calibrate SYM_THRESHOLD on real OMR outputs. (2) Gate probe, downloads.
 - Storage 92.4 GB of 1 TB (du -sb ~05:15Z). Gate probe ~05:15Z: 9 of 9 still GATED. Next tick: cron ee78e1c2 at 08:23Z.
+
+## 2026-10-13 ~09:40Z Tick: eval-answer fingerprints built; symbolic leak threshold calibrated on real OMR output
+- **Downloads at 08:53Z:** all three writing; 0 STALLED, NRestarts 0. Pages rows: IA 16,185, MZK 54,432, BSB 31,743. No new handoff rows.
+- **New firewall/eval_grams.py:** interval n-gram fingerprints of all 737 eval answers, cached in data/firewall/eval_grams.json by answer sha256. 2 answers are too short to give any.
+  - It crashed on 2 answers: musicorpus-test p096 (unpitched percussion) and quartets p217 (chord-symbol N.C.). Fixed in firewall/keys.melodic_lines, which now skips events with no pitch; test plus 1 sabotage RED (G6.tsv).
+- **New ops/calibrate_sym.py** -> data/firewall/sym_calibration.json.
+  - Data: 1,972 transcriptions, 75 unparseable, 194 too short, 1,703 measurable.
+  - Single-transcription recall: 0.51 at 0.3, 0.54 at 0.25. Wrongly flagged: 0.06% at 0.3, 0.47% at 0.25.
+  - Recall by tool at 0.3: copista-28m 0.60, copista-2m 0.58, Audiveris 0.22.
+  - Any-tool recall per set at 0.25: quartets 1.00, Lieder 0.97, Polish 0.84, MusiCorpus (handwritten) 0.05.
+- **Decision (DECISIONS 2026-10-13 ~09:40Z):** train/select.PSEUDO_LABEL_SYM_THRESHOLD = 0.25. Sabotage proof rerun RED; G8.tsv row updated. Handwritten works are not covered by this key: rule added that no scan source from CVC / Orfeó Català enters a pool before its shelfmarks are excluded.
+- tests/test_g8_select.py + test_g6_firewall.py: 140 pass.
+- NEXT: G6 pieces for the pool are now built (book exclusion, pHash, symbolic gate in selection). Next in the build order: review PLAN_v2 Part D for the next unbuilt step before any GPU (likely the teacher-panel run plan as a preregistered issue). Gate probe, downloads.

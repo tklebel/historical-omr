@@ -565,3 +565,13 @@ def test_a_shared_article_alone_does_not_link_two_works():
     items = {"a": {"split": "train", "meta": {"composer": "Franz Schubert", "title": "Die Messe in G"}},
              "b": {"split": "test", "meta": {"composer": "Franz Schubert", "title": "Die Forelle"}}}
     assert fw.find_links(items, fw.IMG_THRESHOLD, fw.SYM_THRESHOLD) == []
+
+
+def test_melodic_lines_skip_events_without_pitch():
+    """musicorpus-test p096 has unpitched percussion, quartets p217 has chord-symbol N.C.; both crashed max()."""
+    s = m21.stream.Score()
+    p = m21.stream.Part()
+    for x in (m21.note.Note("C4"), m21.note.Unpitched(), m21.note.Note("E4"), m21.harmony.NoChord(), m21.note.Note("G4")):
+        p.append(x)
+    s.insert(0, p)
+    assert fw.melodic_lines(s) == [[60, 64, 67]]

@@ -9,17 +9,23 @@ Instead:
 Round over round the worst archive on tuning-dev is the stop signal.
 
 Before any of that, G6: symbolic_clear() drops every page where some teacher's transcription shares a melody with an
-eval answer (interval n-gram containment >= firewall.keys.SYM_THRESHOLD), and select() refuses any page it has not
+eval answer (interval n-gram containment >= PSEUDO_LABEL_SYM_THRESHOLD), and select() refuses any page it has not
 cleared. On scans this is the only key that catches a different scan of an eval work (DECISIONS 2026-10-13).
 """
 import math
 from collections import Counter, defaultdict
 from itertools import combinations
 
-from firewall.keys import SYM_THRESHOLD, containment
+from firewall.keys import containment
 
 STRATUM = ("archive", "era", "notation", "difficulty")
 CLEARED = "symbolic-clear"
+# Measured on real OMR output (ops/calibrate_sym.py -> data/firewall/sym_calibration.json, 2026-10-13): copista-28m,
+# copista-2m and Audiveris transcriptions of 681 eval pages vs their own answer and vs every answer of another set.
+# At 0.25, a page caught by any tool: quartets 100%, Lieder 97%, Polish 84%, handwritten MusiCorpus 5%; wrongly flagged
+# 0.7% of pages. (keys.SYM_THRESHOLD 0.3, measured on clean transpositions, stays for clean symbolic sources.)
+# Handwritten leaks are NOT caught this way: they rest on book exclusion, pHash and work identity (DECISIONS 2026-10-13).
+PSEUDO_LABEL_SYM_THRESHOLD = 0.25
 
 
 def symbolic_clear(pool: list[dict], eval_grams: dict[str, set]) -> tuple[list[dict], list[tuple]]:
@@ -32,7 +38,7 @@ def symbolic_clear(pool: list[dict], eval_grams: dict[str, set]) -> tuple[list[d
         if not p.get("grams"):
             raise ValueError(f"page {p['id']} has no teacher transcription fingerprint; it cannot be cleared")
         c, t, e = max((containment(g, eg), t, e) for t, g in p["grams"].items() for e, eg in eval_grams.items())
-        if c >= SYM_THRESHOLD:
+        if c >= PSEUDO_LABEL_SYM_THRESHOLD:
             leaks.append((p["id"], c, t, e))
         else:
             kept.append(dict(p, firewall=CLEARED))
