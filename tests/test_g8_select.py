@@ -1,6 +1,8 @@
 """G8 proofs: unconstrained top-agreement selection collapses archive diversity and the worst archive, and
 the stop rule fires; stratified selection keeps every archive, caps works, and ignores correlated teachers."""
 import random
+
+import pytest
 from collections import Counter
 
 from train import select as sel
@@ -9,6 +11,11 @@ TEACHERS = ["legato", "rokot", "transcoda", "smtpp"]
 # legato and rokot make the same mistakes (correlated), the others are independent
 CORR = {p: 0.1 for p in sel.teacher_pairs(TEACHERS)}
 CORR[("legato", "rokot")] = 0.9
+
+
+def cleared(pool):
+    """Pages through the G6 symbolic check with an empty transcription, so nothing is a leak."""
+    return sel.symbolic_clear([dict(p, grams={"t": set()}) for p in pool], {"e": set()})[0]
 
 
 def make_pool(seed=0):
@@ -21,7 +28,7 @@ def make_pool(seed=0):
             agree[("legato", "rokot")] = 0.99  # correlated pair always "agrees"
             pool.append({"id": f"{a}{i}", "archive": a, "era": "x", "notation": "cwmn",
                          "difficulty": "hard" if base < 0.5 else "easy", "work": f"{a}-w{i % 50}", "agree": agree})
-    return pool
+    return cleared(pool)
 
 
 def test_top_agreement_collapses_and_stop_rule_fires():
@@ -59,7 +66,7 @@ def test_selection_ranks_by_independent_agreement():
                 "work": pid, "agree": agree}
     # A: independent teachers agree 0.80. B: only the correlated pair is sure (0.99), the rest 0.72.
     # Mean over all pairs would prefer B (0.765 vs 0.717).
-    chosen = sel.select([page("B", 0.72, 0.99), page("A", 0.80, 0.30)], 1, CORR)
+    chosen = sel.select(cleared([page("B", 0.72, 0.99), page("A", 0.80, 0.30)]), 1, CORR)
     assert [p["id"] for p in chosen] == ["A"]
 
 
@@ -115,7 +122,7 @@ def test_strata_inside_one_archive_by_era_notation_difficulty_all_get_their_quot
             agree = {p: min(1, max(0, base + rnd.gauss(0, 0.05))) for p in sel.teacher_pairs(TEACHERS)}
             pool.append({"id": f"{era}{notation}{i}", "archive": "only_archive", "era": era, "notation": notation,
                          "difficulty": diff, "work": f"{era}{notation}-w{i}", "agree": agree})
-    chosen = sel.select(pool, 80, {p: 0.1 for p in sel.teacher_pairs(TEACHERS)})
+    chosen = sel.select(cleared(pool), 80, {p: 0.1 for p in sel.teacher_pairs(TEACHERS)})
     counts = Counter((p["era"], p["notation"], p["difficulty"]) for p in chosen)
     assert len(chosen) == 80 and set(counts.values()) == {20} and len(counts) == 4, counts
 
@@ -139,3 +146,24 @@ def test_unmeasured_teacher_pair_is_not_independent():
 def test_pair_exactly_at_the_correlation_bound_does_not_count():
     page = {"agree": {("a", "b"): 0.9, ("a", "c"): 0.3}}
     assert sel.independent_agreement(page, {("a", "b"): 0.5, ("a", "c"): 0.1}, 0.5) == 0.3
+
+
+def test_symbolic_clear_drops_a_page_whose_transcription_is_a_transposed_eval_answer_and_select_refuses_unchecked():
+    import music21 as m21
+    from firewall import keys as fw
+    test_score = m21.converter.parse(m21.corpus.getWork("bach/bwv66.6"))
+    other = m21.converter.parse(m21.corpus.getWork("bach/bwv7.7"))
+    eval_grams = {"set/p000": fw.interval_ngrams(test_score)}
+    base = {"archive": "a", "era": "x", "notation": "cwmn", "difficulty": "easy", "agree": {("a", "b"): 0.9}}
+    pool = [dict(base, id="leak", work="w1", grams={"t1": fw.interval_ngrams(other),
+                                                    "t2": fw.interval_ngrams(test_score.transpose("M3"))}),
+            dict(base, id="clean", work="w2", grams={"t1": fw.interval_ngrams(other)})]
+    kept, leaks = sel.symbolic_clear(pool, eval_grams)
+    assert [p["id"] for p in kept] == ["clean"]
+    assert [(l[0], l[2], l[3]) for l in leaks] == [("leak", "t2", "set/p000")]
+    with pytest.raises(ValueError, match="not cleared"):
+        sel.select(pool, 1, {})
+    with pytest.raises(ValueError, match="no teacher transcription"):
+        sel.symbolic_clear([dict(base, id="x", work="w", grams={})], eval_grams)
+    with pytest.raises(ValueError, match="no eval fingerprints"):
+        sel.symbolic_clear(pool, {})

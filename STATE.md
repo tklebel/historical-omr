@@ -927,3 +927,16 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 - pHash check rerun on the 70,235-page pool: 0 pages within 12 of an eval page (EXIT_CODE 0).
 - NEXT: (1) The symbolic key needs teacher transcriptions, so it comes with the teacher-panel stage of PLAN_v2; write that into the self-training gate. (2) Gate probe, downloads.
 - Gate probe ~01:25Z: 9 of 9 still GATED. Next tick: cron ee78e1c2 at 04:23Z.
+
+## 2026-10-13 ~05:10Z Tick: the symbolic leak check is now a required step before pseudo-label selection (G6 inside G8)
+- **Downloads at 04:53Z:** all three units writing; 0 STALLED, NRestarts 0. Pages rows: IA 13,379, MZK 46,827, BSB 28,349. No new handoff rows.
+- **train/select.py:**
+  - New `symbolic_clear(pool, eval_grams)`. Each page carries `grams` = {teacher: interval n-grams of that teacher's transcription}. A page is dropped (and listed as a leak) when any teacher's transcription has containment >= firewall.keys.SYM_THRESHOLD (0.3) with any eval answer.
+  - It refuses a page with no fingerprint, and an empty set of eval fingerprints.
+  - `select()` now refuses any page that symbolic_clear did not mark. So pseudo-label selection cannot run on unchecked pages. This is the only key that catches a different scan of a test work (DECISIONS 2026-10-13).
+- **Tests:** tests/test_g8_select.py 11 pass, including a teacher whose transcription is a transposed eval answer: it is caught and named (teacher t2, eval page). The 10 existing tests now pass pools through the check.
+- **Proofs:** 4 sabotages (no leak drop, no refusal of unchecked pages, empty eval fingerprints allowed, missing fingerprint allowed), all RED; rows in ops/proofs.d/G8.tsv.
+- **Open:** SYM_THRESHOLD 0.3 was measured on exact transpositions, not on OMR output with errors.
+  - Calibration available now on CPU, no GPU: real positives = competitor transcriptions of eval pages (copista-28m/2m, Audiveris, Transcoda) vs that page's answer; negatives = the same transcriptions vs every other answer. No sealed look is used, because nothing is scored through the harness.
+  - Also still to write: the builder of eval_grams from the answer files (MusicXML/kern via music21).
+- NEXT: (1) eval_grams builder + calibrate SYM_THRESHOLD on real OMR outputs. (2) Gate probe, downloads.
