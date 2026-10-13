@@ -940,3 +940,4 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   - Calibration available now on CPU, no GPU: real positives = competitor transcriptions of eval pages (copista-28m/2m, Audiveris, Transcoda) vs that page's answer; negatives = the same transcriptions vs every other answer. No sealed look is used, because nothing is scored through the harness.
   - Also still to write: the builder of eval_grams from the answer files (MusicXML/kern via music21).
 - NEXT: (1) eval_grams builder + calibrate SYM_THRESHOLD on real OMR outputs. (2) Gate probe, downloads.
+- Storage 92.4 GB of 1 TB (du -sb ~05:15Z). Gate probe ~05:15Z: 9 of 9 still GATED. Next tick: cron ee78e1c2 at 08:23Z.
