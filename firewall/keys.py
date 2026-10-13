@@ -261,7 +261,8 @@ def melodic_lines(score) -> list[list[int]]:
     for part in score.parts:
         line = []
         for n in part.recurse().notes:
-            line.append(max(p.midi for p in n.pitches))
+            if n.pitches:   # unpitched percussion and chord-symbol "N.C." carry no pitch (2 eval answers have them)
+                line.append(max(p.midi for p in n.pitches))
         if len(line) > 1:
             lines.append(line)
     return lines

@@ -58,3 +58,4 @@ G6	firewall/image_check.py	s/\.min(axis=(1, 3))/.max(axis=(1, 3))/	tests/test_im
 G6	firewall/image_check.py	s/ - 2 \* (p @ evf.T)/ - (p @ evf.T)/	tests/test_image_check.py
 G6	firewall/embed_check.py	s/c.max(1), c.argmax(1)/c.max(1), c.argmin(1)/	tests/test_embed_check.py
 G6	firewall/embed_check.py	s/for sha, v in zip(shas, np.load(f)):/for sha, v in zip(shas[1:], np.load(f)):/	tests/test_embed_check.py
+G6	firewall/keys.py	s/            if n.pitches:   #/            if True:   #/	tests/test_g6_firewall.py -k melodic_lines_skip
