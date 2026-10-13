@@ -10,3 +10,4 @@ Do not add a pool that bypasses `build()`: its independent re-check refuses to w
 - Exit 1 if any pool page is within REAL_SCAN_THRESHOLD (12) of one.
 - The threshold is calibrated on real MZK copies of MusiCorpus test pages. keys.IMG_THRESHOLD (60) came from synthetic renders, and on real scans it flags blank pages.
 - A different scan of the same page is not caught by pHash; that needs the embedding key.
+`embed_check.py` measures the resnet18 embedding on the scans pool. Result (DECISIONS 2026-10-13): it does not separate real copies from unrelated pages, so it is a measurement tool, not a filter.

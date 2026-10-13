@@ -913,3 +913,17 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 - All three units restarted at 21:20Z on the new code, with MemoryMax=8G. A restart begins a new pass, so the MZK failures are retried.
 - NEXT: (1) Embedding key on the scans pool (G6, calibrated on the real same-page pairs). (2) Gate probe. (3) Downloads/storage; look for STALLED lines.
 - Gate probe ~21:25Z: all 9 still GATED. Next tick: cron ee78e1c2 at 00:23Z.
+
+## 2026-10-13 ~01:20Z Tick: embedding key measured on real scans; it does not work, dropped for scans (G6)
+- **Downloads at 00:53Z:** all three units writing; 0 STALLED lines, NRestarts 0. Pages rows: IA 10,704, MZK 39,333, BSB 23,932. No new handoff rows.
+- **Scans pool rebuilt:** 70,235 pages (bsb 23,950, IA 10,693, MZK 35,287, slub 305); 1,312 MZK pages dropped as excluded books.
+- **New firewall/embed_check.py** (resnet18 embeddings cached in data/firewall/emb/, ~10 min for 70k pages with 8 processes, MemoryMax=32G).
+  - Tests: 2 pass; 2 sabotages RED, rows appended to G6.tsv.
+- **Result:**
+  - Nearest-eval cosine over the pool: median 0.930, p99 0.968, max 0.985.
+  - 8 real same-scan pairs (OmniOMR p299-p306 vs our MZK copies): 0.969-0.984.
+  - The top 3 pool matches (0.985, 0.984, 0.981), looked at: all different music.
+  - So the embedding cannot separate copies from unrelated pages, and it is not used as a filter (DECISIONS 2026-10-13). G6 on scans = book exclusion + pHash (same scan) + symbolic fingerprint on teacher transcriptions before self-training.
+- pHash check rerun on the 70,235-page pool: 0 pages within 12 of an eval page (EXIT_CODE 0).
+- NEXT: (1) The symbolic key needs teacher transcriptions, so it comes with the teacher-panel stage of PLAN_v2; write that into the self-training gate. (2) Gate probe, downloads.
+- Gate probe ~01:25Z: 9 of 9 still GATED. Next tick: cron ee78e1c2 at 04:23Z.
