@@ -7,12 +7,36 @@ Instead:
 - agreement counts only between teachers whose measured error correlation (G7) is below a bound;
 - pages below the agreement bar are not dropped: they enter a lower-weight tier.
 Round over round the worst archive on tuning-dev is the stop signal.
+
+Before any of that, G6: symbolic_clear() drops every page where some teacher's transcription shares a melody with an
+eval answer (interval n-gram containment >= firewall.keys.SYM_THRESHOLD), and select() refuses any page it has not
+cleared. On scans this is the only key that catches a different scan of an eval work (DECISIONS 2026-10-13).
 """
 import math
 from collections import Counter, defaultdict
 from itertools import combinations
 
+from firewall.keys import SYM_THRESHOLD, containment
+
 STRATUM = ("archive", "era", "notation", "difficulty")
+CLEARED = "symbolic-clear"
+
+
+def symbolic_clear(pool: list[dict], eval_grams: dict[str, set]) -> tuple[list[dict], list[tuple]]:
+    """page["grams"]: {teacher: interval n-grams of its transcription}; eval_grams: {eval page id: n-grams of the answer}.
+    Returns (pages marked cleared, leaks as (page id, containment, teacher, eval page id))."""
+    if not eval_grams:
+        raise ValueError("no eval fingerprints given: the check would clear every page")
+    kept, leaks = [], []
+    for p in pool:
+        if not p.get("grams"):
+            raise ValueError(f"page {p['id']} has no teacher transcription fingerprint; it cannot be cleared")
+        c, t, e = max((containment(g, eg), t, e) for t, g in p["grams"].items() for e, eg in eval_grams.items())
+        if c >= SYM_THRESHOLD:
+            leaks.append((p["id"], c, t, e))
+        else:
+            kept.append(dict(p, firewall=CLEARED))
+    return kept, leaks
 
 
 def independent_agreement(page: dict, teacher_corr: dict[tuple, float], max_corr: float) -> float:
@@ -26,6 +50,9 @@ def independent_agreement(page: dict, teacher_corr: dict[tuple, float], max_corr
 def select(pool: list[dict], n: int, teacher_corr: dict, max_corr: float = 0.5, work_cap: int = 20,
            high_bar: float = 0.8) -> list[dict]:
     """Return n pages with a "weight": 1.0 for high-agreement pages, 0.3 below the bar."""
+    unchecked = [p["id"] for p in pool if p.get("firewall") != CLEARED]
+    if unchecked:
+        raise ValueError(f"{len(unchecked)} pages not cleared by symbolic_clear (G6), e.g. {unchecked[:3]}")
     strata = defaultdict(list)
     for p in pool:
         p = dict(p, score=independent_agreement(p, teacher_corr, max_corr))
