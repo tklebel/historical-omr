@@ -954,3 +954,4 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 - **Decision (DECISIONS 2026-10-13 ~09:40Z):** train/select.PSEUDO_LABEL_SYM_THRESHOLD = 0.25. Sabotage proof rerun RED; G8.tsv row updated. Handwritten works are not covered by this key: rule added that no scan source from CVC / Orfeó Català enters a pool before its shelfmarks are excluded.
 - tests/test_g8_select.py + test_g6_firewall.py: 140 pass.
 - NEXT: G6 pieces for the pool are now built (book exclusion, pHash, symbolic gate in selection). Next in the build order: review PLAN_v2 Part D for the next unbuilt step before any GPU (likely the teacher-panel run plan as a preregistered issue). Gate probe, downloads.
+- Storage 97.1 GB of 1 TB (du -sb ~09:45Z). Gate probe ~09:45Z: 9 of 9 still GATED. Next tick: cron ee78e1c2 at 12:23Z.
