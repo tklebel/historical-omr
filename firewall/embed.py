@@ -8,6 +8,9 @@ import torchvision
 # weights are cached here (downloaded once from download.pytorch.org)
 os.environ.setdefault("TORCH_HOME", "/data/nfs/ruggsea/historical-omr/data/torch-cache")
 EMB_THRESHOLD = 0.98  # measured: no gap. 406 different-work pairs 0.700-0.977; mild copies 0.973-0.997; heavy 0.874-0.985
+# NOT USED ON REAL SCANS (2026-10-13): 8 real same-scan pairs (MusiCorpus OmniOMR test page vs our MZK download) score
+# 0.969-0.984, while unrelated pool pages reach 0.985 against eval pages (top 3 looked at: different music).
+# Measured with firewall/embed_check.py; DECISIONS 2026-10-13.
 _model = None
 torch.set_num_threads(min(8, os.cpu_count()))  # default is every core (384 here), which is slower for one small net
 
