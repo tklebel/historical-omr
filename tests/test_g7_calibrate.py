@@ -241,3 +241,33 @@ def test_voice_error_needs_a_pitched_note_in_the_multi_voice_measure():
     score = m21.stream.Score([m21.stream.Part([m, m21.stream.Measure([m21.note.Note("G4")])])])
     assert not cal.can_plant(score, "voice")
     assert cal.can_plant(score, "octave")
+
+
+def _bars(fills, ts="2/4", numbers=None):
+    """One part; each bar holds quarter notes summing to `fill` quarters. The first bar carries `ts` if given."""
+    part = m21.stream.Part()
+    for i, fill in enumerate(fills):
+        m = m21.stream.Measure(number=(numbers or range(1, len(fills) + 1))[i])
+        if i == 0 and ts:
+            m.insert(0, m21.meter.TimeSignature(ts))
+        for _ in range(int(fill)):
+            m.append(m21.note.Note("C4", quarterLength=1))
+        part.append(m)
+    return m21.stream.Score([part])
+
+
+def test_a_restart_of_bar_numbers_starts_a_new_excerpt_whose_first_and_last_bars_may_be_partial():
+    # a handwritten page holding two excerpts: bars 1-4 then 1-4 again, the second opening on a 1-beat pickup
+    two_excerpts = _bars([2, 2, 2, 1, 1, 2, 2, 2], numbers=[1, 2, 3, 4, 1, 2, 3, 4])
+    assert cal.measure_durations_ok(two_excerpts)
+    short_inside = _bars([2, 2, 2, 2, 1, 2, 1, 2], numbers=[1, 2, 3, 4, 1, 2, 3, 4])
+    assert not cal.measure_durations_ok(short_inside)
+
+
+def test_carried_time_signature_lets_the_check_see_a_line_without_one():
+    from ops.calibrate_checkers import carry_time_signatures
+    first, second = _bars([2, 2, 2]), _bars([2, 3, 2, 2], ts=None)  # second line of the song: bar 2 over-full
+    assert cal.measure_durations_ok(second)  # no time signature in the answer: nothing to check against
+    rows = [{"source_filename": "samples/7/p1-s1"}, {"source_filename": "samples/7/p1-s2"}]
+    carry_time_signatures(rows, [first, second])
+    assert not cal.measure_durations_ok(second)

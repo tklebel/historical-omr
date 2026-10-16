@@ -24,3 +24,6 @@ G7	eval/ingest_calibration_olimpic.py	s/            if m\["imslp_file"\] in eval
 G7	eval/ingest_calibration_olimpic.py	s/                if hashlib.sha256(blob).hexdigest() in taken:/                if False:/	tests/test_calibration_olimpic.py
 G7	eval/calibrate.py	s/for n in part.recurse().notes if isinstance(n, m21.note.Note)\]/for n in part.recurse().notes if not n.isChord]/	tests/test_g7_calibrate.py
 G7	eval/calibrate.py	s/        return bool(_voice_candidates(_pitched_notes(score)))/        return any(len(m.voices) >= 2 for m in score.recurse().getElementsByClass(m21.stream.Measure))/	tests/test_g7_calibrate.py
+G7	eval/calibrate.py	s/if ms\[i\].number <= ms\[i - 1\].number}/if False}/	tests/test_g7_calibrate.py
+G7	ops/calibrate_checkers.py	s/first.insert(0, m21.meter.TimeSignature(ts))/pass/	tests/test_g7_calibrate.py
+G7	eval/calibrate.py	s/        ends = {i - 1 for i in starts if i} | {len(ms) - 1}/        ends = {len(ms) - 1}/	tests/test_g7_calibrate.py
