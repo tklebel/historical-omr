@@ -955,3 +955,18 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 - tests/test_g8_select.py + test_g6_firewall.py: 140 pass.
 - NEXT: G6 pieces for the pool are now built (book exclusion, pHash, symbolic gate in selection). Next in the build order: review PLAN_v2 Part D for the next unbuilt step before any GPU (likely the teacher-panel run plan as a preregistered issue). Gate probe, downloads.
 - Storage 97.1 GB of 1 TB (du -sb ~09:45Z). Gate probe ~09:45Z: 9 of 9 still GATED. Next tick: cron ee78e1c2 at 12:23Z.
+
+## 2026-10-16 ~01:00Z Part D build review (fact-gathering; no GPU, no code change)
+- Gate probe re-run 00:56Z: 9 of 9 still GATED (unchanged since 10-13 ~09:45Z); Llama 3.2 Vision dropped from the count.
+- Part D expanded to buildable steps and checked against the repo: docs/PLAN_V2_PARTD_REVIEW.md.
+  Phase 0 (G1-G12) built+proven; Phase 1 partial (4 eval sets ingested, CPU baselines only, CLAIMS.md 2 not-run); Phase 2 in progress (PDMX 254,054 rows, scans pool 70,235 pages, 128 GB of 1 TB); Phases 3-6 unbuilt.
+- Only GPU figure anywhere in plan/issues: issue #23 Legato-2 reimplementation, ~45 H100-h (range 33-72). Part D itself gives no hours for the teacher panel or the Phase-4 arms.
+- Recommendation in the doc (decision stays with the project): build the calibration set (Phase 2b), CPU-only, because it unblocks Phase 3, which gates the teacher panel and every Phase-4 arm; the teacher panel is blocked by the HF gate and cannot run now.
+- (Section above written by a delegated read-only review worker; claims checked 10-16 ~13:10Z: train/prereg empty, CLAIMS.md 2 not run / 1 no competitor, issue #23 ~45 H100-h. Its WORKER_STATE.md was removed after this check; the review is docs/PLAN_V2_PARTD_REVIEW.md.)
+
+## 2026-10-16 ~13:10Z Tick after a ~3-day idle gap (19 queued tick prompts, handled as one)
+- **MZK finished early: host tripped 10-14 13:44Z** (5 x 403). Not reset (DECISIONS 2026-10-16). Final: 2,145 books, 94,488 pages, 35.2 GB; unit inactive.
+- **IA:** 1,859 done / 8,305 skipped / 33 failed of 14,341 listed (10,197 processed); 75,946 pages, 25.8 GB. 1,061 items processed in the last 24 h, so ~4 days left.
+- **BSB:** 1,148 / 48 / 10 of 8,000; 72,557 pages, 22.5 GB. 309 items/24 h, so ~22 days left.
+- 0 STALLED lines, NRestarts 0 on IA and BSB. Project 147.2 GB of 1 TB (du -sb ~13:00Z). No new handoff rows.
+- Part D review accepted. NEXT: build the G7 calibration set (Phase 2b): human transcriptions already on disk, split so they never train. CPU only.
