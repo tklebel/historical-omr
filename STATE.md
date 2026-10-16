@@ -993,3 +993,4 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   - Verdict: the measure-length check filters nothing as written. Not used by any filter. DECISIONS 2026-10-16 ~19:30Z.
 - Trainboard: specs/historical-omr.yaml committed in trainboard (38a728c, 23feb7f), numbers from ops/board.py; MZK matches the recorded final (2,145 books, 94,488 pages).
 - NEXT: (1) M3 calibration report (data/reports/) with these numbers; (2) carry the time signature into single-system answers (from the song's first system) and re-measure, and find out why 60% of correct MusiCorpus answers fail the bar-length check; (3) re-arm cron before 10-18.
+- 2026-10-16: mechanical chores (restart a stopped download unit, re-run a known scorer over a list) go to the pi caretaker via ~/claude-code-config/supervisor/CARETAKER_CHORES.log (Ruggero's rule, ~/.claude/CLAUDE.md:121); once asked, not done here too. Nothing handed off yet.
