@@ -10,3 +10,11 @@ Polish (`polish-scores`) is scored in kern: score_kern_predictions.py for kern-w
 (kern -> MusicXML, hum2xml then converter21) is for kern competitors on MusicXML sets.
 convert_abc.py (ABC -> MusicXML) is Legato's own route for ABC competitors (#21): their cleanup_abc + abc2xml 245 + MuseScore 3.6.2
 on a private Xvfb (data/tools; see its docstring). On answer files it costs 0.0137 Lieder / 0.0126 Quartets pooled NED.
+
+`eval/harness.py` bytes are part of harness_hash, and every scored result and claim is keyed on that hash. Do not edit it, not even a comment: any change orphans all results, and the sealed looks behind them cannot be retaken.
+
+Calibration sets (G7) live in `data/calibration/<set>/`, outside the harness, so that no model can be scored on them:
+- `ingest_calibration_musicorpus.py` builds them from the MusiCorpus validation split (206 pages).
+- Their works go in `calibration_works.jsonl`.
+- It refuses a page identical to an eval page, and an OmniOMR book missing from the excluded-books list.
+- The leak tools (firewall/eval_grams.py, image_check.py, pool.py) treat calibration pages like eval pages: they never train.

@@ -21,6 +21,7 @@ def env(tmp_path, monkeypatch):
                                  "firewall_title": "5 Lieder aus Der siebente Ring, Op. 3"}) + "\n")
     monkeypatch.setattr(pool, "EXCLUDED", excl)
     monkeypatch.setattr(pool, "EVAL_WORKS", works)
+    monkeypatch.setattr(pool, "CALIBRATION_WORKS", tmp_path / "calibration_works.jsonl")
     monkeypatch.setattr(pool, "ROOT", tmp_path)
     return store, pool, data
 
@@ -94,3 +95,15 @@ def test_pdmx_pool_that_still_holds_an_eval_work_is_not_written(env, tmp_path, m
     assert real({"title": "5 Lieder aus Der siebente Ring, Op. 3", "song_name": "", "composer_name": "Anton Webern",
                  "artist_name": ""})
     assert not (data / "pools" / "pdmx.jsonl").exists()
+
+
+def test_pdmx_pool_drops_a_row_of_a_calibration_work_too(env, tmp_path):
+    _, pool, _ = env
+    pool.CALIBRATION_WORKS.write_text(json.dumps({"cal_set": "c", "page_id": "c000", "composer": "Robert Schumann",
+                                                  "firewall_title": "Dichterliebe, Op. 48"}) + "\n")
+    src = pdmx_csv(tmp_path / "PDMX.csv", [
+        {"path": "a", "title": "Ich hab im Traum geweinet, Dichterliebe Op. 48 No. 13", "composer_name": "Robert Schumann"},
+        {"path": "b", "title": "Moonlight Sonata Op. 27 No. 2", "composer_name": "Beethoven"},
+    ])
+    path = pool.build("pdmx", src)
+    assert [json.loads(line)["path"] for line in path.read_text().splitlines()] == ["b"]

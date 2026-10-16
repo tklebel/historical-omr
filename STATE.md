@@ -970,3 +970,15 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 - **BSB:** 1,148 / 48 / 10 of 8,000; 72,557 pages, 22.5 GB. 309 items/24 h, so ~22 days left.
 - 0 STALLED lines, NRestarts 0 on IA and BSB. Project 147.2 GB of 1 TB (du -sb ~13:00Z). No new handoff rows.
 - Part D review accepted. NEXT: build the G7 calibration set (Phase 2b): human transcriptions already on disk, split so they never train. CPU only.
+
+## 2026-10-16 ~14:30Z G7 calibration set, part 1: MusiCorpus validation (206 pages)
+- **Harness file kept frozen.** Adding a "calibration" tier to eval/harness.py would change harness_hash, and 15 stored results carry a54b911a7e2d358b; the sealed looks behind them cannot be retaken. Reverted before any use; hash checked unchanged. Calibration sets therefore live outside the harness, in data/calibration/<set>/ (eval/AGENTS.md).
+- **New eval/ingest_calibration_musicorpus.py** -> data/calibration/musicorpus-calib: 206 pages of 206 (CVC.Dolores 186 handwritten, UFAL.OmniOMR 20), tier "calibration", plus works in eval/calibration_works.jsonl.
+  - It refuses a page whose image or answer equals an eval page, and an OmniOMR book missing from firewall/excluded_source_items.txt. All 20 validation books were already listed.
+  - tests/test_calibration_ingest.py: 3 pass; 2 sabotages RED (G7.tsv).
+- **The leak tools treat calibration like eval:** firewall/eval_grams.py (now 943 answers, 5 with no n-grams), firewall/image_check.py (943 pages, 5 sets), firewall/pool.py (PDMX drops calibration works too; test plus 1 sabotage RED, G6.tsv). ops/calibrate_sym.py stays on eval sets only.
+- **Rebuilt:**
+  - data/pools/scans.jsonl: 240,378 pages (bsb 72,594, IA 75,959, MZK 91,520, slub 305); 2,968 MZK pages dropped as excluded books.
+  - PDMX pool: 254,054 rows, 23 dropped (calibration works match no PDMX row).
+  - pHash: 0 pool pages within 12 of any eval or calibration page.
+- NEXT: calibration part 2, OLiMPiC scanned dev+test (data/raw/lindat.mff.cuni.cz/11234__1-5419, systems, CC BY-SA). Then run eval/calibrate.py's per-error-type measurement on real pages (Phase 3a), and the M3 report.

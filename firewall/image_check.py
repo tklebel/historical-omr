@@ -77,7 +77,7 @@ def main(workers: int = 16):
                 print(f"hashed {i}/{len(todo)}", flush=True)
 
     evals = []
-    for m in sorted((store.ROOT / "eval").glob("*/manifest.jsonl")):
+    for m in sorted(p for k in ("eval", "calibration") for p in (store.ROOT / k).glob("*/manifest.jsonl")):
         for line in m.read_text().splitlines():
             e = json.loads(line)
             evals.append((m.parent.name, e["page_id"], e["image"]))

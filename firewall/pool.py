@@ -25,6 +25,7 @@ from ingest import store  # noqa: E402
 
 EXCLUDED = ROOT / "firewall" / "excluded_source_items.txt"
 EVAL_WORKS = ROOT / "eval" / "eval_works.jsonl"
+CALIBRATION_WORKS = ROOT / "eval" / "calibration_works.jsonl"   # never trains either (G7)
 SOURCE_PREFIX = {"mzk-kramerius": "mzk"}   # library id -> prefix used in excluded_source_items.txt; default: the id
 
 
@@ -64,7 +65,10 @@ def scan_pool(libraries: list[str], excluded: set[str]) -> tuple[list[dict], Cou
 
 def eval_work_keys() -> set[str]:
     keys = set()
-    for line in EVAL_WORKS.read_text().splitlines():
+    lines = EVAL_WORKS.read_text().splitlines()
+    if CALIBRATION_WORKS.exists():
+        lines += CALIBRATION_WORKS.read_text().splitlines()
+    for line in lines:
         w = json.loads(line)
         if w.get("composer") or w.get("firewall_title"):
             keys |= work_keys({"composer": w.get("composer", ""), "title": w.get("firewall_title", "")})
