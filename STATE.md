@@ -982,3 +982,13 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   - PDMX pool: 254,054 rows, 23 dropped (calibration works match no PDMX row).
   - pHash: 0 pool pages within 12 of any eval or calibration page.
 - NEXT: calibration part 2, OLiMPiC scanned dev+test (data/raw/lindat.mff.cuni.cz/11234__1-5419, systems, CC BY-SA). Then run eval/calibrate.py's per-error-type measurement on real pages (Phase 3a), and the M3 report.
+
+## 2026-10-16 ~19:30Z Calibration set 2 + first real checker numbers
+- Built data/calibration/olimpic-scanned-calib: 2,529 printed piano systems from OLiMPiC 1.0 Scanned (dev+test), CC BY-SA. 26 Lieder songs (401 systems) left out because they are eval works; 1 system with no notes left out. eval/ingest_calibration_olimpic.py, tests/test_calibration_olimpic.py (3 RED proofs in G7.tsv).
+- eval/calibrate.py: planting now skips percussion notes and chord-only voices (2 tests, 2 RED proofs). Full suite 651 passed before these fixes; calibrate tests 21 passed after.
+- Leak re-check (omr-leak-recheck, EXIT 0): PDMX pool 253,661 rows, 416 dropped as works of eval or calibration sets (was 23); 3,472 eval+calibration answers for n-grams; pHash: 240,378 pool pages vs 3,472 eval+calibration pages, 0 within 12.
+- Checker measurement (ops/calibrate_checkers.py 200 3 -> data/calibration/checkers.json, EXIT 0), measure_durations_ok, 200 planted errors per type per seed, seeds 0-2, FAR bound 0.10 written before measuring:
+  - musicorpus-calib (206 handwritten pages): rejects 59.7% of the CORRECT answers (CI 0.53-0.66). FAR rhythm 0.035/0.075/0.06, drop_note 0.06/0.055/0.04, voice 0.125/0.11/0.12; pitch-type errors 0.40 (= the 40% of pages it accepts anyway). Usable for 0 types: refused on false rejects.
+  - olimpic-scanned-calib (2,529 systems): rejects 2.4% of correct answers, but accepts 96.5-98% of rhythm errors and 97-97.5% of dropped notes. Cause checked: 17 of 20 sampled system answers carry no time signature (only a song's first system has one), so the checker skips them. Usable for 0 types.
+  - Verdict: the measure-length check filters nothing as written. Not used by any filter. DECISIONS 2026-10-16 ~19:30Z.
+- NEXT: (1) M3 calibration report (data/reports/) with these numbers; (2) carry the time signature into single-system answers (from the song's first system) and re-measure, and find out why 60% of correct MusiCorpus answers fail the bar-length check; (3) trainboard spec for the manager (done this tick if committed below).

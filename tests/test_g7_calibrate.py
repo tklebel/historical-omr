@@ -222,3 +222,22 @@ def test_error_correlation_uses_both_teachers_marginals():
     # n=6, both wrong on 1 page, a wrong on 2, b wrong on 1: (6*1 - 2*1) / sqrt(2*4*1*5)
     assert cal.error_correlation(a, b) == pytest.approx(4 / 40 ** 0.5)
     assert cal.error_correlation(a, b) == pytest.approx(cal.error_correlation(b, a))
+
+
+def test_unpitched_notes_are_never_chosen_for_a_pitch_error():
+    """Real calibration answers carry percussion (Unpitched) notes; a pitch error can only go on a pitched note."""
+    m = m21.stream.Measure([m21.note.Unpitched(), m21.note.Unpitched(), m21.note.Note("C4")])
+    score = m21.stream.Score([m21.stream.Part([m])])
+    rnd = random.Random(0)
+    for kind in ("octave", "accidental", "enharmonic"):
+        for _ in range(20):
+            bad = cal.corrupt(score, kind, rnd)
+            assert [type(x).__name__ for x in bad.recurse().notes].count("Unpitched") == 2
+
+
+def test_voice_error_needs_a_pitched_note_in_the_multi_voice_measure():
+    """A two-voice measure holding only chords and percussion has nowhere to plant a voice error."""
+    m = m21.stream.Measure([m21.stream.Voice([m21.chord.Chord(["C4", "E4"])]), m21.stream.Voice([m21.note.Unpitched()])])
+    score = m21.stream.Score([m21.stream.Part([m, m21.stream.Measure([m21.note.Note("G4")])])])
+    assert not cal.can_plant(score, "voice")
+    assert cal.can_plant(score, "octave")

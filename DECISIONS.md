@@ -122,3 +122,9 @@ The second scoring attempt was refused: the pinned musicdiff (IMSLP leaderboard 
   - On 10-14 13:44Z the downloader's brake (ingest/polite.py) tripped after 5 consecutive 403 answers from api.kramerius.mzk.cz, despite exponential back-off. That reads as the library refusing us, and walls are gone around, never through, so data/polite/api.kramerius.mzk.cz.json is NOT reset.
   - Kept: 2,145 of 2,432 listed books (2,162 processed), 94,488 pages, 35.2 GB.
   - Reopening needs an explicit reason: a published rate limit we can meet, or contact with MZK.
+- 2026-10-16 ~17:30Z: second calibration set, OLiMPiC 1.0 Scanned dev+test -> data/calibration/olimpic-scanned-calib (2,529 systems of 2,931).
+  - OLiMPiC is built from OpenScore Lieder, the corpus of our openscore-lieder-camera eval set. Calibration picks checker thresholds that later select training pages, so tuning them on eval works would let the test set steer training. Every song whose IMSLP file is an eval page's file, or whose work key (firewall.keys.work_keys) is an eval work, is left out: 26 songs, 401 systems. 1 more system left out (answer with no notes).
+  - Kept systems are single printed piano systems, not pages: per-error-type checker numbers from this set describe printed piano, MusiCorpus calibration describes handwritten pages. Report them separately.
+
+## 2026-10-16 ~19:30Z measure_durations_ok filters no error type (yet)
+Measured on both calibration sets, 200 planted errors per type x 3 seeds, bound FAR upper 95% <= 0.10 fixed in advance. Handwritten MusiCorpus: it rejects 59.7% of correct answers, so it would throw away most good labels. Printed OLiMPiC systems: most answers carry no time signature, so the check is skipped and accepts ~97% of rhythm and dropped-note errors. Decision: no pseudo-label filter uses it. Re-measure after giving single systems their song's time signature; the bound stays 0.10.

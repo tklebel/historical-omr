@@ -31,13 +31,18 @@ def _voice_candidates(notes):
             and len(_measure_of(n).voices) >= 2]
 
 
+def _pitched_notes(score):
+    """(part index, note) for every single pitched note: the only places a note error is planted."""
+    return [(pi, n) for pi, part in enumerate(score.parts) for n in part.recurse().notes if isinstance(n, m21.note.Note)]
+
+
 def can_plant(score: m21.stream.Score, kind: str) -> bool:
-    """False when this score has nowhere to plant `kind` (e.g. no multi-voice measure for "voice")."""
+    """False when this score has nowhere to plant `kind` (e.g. no pitched note in a multi-voice measure for "voice")."""
     if kind == "voice":
-        return any(len(m.voices) >= 2 for m in score.recurse().getElementsByClass(m21.stream.Measure))
+        return bool(_voice_candidates(_pitched_notes(score)))
     if kind == "clef":
         return any(len(p.getElementsByClass(m21.stream.Measure)) > 1 for p in score.parts)
-    return any(not n.isChord for n in score.recurse().notes)
+    return bool(_pitched_notes(score))
 
 
 def corrupt(score: m21.stream.Score, kind: str, rnd: random.Random) -> m21.stream.Score:
@@ -48,7 +53,7 @@ def corrupt(score: m21.stream.Score, kind: str, rnd: random.Random) -> m21.strea
     if not can_plant(score, kind):
         raise ValueError(f"cannot plant {kind!r}: no suitable place in this score")
     s = copy.deepcopy(score)
-    notes = [(pi, n) for pi, part in enumerate(s.parts) for n in part.recurse().notes if not n.isChord]
+    notes = _pitched_notes(s)
     if kind == "voice":
         notes = _voice_candidates(notes)
     if kind == "clef":

@@ -15,6 +15,7 @@ on a private Xvfb (data/tools; see its docstring). On answer files it costs 0.01
 
 Calibration sets (G7) live in `data/calibration/<set>/`, outside the harness, so that no model can be scored on them:
 - `ingest_calibration_musicorpus.py` builds them from the MusiCorpus validation split (206 pages).
+- `ingest_calibration_olimpic.py` builds `olimpic-scanned-calib` from OLiMPiC 1.0 Scanned dev+test (2,529 piano systems, one system per image). OLiMPiC is made from OpenScore Lieder, like our Lieder eval set, so every song whose IMSLP file or work is an eval work is left out (26 songs, 401 systems).
 - Their works go in `calibration_works.jsonl`.
 - It refuses a page identical to an eval page, and an OmniOMR book missing from the excluded-books list.
 - The leak tools (firewall/eval_grams.py, image_check.py, pool.py) treat calibration pages like eval pages: they never train.
