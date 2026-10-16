@@ -26,14 +26,40 @@ FAR_BOUND = 0.10   # written 2026-10-16 before the first real measurement: a che
 OUT = store.ROOT / "calibration" / "checkers.json"
 
 
+def carry_time_signatures(rows: list[dict], scores: list) -> int:
+    """OLiMPiC answers are single lines of a song, and only a song's first line states the time signature. Give each
+    line that starts without one the time signature in effect at the end of the song's previous line (reading order
+    pN-sM), as a reader of the page would. Rows without a samples/<song>/pN-sM name are left alone. Returns how many
+    lines got one."""
+    def order(r):
+        _, song, ps = r["source_filename"].split("/")
+        page, line = ps[1:].split("-s")
+        return song, int(page), int(line)
+    named = sorted((order(r), s) for r, s in zip(rows, scores) if r["source_filename"].startswith("samples/"))
+    carried, song, ts = 0, None, None
+    for (sid, _, _), s in named:
+        ts = ts if sid == song else None
+        song = sid
+        for part in s.parts:
+            first = part.getElementsByClass(m21.stream.Measure).first()
+            if ts is not None and first is not None and first.timeSignature is None:
+                first.insert(0, m21.meter.TimeSignature(ts))
+                carried += 1
+        found = list(s.parts[0].recurse().getElementsByClass(m21.meter.TimeSignature)) if s.parts else []
+        ts = found[-1].ratioString if found else ts
+    return carried
+
+
 def load_set(d: Path) -> tuple[list, int]:
-    scores, failed = [], 0
+    rows, scores, failed = [], [], 0
     for line in (d / "manifest.jsonl").read_text().splitlines():
         try:
             scores.append(m21.converter.parse(json.loads(line)["gt"]))
+            rows.append(json.loads(line))
         except Exception as e:  # noqa: BLE001  music21 raises many types on bad MusicXML; counted, not hidden
             print("unparsable", line[:80], type(e).__name__, flush=True)
             failed += 1
+    print(d.name, "time signature carried into", carry_time_signatures(rows, scores), "part-lines", flush=True)
     return scores, failed
 
 

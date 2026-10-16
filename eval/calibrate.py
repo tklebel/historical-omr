@@ -105,13 +105,17 @@ def corrupt(score: m21.stream.Score, kind: str, rnd: random.Random) -> m21.strea
 # ---- a real checker: measures add up to the time signature ---------------------------------------------
 
 def measure_durations_ok(score: m21.stream.Score) -> bool:
-    """Accept iff every non-pickup, non-final measure in every voice fills its time signature exactly."""
+    """Accept iff every measure in every voice fills its time signature exactly, except the first and last measure
+    of each excerpt (pickup, final bar). A page can hold several excerpts: a new one starts where the bar numbers
+    restart (a number not above the previous one)."""
     for part in score.parts:
         ms = list(part.getElementsByClass(m21.stream.Measure))
+        starts = {0} | {i for i in range(1, len(ms)) if ms[i].number <= ms[i - 1].number}
+        ends = {i - 1 for i in starts if i} | {len(ms) - 1}
         ts = None
         for i, m in enumerate(ms):
             ts = m.timeSignature or ts
-            if ts is None or i == 0 or i == len(ms) - 1:
+            if ts is None or i in starts or i in ends:
                 continue
             voices = list(m.voices) or [m]
             for v in voices:
