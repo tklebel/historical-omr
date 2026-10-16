@@ -118,3 +118,7 @@ The second scoring attempt was refused: the pinned musicdiff (IMSLP leaderboard 
   - At 0.3: Lieder 88%, Polish 80%, 0.15% wrongly flagged.
   - Dropping a training page is cheap and missing a leak is not, hence 0.25.
   - Handwritten works are effectively NOT covered by this key (5%). For handwritten eval archives the protection is book or shelfmark exclusion, pHash and work identity. Rule: no scan source from an institution that holds a handwritten eval archive (CVC / Orfeó Català for Dolores) enters a pool until that archive's shelfmarks are in firewall/excluded_source_items.txt.
+- 2026-10-16 ~13:10Z: MZK Kramerius download ends where it stopped.
+  - On 10-14 13:44Z the downloader's brake (ingest/polite.py) tripped after 5 consecutive 403 answers from api.kramerius.mzk.cz, despite exponential back-off. That reads as the library refusing us, and walls are gone around, never through, so data/polite/api.kramerius.mzk.cz.json is NOT reset.
+  - Kept: 2,145 of 2,432 listed books (2,162 processed), 94,488 pages, 35.2 GB.
+  - Reopening needs an explicit reason: a published rate limit we can meet, or contact with MZK.
