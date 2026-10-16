@@ -19,3 +19,8 @@ G7	eval/calibrate.py	s/    n1_, n_1 = sum(errs_a), sum(errs_b)/    n1_, n_1 = su
 G7	eval/calibrate.py	s/    den = math.sqrt(n1_ \* (n - n1_) \* n_1 \* (n - n_1))/    den = math.sqrt(n1_ * (n - n1_) * n_1 * n_1)/	tests/test_g7_calibrate.py
 G7	eval/ingest_calibration_musicorpus.py	s/                if hashlib.sha256(blob).hexdigest() in taken:/                if False:/	tests/test_calibration_ingest.py
 G7	eval/ingest_calibration_musicorpus.py	s/ not in excluded:/ not in excluded and False:/	tests/test_calibration_ingest.py
+G7	eval/ingest_calibration_olimpic.py	s/            if m\["imslp_file"\] in eval_imslp or /            if /	tests/test_calibration_olimpic.py
+G7	eval/ingest_calibration_olimpic.py	s/            if m\["imslp_file"\] in eval_imslp or work_keys.*:$/            if m["imslp_file"] in eval_imslp:/	tests/test_calibration_olimpic.py
+G7	eval/ingest_calibration_olimpic.py	s/                if hashlib.sha256(blob).hexdigest() in taken:/                if False:/	tests/test_calibration_olimpic.py
+G7	eval/calibrate.py	s/for n in part.recurse().notes if isinstance(n, m21.note.Note)\]/for n in part.recurse().notes if not n.isChord]/	tests/test_g7_calibrate.py
+G7	eval/calibrate.py	s/        return bool(_voice_candidates(_pitched_notes(score)))/        return any(len(m.voices) >= 2 for m in score.recurse().getElementsByClass(m21.stream.Measure))/	tests/test_g7_calibrate.py
