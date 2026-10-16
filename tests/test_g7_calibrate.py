@@ -271,3 +271,21 @@ def test_carried_time_signature_lets_the_check_see_a_line_without_one():
     rows = [{"source_filename": "samples/7/p1-s1"}, {"source_filename": "samples/7/p1-s2"}]
     carry_time_signatures(rows, [first, second])
     assert not cal.measure_durations_ok(second)
+
+
+def _two_voice_middle_bar(v1, v2):
+    """Three 2/4 bars; the middle one holds two voices of v1 and v2 quarters."""
+    s = _bars([2, 0, 2])
+    m = s.parts[0].getElementsByClass(m21.stream.Measure)[1]
+    for fill in (v1, v2):
+        v = m21.stream.Voice()
+        for _ in range(fill):
+            v.append(m21.note.Note("E4", quarterLength=1))
+        m.insert(0, v)
+    return s
+
+
+def test_a_second_voice_may_cover_only_part_of_the_bar_but_no_voice_may_overflow_and_one_must_fill():
+    assert cal.measure_durations_ok(_two_voice_middle_bar(2, 1))       # partial second voice: legal notation
+    assert not cal.measure_durations_ok(_two_voice_middle_bar(3, 1))   # a voice overflows the bar
+    assert not cal.measure_durations_ok(_two_voice_middle_bar(1, 1))   # no voice fills the bar

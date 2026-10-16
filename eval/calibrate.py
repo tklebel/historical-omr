@@ -105,7 +105,8 @@ def corrupt(score: m21.stream.Score, kind: str, rnd: random.Random) -> m21.strea
 # ---- a real checker: measures add up to the time signature ---------------------------------------------
 
 def measure_durations_ok(score: m21.stream.Score) -> bool:
-    """Accept iff every measure in every voice fills its time signature exactly, except the first and last measure
+    """Accept iff in every measure no voice overflows the time signature and the fullest voice fills it exactly (a
+    second voice may cover only part of the bar, as MusicXML allows), except the first and last measure
     of each excerpt (pickup, final bar). A page can hold several excerpts: a new one starts where the bar numbers
     restart (a number not above the previous one)."""
     for part in score.parts:
@@ -117,11 +118,10 @@ def measure_durations_ok(score: m21.stream.Score) -> bool:
             ts = m.timeSignature or ts
             if ts is None or i in starts or i in ends:
                 continue
-            voices = list(m.voices) or [m]
-            for v in voices:
-                total = sum(x.duration.quarterLength for x in v.notesAndRests)
-                if abs(total - ts.barDuration.quarterLength) > 1e-6:
-                    return False
+            bar = ts.barDuration.quarterLength
+            totals = [sum(x.duration.quarterLength for x in v.notesAndRests) for v in (list(m.voices) or [m])]
+            if abs(max(totals) - bar) > 1e-6:
+                return False
     return True
 
 
