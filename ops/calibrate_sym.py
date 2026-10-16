@@ -38,7 +38,7 @@ def _grams(job):
 
 
 def main(workers=16):
-    answers = eval_grams.build(workers)
+    answers = eval_grams.build(workers, kinds=("eval",))
     jobs = []
     for tool, dirs in PRED_DIRS.items():
         for s, d in dirs.items():

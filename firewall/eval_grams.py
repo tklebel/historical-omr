@@ -1,6 +1,6 @@
 """Interval n-gram fingerprints (firewall.keys.interval_ngrams, n = SYM_N) of every eval answer in
 data/eval/*/manifest.jsonl, for train/select.symbolic_clear. Cached in data/firewall/eval_grams.json keyed by
-"<set>/<page_id>" together with the sha256 of each answer file, so an answer that changes is re-parsed.
+"<set>/<page_id>" (calibration sets in data/calibration/ included) together with the sha256 of each answer file, so an answer that changes is re-parsed.
 
 usage: python firewall/eval_grams.py [workers]
 """
@@ -30,19 +30,20 @@ def _one(args):
     return key, sha, sorted(file_grams(path))
 
 
-def answers() -> list[tuple[str, str]]:
+def answers(kinds: tuple[str, ...] = ("eval", "calibration")) -> list[tuple[str, str]]:
+    """Answers of every eval set and every calibration set (data/calibration/*): neither may ever train."""
     out = []
-    for m in sorted((store.ROOT / "eval").glob("*/manifest.jsonl")):
+    for m in sorted(p for k in kinds for p in (store.ROOT / k).glob("*/manifest.jsonl")):
         for line in m.read_text().splitlines():
             e = json.loads(line)
             out.append((f"{m.parent.name}/{e['page_id']}", e["gt"]))
     return out
 
 
-def build(workers: int = 8) -> dict[str, set]:
+def build(workers: int = 8, kinds: tuple[str, ...] = ("eval", "calibration")) -> dict[str, set]:
     cache = json.loads(CACHE.read_text()) if CACHE.exists() else {}
     todo = []
-    for key, path in answers():
+    for key, path in answers(kinds):
         sha = hashlib.sha256(Path(path).read_bytes()).hexdigest()
         if cache.get(key, {}).get("sha") != sha:
             todo.append((key, path, sha))
@@ -54,7 +55,7 @@ def build(workers: int = 8) -> dict[str, set]:
         tmp = CACHE.with_name(f".{CACHE.name}.tmp")
         tmp.write_text(json.dumps(cache))
         os.replace(tmp, CACHE)
-    keys = {k for k, _ in answers()}
+    keys = {k for k, _ in answers(kinds)}
     return {k: {tuple(g) for g in v["grams"]} for k, v in cache.items() if k in keys}
 
 

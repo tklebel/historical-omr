@@ -17,3 +17,5 @@ G7	eval/calibrate.py	s/    if len(rounds) <= patience:/    if len(rounds) < pati
 G7	eval/calibrate.py	s/    proxy_up = b\["proxy"\] - a\["proxy"\] >= min_proxy_gain/    proxy_up = True/	tests/test_g7_calibrate.py
 G7	eval/calibrate.py	s/    n1_, n_1 = sum(errs_a), sum(errs_b)/    n1_, n_1 = sum(errs_a), sum(errs_a)/	tests/test_g7_calibrate.py
 G7	eval/calibrate.py	s/    den = math.sqrt(n1_ \* (n - n1_) \* n_1 \* (n - n_1))/    den = math.sqrt(n1_ * (n - n1_) * n_1 * n_1)/	tests/test_g7_calibrate.py
+G7	eval/ingest_calibration_musicorpus.py	s/                if hashlib.sha256(blob).hexdigest() in taken:/                if False:/	tests/test_calibration_ingest.py
+G7	eval/ingest_calibration_musicorpus.py	s/ not in excluded:/ not in excluded and False:/	tests/test_calibration_ingest.py
