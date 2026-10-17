@@ -10,20 +10,35 @@ interval's lower bound is above chance + MARGIN (written 2026-10-17 before the f
 import numpy as np
 
 MARGIN = 0.05
+EDGE = 2
 FEATURES = ("paper_mean", "paper_std", "paper_p5", "paper_p95", "paper_noise", "ink_mean", "contrast",
             "tint_r", "tint_g", "tint_b")
 
 
+def _dilate(mask: np.ndarray, r: int) -> np.ndarray:
+    out = mask.copy()
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            out |= np.roll(np.roll(mask, dy, 0), dx, 1)
+    return out
+
+
 def nuisance_features(img: np.ndarray) -> np.ndarray:
-    """img: HxW gray or HxWx3 RGB, 0-255. Paper = pixels above the midpoint of the 1st percentile and the median."""
+    """img: HxW gray or HxWx3 RGB, 0-255. Ink = pixels below the midpoint of the 1st percentile and the median. Paper =
+    the rest, minus every pixel within EDGE px of ink: grey anti-aliased glyph edges would otherwise make paper spread
+    track the number of notes (measured on olimpic-scanned-calib 2026-10-17). Ink tone = 10th percentile of ink, the
+    solid-ink colour, which does not move with how many filled heads vs thin lines a page has."""
     rgb = img.astype(np.float64) if img.ndim == 3 else np.repeat(img[..., None].astype(np.float64), 3, axis=2)
     gray = rgb.mean(axis=2)
     t = (np.percentile(gray, 1) + np.median(gray)) / 2
-    paper, ink = gray >= t, gray < t
+    ink = gray < t
+    paper = ~_dilate(ink, EDGE)
+    if not paper.any():
+        paper = ~ink
     pv = gray[paper]
     neighbours = paper[:, 1:] & paper[:, :-1]
     noise = np.abs(np.diff(gray, axis=1))[neighbours].mean() if neighbours.any() else 0.0
-    ink_mean = gray[ink].mean() if ink.any() else pv.mean()
+    ink_mean = np.percentile(gray[ink], 10) if ink.any() else pv.mean()
     tint = [rgb[..., c][paper].mean() - pv.mean() for c in range(3)]
     return np.array([pv.mean(), pv.std(), np.percentile(pv, 5), np.percentile(pv, 95), noise, ink_mean,
                      pv.mean() - ink_mean, *tint])

@@ -34,3 +34,6 @@ G7	eval/shortcut_probe.py	s/"shortcut": ci\[0\] > chance + MARGIN/"shortcut": ci
 G7	eval/shortcut_probe.py	s/"shortcut": ci\[0\] > chance + MARGIN/"shortcut": False/	tests/test_g7_shortcut.py
 G7	eval/shortcut_probe.py	s/pv.mean() - ink_mean, \*tint\]/pv.mean() - ink_mean, gray.shape[1] \/ 10, *tint[1:]]/	tests/test_g7_shortcut.py
 G7	eval/shortcut_probe.py	s/w_class = len(ytr) \/ (k \* np.maximum(Y.sum(0), 1))/w_class = np.ones(k)/	tests/test_g7_shortcut.py
+G7	eval/shortcut_probe.py	s/    paper = ~_dilate(ink, EDGE)/    paper = ~ink/	tests/test_g7_shortcut.py
+G7	eval/shortcut_probe.py	s/^EDGE = 2/EDGE = 0/	tests/test_g7_shortcut.py
+G7	eval/shortcut_probe.py	s/    ink_mean = np.percentile(gray\[ink\], 10) if ink.any() else pv.mean()/    ink_mean = gray[ink].mean() if ink.any() else pv.mean()/	tests/test_g7_shortcut.py
