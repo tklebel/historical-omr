@@ -80,6 +80,15 @@ def blocks_of_text(name: str, f: str, text: str) -> list[str]:
     if f == "abc":   # one block per tune
         tunes = [t for t in re.split(r"\n(?=X:\s*\d+)", text) if t.strip().startswith("X:")]
         return [f"file: {name}\nformat: abc\n" + "\n".join(t.strip().splitlines()[:BODY_LINES]) for t in tunes]
+    if f == "kern":   # several pieces in one file: a piece ends at its spine terminators (*- on every spine)
+        pieces, cur = [], []
+        for l in text.splitlines():
+            cur.append(l)
+            if l.strip() and all(t == "*-" for t in l.split("\t")):
+                pieces.append("\n".join(cur))
+                cur = []
+        if len(pieces) > 1:
+            return [b for p in pieces + ["\n".join(cur)] if "**" in p for b in blocks_of_text(name, f, p)]
     if f == "html":
         body = re.sub(r"\s+", " ", re.sub(r"<script.*?</script>|<style.*?</style>|<[^>]+>", " ", text, flags=re.S | re.I)).strip()
         return [f"file: {name}\nformat: html\n" + "\n".join(tags(f, text)) + "\n" + body[i:i + 600]
