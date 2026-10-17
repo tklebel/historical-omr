@@ -38,6 +38,7 @@ VOCAB = Path(os.environ.get("OMR_VOCAB", ROOT / "train" / "vocab_bekern.json")) 
 HEIGHT, MAX_W, MAX_LEN = 256, 4096, 1512
 SPECIAL = ["<pad>", "<bos>", "<eos>", "<unk>", "<b>", "<t>", "<s>"]
 FLOP_SAMPLE = 20
+WORKERS = 12
 
 
 def tokens(ekern: str) -> list[str]:
@@ -129,6 +130,20 @@ def batch(rows: list[dict], w2i: dict, train: bool):
     return x, y[:, :-1], y[:, 1:]
 
 
+class StepBatches(torch.utils.data.Dataset):
+    """Item k = the batch of global step k: lines from a permutation seeded by (seed, epoch), augmentation seeded by
+    (seed, step). Built in DataLoader workers, the same batch for a step whichever worker builds it, so resumes replay."""
+    def __init__(self, rows, w2i, seed, bs):
+        self.rows, self.w2i, self.seed, self.bs, self.per_epoch = rows, w2i, seed, bs, len(rows) // bs
+
+    def __getitem__(self, step):
+        epoch, pos = divmod(step, self.per_epoch)
+        order = np.random.default_rng([self.seed, epoch]).permutation(len(self.rows))
+        np.random.seed((self.seed * 1_000_003 + step) % 2**32)   # augment() draws from numpy's and torch's global
+        torch.manual_seed(self.seed * 1_000_003 + step)            # generators (torchvision RandomApply/Perspective)
+        return batch([self.rows[i] for i in order[pos * self.bs:(pos + 1) * self.bs]], self.w2i, train=True)
+
+
 def model_for(w2i: dict) -> SMTModelForCausalLM:
     i2w = {i: t for t, i in w2i.items()}
     cfg = SMTConfig(maxh=HEIGHT, maxw=MAX_W, maxlen=MAX_LEN, out_categories=len(w2i), padding_token=w2i["<pad>"],
@@ -178,15 +193,13 @@ def main():
         opt.load_state_dict(ck["opt"])
         man = json.loads(man_path.read_text()) | {"status": "running", "job": man["job"]}
         print("resumed at step", man["step"], flush=True)
-    per_epoch = len(rows) // a.batch
     log = open(out / "metrics.jsonl", "a")
     t0, step = time.time(), man["step"]
     model.train()
-    while step < a.steps:
-        epoch, pos = divmod(step, per_epoch)
-        order = np.random.default_rng([a.seed, epoch]).permutation(len(rows))
-        np.random.seed(a.seed * 1_000_003 + step)   # augment() draws from numpy's global generator
-        x, di, y = batch([rows[i] for i in order[pos * a.batch:(pos + 1) * a.batch]], w2i, train=True)
+    loader = torch.utils.data.DataLoader(StepBatches(rows, w2i, a.seed, a.batch), batch_size=None,
+                                         sampler=range(step, a.steps), num_workers=WORKERS, prefetch_factor=4,
+                                         pin_memory=True, persistent_workers=False)
+    for x, di, y in loader:
         x, di, y = x.cuda(non_blocking=True), di.cuda(), y.cuda()
         sampling = len(man["flop_sample"]) < FLOP_SAMPLE
         with FlopCounterMode(display=False) if sampling else torch.enable_grad() as fc:
