@@ -1,4 +1,5 @@
-"""Funnel ledger of score-source candidates: one row per source found by the find grid (data/sweep/find), one state.
+"""Funnel ledger of score-source candidates: one row per source found by the find grids (data/sweep/find, cells
+COUNTRY.kind; data/sweep/find-early, cells notation.place: kind early_<notation>, country empty), one state.
 States: found -> (acquire) to_verify / to_download / rejected:<reason> / needs_access (in funnel.tsv.acquire.tsv,
 written by ~/claude-code-config/bin/acquire.py apply) -> downloaded -> ingested (set here by the downloader/ingest).
 Only cells the grid accepted are read; a source is identified by its normalised URL, so a source found by two cells is
@@ -14,7 +15,7 @@ import os
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-FIND = HERE / "find"
+FINDS = [HERE / "find", HERE / "find-early"]
 LEDGER = HERE / "funnel.tsv"
 COLS = "id name url kind country transcribed format access licence items items_url notes found_in found_at state".split()
 
@@ -24,20 +25,24 @@ def norm(u: str) -> str:
 
 
 def accepted_cells() -> dict:
+    """(grid dir, cell) -> time accepted, for cells whose output exists."""
     out = {}
-    for r in map(json.loads, open(FIND / "ledger.jsonl")):
-        if r.get("verdict") == "accepted":
-            out[r["id"]] = r["ts"]
-    return {c: t for c, t in out.items() if (FIND / "out" / f"{c}.tsv").exists()}
+    for find in FINDS:
+        if (find / "ledger.jsonl").exists():
+            for r in map(json.loads, open(find / "ledger.jsonl")):
+                if r.get("verdict") == "accepted":
+                    out[(find, r["id"])] = r["ts"]
+    return {k: t for k, t in out.items() if (k[0] / "out" / f"{k[1]}.tsv").exists()}
 
 
 def main():
     old = list(csv.DictReader(open(LEDGER), delimiter="\t")) if LEDGER.exists() else []
     by_url = {norm(r["url"]): r for r in old}
     new = {}
-    for cell, ts in sorted(accepted_cells().items()):
-        country, kind = cell.split(".", 1)
-        for d in csv.DictReader(open(FIND / "out" / f"{cell}.tsv"), delimiter="\t"):
+    for (find, cell), ts in sorted(accepted_cells().items()):
+        a, b = cell.split(".", 1)
+        country, kind = ("", f"early_{a}") if find.name == "find-early" else (a, b)
+        for d in csv.DictReader(open(find / "out" / f"{cell}.tsv"), delimiter="\t"):
             if d["name"] in ("NONE", "DEFER") or not d["url"]:
                 continue
             key = norm(d["url"])
