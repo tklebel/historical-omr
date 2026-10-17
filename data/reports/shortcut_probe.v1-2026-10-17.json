@@ -1,0 +1,122 @@
+{
+ "margin": 0.05,
+ "min_class": 20,
+ "features": [
+  "paper_mean",
+  "paper_std",
+  "paper_p5",
+  "paper_p95",
+  "paper_noise",
+  "ink_mean",
+  "contrast",
+  "tint_r",
+  "tint_g",
+  "tint_b"
+ ],
+ "sets": {
+  "olimpic-scanned-calib": {
+   "n_pages": 2529,
+   "n_unparsable": 0,
+   "properties": {
+    "key_sign": {
+     "balanced_acc": 0.32634525275519766,
+     "ci95": [
+      0.26329749242365286,
+      0.3966540871050303
+     ],
+     "chance": 0.3333333333333333,
+     "n": 2529,
+     "n_groups": 180,
+     "shortcut": false,
+     "class_counts": {
+      "0": 1346,
+      "1": 204,
+      "2": 979
+     }
+    },
+    "triple": {
+     "balanced_acc": 0.5556445461479786,
+     "ci95": [
+      0.4967032967032967,
+      0.6103262092238471
+     ],
+     "chance": 0.5,
+     "n": 328,
+     "n_groups": 179,
+     "shortcut": false,
+     "class_counts": {
+      "0": 190,
+      "1": 138
+     }
+    },
+    "dense": {
+     "balanced_acc": 0.6167019813808805,
+     "ci95": [
+      0.5719302433692252,
+      0.6587454554188747
+     ],
+     "chance": 0.5,
+     "n": 2529,
+     "n_groups": 180,
+     "shortcut": true,
+     "class_counts": {
+      "0": 1308,
+      "1": 1221
+     }
+    }
+   }
+  },
+  "musicorpus-calib": {
+   "n_pages": 206,
+   "n_unparsable": 0,
+   "properties": {
+    "key_sign": {
+     "balanced_acc": 0.3522117729014281,
+     "ci95": [
+      0.21761247815958065,
+      0.4924976258309592
+     ],
+     "chance": 0.3333333333333333,
+     "n": 206,
+     "n_groups": 14,
+     "shortcut": false,
+     "class_counts": {
+      "0": 75,
+      "1": 44,
+      "2": 87
+     }
+    },
+    "triple": {
+     "balanced_acc": 0.34258227848101264,
+     "ci95": [
+      0.24324324324324326,
+      0.5644986449864499
+     ],
+     "chance": 0.5,
+     "n": 204,
+     "n_groups": 14,
+     "shortcut": false,
+     "class_counts": {
+      "0": 125,
+      "1": 79
+     }
+    },
+    "dense": {
+     "balanced_acc": 0.48058252427184467,
+     "ci95": [
+      0.3718395815170009,
+      0.6418753068237604
+     ],
+     "chance": 0.5,
+     "n": 206,
+     "n_groups": 14,
+     "shortcut": false,
+     "class_counts": {
+      "0": 103,
+      "1": 103
+     }
+    }
+   }
+  }
+ }
+}
