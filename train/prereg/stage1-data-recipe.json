@@ -1,0 +1,20 @@
+{
+ "stage": "stage1-data-recipe",
+ "issue": 28,
+ "metric": "omr_ned",
+ "dev_set": "olimpic-scanned",
+ "tier": "tuning",
+ "target_size": 60000,
+ "sizes": [3750, 7500, 15000],
+ "recipe": "train/train_smt.py: SMT d_model 256, 8 decoder layers (10,902,755 params with the smoke vocab), from scratch; AdamW lr 1e-4 wd 0.01, batch 16, 40,000 steps, bf16, grad clip 1.0, SMT augment(), images resized to height 256; greedy decoding (train/predict_smt.py); ekern -> MusicXML by train/kern_target.py",
+ "arms": {
+  "grandstaff":   {"diff": "--recipe grandstaff:1",                     "budget_flops": 3.0e17, "cost_at_target": 2.0},
+  "olimpic-syn":  {"diff": "--recipe olimpic-synthetic:1",              "budget_flops": 3.0e17, "cost_at_target": 2.0},
+  "mix":          {"diff": "--recipe grandstaff:1,olimpic-synthetic:1", "budget_flops": 3.0e17, "cost_at_target": 2.0}
+ },
+ "budget_note": "smoke run 2026-10-17 on hel: ~8.1e8 FLOPs per target token (FlopCounterMode), ~5,900 target tokens per step -> ~1.9e17 per 40k-step run; cap 3.0e17 per run (decide.py adds 10% slack). cost_at_target = GPU-hours of one run at the target size, equal for all arms (fixed steps).",
+ "seeds": "seed 0 for all 9 runs; seeds 1 and 2 at 15,000 lines for the two arms train/decide.py needs_more_seeds() names, scored as model stage1-data-recipe-seeds.<arm>.n15000 (seed label s1, s2)",
+ "rule": "lowest NED predicted at target_size by a log-log fit over the 3 sizes; winner only if the 95% page-bootstrap CI of its gap to the runner-up excludes 0, else the arm with the lower cost_at_target; costs are equal here, so a tie keeps the lower point estimate and is REPORTED AS A TIE (no recipe is called better).",
+ "confirm": "the winner's 15,000-line seed-0 checkpoint scored once on olimpic-scanned tier confirm (1,076 lines)",
+ "written": "2026-10-17, before any stage1 result was scored"
+}

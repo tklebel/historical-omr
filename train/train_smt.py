@@ -1,0 +1,209 @@
+"""Train SMT (Sheet Music Transformer, data/raw/git/smt) from scratch on one data recipe: piano system image -> ekern.
+
+Same recipe in every arm (issue #28); only --recipe and --lines change. Fixed number of optimizer steps, so runs at one
+data size spend the same compute. Data order is a permutation seeded by (seed, epoch), so a resumed run replays the
+exact batches it would have seen. Checkpoints are written temp + rename every --ckpt-every steps and on exit.
+
+Recipe: comma list of <source>:<share>, sources are data/datasets/<source>/train.jsonl rows {"id", "image", "ekern"}.
+The subset of --lines lines is chosen with selection seed 0 (not the training seed), so sizes are nested
+(3,750 within 7,500 within 15,000) and all training seeds of one size see the same lines.
+
+Compute, logged to <out>/manifest.json: target tokens trained on, images seen, GPU-hours (wall time x GPUs),
+FLOPs (forward+backward of real steps measured with torch's FlopCounterMode on the first FLOP_SAMPLE steps,
+mean per target token, times all target tokens: an estimate, recorded with its method).
+
+usage: python train/train_smt.py --recipe grandstaff:1 --lines 15000 --seed 0 --steps 40000 --out train/runs/<name>
+"""
+import argparse
+import json
+import os
+import random
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import cv2
+import numpy as np
+import torch
+from torch.utils.flop_counter import FlopCounterMode
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "data" / "raw" / "git" / "smt"))
+from data_augmentation.data_augmentation import augment  # noqa: E402
+from smt_model import SMTConfig, SMTModelForCausalLM  # noqa: E402
+
+DATASETS = ROOT / "data" / "datasets"
+VOCAB = Path(os.environ.get("OMR_VOCAB", ROOT / "train" / "vocab_bekern.json"))   # override only for smoke tests
+HEIGHT, MAX_W, MAX_LEN = 256, 4096, 1512
+SPECIAL = ["<pad>", "<bos>", "<eos>", "<unk>", "<b>", "<t>", "<s>"]
+FLOP_SAMPLE = 20
+
+
+def tokens(ekern: str) -> list[str]:
+    """ekern -> bekern tokens: records by <b>, spines by <t>, chord notes by <s>, the parts of a note split at '·'.
+    Header and bar numbers are dropped (the decoder writes **ekern_1.0 back)."""
+    lines = [l for l in ekern.strip("\n").split("\n") if not l.startswith("**")]
+    out = []
+    for i, line in enumerate(lines):
+        if i:
+            out.append("<b>")
+        for j, field in enumerate(line.split("\t")):
+            if j:
+                out.append("<t>")
+            for k, note in enumerate(field.split(" ")):
+                if k:
+                    out.append("<s>")
+                parts = note.split("·")
+                if parts[0].startswith("="):
+                    parts[0] = "=" + parts[0][1:].lstrip("0123456789")
+                out.extend(p for p in parts if p)
+    return out
+
+
+def detokenize(toks: list[str], n_spines: int = 2) -> str:
+    """bekern tokens -> ekern text (inverse of tokens())."""
+    text, note = "", []
+    for t in toks + ["<b>"]:
+        if t in ("<b>", "<t>", "<s>"):
+            text += "·".join(note) + {"<b>": "\n", "<t>": "\t", "<s>": " "}[t]
+            note = []
+        elif t not in SPECIAL:
+            note.append(t)
+    return "\t".join(["**ekern_1.0"] * n_spines) + "\n" + text
+
+
+def build_vocab(sources: list[str]) -> dict:
+    """One vocabulary for every arm: all tokens of all sources' full train sets (built once, committed)."""
+    seen = set()
+    for s in sources:
+        for line in open(DATASETS / s / "train.jsonl"):
+            seen.update(tokens(json.loads(line)["ekern"]))
+    w2i = {t: i for i, t in enumerate(SPECIAL + sorted(seen - set(SPECIAL)))}
+    VOCAB.write_text(json.dumps({"sources": sources, "w2i": w2i}, indent=0))
+    return w2i
+
+
+def select(recipe: str, n: int) -> list[dict]:
+    rows = []
+    shares = [(s, float(w)) for s, w in (part.split(":") for part in recipe.split(","))]
+    total = sum(w for _, w in shares)
+    for i, (src, w) in enumerate(shares):
+        k = round(n * w / total) if i < len(shares) - 1 else n - len(rows)
+        pool = sorted((json.loads(l) for l in open(DATASETS / src / "train.jsonl")), key=lambda r: r["id"])
+        random.Random(0).shuffle(pool)
+        if k > len(pool):
+            sys.exit(f"{src}: {k} lines asked, {len(pool)} available")
+        rows += [{**r, "source": src} for r in pool[:k]]
+    return rows
+
+
+def load_image(path: str) -> np.ndarray:
+    img = cv2.imread(path, cv2.IMREAD_GRAYSCALE)
+    w = min(MAX_W, max(32, round(img.shape[1] * HEIGHT / img.shape[0])))
+    return cv2.resize(img, (w, HEIGHT), interpolation=cv2.INTER_AREA)
+
+
+def batch(rows: list[dict], w2i: dict, train: bool):
+    imgs = [augment(load_image(r["image"])) if train else torch.from_numpy(load_image(r["image"]) / 255.0)[None].float()
+            for r in rows]
+    seqs = [[w2i["<bos>"]] + [w2i.get(t, w2i["<unk>"]) for t in tokens(r["ekern"])] + [w2i["<eos>"]] for r in rows]
+    x = torch.ones(len(imgs), 1, HEIGHT, max(i.shape[2] for i in imgs))
+    for i, im in enumerate(imgs):
+        x[i, :, : im.shape[1], : im.shape[2]] = im
+    y = torch.zeros(len(seqs), max(map(len, seqs)), dtype=torch.long)
+    for i, s in enumerate(seqs):
+        y[i, : len(s)] = torch.tensor(s)
+    return x, y[:, :-1], y[:, 1:]
+
+
+def model_for(w2i: dict) -> SMTModelForCausalLM:
+    i2w = {i: t for t, i in w2i.items()}
+    cfg = SMTConfig(maxh=HEIGHT, maxw=MAX_W, maxlen=MAX_LEN, out_categories=len(w2i), padding_token=w2i["<pad>"],
+                    in_channels=1, w2i=w2i, i2w=i2w, d_model=256, dim_ff=256, num_dec_layers=8, attn_heads=4,
+                    use_flash_attn=True)
+    return SMTModelForCausalLM(cfg)
+
+
+def save(path: Path, obj):
+    tmp = path.with_name(f".{path.name}.tmp")
+    torch.save(obj, tmp) if path.suffix == ".pt" else tmp.write_text(json.dumps(obj, indent=1))
+    os.replace(tmp, path)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--recipe", required=True)
+    ap.add_argument("--lines", type=int, required=True)
+    ap.add_argument("--seed", type=int, required=True)
+    ap.add_argument("--steps", type=int, required=True)
+    ap.add_argument("--batch", type=int, default=16)
+    ap.add_argument("--lr", type=float, default=1e-4)
+    ap.add_argument("--ckpt-every", type=int, default=2000)
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args()
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    w2i = json.loads(VOCAB.read_text())["w2i"]
+    rows = [r for r in select(a.recipe, a.lines) if len(tokens(r["ekern"])) + 2 <= MAX_LEN]
+    if len(rows) < a.lines * 0.99:
+        sys.exit(f"{a.lines - len(rows)} of {a.lines} lines longer than {MAX_LEN} tokens: too many dropped")
+    torch.manual_seed(a.seed)
+    model = model_for(w2i).cuda()
+    opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=0.01)
+    man_path, ck_path = out / "manifest.json", out / "last.pt"
+    man = {"issue": 28, "recipe": a.recipe, "lines": a.lines, "lines_used": len(rows), "seed": a.seed,
+           "steps": a.steps, "batch": a.batch, "lr": a.lr, "height": HEIGHT, "max_len": MAX_LEN,
+           "params": sum(p.numel() for p in model.parameters()),
+           "code_commit": subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip(),
+           "smt_commit": "20d8240", "hardware": torch.cuda.get_device_name(), "host": os.uname().nodename,
+           "job": os.environ.get("SLURM_JOB_ID") or os.environ.get("OMR_JOB", ""),
+           "data_ids_sha": __import__("hashlib").sha256("\n".join(r["id"] for r in rows).encode()).hexdigest(),
+           "step": 0, "target_tokens": 0, "images": 0, "gpu_hours": 0.0, "flop_sample": [], "status": "running"}
+    if ck_path.exists():
+        ck = torch.load(ck_path, map_location="cuda", weights_only=False)
+        model.load_state_dict(ck["model"])
+        opt.load_state_dict(ck["opt"])
+        man = json.loads(man_path.read_text()) | {"status": "running", "job": man["job"]}
+        print("resumed at step", man["step"], flush=True)
+    per_epoch = len(rows) // a.batch
+    log = open(out / "metrics.jsonl", "a")
+    t0, step = time.time(), man["step"]
+    model.train()
+    while step < a.steps:
+        epoch, pos = divmod(step, per_epoch)
+        order = np.random.default_rng([a.seed, epoch]).permutation(len(rows))
+        np.random.seed(a.seed * 1_000_003 + step)   # augment() draws from numpy's global generator
+        x, di, y = batch([rows[i] for i in order[pos * a.batch:(pos + 1) * a.batch]], w2i, train=True)
+        x, di, y = x.cuda(non_blocking=True), di.cuda(), y.cuda()
+        sampling = len(man["flop_sample"]) < FLOP_SAMPLE
+        with FlopCounterMode(display=False) if sampling else torch.enable_grad() as fc:
+            with torch.autocast("cuda", dtype=torch.bfloat16):
+                loss = model(encoder_input=x, decoder_input=di, labels=y).loss
+            opt.zero_grad(set_to_none=True)
+            loss.backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        opt.step()
+        ntok = int((y != w2i["<pad>"]).sum())
+        if sampling:
+            man["flop_sample"].append([fc.get_total_flops(), ntok])
+        step += 1
+        man["step"], man["target_tokens"], man["images"] = step, man["target_tokens"] + ntok, man["images"] + len(x)
+        if step % 100 == 0:
+            log.write(json.dumps({"step": step, "loss": loss.item(), "t": time.time()}) + "\n")
+            log.flush()
+        if step % a.ckpt_every == 0 or step == a.steps:
+            man["gpu_hours"] += (time.time() - t0) / 3600
+            t0 = time.time()
+            f, t = map(sum, zip(*man["flop_sample"]))
+            man["flops"] = f / t * man["target_tokens"]   # read by train/decide.py budget_audit
+            man["flops_method"] = f"FlopCounterMode fwd+bwd on the first {FLOP_SAMPLE} steps, per target token, x all target tokens"
+            save(ck_path, {"model": model.state_dict(), "opt": opt.state_dict(), "w2i": w2i, "step": step})
+            save(man_path, man)
+            print(f"step {step} loss {loss.item():.4f} gpu_h {man['gpu_hours']:.3f}", flush=True)
+    man["status"] = "done"
+    save(man_path, man)
+
+
+if __name__ == "__main__":
+    main()

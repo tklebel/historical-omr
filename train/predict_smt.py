@@ -1,0 +1,92 @@
+"""Read every line of an eval set tier with a trained SMT checkpoint (batched greedy decoding), write ekern, convert
+to MusicXML (train/kern_target.py) and score with the frozen harness. Issue #28.
+
+Step 1 (GPU): <run>/pred/<eval_set>.<tier>.jsonl rows {"page_id", "ekern", "n_tokens", "hit_max_len"}; resumable.
+Step 2 (CPU): MusicXML under <run>/pred/<eval_set>.<tier>/<page_id>.musicxml, then harness.score() with model name
+<stage>.<arm>.n<lines> and seed label s<seed>, so results land in data/eval/results/<model>/ as train/decide.py reads.
+
+usage: python train/predict_smt.py decode <run_dir> <eval_set> <tier>
+       python train/predict_smt.py score  <run_dir> <eval_set> <tier> <model_name> <seed>
+"""
+import json
+import os
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+BATCH = 48
+
+
+def decode(run: Path, eval_set: str, tier: str):
+    import torch
+    from train.train_smt import HEIGHT, MAX_LEN, detokenize, load_image, model_for
+
+    ck = torch.load(run / "last.pt", map_location="cuda", weights_only=False)
+    w2i = ck["w2i"]
+    i2w = {i: t for t, i in w2i.items()}
+    model = model_for(w2i).cuda().eval()
+    model.load_state_dict(ck["model"])
+    out = run / "pred" / f"{eval_set}.{tier}.jsonl"
+    out.parent.mkdir(exist_ok=True)
+    done = {json.loads(l)["page_id"] for l in out.read_text().splitlines()} if out.exists() else set()
+    manifest = ROOT / "data" / "eval" / eval_set / "manifest.jsonl"   # read directly: no music21 on the GPU host
+    rows = [r for r in map(json.loads, manifest.read_text().splitlines()) if r["tier"] == tier and r["page_id"] not in done]
+    imgs = {r["page_id"]: load_image(r["image"]) for r in rows}
+    rows.sort(key=lambda r: imgs[r["page_id"]].shape[1])   # similar widths together: less padding
+    with open(out, "a") as f, torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
+        for b in range(0, len(rows), BATCH):
+            chunk = rows[b:b + BATCH]
+            x = torch.ones(len(chunk), 1, HEIGHT, max(imgs[r["page_id"]].shape[1] for r in chunk))
+            for i, r in enumerate(chunk):
+                im = torch.from_numpy(imgs[r["page_id"]] / 255.0).float()
+                x[i, 0, :, : im.shape[1]] = im
+            enc = model.forward_encoder(x.cuda())
+            seq = torch.full((len(chunk), 1), w2i["<bos>"], device="cuda")
+            finished = torch.zeros(len(chunk), dtype=torch.bool, device="cuda")
+            for _ in range(MAX_LEN - 1):
+                nxt = model.forward_decoder(enc, seq).logits[:, -1].argmax(-1)
+                nxt = torch.where(finished, torch.full_like(nxt, w2i["<pad>"]), nxt)
+                seq = torch.cat([seq, nxt[:, None]], 1)
+                finished |= nxt == w2i["<eos>"]
+                if finished.all():
+                    break
+            for r, s, fin in zip(chunk, seq.tolist(), finished.tolist()):
+                toks = [i2w[t] for t in s[1:]]
+                toks = toks[: toks.index("<eos>")] if "<eos>" in toks else toks
+                f.write(json.dumps({"page_id": r["page_id"], "ekern": detokenize(toks), "n_tokens": len(toks),
+                                    "hit_max_len": not fin}) + "\n")
+            f.flush()
+            print(f"{b + len(chunk)} / {len(rows)}", flush=True)
+
+
+def score(run: Path, eval_set: str, tier: str, model_name: str, seed: int):
+    from eval import harness
+    from train.kern_target import ekern_to_musicxml
+
+    preds = {json.loads(l)["page_id"]: json.loads(l) for l in (run / "pred" / f"{eval_set}.{tier}.jsonl").read_text().splitlines()}
+    xml_dir = run / "pred" / f"{eval_set}.{tier}"
+    xml_dir.mkdir(exist_ok=True)
+    files, how = {}, {}
+    for r in harness.load_manifest(eval_set, tier):
+        p = r["page_id"]
+        path = xml_dir / f"{p}.musicxml"
+        how[p] = ekern_to_musicxml(preds[p]["ekern"], path) if p in preds else "no prediction"
+        files[p] = path if path.exists() and path.stat().st_size else None
+    res = harness.score(model_name, eval_set, tier, files, seed_label=f"s{seed}" if seed else "")   # seed 0 unlabelled: the file train/decide.py reads
+    conv = {}
+    for v in how.values():
+        conv[v] = conv.get(v, 0) + 1
+    summary = {"model": model_name, "seed": seed, "eval_set": eval_set, "tier": tier, "n_pages": res["n_pages"],
+               "omr_ned": res["omr_ned"], "ci95": res["ci95"], "n_replaced_by_placeholder": res["n_replaced_by_placeholder"],
+               "conversion": conv, "hit_max_len": sum(v["hit_max_len"] for v in preds.values())}
+    tmp = run / f".score.{eval_set}.{tier}.json.tmp"
+    tmp.write_text(json.dumps(summary, indent=1))
+    os.replace(tmp, run / f"score.{eval_set}.{tier}.json")
+    print(json.dumps(summary))
+
+
+if __name__ == "__main__":
+    cmd, run, eval_set, tier = sys.argv[1], Path(sys.argv[2]), sys.argv[3], sys.argv[4]
+    decode(run, eval_set, tier) if cmd == "decode" else score(run, eval_set, tier, sys.argv[5], int(sys.argv[6]))
