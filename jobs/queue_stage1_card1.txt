@@ -1,0 +1,4 @@
+stage1-data-recipe.olimpic-syn.n8000 --recipe olimpic-synthetic:1 --lines 8000 --seed 0 --steps 40000
+stage1-data-recipe.olimpic-syn.n4000 --recipe olimpic-synthetic:1 --lines 4000 --seed 0 --steps 20000
+stage1-data-recipe.mix.n4000 --recipe grandstaff:1,olimpic-synthetic:1 --lines 4000 --seed 0 --steps 20000
+stage1-data-recipe.olimpic-syn.n2000 --recipe olimpic-synthetic:1 --lines 2000 --seed 0 --steps 10000
