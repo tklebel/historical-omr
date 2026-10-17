@@ -29,3 +29,8 @@ G7	ops/calibrate_checkers.py	s/first.insert(0, m21.meter.TimeSignature(ts))/pass
 G7	eval/calibrate.py	s/        ends = {i - 1 for i in starts if i} | {len(ms) - 1}/        ends = {len(ms) - 1}/	tests/test_g7_calibrate.py
 G7	eval/calibrate.py	s/abs(max(totals) - bar)/abs(min(totals) - bar)/	tests/test_g7_calibrate.py
 G7	eval/calibrate.py	s/abs(max(totals) - bar) > 1e-6/max(totals) > bar + 1e-6/	tests/test_g7_calibrate.py
+G7	eval/shortcut_probe.py	s/    return np.array(\[fold_of\[g\] for g in groups\])/    return np.arange(len(groups)) % folds/	tests/test_g7_shortcut.py
+G7	eval/shortcut_probe.py	s/"shortcut": ci\[0\] > chance + MARGIN/"shortcut": ci[0] > chance - MARGIN/	tests/test_g7_shortcut.py
+G7	eval/shortcut_probe.py	s/"shortcut": ci\[0\] > chance + MARGIN/"shortcut": False/	tests/test_g7_shortcut.py
+G7	eval/shortcut_probe.py	s/pv.mean() - ink_mean, \*tint\]/pv.mean() - ink_mean, gray.shape[1] \/ 10, *tint[1:]]/	tests/test_g7_shortcut.py
+G7	eval/shortcut_probe.py	s/w_class = len(ytr) \/ (k \* np.maximum(Y.sum(0), 1))/w_class = np.ones(k)/	tests/test_g7_shortcut.py
