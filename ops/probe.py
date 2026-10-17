@@ -3,7 +3,8 @@
 Discovery cannot use the download allowlist (the hosts are not known yet), so every host is allowed here; everything
 else is polite.py unchanged: robots.txt read first (redirects followed, a reachable "Disallow" refuses, an absent one
 proceeds), 1 request/s per host shared across processes, backoff and trip on 403/429/503. Every call, refused or not,
-is appended to data/polite/probe_log.jsonl, so a batch's results can be checked against what was actually requested.
+is appended to data/polite/probe_log.jsonl with the caller's GRID_TASK (the grid cell), so a batch's results can be
+checked against what that cell actually requested.
 
 usage: uv run python ops/probe.py URL [--max-bytes N]
   prints one JSON line {"url", "status", "final_url", "content_type", "bytes", "robots_path"} then up to N bytes of the
@@ -11,6 +12,7 @@ usage: uv run python ops/probe.py URL [--max-bytes N]
 """
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -29,7 +31,8 @@ class AnyHost:
 
 def log(row: dict):
     with open(polite.DATA / "polite" / "probe_log.jsonl", "a") as f:
-        f.write(json.dumps({"t": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), **row}) + "\n")
+        f.write(json.dumps({"t": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), **row,
+                            "task": os.environ.get("GRID_TASK")}) + "\n")   # grid cell that made the call (pi-grid env)
 
 
 def main():
