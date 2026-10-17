@@ -9,8 +9,9 @@ data/polite/probe_log.jsonl under this cell (task == GRID_TASK == cell id) since
 - a DEFER row (local engine, night of 2026-10-17: it found nothing and claims nothing; the cell is searched again by
   another engine, data/sweep/build_funnel.py ignores it) is accepted as it is.
 - the cell made at least as many probe calls as it wrote source rows.
+- with --need-items (early-notation grid, data/sweep/find-early): every transcribed=yes row also needs items and items_url.
 Prints nothing and exits 0 on accept; prints reasons otherwise.
-usage: python data/sweep/find/check.py PART START ID
+usage: python data/sweep/find/check.py PART START ID [--need-items]
 """
 import json
 import sys
@@ -27,7 +28,7 @@ def norm(u: str) -> str:
     return u.strip().rstrip("/").removeprefix("https://").removeprefix("http://")
 
 
-def main(part: str, start: str, cell: str) -> list[str]:
+def main(part: str, start: str, cell: str, need_items: bool = False) -> list[str]:
     calls = [r for r in map(json.loads, open(ROOT / "data" / "polite" / "probe_log.jsonl"))
              if r.get("task") == cell and r["t"] >= start]
     ok = {norm(r["url"]) for r in calls if r.get("status") == 200} | {norm(r["final_url"]) for r in calls if r.get("status") == 200 and r.get("final_url")}
@@ -58,6 +59,8 @@ def main(part: str, start: str, cell: str) -> list[str]:
             why.append(f"line {i}: url {d['url']!r} was not fetched with a 200 answer by this cell (ops/probe.py)")
         if d["transcribed"] not in TRANSCRIBED or d["access"] not in ACCESS:
             why.append(f"line {i}: transcribed must be one of {sorted(TRANSCRIBED)}, access one of {sorted(ACCESS)}")
+        if need_items and d["transcribed"] == "yes" and not d["items"]:
+            why.append(f"line {i}: a transcribed source needs items (how many transcribed scores/pages/files) and the items_url it was read on")
         if d["items"]:
             if not d["items"].isdigit():
                 why.append(f"line {i}: items must be an integer or empty, got {d['items']!r}")
@@ -70,6 +73,6 @@ def main(part: str, start: str, cell: str) -> list[str]:
 
 
 if __name__ == "__main__":
-    why = main(*sys.argv[1:4])
+    why = main(*sys.argv[1:4], need_items="--need-items" in sys.argv[4:])
     print("\n".join(why))
     sys.exit(1 if why else 0)
