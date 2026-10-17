@@ -2,7 +2,10 @@
 data/polite/probe_log.jsonl under this cell (task == GRID_TASK == cell id) since the attempt began.
 - each source row: its url was fetched by this cell with status 200; items needs an items_url fetched 200 by this cell;
   transcribed/access in their word lists; items an integer.
-- a NONE row (nothing found): at least 3 URLs listed in note, each fetched by this cell (any answer, refusals count).
+- a NONE row (nothing found): at least 3 URLs listed in note that answered 200 to this cell, on at least 2 sites
+  (2026-10-17 pilot: the local model cited guessed URLs that only gave connection errors), each a page below a site's
+  root, not a search engine or encyclopedia (pilot: Poland "none found" citing google.com, wikipedia.org, archive.org,
+  while Polish Humdrum scores exist).
 - the cell made at least as many probe calls as it wrote source rows.
 Prints nothing and exits 0 on accept; prints reasons otherwise.
 usage: python data/sweep/find/check.py PART START ID
@@ -14,6 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 HEADER = ["name", "url", "transcribed", "format", "access", "licence", "items", "items_url", "note"]
 TRANSCRIBED = {"yes", "no", "unknown"}
+GENERIC = ("google.", "bing.com", "duckduckgo.com", "wikipedia.org", "wikimedia.org", "yahoo.com")
 ACCESS = {"download", "api", "iiif", "oai_pmh", "repo", "html_only", "on_request", "none"}
 
 
@@ -25,7 +29,6 @@ def main(part: str, start: str, cell: str) -> list[str]:
     calls = [r for r in map(json.loads, open(ROOT / "data" / "polite" / "probe_log.jsonl"))
              if r.get("task") == cell and r["t"] >= start]
     ok = {norm(r["url"]) for r in calls if r.get("status") == 200} | {norm(r["final_url"]) for r in calls if r.get("status") == 200 and r.get("final_url")}
-    any_call = {norm(r["url"]) for r in calls}
     lines = [l.rstrip("\n").split("\t") for l in open(part) if l.strip()]
     if not lines or lines[0] != HEADER:
         return [f"first line must be the header: {chr(9).join(HEADER)}"]
@@ -38,10 +41,14 @@ def main(part: str, start: str, cell: str) -> list[str]:
             continue
         d = dict(zip(HEADER, r))
         if d["name"] == "NONE":
-            urls = [u for u in d["note"].split(" ; ") if u.strip()]
-            missing = [u for u in urls if norm(u) not in any_call]
-            if len(urls) < 3 or missing:
-                why.append(f"line {i} NONE: needs >= 3 searched URLs fetched by this cell; listed {len(urls)}, not in the fetch log: {missing[:5]}")
+            urls = [u.strip() for u in d["note"].split(" ; ") if u.strip()]
+            answered = [u for u in urls if norm(u) in ok and "/" in norm(u).strip("/")
+                        and not any(g in norm(u).split("/")[0] for g in GENERIC)]
+            hosts = {norm(u).split("/")[0] for u in answered}
+            if len(answered) < 3 or len(hosts) < 2:
+                why.append(f"line {i} NONE: needs >= 3 searched pages that answered 200 to this cell's probe.py, on >= 2 "
+                           f"sites, each a catalogue or search page below the site root, not a search engine or Wikipedia (guessed URLs that fail do not count); answered: {answered[:5]}, not answered: "
+                           f"{[u for u in urls if u not in answered][:5]}")
             continue
         if norm(d["url"]) not in ok:
             why.append(f"line {i}: url {d['url']!r} was not fetched with a 200 answer by this cell (ops/probe.py)")

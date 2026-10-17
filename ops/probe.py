@@ -6,9 +6,10 @@ proceeds), 1 request/s per host shared across processes, backoff and trip on 403
 is appended to data/polite/probe_log.jsonl with the caller's GRID_TASK (the grid cell), so a batch's results can be
 checked against what that cell actually requested.
 
-usage: uv run python ops/probe.py URL [--max-bytes N]
+usage: uv run python ops/probe.py URL [--max-bytes N] [--out FILE]
   prints one JSON line {"url", "status", "final_url", "content_type", "bytes", "robots_path"} then up to N bytes of the
-  body (default 4000; 0 = headers only). Exit 0 on any HTTP answer, 3 when refused (robots, trip), 4 on network error.
+  body (default 4000; 0 = headers only). --out FILE writes the raw body (binary-safe, whole, or the first N bytes
+  if --max-bytes is given) to FILE instead of printing it, atomically; used to save acquire samples. Exit 0 on any HTTP answer, 3 when refused (robots, trip), 4 on network error.
 """
 import argparse
 import json
@@ -38,7 +39,8 @@ def log(row: dict):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("url")
-    ap.add_argument("--max-bytes", type=int, default=4000)
+    ap.add_argument("--max-bytes", type=int, default=None)
+    ap.add_argument("--out")
     a = ap.parse_args()
     polite.allowed_hosts = AnyHost   # discovery: any host, every other rule unchanged
     p = polite.Polite(timeout_s=30)
@@ -57,8 +59,12 @@ def main():
            "bytes": len(r.content), "robots_path": p.state(urlsplit(r.url).netloc).get("robots_path")}
     log(row)
     print(json.dumps(row))
-    if a.max_bytes:
-        print(r.content[:a.max_bytes].decode("utf-8", "replace"))
+    if a.out:
+        tmp = Path(a.out).with_name(f".{Path(a.out).name}.tmp")
+        tmp.write_bytes(r.content if a.max_bytes is None else r.content[:a.max_bytes])
+        os.replace(tmp, a.out)
+    elif a.max_bytes != 0:
+        print(r.content[:4000 if a.max_bytes is None else a.max_bytes].decode("utf-8", "replace"))
 
 
 if __name__ == "__main__":
