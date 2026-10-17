@@ -5,16 +5,16 @@
  "cells": "cells.tsv",
  "check": ".venv/bin/python data/sweep/find/check.py {PART} {START} {ID} --need-items",
  "engines": [
-  "local",
-  "local",
-  "local"
+  "local2",
+  "local2",
+  "local2"
  ],
  "output": "out/{ID}.tsv",
- "parallel": 8,
+ "parallel": 6,
  "free_parallel": 4,
  "timeout_s": 2400,
  "env": {
   "GRID_TASK": "{ID}"
  },
- "note": "2026-10-17 23:1xZ: early-notation ground-truth block (manager relaying Ruggero: search instead of emailing PRAIG). Same check as find plus --need-items."
+ "note": "2026-10-18 ~00:0xZ: local2 = gpt-oss-120b on callisto; early-notation priority. Same check as find plus --need-items."
 }

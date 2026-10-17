@@ -1,13 +1,36 @@
 {
- "name": "historical-omr", "workdir": "/data/nfs/ruggsea/historical-omr", "ledger": "data/sweep/funnel.tsv",
- "columns": {"id": "id", "url": "url", "name": "name", "kind": "kind", "notes": "notes"},
- "state_col": "state", "todo_states": ["found"],
- "criteria": "data/sweep/acquire/criteria.md", "fetcher": "data/sweep/acquire/fetcher.md",
+ "name": "historical-omr",
+ "workdir": "/data/nfs/ruggsea/historical-omr",
+ "ledger": "data/sweep/funnel.tsv",
+ "columns": {
+  "id": "id",
+  "url": "url",
+  "name": "name",
+  "kind": "kind",
+  "notes": "notes"
+ },
+ "state_col": "state",
+ "todo_states": [
+  "found"
+ ],
+ "criteria": "data/sweep/acquire/criteria.md",
+ "fetcher": "data/sweep/acquire/fetcher.md",
  "fetch_log_cmd": "/data/nfs/ruggsea/historical-omr/.venv/bin/python data/sweep/acquire/fetch_log.py {URL} {START} {ID}",
  "fetch_log_ok_cmd": "/data/nfs/ruggsea/historical-omr/.venv/bin/python data/sweep/acquire/fetch_log.py {URL} {START} {ID} --ok",
  "sample_check_cmd": "/data/nfs/ruggsea/historical-omr/.venv/bin/python /data/nfs/ruggsea/historical-omr/data/sweep/acquire/sample_text.py --counts {SAMPLE}",
  "sample_text_cmd": "/data/nfs/ruggsea/historical-omr/.venv/bin/python /data/nfs/ruggsea/historical-omr/data/sweep/acquire/sample_text.py {SAMPLE}",
- "sample_dir": "data/sweep/acquire/samples", "grid_dir": "data/sweep/acquire/grid", "max_sample_mb": 20,
+ "sample_dir": "data/sweep/acquire/samples",
+ "grid_dir": "data/sweep/acquire/grid",
+ "max_sample_mb": 20,
  "worker_cwd": true,
- "engines": ["kimi", "free", "local"], "parallel": 6, "batch": 0
+ "engines": [
+  "local3",
+  "local"
+ ],
+ "parallel": 3,
+ "batch": 0,
+ "verify_engines": [
+  "local",
+  "local3"
+ ]
 }
