@@ -76,13 +76,6 @@ def _du(root: Path) -> int:
     return int(out.stdout.split()[0])
 
 
-def _mark_changed():
-    """Stamp the last release (a grant needs no stamp: its bytes stay reserved until the release): a du that began before it saw the old tree."""
-    tmp = _tmp_for(_dir() / "changed_at")
-    tmp.write_text(str(time.time()))
-    os.replace(tmp, _dir() / "changed_at")
-
-
 def _released_since(t: float) -> int:
     """Bytes of every reservation released at or after time t (releases.jsonl, written under the lock by release())."""
     p = _dir() / "releases.jsonl"
@@ -91,31 +84,29 @@ def _released_since(t: float) -> int:
     return sum(r["bytes"] for r in map(json.loads, p.read_text().splitlines()) if r["at"] >= t)
 
 
-def _changed_at() -> float:
-    p = _dir() / "changed_at"
-    return float(p.read_text()) if p.exists() else 0.0
-
-
 def measured_usage(root: Path = PROJECT, force: bool = False) -> int:
-    """du -sb of the project dir, cached for MEASURE_MAX_AGE_S. A du that started before the last
-    reservation change is stale (a download may have written and released meanwhile): it is neither cached nor returned."""
+    """du -sb of the project dir plus the bytes of every reservation released since that du began. A release means the
+    bytes are on disk and a du that started earlier may have missed them, so they are added in full (an upper bound;
+    reservations are worst-case sizes). The tree is walked at most once per MEASURE_MAX_AGE_S across all processes
+    (manager 2026-10-17: a du per finished book was a top source of artemis I/O stalls): while another process holds
+    du.lock, the previous walk plus releases since is used instead of a second walk. Bytes written without a
+    reservation show up at the next walk."""
     cache = _dir() / "usage.json"
-    if not force and cache.exists():
-        c = json.loads(cache.read_text())
-        # c["at"] > _changed_at(): a du that began before a release must not be served even if written after it
-        if time.time() - c["at"] < MEASURE_MAX_AGE_S and c["root"] == str(root) and c["at"] > _changed_at():
-            return c["bytes"]
-    for _ in range(5):
+    c = json.loads(cache.read_text()) if cache.exists() else None
+    c = c if c and c["root"] == str(root) else None
+    if c and not force and time.time() - c["at"] < MEASURE_MAX_AGE_S:
+        return c["bytes"] + _released_since(c["at"])
+    with open(_dir() / "du.lock", "a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | (0 if force or not c else fcntl.LOCK_NB))
+        except BlockingIOError:
+            return c["bytes"] + _released_since(c["at"])
         started = time.time()
         n = _du(root)
-        if _changed_at() < started:
-            tmp = _tmp_for(cache)
-            tmp.write_text(json.dumps({"bytes": n, "at": started, "root": str(root)}))
-            os.replace(tmp, cache)
-            return n
-    # Every walk overlapped a release (parallel downloads): the last du may have missed bytes written by jobs that
-    # released during it, so add their whole reservations. An upper bound, never cached.
-    return n + _released_since(started)
+        tmp = _tmp_for(cache)
+        tmp.write_text(json.dumps({"bytes": n, "at": started, "root": str(root)}))
+        os.replace(tmp, cache)
+        return n + _released_since(started)
 
 
 def _start_time(pid: int) -> str | None:
@@ -186,6 +177,8 @@ def reserve(owner: str, nbytes: int, root: Path = PROJECT) -> str:
         if nbytes > BUDGET:
             raise BudgetRefused(f"{owner}: {nbytes} B exceeds the whole budget {BUDGET} B")
         if used + held + nbytes > BUDGET * PAUSE_AT:
+            used = measured_usage(root, force=True)  # released holds count at their worst-case size until a walk: walk before refusing
+        if used + held + nbytes > BUDGET * PAUSE_AT:
             _pause(f"{owner} asked for {nbytes/1e9:.2f} GB; used {used/1e9:.2f} GB + reserved "
                    f"{held/1e9:.2f} GB would cross {PAUSE_AT:.0%} of {BUDGET/1e9:.0f} GB")
             raise BudgetRefused("pause line reached")
@@ -196,8 +189,8 @@ def reserve(owner: str, nbytes: int, root: Path = PROJECT) -> str:
 
 
 def release(rid: str):
-    """Call when the job has finished writing; its bytes then show up in measured usage instead.
-    The stamp makes any cached usage that began before this release unusable (see measured_usage), so the next reservation re-measures rather than undercounting."""
+    """Call when the job has finished writing; its bytes then count in measured usage (releases.jsonl, see
+    measured_usage) instead of as a hold."""
     with _locked():
         res = _load()
         held = res.pop(rid, None)
@@ -205,7 +198,6 @@ def release(rid: str):
         if held:
             with open(_dir() / "releases.jsonl", "a") as f:
                 f.write(json.dumps({"at": time.time(), "bytes": held["bytes"], "rid": rid}) + "\n")
-        _mark_changed()
 
 
 def _pause(reason: str):

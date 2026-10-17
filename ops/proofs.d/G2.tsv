@@ -4,29 +4,27 @@ G2	ingest/budget.py	s/    if flag.exists():/    if False:/	tests/test_g2_budget.
 G2	ingest/budget.py	s/    return int(out.stdout.split()\[0\])/    return 0/	tests/test_g2_budget.py
 G2	ingest/budget.py	s/if fs_free_fraction() < FS_MIN_FREE:/if False:/	tests/test_g2_budget.py
 G2	ingest/budget.py	s/if nbytes > BUDGET:/if False:/	tests/test_g2_budget.py
-G2	ingest/budget.py	s/        res.pop(rid, None)/        pass/	tests/test_g2_budget.py
 G2	ingest/budget.py	s/        if (_dir() \/ "PAUSED").exists():/        if False:/	tests/test_g2_budget.py
-G2	ingest/budget.py	s/if now - v\["at"\] <= limit}/if True}/	tests/test_g2_budget.py
 G2	ingest/budget.py	s/used = measured_usage(root)$/used = measured_usage(root, force=True)/	tests/test_g2_budget.py
 G2	ingest/budget.py	s/if out.returncode not in (0, 1) or/if out.returncode != 0 or/	tests/test_g2_budget.py
 G2	ingest/budget.py	s/or not out.stdout.split()\[0\].isdigit()/or False/	tests/test_g2_budget.py
 G2	ingest/budget.py	s/        fcntl.flock(f, fcntl.LOCK_EX)/        pass/	tests/test_g2_budget.py
 G2	ingest/budget.py	s/^MEASURE_MAX_AGE_S = 600/MEASURE_MAX_AGE_S = 10**12/	tests/test_g2_budget.py
 G2	ingest/budget.py	s/^    measured_usage(root)  # refresh.*$/    pass/	tests/test_g2_budget.py
-G2	ingest/budget.py	s/now - v\["at"\] <= limit}/now - v["at"] <= limit * 1000}/	tests/test_g2_budget.py
 G2	ingest/budget.py	s/ and c\["root"\] == str(root)//	tests/test_g2_budget.py
-G2	ingest/budget.py	s/now - v\["at"\] <= limit}/now - v["at"] < limit - 2}/	tests/test_g2_budget.py
 G2	ingest/budget.py	s/^            _save(res)$/            pass/	tests/test_g2_budget.py
 G2	ingest/budget.py	s/return st.f_bavail \/ st.f_blocks/return st.f_bfree \/ st.f_blocks/	tests/test_g2_budget.py
 G2	ingest/budget.py	s/fcntl.flock(f, fcntl.LOCK_EX)/fcntl.lockf(f, fcntl.LOCK_EX)/	tests/test_g2_budget.py
-G2	ingest/budget.py	s/{threading.get_ident()}.{uuid.uuid4().hex\[:6\]}.tmp/0.tmp/	tests/test_g2_budget.py
-G2	ingest/budget.py	s/if _changed_at() < started:/if True:/	tests/test_g2_budget.py
-G2	ingest/budget.py	/def release/,/def _pause/s/_mark_changed()/pass/	tests/test_g2_budget.py
-G2	ingest/budget.py	s/return float(p.read_text()) if p.exists() else 0.0/return 0.0/	tests/test_g2_budget.py
-G2	ingest/budget.py	s/for _ in range(5):/for _ in range(1):/	tests/test_g2_budget.py
 G2	ingest/budget.py	s/^        started = time.time()/        started = 0.0/	tests/test_g2_budget.py
 G2	tests/conftest.py	s/        if argv0.endswith(REAL_NOTIFY_SUFFIX):/        if False:/	tests/test_no_real_mail.py
 G2	ingest/budget.py	s/os.environ.get("OMR_NOTIFY", NOTIFY)/NOTIFY/	tests/test_no_real_mail.py
-G2	ingest/budget.py	s/ and c\["at"\] > _changed_at()//	tests/test_g2_budget.py
 G2	ingest/archive_fetch.py	s/if written and (r.status_code != 206 or/if False and (r.status_code != 206 or/	tests/test_archive_fetch.py
 G2	ingest/budget.py	s/    return n + _released_since(started)/    return n/	tests/test_g2_budget.py
+G2	ingest/budget.py	s/        held = res.pop(rid, None)/        held = res.get(rid)/	tests/test_g2_budget.py
+G2	ingest/budget.py	s/    return alive if alive is not None else now - v\["at"\] <= limit/    return True/	tests/test_g2_budget.py
+G2	ingest/budget.py	s/    return alive if alive is not None else now - v\["at"\] <= limit/    return alive if alive is not None else now - v["at"] <= limit * 1000/	tests/test_g2_budget.py
+G2	ingest/budget.py	s/^        return c\["bytes"\] + _released_since(c\["at"\])/        return c["bytes"]/	tests/test_g2_budget.py
+G2	ingest/budget.py	s/^            return c\["bytes"\] + _released_since(c\["at"\])/            return c["bytes"]/	tests/test_g2_budget.py
+G2	ingest/budget.py	s/    if c and not force and time.time() - c\["at"\] < MEASURE_MAX_AGE_S:/    if False:/	tests/test_g2_budget.py
+G2	ingest/budget.py	s/_dir() \/ "du.lock"/_dir() \/ "du.lock.x"/	tests/test_g2_budget.py
+G2	ingest/budget.py	s/            used = measured_usage(root, force=True)  # released.*$/            pass/	tests/test_g2_budget.py
