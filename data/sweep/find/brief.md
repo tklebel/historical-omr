@@ -30,7 +30,8 @@ name	url	transcribed	format	access	licence	items	items_url	note
 - items: an integer you read on a page you fetched (scores, files, pages or melodies; say which in note), or empty
 - items_url: the fetched URL where you read that number (empty when items is empty)
 - note: one short line (what it holds, period, notation)
-If after a real search you find NOTHING for this cell, write one row: name NONE, url empty, and in note list the URLs
-you fetched while searching, separated by " ; " (at least 3, each fetched with probe.py in this cell).
+If after a real search you find NOTHING for this cell, write one row: name DEFER, every other column empty except note,
+and in note list the URLs you fetched while searching, separated by " ; ". DEFER is not "none exists": a second
+engine searches this cell again later. Do not write NONE.
 
 {REJECTION}

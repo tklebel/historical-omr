@@ -38,7 +38,7 @@ def main():
     for cell, ts in sorted(accepted_cells().items()):
         country, kind = cell.split(".", 1)
         for d in csv.DictReader(open(FIND / "out" / f"{cell}.tsv"), delimiter="\t"):
-            if d["name"] == "NONE" or not d["url"]:
+            if d["name"] in ("NONE", "DEFER") or not d["url"]:
                 continue
             key = norm(d["url"])
             row = by_url.get(key) or new.get(key)

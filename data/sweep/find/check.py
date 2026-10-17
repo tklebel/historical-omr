@@ -6,6 +6,8 @@ data/polite/probe_log.jsonl under this cell (task == GRID_TASK == cell id) since
   (2026-10-17 pilot: the local model cited guessed URLs that only gave connection errors), each a page below a site's
   root, not a search engine or encyclopedia (pilot: Poland "none found" citing google.com, wikipedia.org, archive.org,
   while Polish Humdrum scores exist).
+- a DEFER row (local engine, night of 2026-10-17: it found nothing and claims nothing; the cell is searched again by
+  another engine, data/sweep/build_funnel.py ignores it) is accepted as it is.
 - the cell made at least as many probe calls as it wrote source rows.
 Prints nothing and exits 0 on accept; prints reasons otherwise.
 usage: python data/sweep/find/check.py PART START ID
@@ -40,6 +42,8 @@ def main(part: str, start: str, cell: str) -> list[str]:
             why.append(f"line {i}: {len(r)} columns, need {len(HEADER)}")
             continue
         d = dict(zip(HEADER, r))
+        if d["name"] == "DEFER":   # 2026-10-17 night, local engine: "found nothing, search again later"; no claim to check
+            continue
         if d["name"] == "NONE":
             urls = [u.strip() for u in d["note"].split(" ; ") if u.strip()]
             answered = [u for u in urls if norm(u) in ok and "/" in norm(u).strip("/")
@@ -59,7 +63,7 @@ def main(part: str, start: str, cell: str) -> list[str]:
                 why.append(f"line {i}: items must be an integer or empty, got {d['items']!r}")
             elif norm(d["items_url"]) not in ok:
                 why.append(f"line {i}: items_url {d['items_url']!r} was not fetched with a 200 answer by this cell")
-    n_sources = sum(1 for r in rows if r and r[0] != "NONE")
+    n_sources = sum(1 for r in rows if r and r[0] not in ("NONE", "DEFER"))
     if len(calls) < n_sources:
         why.append(f"{n_sources} source rows but only {len(calls)} probe calls by this cell")
     return why
