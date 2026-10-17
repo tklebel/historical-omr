@@ -36,7 +36,7 @@
  "data_note": "G6 before training (2026-10-17): train/leak_check_lines.py (interval 6-gram containment >= 0.25 against all 3,472 eval and calibration answers) excluded 3,937 GrandStaff and 1,233 OLiMPiC lines; train/olimpic_work_exclusion.py excluded 417 of 1,093 OLiMPiC songs (5,396 lines) whose work is an eval work; 8,263 OLiMPiC and 37,661 GrandStaff lines remain, so sizes were lowered from 3,750/7,500/15,000 to 2,000/4,000/8,000 (written before any result). Lines under 20 n-grams cannot be checked by n-grams (GrandStaff 11,356, OLiMPiC 5,571); GrandStaff has no work metadata, so its work-level overlap with polish-scores is unchecked (relevant only when polish is scored).",
  "amendments": [
   {
-   "at": "2026-10-17T21:35Z",
+   "at": "2026-10-17T21:12Z",
    "before_results_of": [
     "grandstaff n2000/n4000/n8000",
     "mix n2000/n8000"
