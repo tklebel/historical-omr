@@ -2,12 +2,12 @@
 cannot predict is not; a tone shared only within a song (group identity) is not mistaken for a shortcut."""
 import numpy as np
 
-from eval.shortcut_probe import group_folds, nuisance_features, probe
+from eval.shortcut_probe import FEATURES, group_folds, nuisance_features, probe
 
 
 def page(rnd, tone, h=60, w=200):
     img = np.clip(rnd.normal(tone, 6, (h, w)), 0, 255)
-    img[20:22, :] = 30   # a staff line and a note head: ink, so features see both paper and ink
+    img[20:22, :] = 20   # a staff line and a note head in one ink colour, as printed ink is
     img[15:25, 50:56] = 20
     return img.astype(np.uint8)
 
@@ -85,3 +85,18 @@ def test_a_null_result_slightly_above_chance_is_not_flagged():
     rnd = np.random.default_rng(7)   # this draw lands 0.517 (CI 0.459-0.571): above chance, inside the margin
     r = probe(*dataset(rnd, lambda gi, label: 200 + rnd.normal(0, 8)))
     assert r["ci95"][0] > r["chance"] - 0.05 and not r["shortcut"]
+
+
+def test_features_do_not_count_the_notes():
+    """Same paper and ink, 3 vs 30 note heads with grey (anti-aliased) edges: the features must not see the difference."""
+    def notes_page(rnd, n):
+        img = np.clip(rnd.normal(210, 6, (80, 400)), 0, 255)
+        img[40:42, :] = 25
+        for x in np.linspace(10, 380, n).astype(int):
+            img[33:45, x - 1:x + 9] = 120   # grey edge
+            img[34:44, x:x + 8] = 20
+        return img.astype(np.uint8)
+    rnd = np.random.default_rng(8)
+    few = np.mean([nuisance_features(notes_page(rnd, 3)) for _ in range(5)], axis=0)
+    many = np.mean([nuisance_features(notes_page(rnd, 30)) for _ in range(5)], axis=0)
+    assert np.allclose(few, many, atol=1.0), dict(zip(FEATURES, np.round(many - few, 2)))
