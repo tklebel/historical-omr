@@ -8,7 +8,7 @@ source ~/musica-env.sh && source $MUSICA_VENV/bin/activate
 cd /data/fs201045/rl41113/historical-omr
 O=$PWD/overlay
 uv pip install --target $O --no-deps transformers==4.49.0 tokenizers==0.21.4 huggingface-hub==0.36.2 \
-  scikit-image==0.25.2 imageio tifffile lazy-loader networkx scipy==1.18.1
+  scikit-image==0.25.2 imageio tifffile lazy-loader networkx "scipy>=1.14,<1.17" || exit 1
 PYTHONPATH=$O python - <<'PY'
 import sys, numpy as np, torch
 sys.path.insert(0, "data/raw/git/smt")
@@ -20,4 +20,4 @@ for seed in range(20):
     x = augment((np.random.rand(256, 900) * 255).astype(np.uint8))
 print("OVERLAY OK", transformers.__version__, tuple(x.shape))
 PY
-echo EXIT_CODE $?
+rc=$?; echo EXIT_CODE $rc; exit $rc   # afterok must see a failed check (job 158914 exited 0 after one)
