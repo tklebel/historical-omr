@@ -84,13 +84,25 @@ def build_vocab(sources: list[str]) -> dict:
     return w2i
 
 
+def excluded(src: str) -> set[str]:
+    """Lines the G6 checks keep out of training: train/leak_check_lines.py (required) and, where it exists,
+    train/olimpic_work_exclusion.py."""
+    leak = DATASETS / src / "leak_check.json"
+    if not leak.exists():
+        sys.exit(f"{src}: no {leak.name}; run train/leak_check_lines.py {src} before training on it")
+    out = set(json.loads(leak.read_text())["excluded"])
+    work = DATASETS / src / "work_exclusion.json"
+    return out | set(json.loads(work.read_text())["excluded_lines"]) if work.exists() else out
+
+
 def select(recipe: str, n: int) -> list[dict]:
     rows = []
     shares = [(s, float(w)) for s, w in (part.split(":") for part in recipe.split(","))]
     total = sum(w for _, w in shares)
     for i, (src, w) in enumerate(shares):
         k = round(n * w / total) if i < len(shares) - 1 else n - len(rows)
-        pool = sorted((json.loads(l) for l in open(DATASETS / src / "train.jsonl")), key=lambda r: r["id"])
+        pool = sorted((r for r in map(json.loads, open(DATASETS / src / "train.jsonl")) if r["id"] not in excluded(src)),
+                      key=lambda r: r["id"])
         random.Random(0).shuffle(pool)
         if k > len(pool):
             sys.exit(f"{src}: {k} lines asked, {len(pool)} available")
