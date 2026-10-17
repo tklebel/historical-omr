@@ -1016,3 +1016,11 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
     - unit omr-teach-audiveris (MemoryMax 180G, 16 JVMs): log data/logs/teach_audiveris.log. ~70 s per line: several hours.
     - Smoke on 12 lines (not a result): copista-2m 12/12 outputs NED 0.123; Audiveris 10/12, NED 0.627.
     - Watcher: next cron tick reads the logs. When both SCORE_EXIT 0: write the correlation analysis exactly as issue #27 states (phi per pair for "any wrong note" and each musicdiff category with >= 100 affected lines, Spearman of per-line NED, bootstrap CI), post numbers on #27 (do not close it).
+
+## 2026-10-17 ~09:27Z Teacher error correlation done (#27, CPU, olimpic-scanned-calib, n=2,529 lines)
+- Audiveris finished: 217 of 2,529 lines without output (8.6%, under the 30% kill rule, kept), NED 0.680. Copista-2m 0.307 (1 no output), copista-28m 0.288 (2).
+- Spearman of per-line NED (ed / symbols in both scores), bootstrap 2,000 seed 0: copista 2m vs 28m 0.815 (0.791-0.835); copista-2m vs Audiveris 0.184 (0.144-0.225); copista-28m vs Audiveris 0.192 (0.153-0.235). phi "wrong note": 0.576 / 0.052 / 0.060.
+- Reading: the two Copista sizes count as one reader. Audiveris errs on different lines but is wrong almost everywhere (wrong note on 2,290 of 2,311 lines), so its independence buys little; agreement Copista+Audiveris is not yet a usable label filter. Hairpin/tuplet categories correlate in every pair (0.5-0.77): likely an element-present effect.
+- Verified: Spearman, phi and counts recomputed from scores.jsonl outside the script, match. With ed / ground-truth symbols the Copista-Audiveris Spearman is 0.093-0.094 (same conclusion).
+- Posted on #27 (left open for the auditor). Report: data/reports/teacher_correlation_olimpic-scanned-calib.{md,json}.
+- NEXT for M3: shortcut probes, then tier noise; then the M3 email with the checker table + this table.
