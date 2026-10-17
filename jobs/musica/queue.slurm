@@ -1,0 +1,27 @@
+#!/bin/bash
+# GPU job: work through a stage-1 queue file on one H100 (same steps as jobs/hel_queue.sh: train, then decode
+# tuning-dev; a run whose logs end in EXIT_CODE 0 is skipped, train_smt resumes from last.pt, so a preempted idle job
+# is simply resubmitted). A run whose log stops growing for 15 min is killed (stall) and the job exits non-zero.
+# usage: sbatch jobs/musica/queue.slurm <queue file>
+#SBATCH -A p201276 -p zen4_0768_h100x4 --qos idle_zen4_0768_h100x4 --gres=gpu:1 -t 04:00:00
+#SBATCH -o /data/fs201045/rl41113/historical-omr/jobs/musica/queue.%j.log
+source ~/musica-env.sh && source $MUSICA_VENV/bin/activate
+cd /data/fs201045/rl41113/historical-omr
+export PYTHONUNBUFFERED=1 PYTHONPATH=$PWD/overlay WANDB_MODE=disabled OMR_JOB=lnz-$SLURM_JOB_ID
+step() {   # step <log> <command...>: run, kill on a 15-min stall, log EXIT_CODE
+  log=$1; shift
+  "$@" >> "$log" 2>&1 & pid=$!
+  while kill -0 $pid 2>/dev/null; do
+    sleep 60
+    [ $(( $(date +%s) - $(stat -c %Y "$log") )) -gt 900 ] && { echo "STALL: no log output for 900 s" >> "$log"; kill $pid; }
+  done
+  wait $pid; rc=$?; echo "EXIT_CODE $rc" >> "$log"; return $rc
+}
+while read -r name args; do
+  [ -z "$name" ] && continue
+  dir=train/runs/$name; mkdir -p "$dir"
+  grep -q "EXIT_CODE 0" "$dir/train.log" 2>/dev/null || step "$dir/train.log" python train/train_smt.py $args --out "$dir" || exit 1
+  grep -q "EXIT_CODE 0" "$dir/decode.log" 2>/dev/null || step "$dir/decode.log" python train/predict_smt.py decode "$dir" olimpic-scanned tuning || exit 1
+  echo "$(date -u +%FT%TZ) $name done"
+done < "$1"
+echo "$(date -u +%FT%TZ) queue end"
