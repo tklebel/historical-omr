@@ -269,7 +269,7 @@ def test_du_that_straddles_a_release_is_not_cached(budget, tmp_path, monkeypatch
     """Round 5 B21: a du started before a download wrote and finished after release() used to cache the
     pre-download number (0 MB vs 500 MB true) for 10 minutes, so the next 450 MB reservation was granted."""
     rid = budget.reserve("downloader", 500 * 10**6, root=tmp_path)
-    answers = iter([0, 500 * 10**6])      # first du saw the tree before the download; the re-run sees it after
+    answers = iter([0, 500 * 10**6])      # first du saw the tree before the download; a later walk sees it after
 
     def slow_du(root):
         n = next(answers)
@@ -278,32 +278,26 @@ def test_du_that_straddles_a_release_is_not_cached(budget, tmp_path, monkeypatch
             budget.release(rid)
         return n
     monkeypatch.setattr(budget, "_du", slow_du)
-    assert budget.measured_usage(tmp_path, force=True) == 500 * 10**6   # the pre-release number is discarded
-    assert json.loads((budget._dir() / "usage.json").read_text())["bytes"] == 500 * 10**6
+    assert budget.measured_usage(tmp_path, force=True) == 500 * 10**6   # walk saw 0, the release during it adds 500
+    assert budget.measured_usage(tmp_path) == 500 * 10**6               # and the cached walk keeps adding it
     with pytest.raises(budget.BudgetRefused):                            # 500 used + 450 > 800 MB pause line
         budget.reserve("next", 450 * 10**6, root=tmp_path)
 
 
-def test_release_between_changed_at_read_and_cache_write_does_not_leave_stale_cache(budget, tmp_path, monkeypatch):
-    """du starts, reads changed_at (old), then a download finishes and releases, THEN usage.json is written
-    with the pre-download number. The next reserve must not trust that cache (0 MB cached vs 500 MB real)."""
+def test_release_after_the_walk_but_before_the_cache_write_is_still_counted(budget, tmp_path, monkeypatch):
+    """du returns, then a download finishes and releases, THEN usage.json is written with the pre-download number.
+    The next reserve must still count those bytes (0 MB walked vs 500 MB real)."""
     rid = budget.reserve("a", 500 * 10**6, root=tmp_path)
     (budget._dir() / "usage.json").unlink()  # cache expired: the next reserve runs du
-    real_changed_at, fired = budget._changed_at, []
 
-    def changed_at_then_release_in_the_gap():
-        before_release = real_changed_at()
-        if not fired:
-            fired.append(1)
-            with open(tmp_path / "download.bin", "wb") as f:
-                f.truncate(500 * 10**6)
-            budget.release(rid)  # drops usage.json and stamps changed_at, after our read, before our cache write
-        return before_release
-
-    monkeypatch.setattr(budget, "_changed_at", changed_at_then_release_in_the_gap)
+    def du_then_release(root):
+        if rid in budget._load():   # the walk saw no download; it finishes and releases right after
+            budget.release(rid)
+            return 0
+        return 500 * 10**6          # any later walk sees the downloaded bytes
+    monkeypatch.setattr(budget, "_du", du_then_release)
     with pytest.raises(budget.BudgetRefused):  # true usage 500 MB + 450 MB > 800 MB pause line
         budget.reserve("b", 450 * 10**6, root=tmp_path)
-    assert fired
 
 
 def test_hold_of_a_running_process_outlives_the_age_limit(budget, tmp_path, monkeypatch):
@@ -345,5 +339,31 @@ def test_du_that_keeps_straddling_releases_adds_the_released_bytes_instead_of_fa
         budget.release(rids[len(calls) - 1])   # one download finishes during every walk
         return 10 * 10**6
     monkeypatch.setattr(budget, "_du", busy_du)
-    assert budget.measured_usage(tmp_path, force=True) == 10 * 10**6 + 100 * 10**6   # last du + the release during it
-    assert len(calls) == 5
+    assert budget.measured_usage(tmp_path, force=True) == 10 * 10**6 + 100 * 10**6   # the du + the release during it
+    assert len(calls) == 1                                                             # one walk, no retry loop
+
+
+def test_reserve_release_cycles_run_du_once_per_cache_window(budget, tmp_path, monkeypatch):
+    """Manager 2026-10-17: two downloaders reserving and releasing per book ran a du of the whole NFS tree on almost
+    every book (each release invalidated the cache), a top source of artemis I/O stalls. Within the cache window the
+    released bytes are added to the cached du instead."""
+    calls = tmp_path / "du_calls"
+    fake_du(tmp_path, monkeypatch, f'echo x >> {calls}\necho "1000\t$2"\n')
+    for _ in range(5):
+        budget.release(budget.reserve("book", 10 * 10**6, root=tmp_path))
+    assert len(calls.read_text().splitlines()) == 1
+    assert budget.measured_usage(tmp_path) == 1000 + 5 * 10 * 10**6   # cached du + every release since it began
+
+
+def test_du_is_not_run_while_another_process_is_running_it(budget, tmp_path, monkeypatch):
+    calls = tmp_path / "du_calls"
+    fake_du(tmp_path, monkeypatch, f'echo x >> {calls}\necho "1000\t$2"\n')
+    budget.measured_usage(tmp_path, force=True)
+    import fcntl, time
+    real = time.time
+    monkeypatch.setattr(time, "time", lambda: real() + 3600)          # cache aged out
+    with open(budget._dir() / "du.lock", "a") as held:                # another process is walking the tree
+        fcntl.flock(held, fcntl.LOCK_EX)
+        budget.release(budget.reserve("book", 10 * 10**6, root=tmp_path))
+        assert budget.measured_usage(tmp_path) == 1000 + 10 * 10**6   # old du + releases since, no second walk
+    assert len(calls.read_text().splitlines()) == 1
