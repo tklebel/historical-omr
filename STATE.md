@@ -1032,3 +1032,12 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 - v2 result, none flagged: olimpic (2529 lines, 180 songs) key_sign 0.325 (0.276-0.378, chance 0.333), triple 0.437 (0.378-0.496, 328 lines with a time signature), dense 0.519 (0.476-0.563); musicorpus (206 pages, 14 works) key_sign 0.380 (0.244-0.518), triple 0.370 (0.263-0.569), dense 0.519 (0.401-0.690). Musicorpus has only 14 groups, so its CIs reach 0.57-0.69: it cannot exclude a moderate shortcut.
 - The probe's main job is still ahead: run it on the fake-scan engine output (synth/), where paper and degradation are chosen per score.
 - NEXT for M3: per-tier label noise, then the M3 email (checker table + teacher correlation + this table).
+
+## 2026-10-17 ~17:40Z Budget du fix (manager request) + agreement-selected label noise (#27, CPU)
+- ingest/budget.py (84e7c0d): one du -sb walk per 10 min shared by all processes (du.lock + usage.json cache); bytes released since the walk are added to it at their reserved size; a forced re-walk runs only before a refusal. Ingesters restarted 16:57Z: 2 du walks in the next 15 min (was one per finished book). Manager told.
+- Label noise when a second teacher agrees (ops/agreement_tiers.py; preregistered on #27). Label = copista-28m; 2,308 lines common to both partners (2 dropped: musicdiff cannot parse 28m's output for o0138, o0541). Label NED pooled, bootstrap 2,000 seed 0:
+  - partner copista-2m: top 10% 0.129 (0.098-0.167), top 25% 0.126 (0.107-0.147), all 0.270; Spearman 0.558
+  - partner Audiveris: top 10% 0.139 (0.105-0.178), top 25% 0.134 (0.117-0.153), all 0.270; Spearman 0.424
+  - Preregistered reading: CIs overlap, so no partner is the better filter. Either one halves label noise at the 25% cut. The two top-25% sets share 198 of 577 lines (union/intersection untested). Recomputed from the pair files outside the script: identical.
+- Report data/reports/agreement_tiers_olimpic-scanned-calib.{md,json}. Posted on #27 (left open).
+- NEXT: M3 email (checker table + teacher correlation + shortcut probe + this table).
