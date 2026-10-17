@@ -1,0 +1,20 @@
+{
+ "name": "historical-omr-find",
+ "workdir": "/data/nfs/ruggsea/historical-omr",
+ "brief": "brief.md",
+ "cells": "cells.tsv",
+ "check": ".venv/bin/python data/sweep/find/check.py {PART} {START} {ID}",
+ "engines": [
+  "local",
+  "local",
+  "local"
+ ],
+ "output": "out/{ID}.tsv",
+ "parallel": 8,
+ "free_parallel": 4,
+ "timeout_s": 2400,
+ "env": {
+  "GRID_TASK": "{ID}"
+ },
+ "note": "2026-10-17 night: kimi and free out, only local (gpt-oss-120b on hel, until 05:50Z); switch back to kimi,free,local when they return"
+}
