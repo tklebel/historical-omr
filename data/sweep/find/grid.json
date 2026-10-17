@@ -5,16 +5,16 @@
  "cells": "cells.tsv",
  "check": ".venv/bin/python data/sweep/find/check.py {PART} {START} {ID}",
  "engines": [
-  "local",
-  "local",
-  "local"
+  "local2",
+  "local2",
+  "local2"
  ],
  "output": "out/{ID}.tsv",
- "parallel": 8,
+ "parallel": 2,
  "free_parallel": 4,
  "timeout_s": 2400,
  "env": {
   "GRID_TASK": "{ID}"
  },
- "note": "2026-10-17 night: kimi and free out, only local (gpt-oss-120b on hel, until 05:50Z); switch back to kimi,free,local when they return"
+ "note": "2026-10-18 ~00:0xZ: local2 = gpt-oss-120b on callisto (manager); fetch-log check + DEFER rule stay on. Was local (Laguna) x3."
 }
