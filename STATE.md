@@ -9,6 +9,12 @@ Phase 1 — frozen eval harness, eval sets ingested + firewalled, baselines reru
 Phase 2 — collect symbolic, paired, then unlabelled sources one canary at a time (M2).
 Phase 3 — calibrate automatic signals (M3). Phase 4 — compare recipes on GSC1 (M4).
 Phase 5 — scale + self-training (M5). Phase 6 — claim (M6).
+Next preregistered M4 run after #28 (stage 1c, scan-likeness; prereg file before any GPU): the 3 stage-1 recipes all train on clean
+renders with only SMT's own augmentation (perspective, elastic, small affine, erosion/dilation, brightness, contrast, each p=0.2; no
+blur, JPEG, noise, paper texture, lighting gradient or bleed-through) and no real scans. First run: train loss 0.045 vs scanned
+tuning-dev NED 0.426. Arms at the stage-1 winner's data and size: (a) SMT augmentation (= stage-1 run, reused); (b) + scan-style
+degradation (blur, JPEG, noise, paper texture cut from blank regions of our own unlabelled scans, lighting, bleed-through);
+(c) + real scans with agreement-selected pseudo-labels (#27 tiers), only after G6 clears the scans and the labels. Same steps, 3 seeds.
 
 ## Now / next (F0, first 72 h)
 - [x] repo + folders + remote + STATE.md
