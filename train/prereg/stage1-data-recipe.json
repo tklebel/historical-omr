@@ -33,5 +33,17 @@
  "rule": "lowest NED predicted at target_size by a log-log fit over the 3 sizes; winner only if the 95% page-bootstrap CI of its gap to the runner-up excludes 0, else the arm with the lower cost_at_target; costs are equal here, so a tie keeps the lower point estimate and is REPORTED AS A TIE (no recipe is called better).",
  "confirm": "the winner's 8,000-line seed-0 checkpoint scored once on olimpic-scanned tier confirm (1,076 lines)",
  "written": "2026-10-17, before any stage1 result was scored",
- "data_note": "G6 before training (2026-10-17): train/leak_check_lines.py (interval 6-gram containment >= 0.25 against all 3,472 eval and calibration answers) excluded 3,937 GrandStaff and 1,233 OLiMPiC lines; train/olimpic_work_exclusion.py excluded 417 of 1,093 OLiMPiC songs (5,396 lines) whose work is an eval work; 8,263 OLiMPiC and 37,661 GrandStaff lines remain, so sizes were lowered from 3,750/7,500/15,000 to 2,000/4,000/8,000 (written before any result). Lines under 20 n-grams cannot be checked by n-grams (GrandStaff 11,356, OLiMPiC 5,571); GrandStaff has no work metadata, so its work-level overlap with polish-scores is unchecked (relevant only when polish is scored)."
+ "data_note": "G6 before training (2026-10-17): train/leak_check_lines.py (interval 6-gram containment >= 0.25 against all 3,472 eval and calibration answers) excluded 3,937 GrandStaff and 1,233 OLiMPiC lines; train/olimpic_work_exclusion.py excluded 417 of 1,093 OLiMPiC songs (5,396 lines) whose work is an eval work; 8,263 OLiMPiC and 37,661 GrandStaff lines remain, so sizes were lowered from 3,750/7,500/15,000 to 2,000/4,000/8,000 (written before any result). Lines under 20 n-grams cannot be checked by n-grams (GrandStaff 11,356, OLiMPiC 5,571); GrandStaff has no work metadata, so its work-level overlap with polish-scores is unchecked (relevant only when polish is scored).",
+ "amendments": [
+  {
+   "at": "2026-10-17T21:35Z",
+   "before_results_of": [
+    "grandstaff n2000/n4000/n8000",
+    "mix n2000/n8000"
+   ],
+   "finding": "GrandStaff and OLiMPiC synthetic targets follow different ekern conventions after conversion: explicit-accidental mark X on 73% of OLiMPiC lines vs 5% of GrandStaff; *met(C)/*met(C|), partial-beam hooks k < >, repeat barlines ==:|! =:|!|: and *staff1/2 only in GrandStaff. X has no scoring effect (roundtrip of 300 dev answers: pooled NED 0.06647 with and without X). Mix n4000 (NED 0.738, n_seeds=1) was trained on both conventions; it stays in the record as the run that exposed this.",
+   "change": "The 5 GrandStaff/mix runs not yet started are not run on the as-converted targets (they would measure data plus dialect). All 9 arms are re-run, same rule, sizes, steps and seeds, on one normalised dialect (spec below) built and proven before any GPU; the 3 OLiMPiC runs and mix n4000 already scored are kept as the as-converted record, not used for the decision.",
+   "normaliser_spec": "train/kern_target normalise step applied to every source's ekern: drop X; write the meter as *M only (drop *met lines); drop *staff lines; one partial-beam convention (to be fixed by reading both converters' output and the Humdrum reference, then a roundtrip check that the normalised OLiMPiC dev answers still score NED <= 0.0665 on the same 300 lines); repeat barlines mapped to the OLiMPiC forms. Proof: a test that each GrandStaff-only token type disappears and that token-type sets of the two sources then differ only in content tokens."
+  }
+ ]
 }
