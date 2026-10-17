@@ -1041,3 +1041,4 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   - Preregistered reading: CIs overlap, so no partner is the better filter. Either one halves label noise at the 25% cut. The two top-25% sets share 198 of 577 lines (union/intersection untested). Recomputed from the pair files outside the script: identical.
 - Report data/reports/agreement_tiers_olimpic-scanned-calib.{md,json}. Posted on #27 (left open).
 - NEXT: M3 email (checker table + teacher correlation + shortcut probe + this table).
+- 2026-10-17 ~17:50Z M3 email sent (notify.sh mail rc=0): checker table, teacher correlation, agreement tier noise, shortcut probe. NEXT: M2 corpus card while downloads run.
