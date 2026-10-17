@@ -15,6 +15,11 @@ blur, JPEG, noise, paper texture, lighting gradient or bleed-through) and no rea
 tuning-dev NED 0.426. Arms at the stage-1 winner's data and size: (a) SMT augmentation (= stage-1 run, reused); (b) + scan-style
 degradation (blur, JPEG, noise, paper texture cut from blank regions of our own unlabelled scans, lighting, bleed-through);
 (c) + real scans with agreement-selected pseudo-labels (#27 tiers), only after G6 clears the scans and the labels. Same steps, 3 seeds.
+Stage 1b (more clean data: PDMX piano / OpenScore / Mutopia / humdrum-polish minus eval works, Verovio line renders) and 1c are
+judged on ONE fixed budget so neither wins by more data or more steps (manager 20:4xZ): every arm trains 40,000 steps x batch 16
+(the #28 8k-line budget, 1.76e17 FLOPs); 1b arms at 8k, 16k, 32k lines (the size curve, same steps, so fewer epochs at more lines);
+1c arms at 8k lines (scan damage on/off), then the damage on the 1b winning size. Both on tuning-dev, 3 seeds per reported point.
+Read-out: if 1b's 32k point beats 1c(b) at 8k by more than seed noise, data size is the lever; if not, scan-likeness is.
 
 ## Now / next (F0, first 72 h)
 - [x] repo + folders + remote + STATE.md
