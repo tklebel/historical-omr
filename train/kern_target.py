@@ -192,8 +192,13 @@ def ekern_to_musicxml(text: str, out_path) -> str:
     if lines[0].count("\t") != 1:
         return "not two spines"
     lines[1:1] = ["*part1\t*part1", "*staff2\t*staff1"]
-    how = convert("\n".join(lines), str(HUM2XML), Path(out_path))
+    import music21
     out = Path(out_path)
+    try:
+        how = convert("\n".join(lines), str(HUM2XML), out)
+    except music21.exceptions21.Music21Exception as e:   # model output music21 builds but cannot export (seen: a measure
+        out.unlink(missing_ok=True)                       # added twice): scored as no output, like any unconvertible line
+        return f"unconvertible: {type(e).__name__}: {str(e)[:120]}"
     if how == "hum2xml" and MERGE_PARTS:
         out.write_text(merge_parts(out.read_text()))
     return how

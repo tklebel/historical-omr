@@ -8,7 +8,8 @@ while :; do
     [ -f "$d/score.olimpic-scanned.tuning.json" ] && continue
     grep -q "EXIT_CODE 0" "$d/decode.log" 2>/dev/null || continue
     .venv/bin/python -W ignore train/predict_smt.py score "$d" olimpic-scanned tuning "$(basename "$d")" 0 > "$d/score.log" 2>&1
-    echo "$(date -u +%FT%TZ) $(basename "$d") EXIT_CODE $?" >> jobs/score_stage1.log
+    rc=$?   # before any $(...) expansion, which resets $?
+    echo "$(date -u +%FT%TZ) $(basename "$d") EXIT_CODE $rc" >> jobs/score_stage1.log
   done
   [ "$(grep -c "queue end" jobs/hel_queue.1.log 2>/dev/null)" -ge 2 ] && [ -z "$(for d in train/runs/stage1-data-recipe.*; do grep -q "EXIT_CODE 0" $d/decode.log 2>/dev/null && [ ! -f $d/score.olimpic-scanned.tuning.json ] && echo x; done)" ] && break
   sleep 120
