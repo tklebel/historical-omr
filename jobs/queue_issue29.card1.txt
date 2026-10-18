@@ -1,0 +1,1 @@
+stage1n-asconv.olimpic-syn.n8000.s2 --recipe olimpic-synthetic:1 --lines 8000 --seed 2 --steps 40000
