@@ -25,15 +25,19 @@
  "worker_cwd": true,
  "engines": [
   "local3",
+  "local2",
+  "local",
   "kimi",
   "free"
  ],
  "parallel": 3,
  "batch": 0,
  "verify_engines": [
+  "local2",
   "local3",
+  "local",
   "kimi",
   "free"
  ],
- "note": "2026-10-18 01:3xZ: Laguna (local) down for seed runs on hel; ladder local3,kimi,free per manager."
+ "note": "2026-10-18 01:3xZ: Laguna (local) down for seed runs on hel; ladder local3,kimi,free per manager. 2026-10-18 11:1xZ: verify ladder local2,local3,local,kimi,free so verify runs on our models now (manager, Ruggero 10-18)."
 }
