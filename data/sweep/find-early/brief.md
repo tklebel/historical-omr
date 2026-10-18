@@ -10,13 +10,18 @@ Notations: mensural = white/black mensural notation (c. 1300-1650); chant_square
 chant_stgall = St. Gall (and other adiastematic) neumes; chant_aquitanian = Aquitanian neumes; lute_guitar_tablature =
 lute, vihuela, guitar, theorbo tablature (French, Italian, German); keyboard_tablature = early keyboard tablature
 (German organ tablature, Spanish cifra, intabulations).
+modal_notre_dame = Notre-Dame / modal rhythmic notation of organum and conductus (c. 1170-1300), square notes in ligatures.
 Places: praig_mirrors = public copies or derivatives of the PRAIG/Alicante sets (Capitan, Guatemala, BNE, Zaragoza,
 SEILS), on any site; ddmal_mcgill = DDMAL / McGill (Cantus Ultimus, SIMSSA, Rodan, MEI corpora); cantus_ultimus =
 CANTUS database and Cantus Ultimus; gregobase = GregoBase; diamm = DIAMM; paper_supplements = data linked from ISMIR,
 WoRMS and DLfM papers (proceedings pages, their GitHub/Zenodo links); university_repositories = institutional data
 repositories of universities; bne / gallica_bnf / bsb / onb / british_library = that national library's open-data,
 digital-collection or dataset portals; the rest (zenodo, github, huggingface, osf, figshare, rism_digital, imslp) are
-the site of that name. Search only that place for this notation.
+the site of that name. Added 2026-10-18: europeana, e_codices (e-codices.unifr.ch) and zooniverse (its music
+transcription projects) are the site of that name; cmme = the Computerized Mensural Music Editing project and its
+files; e_laute = the E-LAUTE lute tablature project (Vienna/Wuerzburg); measuring_polyphony = the Measuring Polyphony
+project (mensural MEI); neumz = Neumz / the Solesmes-based chant platform; music_encoding_org = MEI sample
+collections and corpora linked from music-encoding.org. Search only that place for this notation.
 
 RANK: sets with images AND transcriptions first. A transcription-only corpus of this notation is the second kind worth
 a row. Scans without any transcription only if nothing else exists, last.
