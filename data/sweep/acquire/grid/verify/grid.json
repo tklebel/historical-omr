@@ -1,0 +1,19 @@
+{
+ "name": "verify-historical-omr",
+ "workdir": "/data/nfs/ruggsea/historical-omr",
+ "brief": "brief.md",
+ "cells": "cells.tsv",
+ "check": "python3 /home/ruggsea/claude-code-config/bin/acquire.py verify-check {PART} {START} {ID} /data/nfs/ruggsea/historical-omr/data/sweep/acquire/acquire.json {SERVED}",
+ "engines": [
+  "local2",
+  "local3",
+  "local",
+  "kimi",
+  "free"
+ ],
+ "parallel": 3,
+ "timeout_s": 3600,
+ "avoid_col": "AVOID",
+ "output": "out/{ID}.json",
+ "worker_cwd": "/data/nfs/ruggsea/historical-omr/data/sweep/acquire/grid/verify/blocks"
+}
