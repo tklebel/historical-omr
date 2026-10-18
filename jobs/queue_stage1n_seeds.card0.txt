@@ -1,0 +1,2 @@
+stage1n-data-recipe-seeds.mix.n8000.s1 --recipe grandstaff-norm:1,olimpic-synthetic-norm:1 --lines 8000 --seed 1 --steps 40000
+stage1n-data-recipe-seeds.mix.n8000.s2 --recipe grandstaff-norm:1,olimpic-synthetic-norm:1 --lines 8000 --seed 2 --steps 40000
