@@ -16,5 +16,6 @@
  "env": {
   "GRID_TASK": "{ID}"
  },
- "note": "2026-10-18 ~00:0xZ: local2 = gpt-oss-120b on callisto (manager); fetch-log check + DEFER rule stay on. Was local (Laguna) x3."
+ "note": "2026-10-18 ~00:0xZ: local2 = gpt-oss-120b on callisto (manager); fetch-log check + DEFER rule stay on. Was local (Laguna) x3. | 2026-10-18 08:5xZ: worker_cwd set (manager: workers ran grep -R over the repo on NFS); probe.py by absolute path.",
+ "worker_cwd": "data/sweep/find/work/{ID}"
 }

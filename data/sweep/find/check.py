@@ -39,6 +39,10 @@ def main(part: str, start: str, cell: str, need_items: bool = False) -> list[str
     if not rows:
         return ["no rows: write sources, or one NONE row"]
     for i, r in enumerate(rows, 2):
+        if len(r) != len(HEADER) and r[0] == "DEFER":
+            why.append(f"line {i}: the DEFER row has {len(r)} columns, need {len(HEADER)}: DEFER, then 7 empty columns (7 tabs), "
+                       "then the note column listing the URLs you fetched with probe.py while searching, separated by ' ; '")
+            continue
         if len(r) != len(HEADER):
             why.append(f"line {i}: {len(r)} columns, need {len(HEADER)}")
             continue

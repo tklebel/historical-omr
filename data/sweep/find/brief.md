@@ -13,8 +13,9 @@ TRANSCRIPTIONS (machine-readable music). Rank them first. A large scan collectio
 worth one row, but after every transcribed source. One row per source (collection, dataset, repository).
 
 HOW: search with your web_search tool. Then verify every source you report by fetching its page with this command,
-run from /data/nfs/ruggsea/historical-omr (the ONLY way you may fetch anything):
-   uv run python ops/probe.py URL --max-bytes 4000
+from any directory (the ONLY way you may fetch anything):
+   /data/nfs/ruggsea/historical-omr/.venv/bin/python /data/nfs/ruggsea/historical-omr/ops/probe.py URL --max-bytes 4000
+You start in a scratch directory of your own; do not grep, find or ls -R the project tree.
 It reads robots.txt, keeps 1 request/s per site and logs every call under your cell. Never use curl, wget, python
 requests, web_fetch or a browser. Exit code 3 / "refused" = robots.txt forbids it: record it, do not try another path.
 Never get around a login, captcha or block. If the page or an API gives a count of items, report it with the URL it
