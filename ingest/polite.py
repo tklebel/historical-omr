@@ -10,6 +10,10 @@
   such answers the host is tripped: no further requests, one outbox note (level 'beat': logged, NOT
   emailed - a blocked site is not a hard failure; the loop tick lists tripped hosts), until
   data/polite/<host>.json is reset by hand. Never tight-retry.
+- Rate per host: 1 request/s, and on big infrastructure (registry/big_hosts.txt) raised by 1 req/s every 5 min while the median
+  latency of the last 20 answers stays under 1.5x the latency measured at 1 req/s and no 403/429/503 came back, cap 8 req/s
+  (Ruggero, 2026-10-19). A 429/503, or a median latency of 2x the start, halves the rate and holds it for 30 min. A robots
+  Crawl-delay always wins. The rate and its changes are kept in data/polite/<host>.json and data/polite/<host>.rate.log.
 - Redirects are never followed by requests: each hop (max MAX_HOPS) is re-checked against the allowlist,
   trip state and robots as if it were a fresh request.
 - robots.txt rules are matched as RFC 9309 says (class Robots): `*` and `$` wildcards, longest matching rule wins,
@@ -37,6 +41,8 @@ USER_AGENT = ("historical-omr/0.1 (academic research crawler, IDea_Lab, Universi
               "optical music recognition of historical scores; 1 req/s)")
 BLOCKING = {403, 429, 503}
 TRIP_AFTER = 5
+BIG_HOSTS = Path(os.environ.get("OMR_BIG_HOSTS", PROJECT / "registry" / "big_hosts.txt"))
+RAMP_EVERY_S, HOLD_S, MAX_RATE, LATENCY_WINDOW = 300, 1800, 8, 20
 BACKOFF_BASE_S = float(os.environ.get("OMR_BACKOFF_BASE_S", 2.0))
 BACKOFF_CAP_S = 300.0
 MAX_HOPS = 5
@@ -138,6 +144,7 @@ class Polite:
         self.session = requests.Session()
         self.session.headers["User-Agent"] = USER_AGENT
         self.crawl_delay: dict[str, float] = {}
+        self.latencies: dict[str, list[float]] = {}
         self.dir = DATA / "polite"
         self.dir.mkdir(parents=True, exist_ok=True)
 
@@ -183,13 +190,50 @@ class Polite:
             st["consecutive_blocks"] = 0
             self._save_state(host, st)
 
+    # -- adaptive rate ---------------------------------------------------------------------------
+    def _is_big(self, host: str) -> bool:
+        lines = (l.split("#")[0].strip() for l in BIG_HOSTS.read_text().splitlines()) if BIG_HOSTS.exists() else ()
+        return host in set(lines)
+
+    def _set_rate(self, host: str, st: dict, rate: float, why: str, hold: bool = False):
+        now = time.time()
+        st["rate"], st["rate_changed_at"] = rate, now
+        st["hold_until"] = now + HOLD_S if hold else st.get("hold_until", 0)
+        with open(self.dir / f"{host.replace(':', '_')}.rate.log", "a") as f:
+            f.write(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} rate {rate} req/s: {why}\n")
+
+    def _adapt_rate(self, host: str, status: int, seconds: float):
+        lat = self.latencies.setdefault(host, [])
+        lat.append(seconds)
+        del lat[:-LATENCY_WINDOW]
+        with self._host_lock(host):
+            st = self.state(host)
+            rate, now = st.get("rate", 1.0), time.time()
+            median = sorted(lat)[len(lat) // 2]
+            if status in BLOCKING:
+                if rate > 1:
+                    self._set_rate(host, st, max(1.0, rate / 2), f"answer {status}, halved, held 30 min", hold=True)
+            elif len(lat) >= LATENCY_WINDOW and self._is_big(host):
+                if "base_latency" not in st and rate == 1:
+                    st["base_latency"] = median
+                    self._save_state(host, st)
+                    return
+                base = st.get("base_latency", median)
+                if rate > 1 and median >= 2 * base:
+                    self._set_rate(host, st, max(1.0, rate / 2), f"median latency {median:.2f}s is 2x the start {base:.2f}s, halved, held 30 min", hold=True)
+                elif (rate < MAX_RATE and median < 1.5 * base and now >= st.get("hold_until", 0)
+                      and now - st.get("rate_changed_at", 0) >= RAMP_EVERY_S):
+                    self._set_rate(host, st, rate + 1, f"median latency {median:.2f}s vs start {base:.2f}s, no 429/503")
+            self._save_state(host, st)
+
     # -- rate limit across processes ---------------------------------------------------------------
     def _wait_turn(self, host: str):
         with open(self.dir / f"{host.replace(':', '_')}.lock", "a+") as f:
             fcntl.flock(f, fcntl.LOCK_EX)  # flock is per open file, so it excludes threads too (lockf is per process)
             f.seek(0)
             last = float(f.read() or 0)
-            delay = last + max(self.min_interval_s, self.crawl_delay.get(host, 0)) - time.time()
+            rate = self.state(host).get("rate", 1.0)
+            delay = last + max(self.min_interval_s / rate, self.crawl_delay.get(host, 0)) - time.time()
             if delay > 0:
                 time.sleep(delay)
             f.seek(0)
@@ -268,7 +312,9 @@ class Polite:
             raise Refused(f"robots.txt disallows {url}")
         while True:
             self._wait_turn(host)
+            t0 = time.time()
             r = self.session.get(url, timeout=self.timeout_s, allow_redirects=False, **kw)
+            self._adapt_rate(host, r.status_code, time.time() - t0)
             if r.status_code not in BLOCKING:
                 self._count_ok(host)
                 return r
