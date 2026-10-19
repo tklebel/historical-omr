@@ -1222,3 +1222,11 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 - Storage: 198,345,891,513 B (19.8% of 1 TB), du -sb at 13:03Z.
 - Decision still open (plan, mine): adopt CollabScore as an eval set (24 ground-truth MEI/MusicXML works vs 184 page images) -> needs a page->work alignment and an eval_works.jsonl entry; do it next tick before any Gallica scan ingest.
   NEXT: CollabScore page->work alignment + eval_works entry; Cantus bulk route; JosquIntab; #30 on hel at 18:00Z 10-19.
+
+## 2026-10-19 ~17:05Z Tick: CollabScore sealed eval set built (172 pages, test tier)
+- eval/ingest_collabscore.py -> data/eval/collabscore (172 page images + 172 MusicXML ground truths, all tier "test", sealed: one look per checkpoint). Each page's ground truth is the run of measures between the first and last measure annotated on it, cut from the work-level MEI. Build exit 0 at ~17:00Z, 172 of 172 planned built, 0 dropped for no notes or scorer crash. harness.load_manifest("collabscore","test") loads 172 rows. eval/eval_works.jsonl 625 -> 797 rows (+172, source_item gallica:<ark>).
+- 12 of 184 pages left out because their measure range is not certain (11 last pages whose MEI has 1-9 measures after the last annotated one; 1 page with an annotated measure missing from the MEI). The cut() assertion (measure count and first measure number) failed once on an off-by-one in music21's end-exclusive range, was fixed, and the second build passed.
+- Not yet proven: the firewall exclusions gallica:<ark> (25 arks in firewall/collabscore_gallica_arks.txt) cannot go into excluded_source_items.txt until a Gallica scan ledger exists (pool.py raises on a prefix without a ledger).
+- Funnel (acquire ledger, 16:53Z): to_download 19, needs_access 7, to_verify 3, rejected 161 (off_topic 117, already_held 15, robots_no 12, too_small 9, no_author 5, no_route 2, low_quality 1).
+- Storage: ~198.7 GB (19.9%) incl. the eval set (350,553,074 B).
+  NEXT: #30 on hel at 18:00Z (both cards must be empty); Cantus bulk route; JosquIntab; read handoff rows slub-oai, oregon-digital-sheetmusic, nkp-kramerius, ndl-dl-iiif, nb-noter.
