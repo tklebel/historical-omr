@@ -1,1 +1,62 @@
-[{"name":"NMD.zip","url":"https://abc.sourceforge.net/NMD/nmd/NMD.zip"}]
+[
+{
+"name": "ashover.txt",
+"url": "https://abc.sourceforge.net/NMD/nmd/ashover.txt"
+},
+{
+"name": "hpps.txt",
+"url": "https://abc.sourceforge.net/NMD/nmd/hpps.txt"
+},
+{
+"name": "jigs.txt",
+"url": "https://abc.sourceforge.net/NMD/nmd/jigs.txt"
+},
+{
+"name": "morris.txt",
+"url": "https://abc.sourceforge.net/NMD/nmd/morris.txt"
+},
+{
+"name": "notes.txt",
+"url": "https://abc.sourceforge.net/NMD/nmd/notes.txt"
+},
+{
+"name": "playford.txt",
+"url": "https://abc.sourceforge.net/NMD/nmd/playford.txt"
+},
+{
+"name": "reelsa-c.txt",
+"url": "https://abc.sourceforge.net/NMD/nmd/reelsa-c.txt"
+},
+{
+"name": "reelsd-g.txt",
+"url": "https://abc.sourceforge.net/NMD/nmd/reelsd-g.txt"
+},
+{
+"name": "reelsh-l.txt",
+"url": "https://abc.sourceforge.net/NMD/nmd/reelsh-l.txt"
+},
+{
+"name": "reelsm-q.txt",
+"url": "https://abc.sourceforge.net/NMD/nmd/reelsm-q.txt"
+},
+{
+"name": "reelsr-t.txt",
+"url": "https://abc.sourceforge.net/NMD/nmd/reelsr-t.txt"
+},
+{
+"name": "reelsu-z.txt",
+"url": "https://abc.sourceforge.net/NMD/nmd/reelsu-z.txt"
+},
+{
+"name": "slip.txt",
+"url": "https://abc.sourceforge.net/NMD/nmd/slip.txt"
+},
+{
+"name": "waltzes.txt",
+"url": "https://abc.sourceforge.net/NMD/nmd/waltzes.txt"
+},
+{
+"name": "xmas.txt",
+"url": "https://abc.sourceforge.net/NMD/nmd/xmas.txt"
+}
+]
