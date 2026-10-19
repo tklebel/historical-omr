@@ -1242,3 +1242,8 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 - ingest/polite.py now ramps big hosts 1..8 req/s (registry/big_hosts.txt: archive.org only; BSB left off because it throttles at 1 req/s). Tests 77 pass; ramp tests shown failing under a mutation first. No published rate limit found for archive.org or BSB (searched 2026-10-19; archive.org blog 2023-05-29 says start slowly and ramp up).
 - Earlier message to the manager said "~23:05Z"; the real time was about 22:05Z (guessed stamp, my error).
 - NEXT: when pilot-fetch ends, copy to Linz, pick-lane again, sbatch; hand-label 40 pages myself for the agreement check; report agreement and pages/hour.
+
+## 2026-10-19T22:44:38Z #30 first pass was invalid; rerun started
+- The two #30 runs finished at 21:49Z and 22:41Z (0.78 GPU-h each), but their manifests show code 18592be / 1a6c1d6, not b34fce0: tmp/wt-b34fce0/jobs/hel_run.sh did "cd /data/nfs/ruggsea/historical-omr" (main tree), so train_smt.py ran from the main tree. Found by reading code_commit in the manifests before scoring. Runs moved to train/runs/INVALID-maincode.stage1-data-recipe.olimpic-syn.n8000.s{1,2} (kept; current-code results, not usable for #30).
+- Fix: the worktree hel_run.sh now cd's to its own directory. Rerun started on hel card 0 at about 22:43Z (/proc cwd of train_smt = tmp/wt-b34fce0, checked). Expect s1 done ~23:35Z, s2 ~00:30Z.
+- NEXT: when both are done, check manifest code_commit == b34fce0 and data_ids_sha 2093cf8d before scoring; score seeds 1,2 on artemis; apply #30 rule against 0.4486 (n=3).
