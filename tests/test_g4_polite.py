@@ -479,3 +479,62 @@ def test_rule_without_leading_slash_or_wildcard_is_prefix_only(polite, server, m
     allowed = _rules(polite, server, monkeypatch, b"User-agent: *\nDisallow: /fish\n")
     assert allowed("/fish.html") is False
     assert allowed("/Fish") is True  # paths are case sensitive
+
+
+# -- adaptive rate (Ruggero, 2026-10-19) ---------------------------------------------------------
+@pytest.fixture
+def big(polite, server, tmp_path, monkeypatch):
+    f = tmp_path / "big.txt"
+    f.write_text(server + "  # test\n")
+    monkeypatch.setattr(polite, "BIG_HOSTS", f)
+    monkeypatch.setattr(polite, "RAMP_EVERY_S", 0)
+    return polite.Polite(min_interval_s=1.0)
+
+
+def _feed(c, host, n, status=200, seconds=0.1):
+    for _ in range(n):
+        c._adapt_rate(host, status, seconds)
+
+
+def test_big_host_ramps_one_per_step_up_to_the_cap(big, server):
+    _feed(big, server, 20)  # window full: start latency recorded, rate still 1
+    assert big.state(server).get("rate", 1.0) == 1.0
+    _feed(big, server, 3)
+    assert big.state(server)["rate"] == 4
+    _feed(big, server, 30)
+    assert big.state(server)["rate"] == 8  # capped
+
+
+def test_small_host_never_ramps(polite, server):
+    c = polite.Polite(min_interval_s=1.0)  # not on the big-host list
+    _feed(c, server, 60)
+    assert c.state(server).get("rate", 1.0) == 1.0
+
+
+def test_429_halves_and_holds_30_minutes(big, server):
+    _feed(big, server, 20 + 7)
+    assert big.state(server)["rate"] == 8
+    big._adapt_rate(server, 429, 0.1)
+    st = big.state(server)
+    assert st["rate"] == 4 and st["hold_until"] > time.time() + 1700
+    _feed(big, server, 10)
+    assert big.state(server)["rate"] == 4  # held, no ramp
+    assert "answer 429" in (big.dir / f"{server.replace(':', '_')}.rate.log").read_text()
+
+
+def test_latency_doubling_halves(big, server):
+    _feed(big, server, 20 + 3)
+    assert big.state(server)["rate"] == 4
+    _feed(big, server, 20, seconds=0.25)  # median 2.5x the start
+    assert big.state(server)["rate"] < 4
+
+
+def test_interval_follows_the_rate(big, server, monkeypatch):
+    _feed(big, server, 20 + 3)  # rate 4
+    sleeps = []
+    import ingest.polite as p
+    monkeypatch.setattr(p.time, "sleep", sleeps.append)
+    p_ = p.Polite(min_interval_s=1.0)
+    p_._wait_turn(server)
+    p_._wait_turn(server)
+    assert 0 < sleeps[-1] <= 0.25

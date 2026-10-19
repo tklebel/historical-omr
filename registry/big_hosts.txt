@@ -1,0 +1,3 @@
+# Large infrastructure whose request rate polite.py may ramp above 1 req/s (cap 8). Add a host only after its published limit was looked up and found none/higher.
+archive.org   # blog.archive.org 2023-05-29: bulk users should start slowly and ramp up; no published number found 2026-10-19
+api.digitale-sammlungen.de   # no published limit found 2026-10-19
