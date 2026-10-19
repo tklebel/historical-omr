@@ -211,8 +211,7 @@ class Polite:
             rate, now = st.get("rate", 1.0), time.time()
             median = sorted(lat)[len(lat) // 2]
             if status in BLOCKING:
-                if rate > 1:
-                    self._set_rate(host, st, max(1.0, rate / 2), f"answer {status}, halved, held 30 min", hold=True)
+                self._set_rate(host, st, max(1.0, rate / 2), f"answer {status}, halved, held 30 min", hold=True)
             elif len(lat) >= LATENCY_WINDOW and self._is_big(host):
                 if "base_latency" not in st and rate == 1:
                     st["base_latency"] = median

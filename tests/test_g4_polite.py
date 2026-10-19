@@ -538,3 +538,10 @@ def test_interval_follows_the_rate(big, server, monkeypatch):
     p_._wait_turn(server)
     p_._wait_turn(server)
     assert 0 < sleeps[-1] <= 0.25
+
+
+def test_429_at_rate_one_still_holds_the_ramp(big, server):
+    _feed(big, server, 20)
+    big._adapt_rate(server, 429, 0.1)
+    _feed(big, server, 10)
+    assert big.state(server).get("rate", 1.0) == 1.0
