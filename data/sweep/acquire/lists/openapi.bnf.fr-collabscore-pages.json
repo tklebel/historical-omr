@@ -1,0 +1,922 @@
+[
+{
+"name": "bpt6k1161981x_f003.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1161981x/f3/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1161981x_f004.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1161981x/f4/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1161981x_f005.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1161981x/f5/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1162011g_f003.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1162011g/f3/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1162011g_f004.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1162011g/f4/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1162011g_f005.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1162011g/f5/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1162011g_f006.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1162011g/f6/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1162011g_f007.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1162011g/f7/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1162011g_f008.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1162011g/f8/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1162011g_f009.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1162011g/f9/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1162023p_f003.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1162023p/f3/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1162023p_f004.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1162023p/f4/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1162023p_f005.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1162023p/f5/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1162026x_f003.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1162026x/f3/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1162026x_f004.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1162026x/f4/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1162026x_f005.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1162026x/f5/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1162026x_f006.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1162026x/f6/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1162026x_f007.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1162026x/f7/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1162028r_f004.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1162028r/f4/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1162028r_f005.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1162028r/f5/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1162028r_f006.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1162028r/f6/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1162028r_f007.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1162028r/f7/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1162046p_f002.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1162046p/f2/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1162046p_f003.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1162046p/f3/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1162046p_f004.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1162046p/f4/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1162046p_f005.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1162046p/f5/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k11620473_f002.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k11620473/f2/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k11620473_f003.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k11620473/f3/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k11620473_f004.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k11620473/f4/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k11620473_f005.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k11620473/f5/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1162049x_f002.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1162049x/f2/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1162049x_f003.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1162049x/f3/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1166887m_f003.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1166887m/f3/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1166887m_f004.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1166887m/f4/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1166887m_f005.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1166887m/f5/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1166887m_f006.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1166887m/f6/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1166887m_f007.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1166887m/f7/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1166887m_f008.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1166887m/f8/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1166887m_f009.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1166887m/f9/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1166887m_f010.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1166887m/f10/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1166887m_f011.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1166887m/f11/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1166887m_f012.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1166887m/f12/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1166887m_f013.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1166887m/f13/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1166887m_f014.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1166887m/f14/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1170198d_f009.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170198d/f9/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1170198d_f010.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170198d/f10/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1170198d_f011.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170198d/f11/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1170198d_f012.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170198d/f12/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1170198d_f013.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170198d/f13/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1170198d_f014.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170198d/f14/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1170198d_f015.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170198d/f15/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1170198d_f016.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170198d/f16/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1170198d_f017.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170198d/f17/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1170198d_f018.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170198d/f18/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1170198d_f019.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170198d/f19/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1170198d_f020.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170198d/f20/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1170198d_f021.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170198d/f21/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1170198d_f022.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170198d/f22/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1170198d_f023.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170198d/f23/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k11702001_f003.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k11702001/f3/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k11702001_f004.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k11702001/f4/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k11702001_f005.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k11702001/f5/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k11702001_f006.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k11702001/f6/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k11702001_f007.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k11702001/f7/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1170201f_f003.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170201f/f3/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1170201f_f004.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170201f/f4/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1170201f_f005.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170201f/f5/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1170201f_f006.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170201f/f6/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1170201f_f007.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170201f/f7/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1170201f_f008.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170201f/f8/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1170233d_f007.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170233d/f7/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1170233d_f008.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170233d/f8/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1170233d_f009.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170233d/f9/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1170233d_f010.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170233d/f10/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1170233d_f011.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170233d/f11/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1170233d_f012.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170233d/f12/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1170233d_f013.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170233d/f13/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1170233d_f014.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170233d/f14/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1170233d_f015.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170233d/f15/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1170233d_f016.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170233d/f16/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1170233d_f017.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170233d/f17/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1170233d_f018.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170233d/f18/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1170233d_f019.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170233d/f19/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1170233d_f020.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170233d/f20/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1170233d_f021.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170233d/f21/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1170233d_f022.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1170233d/f22/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k11748737_f002.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k11748737/f2/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k11748737_f003.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k11748737/f3/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k11748737_f004.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k11748737/f4/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k11748737_f005.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k11748737/f5/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k11748737_f006.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k11748737/f6/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k11748737_f007.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k11748737/f7/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k11748737_f008.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k11748737/f8/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k11748737_f009.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k11748737/f9/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k11748737_f010.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k11748737/f10/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k11748737_f011.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k11748737/f11/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k11748737_f012.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k11748737/f12/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k11748737_f013.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k11748737/f13/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k11748737_f014.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k11748737/f14/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k11748737_f015.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k11748737/f15/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174892k_f001.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174892k/f1/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174892k_f002.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174892k/f2/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174892k_f003.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174892k/f3/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174892k_f004.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174892k/f4/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174892k_f005.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174892k/f5/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174892k_f006.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174892k/f6/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174892k_f007.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174892k/f7/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174892k_f008.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174892k/f8/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174892k_f009.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174892k/f9/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174892k_f010.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174892k/f10/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174892k_f011.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174892k/f11/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174892k_f012.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174892k/f12/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174892k_f013.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174892k/f13/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174892k_f014.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174892k/f14/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174892k_f015.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174892k/f15/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f002.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f2/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f003.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f3/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f004.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f4/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f005.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f5/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f006.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f6/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f007.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f7/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f008.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f8/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f009.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f9/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f010.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f10/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f011.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f11/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f012.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f12/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f013.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f13/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f014.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f14/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f015.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f15/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f016.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f16/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f017.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f17/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f018.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f18/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f019.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f19/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f020.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f20/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f021.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f21/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f022.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f22/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f023.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f23/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f024.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f24/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f025.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f25/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f026.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f26/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f027.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f27/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f028.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f28/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f029.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f29/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f030.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f30/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f031.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f31/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f032.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f32/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f033.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f33/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f034.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f34/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f035.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f35/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f036.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f36/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f037.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f37/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f038.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f38/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1174905r_f039.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1174905r/f39/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1281536h_f006.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1281536h/f6/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1281536h_f007.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1281536h/f7/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1281536h_f008.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1281536h/f8/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1281536h_f009.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1281536h/f9/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1281536h_f010.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1281536h/f10/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1281536h_f011.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1281536h/f11/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1281536h_f012.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1281536h/f12/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k1281536h_f013.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k1281536h/f13/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k382117c_f005.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k382117c/f5/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k382117c_f006.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k382117c/f6/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k382117c_f007.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k382117c/f7/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k382117c_f008.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k382117c/f8/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k382117c_f009.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k382117c/f9/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k3821202_f005.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k3821202/f5/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k3821202_f006.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k3821202/f6/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k3821202_f007.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k3821202/f7/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k3821202_f008.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k3821202/f8/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k3821202_f009.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k3821202/f9/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k386168k_f002.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k386168k/f2/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k386168k_f003.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k386168k/f3/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k3939359_f003.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k3939359/f3/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k3939359_f004.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k3939359/f4/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k3939359_f005.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k3939359/f5/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k3939359_f006.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k3939359/f6/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "bpt6k3939359_f007.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/bpt6k3939359/f7/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "btv1b52502625c_f004.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/btv1b52502625c/f4/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "btv1b52502625c_f005.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/btv1b52502625c/f5/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "btv1b52502625c_f006.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/btv1b52502625c/f6/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "btv1b52502625c_f007.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/btv1b52502625c/f7/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "btv1b52502625c_f008.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/btv1b52502625c/f8/full/max/0/default.jpg",
+"max_bytes": 30000000
+},
+{
+"name": "btv1b52502625c_f009.jpg",
+"url": "https://openapi.bnf.fr/iiif/image/v3/ark:/12148/btv1b52502625c/f9/full/max/0/default.jpg",
+"max_bytes": 30000000
+}
+]
