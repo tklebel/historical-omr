@@ -1192,3 +1192,7 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
   Fetching: GABCtoMEI (git), Zenodo 10958961 and abc.sourceforge.net NMD.zip (unit omr-fetch-r5, log data/logs/fetch_r5.log; abc.sourceforge.net added to the allowlist). A 900 s foreground limit cut the first Zenodo try; the unit has none.
   NEXT: when omr-acquire-r5 ends, apply + status + download new confirmed rows; find the JosquIntab tablature data; #30 on hel at 18:00Z 10-19 (command in the 21:10Z entry).
 - 2026-10-19 01:27Z ECHOES GABCtoMEI fetched: data/raw/github.com/ECHOES-from-the-Past__GABCtoMEI@6bf817b61a44, 5.4 MB, 116 .gabc + 234 .mei + 46 images (row claimed 102 chants; more files than claimed, fine). The old background attempt (timeout 900) was killed at 143 after the clone had landed. Zenodo 10958961 + NMD still running in unit omr-fetch-r5 (zenodo at 14.5 min); omr-acquire-r5 still running.
+- 2026-10-19 01:40Z fetch_r5 done (EXIT_CODE 0 both).
+  - Zenodo 10958961 (Slovenian Folk Song Ballads): data/raw/zenodo.org/10958961@r4, 56 MB, one zip of 1,840 entries: 818 .mxl, 808 .dez, 56 .mp3, 52 .json, 38 .wav.
+  - NMD: NMD.zip is 404 (the acquire row already said so), so the list was rebuilt from the index page's 15 per-type .txt links (notes.txt also 404). data/raw/abc.sourceforge.net/NMD@668e037352c6: 14 files, 452,499 bytes, 1,037 X: headers, equal to the row's claim of 1,037. Empty first attempt NMD@824c51699194 removed.
+  NEXT: when omr-acquire-r5 ends, apply + status + download newly confirmed rows; JosquIntab data; #30 on hel at 18:00Z 10-19.
