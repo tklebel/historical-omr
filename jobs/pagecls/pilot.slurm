@@ -2,7 +2,7 @@
 #SBATCH --account p201276
 #SBATCH --qos idle_zen4_0768_h100x4
 #SBATCH -p zen4_0768_h100x4
-#SBATCH -N 1 --gres=gpu:1 -t 04:00:00
+#SBATCH --gres=gpu:1 -t 04:00:00
 #SBATCH -J pagecls-pilot
 source ~/musica-env.sh && source $MUSICA_VENV/bin/activate
 D=$MUSICA_ROOT/pagecls; cd $D

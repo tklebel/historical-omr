@@ -1247,3 +1247,8 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 - The two #30 runs finished at 21:49Z and 22:41Z (0.78 GPU-h each), but their manifests show code 18592be / 1a6c1d6, not b34fce0: tmp/wt-b34fce0/jobs/hel_run.sh did "cd /data/nfs/ruggsea/historical-omr" (main tree), so train_smt.py ran from the main tree. Found by reading code_commit in the manifests before scoring. Runs moved to train/runs/INVALID-maincode.stage1-data-recipe.olimpic-syn.n8000.s{1,2} (kept; current-code results, not usable for #30).
 - Fix: the worktree hel_run.sh now cd's to its own directory. Rerun started on hel card 0 at about 22:43Z (/proc cwd of train_smt = tmp/wt-b34fce0, checked). Expect s1 done ~23:35Z, s2 ~00:30Z.
 - NEXT: when both are done, check manifest code_commit == b34fce0 and data_ids_sha 2093cf8d before scoring; score seeds 1,2 on artemis; apply #30 rule against 0.4486 (n=3).
+
+## 2026-10-19T23:05:34Z page classifier pilot submitted (issue #31)
+- Linz job 162065 (Qwen3-VL-8B-Instruct, 1 H100, idle queue, 4 h cap), pages and manifest in /data/fs201045/rl41113/pagecls. pick-lane start estimate 2026-10-20 02:11Z. Outputs out.s1.jsonl, out.s2.jsonl there; pages/hour is printed in the slurm log.
+- Hand labels for 40 pages (seed 7 of the manifest, ids in data/pagecls/pilot/handlabel_items.json): read from tmp/sheet0-4.jpg, written to data/pagecls/pilot/handlabels.json.
+- polite.py fix: the fetch skipped one IA connection timeout; the pilot script is tmp/pilot_fetch.py (not committed, one-off).
