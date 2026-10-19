@@ -1230,3 +1230,7 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 - Funnel (acquire ledger, 16:53Z): to_download 19, needs_access 7, to_verify 3, rejected 161 (off_topic 117, already_held 15, robots_no 12, too_small 9, no_author 5, no_route 2, low_quality 1).
 - Storage: ~198.7 GB (19.9%) incl. the eval set (350,553,074 B).
   NEXT: #30 on hel at 18:00Z (both cards must be empty); Cantus bulk route; JosquIntab; read handoff rows slub-oai, oregon-digital-sheetmusic, nkp-kramerius, ndl-dl-iiif, nb-noter.
+
+- 2026-10-19 21:00Z tick: #30 started on hel card 0 at ~20:57Z (card 1 is Hussam's, 94.9 GB; persona-sweep gave card 0 up, they moved to Linz).
+  jobs/issue30_hel_card0.sh runs queue_issue30.card0.txt then card1.txt on card 0 (code b34fce0, ~1.5 h each); skips the second if started after 03:30Z. Must be off hel by 05:30Z.
+  NEXT: at ~22:30Z and ~00:00Z check tmp/wt-b34fce0/jobs/hel_queue.0.log; after, check manifest code b34fce0 and data_ids_sha 2093cf8d, score on artemis (seeds 1,2), apply the #30 rule against 0.4486 (n=3), post on #30, tell manager. Then Cantus bulk route; JosquIntab; read handoff rows slub-oai, oregon-digital-sheetmusic, nkp-kramerius, ndl-dl-iiif, nb-noter. Storage 200.0 GB (20%).
