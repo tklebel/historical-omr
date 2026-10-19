@@ -1234,3 +1234,11 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 - 2026-10-19 21:00Z tick: #30 started on hel card 0 at ~20:57Z (card 1 is Hussam's, 94.9 GB; persona-sweep gave card 0 up, they moved to Linz).
   jobs/issue30_hel_card0.sh runs queue_issue30.card0.txt then card1.txt on card 0 (code b34fce0, ~1.5 h each); skips the second if started after 03:30Z. Must be off hel by 05:30Z.
   NEXT: at ~22:30Z and ~00:00Z check tmp/wt-b34fce0/jobs/hel_queue.0.log; after, check manifest code b34fce0 and data_ids_sha 2093cf8d, score on artemis (seeds 1,2), apply the #30 rule against 0.4486 (n=3), post on #30, tell manager. Then Cantus bulk route; JosquIntab; read handoff rows slub-oai, oregon-digital-sheetmusic, nkp-kramerius, ndl-dl-iiif, nb-noter. Storage 200.0 GB (20%).
+
+## 2026-10-19T22:12:49Z tick: page classifier pilot (issue #31) and adaptive rate
+- Manager asked (backlog rule): label the ~224k pages in scans_pages_bsb_mdz (106k) + scans_pages_internet_archive (118k) with a small open VLM. The ledgers hold only sha/bytes, no images, so pages must be re-fetched.
+- Pilot: 100 random pages per library (seed 1), fetched by tmp/pilot_fetch.py (unit pilot-fetch) into data/pagecls/pilot/. BSB IIIF answered 429/503 at 1 req/s (3 blocks in a row, 22:10Z), so the fetch is slow; IA not started yet.
+- Job: jobs/pagecls/pilot.slurm (Qwen3-VL-8B-Instruct, vLLM, 2 passes seeds 1,2, Linz idle queue, earliest start about 2026-10-20 01:13Z by pick-lane). Not yet submitted: needs the manifest and images copied to $MUSICA_ROOT/pagecls at Linz (about 26 MB) after the fetch ends. local3 on callisto cannot take images (--language-model-only); manager will restart it in vision mode if pilot agreement is good.
+- ingest/polite.py now ramps big hosts 1..8 req/s (registry/big_hosts.txt: archive.org only; BSB left off because it throttles at 1 req/s). Tests 77 pass; ramp tests shown failing under a mutation first. No published rate limit found for archive.org or BSB (searched 2026-10-19; archive.org blog 2023-05-29 says start slowly and ramp up).
+- Earlier message to the manager said "~23:05Z"; the real time was about 22:05Z (guessed stamp, my error).
+- NEXT: when pilot-fetch ends, copy to Linz, pick-lane again, sbatch; hand-label 40 pages myself for the agreement check; report agreement and pages/hour.
