@@ -1,0 +1,27 @@
+# Gallica arks of the CollabScore OMR eval set (data/raw/github.com/collabscore__dataset@e87e6f4ec571/iiif/*_mnf.json).
+# Eval candidate, never training: when a Gallica scan ledger exists, each goes into excluded_source_items.txt as gallica:<ark>.
+bd6t54169494x
+bpt6k1161981x
+bpt6k1162011g
+bpt6k1162023p
+bpt6k1162026x
+bpt6k1162028r
+bpt6k1162046p
+bpt6k11620473
+bpt6k1162049x
+bpt6k11620688
+bpt6k1166887m
+bpt6k1170198d
+bpt6k11702001
+bpt6k1170201f
+bpt6k1170233d
+bpt6k11748737
+bpt6k1174892k
+bpt6k1174905r
+bpt6k1281536h
+bpt6k382117c
+bpt6k3821202
+bpt6k386168k
+bpt6k393934x
+bpt6k3939359
+btv1b52502625c

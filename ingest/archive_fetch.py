@@ -55,6 +55,7 @@ class Item:
     size: int
     url: str
     checksum: tuple[str, str] | None = None   # (hashlib algorithm, hex digest)
+    exact: bool = True   # False: size is only a cap (a file rendered on the fly, no Content-Length); real size recorded
 
 
 @dataclass
@@ -289,13 +290,14 @@ def fetch_files(plan: Plan, client: Polite) -> Path:
                 digest = _stream_to(client, it, p)
                 if it.checksum and digest != it.checksum[1]:
                     raise store.Rejected(f"{it.checksum[0]} {digest} != published {it.checksum[1]}")
-                checked = verify_file(p, it.size)
+                checked = verify_file(p, it.size if it.exact else None)
             except (Refused, store.Rejected, RuntimeError, requests.RequestException) as e:  # Overrun is a RuntimeError
                 led.record(it.name, "failed", str(e), source=plan.ident)
                 p.unlink(missing_ok=True)   # a file that failed its checks is not kept; fail fast, nothing is renamed
                 raise RuntimeError(f"{plan.kind} {plan.ident}@{plan.rev}: {it.name} failed: {e}") from e
-            nbytes += it.size
-            led.record(it.name, "done", source=plan.ident, sha256=_sha256(p), bytes=it.size, verified=checked,
+            size = it.size if it.exact else p.stat().st_size
+            nbytes += size
+            led.record(it.name, "done", source=plan.ident, sha256=_sha256(p), bytes=size, verified=checked,
                        checksum=f"{it.checksum[0]}:{it.checksum[1]}" if it.checksum else None)
         counts = led.reconcile({i.name for i in plan.items})
         _finish(plan, tmp, dest, counts, client, len(plan.items), nbytes)

@@ -2,7 +2,8 @@
 
 The list is a JSON file of {"name", "url"} built from the site's own listing page. Sizes are not published, so each
 file is sized first from its Content-Length (a GET whose body is not read, through ingest/polite.py like every
-request); a file without one is refused, and a 404 is
+request); a file without one is refused unless its list entry gives "max_bytes" (an image rendered on the fly, e.g. IIIF):
+then max_bytes is the reservation and the download cap, and the real size goes to the ledger. A 404 is
 left out and listed in .fetch.json as missing_404. Then the plan goes to archive_fetch.fetch_files: budget reservation (G2),
 verify every file, ledger row per file, atomic rename to data/raw/<host>/<ident>@<sha12 of the list>/.
 The rev is the hash of the list, so a changed listing is a new destination and a finished one is never overwritten.
@@ -35,6 +36,9 @@ def list_plan(host: str, ident: str, list_path: Path, client: Polite) -> Plan:
         r.close()
         if r.status_code == 404:   # a dead link on the host's own listing: recorded, not fetched
             missing.append(name)
+            continue
+        if r.status_code == 200 and not r.headers.get("Content-Length") and e.get("max_bytes"):
+            items.append(Item(name, int(e["max_bytes"]), e["url"], exact=False))   # rendered on the fly: capped, not sized
             continue
         if r.status_code != 200 or not r.headers.get("Content-Length"):
             raise RuntimeError(f"{name}: HTTP {r.status_code}, Content-Length {r.headers.get('Content-Length')!r}")

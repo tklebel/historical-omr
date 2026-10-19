@@ -67,3 +67,4 @@ norbeck.nu  # norbeck.nu-3ec8c984: Henrik Norbeck ABC tune dump hn202601.zip (in
 austradmusic.au  # austradmusic.au-f791b266: Australian folk tunes, one allabc.abc backup (ingest/list_fetch.py)
 abc.sourceforge.net  # abc.sourceforge.net-b3af50ff: Nottingham Music Database ABC, one NMD.zip (ingest/list_fetch.py)
 cantusdatabase.org      # Cantus Database chant records with Volpiano (funnel row cantusindex.org-68940e54, 2026-10-19)
+openapi.bnf.fr          # BnF IIIF image API; CollabScore page images (2026-10-19)
