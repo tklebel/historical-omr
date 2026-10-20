@@ -1252,3 +1252,4 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 - Linz job 162065 (Qwen3-VL-8B-Instruct, 1 H100, idle queue, 4 h cap), pages and manifest in /data/fs201045/rl41113/pagecls. pick-lane start estimate 2026-10-20 02:11Z. Outputs out.s1.jsonl, out.s2.jsonl there; pages/hour is printed in the slurm log.
 - Hand labels for 40 pages (seed 7 of the manifest, ids in data/pagecls/pilot/handlabel_items.json): read from tmp/sheet0-4.jpg, written to data/pagecls/pilot/handlabels.json.
 - polite.py fix: the fetch skipped one IA connection timeout; the pilot script is tmp/pilot_fetch.py (not committed, one-off).
+- 2026-10-20T00:48:32Z Funnel counts (acquire.py status): to_download 20, needs_access 7, to_verify 3, rejected 160 (190 candidates). funnel.json refreshed. #30 rerun: seed 1 at step 28500 on hel card 0, seed 2 not started.
