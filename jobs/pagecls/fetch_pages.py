@@ -1,0 +1,50 @@
+"""Fetch the ledgered page images (1500 px, from the scans_pages ledgers) for the page classifier, politely, resumable.
+usage: fetch_pages.py <bsb_mdz|internet_archive> <threads>
+Threads only overlap the slow answers; polite.py still spaces the requests per host.
+Order is a fixed shuffle (seed 0), so any prefix is a random sample of the library. Files land in data/pagecls/img/<lib>/<item>.jpg
+(written to .part, then renamed). A non-200 answer is recorded in fail.jsonl and skipped; a refused or tripped host stops the run loudly."""
+import json, random, sys, threading, concurrent.futures as cf
+import requests
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
+from ingest import polite
+
+R = Path(__file__).resolve().parent.parent.parent
+lib = sys.argv[1]
+rows = [json.loads(l) for l in open(R / f"data/ledger/scans_pages_{lib}/w0.jsonl")]
+rows = [r for r in rows if r["status"] == "done"]
+random.Random(0).shuffle(rows)
+d = R / "data/pagecls/img" / lib
+d.mkdir(parents=True, exist_ok=True)
+fails = open(R / f"data/pagecls/img/{lib}.fail.jsonl", "a")
+p = polite.Polite()
+n, lock = [0], threading.Lock()
+
+
+def fetch(i_r):
+    i, r = i_r
+    f = d / (r["item"].replace("#", "_") + ".jpg")
+    if f.exists():
+        return
+    try:
+        resp = p.get(r["image_url"])
+    except (requests.exceptions.ConnectTimeout, requests.exceptions.ReadTimeout):
+        why = "timeout"
+    else:
+        why = None if resp.status_code == 200 and len(resp.content) >= 2000 else f"status {resp.status_code}, {len(resp.content)} bytes"
+    with lock:
+        if why:
+            fails.write(json.dumps({"item": r["item"], "why": why}) + "\n"); fails.flush()
+            return
+    part = f.with_suffix(f".{threading.get_ident()}.part")
+    part.write_bytes(resp.content)
+    part.rename(f)
+    with lock:
+        n[0] += 1
+        if n[0] % 500 == 0:
+            print(f"{n[0]} new, position {i + 1} of {len(rows)}", flush=True)
+
+
+with cf.ThreadPoolExecutor(int(sys.argv[2])) as ex:
+    list(ex.map(fetch, enumerate(rows)))   # a refused or tripped host raises here and stops the run
+print(f"done: {n[0]} new of {len(rows)}")
