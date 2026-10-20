@@ -1,5 +1,5 @@
 """Fetch the ledgered page images (1500 px, from the scans_pages ledgers) for the page classifier, politely, resumable.
-usage: fetch_pages.py <bsb_mdz|internet_archive> <threads>
+usage: fetch_pages.py <bsb_mdz|internet_archive> <threads> [min seconds between requests, default 1]
 Threads only overlap the slow answers; polite.py still spaces the requests per host.
 Order is a fixed shuffle (seed 0), so any prefix is a random sample of the library. Files land in data/pagecls/img/<lib>/<item>.jpg
 (written to .part, then renamed). A non-200 answer is recorded in fail.jsonl and skipped; a refused or tripped host stops the run loudly."""
@@ -17,7 +17,7 @@ random.Random(0).shuffle(rows)
 d = R / "data/pagecls/img" / lib
 d.mkdir(parents=True, exist_ok=True)
 fails = open(R / f"data/pagecls/img/{lib}.fail.jsonl", "a")
-p = polite.Polite()
+p = polite.Polite(min_interval_s=float(sys.argv[3]) if len(sys.argv) > 3 else 1.0)
 n, lock = [0], threading.Lock()
 
 
