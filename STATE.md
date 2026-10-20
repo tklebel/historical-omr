@@ -1269,3 +1269,9 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 - Chunk ia01: 10,000 Internet Archive pages downscaled to <=1 MP (2.2 GB), copied to Linz (md5 not checked; 10,000 files counted). Linz fileset 891.7 of 1,000 GB before the copy.
 - Linz job 162679 (idle queue, 1 H100, prompt v2, seed 1, temperature 0.3, issue #31) writes chunks/ia01/labels.jsonl. Check back each tick with one ssh. Then copy labels to data/pagecls/labels/ia01.jsonl and delete the chunk at Linz.
 - jobs/pagecls/label_chunk.slurm added.
+
+## 2026-10-20 17:00Z first chunk labelled
+- Chunk ia01 (10,000 IA pages, prompt v2, seed 1, n=1): music_printed 5,301, text_only 3,964, blank_or_cover 418, music_manuscript 286, other 29, tablature 2. Linz job 162679 took 429 s (84k pages/h). Labels in data/pagecls/labels/ia01.jsonl; chunk deleted at Linz. Seed-1-only labels, not checked against hand labels at this scale.
+- IA fetcher had died 15:21Z on an uncaught read-timeout (ConnectionError). Now logged as a failure and skipped; restarted 17:00Z (67,834 of 117,993 pages on disk). 211 failures logged.
+- BSB per-book sample: 3,867 files, 0 failures, host not tripped.
+- Next: prep chunks of the remaining IA pages (10k each), label, then BSB sample when done.
