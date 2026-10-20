@@ -6,7 +6,7 @@
 #SBATCH -J pagecls-pilot
 source ~/musica-env.sh && source $MUSICA_VENV/bin/activate
 D=$MUSICA_ROOT/pagecls; cd $D
-vllm serve Qwen/Qwen3-VL-8B-Instruct --served-model-name vlm --port 8000 --max-model-len 8192 --limit-mm-per-prompt '{"image":1}' > vllm.log 2>&1 &
+vllm serve Qwen/Qwen3-VL-8B-Instruct --served-model-name vlm --port 8000 --max-model-len 8192 --limit-mm-per-prompt '{"image":1}' --mm-processor-kwargs '{"max_pixels": 1048576}' > vllm.log 2>&1 &
 SP=$!
 for i in $(seq 120); do curl -sf localhost:8000/v1/models >/dev/null && break; kill -0 $SP || { echo server died; exit 1; }; sleep 15; done
 curl -sf localhost:8000/v1/models >/dev/null || { echo not ready; exit 1; }
