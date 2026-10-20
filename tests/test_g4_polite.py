@@ -544,13 +544,16 @@ def test_429_at_rate_one_still_holds_the_ramp(big, server):
     _feed(big, server, 20)
     big._adapt_rate(server, 429, 0.1)
     _feed(big, server, 10)
-    assert big.state(server).get("rate", 1.0) == 1.0
+    assert big.state(server).get("rate", 1.0) == 0.5  # halved from 1 (floor 0.1), and the ramp is held
 
 
-def test_429_never_raises_a_rate_agreed_below_one(polite, server):
+def test_429_halves_a_rate_below_one_down_to_the_floor_and_never_raises_it(polite, server):
     c = polite.Polite(min_interval_s=1.0)
     st = c.state(server)
     c._set_rate(server, st, 0.5, "agreed slower rate")
     c._save_state(server, st)
-    c._adapt_rate(server, 429, 0.1)
-    assert c.state(server)["rate"] == 0.5
+    seen = []
+    for _ in range(5):
+        c._adapt_rate(server, 429, 0.1)
+        seen.append(c.state(server)["rate"])
+    assert seen == [0.25, 0.125, 0.1, 0.1, 0.1]
