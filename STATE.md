@@ -1275,3 +1275,8 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 - IA fetcher had died 15:21Z on an uncaught read-timeout (ConnectionError). Now logged as a failure and skipped; restarted 17:00Z (67,834 of 117,993 pages on disk). 211 failures logged.
 - BSB per-book sample: 3,867 files, 0 failures, host not tripped.
 - Next: prep chunks of the remaining IA pages (10k each), label, then BSB sample when done.
+
+## 2026-10-20 21:00Z
+- IA fetcher died again 20:44Z (ChunkedEncodingError, short read). fetch_pages now logs any requests error as a failure and moves on (a tripped or refused host still stops it). Restarted. 78,127 of 117,993 IA pages on disk, 346 failures. BSB sample: 5,665 of 7,361, 0 failures, not tripped.
+- Chunk ia02 (20,000 IA pages) copied to Linz; job 163441 labels it (prompt v2, seed 1). Linz fileset 905.3 of 1,000 GB (shared; was 891.7 this morning, others are growing it). Poller tmp/wait163441.out. Next tick: copy labels to data/pagecls/labels/ia02.jsonl, delete chunk at Linz.
+- du of the project dir timed out at 100 s this tick; last reading 202 GB (~20%).

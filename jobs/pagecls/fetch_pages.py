@@ -37,7 +37,7 @@ def fetch(i_r):
         return
     try:
         resp = p.get(r["image_url"])
-    except (requests.exceptions.ConnectTimeout, requests.exceptions.ReadTimeout, requests.exceptions.ConnectionError):
+    except requests.exceptions.RequestException:  # timeouts, resets, short reads: log and move on
         why = "timeout"
     else:
         why = None if resp.status_code == 200 and len(resp.content) >= 2000 else f"status {resp.status_code}, {len(resp.content)} bytes"
