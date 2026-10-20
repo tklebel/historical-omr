@@ -41,6 +41,7 @@ USER_AGENT = ("historical-omr/0.1 (academic research crawler, IDea_Lab, Universi
               "optical music recognition of historical scores; 1 req/s)")
 BLOCKING = {403, 429, 503}
 TRIP_AFTER = 5
+MIN_RATE = 0.1  # a 429 halves the rate, never below this (above 1 req/s never below 1)
 BIG_HOSTS = Path(os.environ.get("OMR_BIG_HOSTS", PROJECT / "registry" / "big_hosts.txt"))
 RAMP_EVERY_S, HOLD_S, MAX_RATE, LATENCY_WINDOW = 300, 1800, 8, 20
 BACKOFF_BASE_S = float(os.environ.get("OMR_BACKOFF_BASE_S", 2.0))
@@ -211,7 +212,7 @@ class Polite:
             rate, now = st.get("rate", 1.0), time.time()
             median = sorted(lat)[len(lat) // 2]
             if status in BLOCKING:
-                self._set_rate(host, st, max(min(rate, 1.0), rate / 2), f"answer {status}, halved, held 30 min", hold=True)
+                self._set_rate(host, st, max(1.0 if rate > 1 else MIN_RATE, rate / 2), f"answer {status}, halved, held 30 min", hold=True)
             elif len(lat) >= LATENCY_WINDOW and self._is_big(host):
                 if "base_latency" not in st and rate == 1:
                     st["base_latency"] = median

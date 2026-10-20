@@ -1,5 +1,6 @@
 """Fetch the ledgered page images (1500 px, from the scans_pages ledgers) for the page classifier, politely, resumable.
-usage: fetch_pages.py <bsb_mdz|internet_archive> <threads> [min seconds between requests, default 1]
+usage: fetch_pages.py <bsb_mdz|internet_archive> <threads> [min seconds between requests, default 1] [pages per book]
+With 'pages per book' k only k evenly spaced pages of each book are fetched (classify a book from a sample, then fetch the rest of music books).
 Threads only overlap the slow answers; polite.py still spaces the requests per host.
 Order is a fixed shuffle (seed 0), so any prefix is a random sample of the library. Files land in data/pagecls/img/<lib>/<item>.jpg
 (written to .part, then renamed). A non-200 answer is recorded in fail.jsonl and skipped; a refused or tripped host stops the run loudly."""
@@ -13,6 +14,13 @@ R = Path(__file__).resolve().parent.parent.parent
 lib = sys.argv[1]
 rows = [json.loads(l) for l in open(R / f"data/ledger/scans_pages_{lib}/w0.jsonl")]
 rows = [r for r in rows if r["status"] == "done"]
+if len(sys.argv) > 4:
+    k, books = int(sys.argv[4]), {}
+    for r in rows:
+        books.setdefault(r["item_id"], []).append(r)
+    rows = [pages[round(j * (len(pages) - 1) / max(k - 1, 1))] for pages in map(lambda b: sorted(b, key=lambda r: r["page_index"]), books.values())
+            for j in range(min(k, len(pages)))]
+    rows = list({r["item"]: r for r in rows}.values())
 random.Random(0).shuffle(rows)
 d = R / "data/pagecls/img" / lib
 d.mkdir(parents=True, exist_ok=True)
