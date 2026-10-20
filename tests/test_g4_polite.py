@@ -545,3 +545,12 @@ def test_429_at_rate_one_still_holds_the_ramp(big, server):
     big._adapt_rate(server, 429, 0.1)
     _feed(big, server, 10)
     assert big.state(server).get("rate", 1.0) == 1.0
+
+
+def test_429_never_raises_a_rate_agreed_below_one(polite, server):
+    c = polite.Polite(min_interval_s=1.0)
+    st = c.state(server)
+    c._set_rate(server, st, 0.5, "agreed slower rate")
+    c._save_state(server, st)
+    c._adapt_rate(server, 429, 0.1)
+    assert c.state(server)["rate"] == 0.5

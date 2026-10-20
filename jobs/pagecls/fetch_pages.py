@@ -3,7 +3,7 @@ usage: fetch_pages.py <bsb_mdz|internet_archive> <threads> [min seconds between 
 Threads only overlap the slow answers; polite.py still spaces the requests per host.
 Order is a fixed shuffle (seed 0), so any prefix is a random sample of the library. Files land in data/pagecls/img/<lib>/<item>.jpg
 (written to .part, then renamed). A non-200 answer is recorded in fail.jsonl and skipped; a refused or tripped host stops the run loudly."""
-import json, random, sys, threading, concurrent.futures as cf
+import json, os, random, sys, threading, concurrent.futures as cf
 import requests
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
@@ -17,6 +17,7 @@ random.Random(0).shuffle(rows)
 d = R / "data/pagecls/img" / lib
 d.mkdir(parents=True, exist_ok=True)
 fails = open(R / f"data/pagecls/img/{lib}.fail.jsonl", "a")
+polite.TRIP_AFTER = int(os.environ.get("TRIP_AFTER", polite.TRIP_AFTER))  # BSB run: 2, so two 429s in a row stop the host for the day
 p = polite.Polite(min_interval_s=float(sys.argv[3]) if len(sys.argv) > 3 else 1.0)
 n, lock = [0], threading.Lock()
 
