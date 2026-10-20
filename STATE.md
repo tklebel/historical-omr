@@ -1253,3 +1253,4 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 - Hand labels for 40 pages (seed 7 of the manifest, ids in data/pagecls/pilot/handlabel_items.json): read from tmp/sheet0-4.jpg, written to data/pagecls/pilot/handlabels.json.
 - polite.py fix: the fetch skipped one IA connection timeout; the pilot script is tmp/pilot_fetch.py (not committed, one-off).
 - 2026-10-20T00:48:32Z Funnel counts (acquire.py status): to_download 20, needs_access 7, to_verify 3, rejected 160 (190 candidates). funnel.json refreshed. #30 rerun: seed 1 at step 28500 on hel card 0, seed 2 not started.
+- 2026-10-20T00:56:09Z #31: job 162065 started at Linz and failed after 3.6 min (f-string with backslash in label_pages.py, Linz python is older than 3.12; EXIT_CODE 1 seed 1). Fixed, resubmitted as 162125, running at 00:56Z. Check-back: background poll every 10 min.

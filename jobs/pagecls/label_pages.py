@@ -30,4 +30,6 @@ t0 = time.time()
 with cf.ThreadPoolExecutor(16) as ex, open(out, "w") as f:
     for res in ex.map(ask, rows):
         f.write(json.dumps(res) + "\n"); f.flush()
-print(f"{len(rows)} pages in {time.time() - t0:.0f} s = {len(rows) / (time.time() - t0) * 3600:.0f} pages/hour; invalid {sum(1 for _ in open(out) if '\"label\": null' in _)}")
+elapsed = time.time() - t0
+invalid = sum(1 for line in open(out) if json.loads(line)["label"] is None)
+print(f"{len(rows)} pages in {elapsed:.0f} s = {len(rows) / elapsed * 3600:.0f} pages/hour; invalid {invalid}")
