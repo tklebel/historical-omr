@@ -1316,3 +1316,9 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 - Per book (book id = item before '#'): 1,214 books seen in bsb01; 1,144 have 2 or more music pages in their sample. So most BSB books in the sample are music; the book-level music filter removes only 70 of 1,214 so far. bsb02 (remaining 1,332 sample pages, cut by omr-prep-bsb02) chained to Linz.
 - Next: after bsb02, decide the music-book list from all sample labels, then fetch all pages of music books at 0.25 req/s. At 0.25 req/s, 105,904 ledger pages is 4.9 days of fetching; check size before starting.
 - 2026-10-21T12:54Z bsb02 is 1,332 pages (not 3,000: that was only the cap). Copied to Linz (1,332 files counted), labelling job 164236 submitted. Next tick: collect data/pagecls/labels/bsb02.jsonl, delete the Linz chunk, then decide the music-book list.
+
+## 2026-10-21T16:54Z BSB sample fully labelled; music-book fetch started
+- bsb02: Linz job 164236, 1,332 pages in 3.5 min (n=1). Linz chunk deleted. Page labels so far: IA 50,000, BSB 9,332 (bsb01+bsb02: music_printed 3,697+3,277... see label files), all prompt v2, n=1.
+- BSB sample covers 1,403 books (ledger has 1,406 books, 120,280 rows; the earlier "1,624 books" figure did not match the ledger). 25 books have 0 music pages in the sample, 97 have exactly 1, 1,306 have 2 or more.
+- Rule used: a book is a music book if >=2 of its sampled pages are music_printed/music_manuscript/tablature. List: data/pagecls/bsb_music_books.txt (1,306 books). 112,639 ledger pages belong to them; 104,241 still to fetch (about 27 GB at 256 KB per page).
+- Started unit omr-pagefetch-bsb_mdz5 at 16:53Z: fetch_pages.py with new env BOOKS_FILE (file edited via temp+mv while nothing ran), one thread, 4 s between requests (0.25 req/s, agreed BSB rate), TRIP_AFTER=2. ETA about 4.8 days (104,241 x 4 s). Check next tick that the file count (9,332 now) is rising. The 5 earlier failures were 502s.
