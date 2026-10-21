@@ -1322,3 +1322,47 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 - BSB sample covers 1,403 books (ledger has 1,406 books, 120,280 rows; the earlier "1,624 books" figure did not match the ledger). 25 books have 0 music pages in the sample, 97 have exactly 1, 1,306 have 2 or more.
 - Rule used: a book is a music book if >=2 of its sampled pages are music_printed/music_manuscript/tablature. List: data/pagecls/bsb_music_books.txt (1,306 books). 112,639 ledger pages belong to them; 104,241 still to fetch (about 27 GB at 256 KB per page).
 - Started unit omr-pagefetch-bsb_mdz5 at 16:53Z: fetch_pages.py with new env BOOKS_FILE (file edited via temp+mv while nothing ran), one thread, 4 s between requests (0.25 req/s, agreed BSB rate), TRIP_AFTER=2. ETA about 4.8 days (104,241 x 4 s). Check next tick that the file count (9,332 now) is rising. The 5 earlier failures were 502s.
+
+## 2026-10-21T17:4xZ Promised-work plan (answer to the manager's spec audit, supervisor/spec-audit/historical-omr.md; row ids are the audit's)
+Form: cluster, date, who runs it (job = Linz/slurm or systemd unit; chore = caretaker; grid = pi-grid; me = this session), or drop + reason. Dates are the day it starts; I report results in STATE the same tick.
+1. Searches and funnel (C20 C21 C23 C26 C27 S06 S07 S08 S09 S11 S14 S17 S02 C07 C18 C22 S01)
+ - 10-22: refresh the funnel files (data/sweep/funnel*.tsv, stale since 10-18/19) and restart the search grid: the 6 failed cells plus the 1,141 empty cells as a pi-grid on local2/local3, check "requests logged >= rows and every hit cites a fetched 200 page" (C20 C21 C23 S06). Needs the two engines up; if they are down I bring them up first (STOP_NO_ENGINE rule).
+ - 10-22 (me, by hand, no grid): read JosquIntab, TabOMR, CMME, DeepTab and the 4 failed cells, one line of why each (C27 S07).
+ - Izvor Music (S09 half): DROP. 150 MIDI files, no notation and no scan pairing; MIDI is not page training data. Funnel row set to rejected:off_topic on the 10-22 refresh.
+ - E-LAUTE (S09/C26 half): HOLD. Host tripped 10-18 13:29Z (5 x 403) and its two samples were HTML, not TEI. I do not reset trips. 10-22: read the site by hand through probe.py; if there is a TEI route and it is not blocked, I ask the manager to reset the trip. Otherwise rejected with that reason.
+ - Cantus Index: already rejected robots_no. Cantus melodies bulk route (S08 C28): 10-22 I probe robots for api.github.com and the Zenodo search for a CantusCorpus copy; one line of result in STATE.
+ - S01 Polona/SBB: 10-23 re-probe their robots.txt. If it is an HTML page with no Disallow lines it holds no rules (Ruggero 09-25: absent robots = proceed); I fetch through polite.py then. If it names our agent or disallows paths, it stays dropped with that reason.
+ - S02 NB Norway, NDL canaries, laptop rows (17 yaml in handoff/registry/sources): 10-23 as a pi-grid, one cell per row, check = a logged 200 fetch per claim. S17 (56 drafts): same grid, 10-23.
+ - S11 (3 to_verify rows with no sample text): DROP, rejected:no_sample, low value. S14 (counts for 144 places): DROP, folded into S17/S02 grids; counts come from the sources we fetch. C22 (2,356 slots): DROP, superseded by the find grid (1,151 cells) plus find-early (139). C18 Europeana/DDB: Europeana key refused by robots, DROP; DDB OAI is one cell in the 10-23 grid.
+2. Downloaded sources into training data (C25 S12 C24)
+ - 10-22: write one converter per format family (kern/ekern exists in train/kern_target.py; ABC; MusicXML; gabc/MEI) as a pi-grid, one cell per downloaded source (16), check = at least 95% of files parse and survive the round trip in ir/score_ir.py, counts in the funnel as converted. First results 10-24; in_dataset only after the G6 leak check passes on that source. Pepi and SymbTr go first (they wait on the stage 1b target format, set 10-22).
+3. Training (T01 T02 T03 E02 E03 E04 E05 E06 E07 E08 E09 T04 T08 T09 T10 T11 E11 E12 E13 E14 E15)
+ - 10-22: stage 1b prereg (train/prereg/stage1b.md) and its GitHub issue: PDMX piano 8k/16k/32k lines, 40k steps x batch 16, 3 seeds; W&B logging (entity ruggero) added to train_smt.py before it runs (T11); RESULTS.md compute table generated from manifests (T10 E11).
+ - 10-23: pick-lane.sh, submit stage 1b (9 runs) as a job chain. #28 confirm-tier scoring of the 8k checkpoint (E02) and the as-converted mix question (E03 T03) ride on the same chain as one decode job each.
+ - 10-25: stage 1c prereg (scan-likeness arms, E05 T02); arm (c) waits on G6 clearance of real scans.
+ - 10-28: prereg for the Phase 4 arms (E06 T04) and the recipe additions (E07 corrupt decoder context, E08 rare-symbol phase, E09 fixed staff-space scale) as arms of stage 1c-b, test-time ablations where possible.
+ - Phase 5 and 6 (E13 E14 T08 T09 E15 E12) cannot start before M4: reviewed 11-05, no earlier date honest.
+4. Eval sets and baselines (B04 B05 B11 B12 B23 B24 B17 B18 B20 B06 B08 B09 B10 E07 E08 E09 E04 E06 E01 A02 G04)
+ - 10-22: ingest IMSLP Piano (access granted 10-10, never ingested) into the sealed tier (B04); leaderboard submission rule applies after the first scored model (B05).
+ - 10-23: quote-only competitor rows and claim-table rows for sets with no published number (B23 E09); oemer and homr baselines as a CPU chore (B12); Zeus: decided on 10-23 after I read its licence, otherwise dropped with that reason.
+ - 10-28: own multi-archive held-out set (B11 E08), after page labels and G6 clusters exist.
+ - Gated repos (B06 B09 B17 B18 B10 E02 E03 D03 T05 C30 C31 S10): no date I can set; I re-probe weekly (next 10-28) and list them in RUGGERO_ASKS. B20/E06 rokot #26: blocked on a system detector, review 11-05.
+ - TEDn (A02 G04): eval/harness.py is frozen (editing orphans every scored result), so TEDn is built as a separate scorer eval/tedn.py reported beside OMR-NED, started 11-05 after stage 1b; the harness line 35 TODO stays.
+5. Audit findings and code hygiene (A03 A04 A05 A06 A07 A08 A09-A14 G01-G03 G05 G07 G08 G09)
+ - 10-23: robots issues #5 #6 #7, each with a failing test first (A09 A10 A11). 10-25: #9 #10 #14 (A12 A13 A14); #10 is decided before any chant set enters a pool.
+ - 10-22: A07 no-issue-no-GPU check added to the job submit step; A08 heartbeat caller: the manager tick must call ops/heartbeat.py --escalate, I ask the manager (below).
+ - 10-26: A03 LSH for the near-duplicate pool (pool is already 240k pages); G08 log every download URL.
+ - A04 A05 G01 G02: DECLARED_LOSSES and the G5 views live in ir/score_ir.py, which is frozen. DROP as code changes. The measured per-era loss counts are written as a report in data/reports (10-27) instead.
+ - A06 G7 policy consuming trusted_types: with stage 1c, 10-28. G03 (720 time-signature diffs): 10-27. G07 (flaky test): 10-22 full suite run 10 times under systemd-run, failing test named. G09: DONE 10-21 17:3xZ, /tmp/pdmx-piano-raw (922 MB) deleted after grep found no reference and no process using it; data/tools/pyqt5-5.9.2 left, 10-22 check.
+6. Page classifier (P02 P04 P05 C08 C09 C10)
+ - C10: the IA images are all on disk (120,552 vs 117,993 ledger rows); audit row is stale.
+ - P02/C09 RUNNING since 10-21 17:21Z: unit omr-ia-label-loop runs ia04..ia07 (18,000 pages each, the rest in ia07) through jobs/pagecls/chunk_cycle.sh; ends about 10-22 02:00Z. Labelled so far: IA 50,000, BSB 9,332.
+ - P04: BSB music-book pages are labelled in chunks as the fetch (unit omr-pagefetch-bsb_mdz5, ETA about 10-26) delivers them: first chunk 10-24, last 10-27. Chore historical-omr-bsb-fetch-watch-1021 restarts the fetcher if it dies (F03 H01).
+ - P05/#31 split: 10-23 hand-label 40 new pages and check the v2 prompt; 10-24 Qwen3-VL-32B on the same pages (GitHub issue before GPU).
+7. Milestones (C13 P01 F04 B22 E01): M2 corpus card 10-24 (pages per source/era/tier, survivors, leaks); M2 email after it. M1/M4/M5/M6 emails wait on a scored model and the gated baselines (see 4).
+8. Independent audit (A15 G06): none since 10-10. I ask the manager to start opus-auditor on 10-24, after the stage 1b prereg exists, with scope: closure of the 26 open issues, the stage-1 numbers, and the new page-label counts.
+9. Dropped rows needing a written reason (C33 C34 S16 S03 E10 C06):
+ - C33 IMSLP mirror, C34 Detmold/Sapp/Mozarteum, S16: these are NOT dropped. They need an email in Ruggero's name, which I cannot send. They go back on RUGGERO_ASKS as open asks, with the reason each one matters (IMSLP is the largest scan source, 15.96M pages, and is unused). The "dropped" came from my reading of the 10-11 rule; I do not have his words that email routes are off.
+ - S03 BSB 8,000-item cap: DROPPED, superseded by the per-book classifier route (10-20) and the BSB host trip of 10-20 08:58Z.
+ - E10 N-best rescoring with bar length: DROPPED, the bar-length check was refused on both calibration sets (10-16).
+ - C06 SBB/Polona: reopened, see S01 above.
