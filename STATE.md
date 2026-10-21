@@ -302,7 +302,7 @@ dir (NFS export shows the whole 364 TB filesystem, 80% full on 2026-10-10 — `d
 Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one email.
 
 ## RUGGERO_ASKS (waiting on him; the project works around these)
-1. Email the IMSLP admin about a research mirror (until then: IMSLP MediaWiki metadata API + other sources).
+1. (REMOVED 2026-10-21, Ruggero via manager: he does not want to send emails for datasets and nobody sends them for him.) IMSLP mirror email: marked email-only, left. IMSLP stays on its open routes: public metadata API and the IIIF/open pages robots allows.
 2. (HF sign-off: DONE by us, Ruggero 2026-10-10 via manager "make it get hf signoff too".) Granted 10-10: IMSLP
    Piano, OpenScore Lieder, OpenScore Quartets, legato, legato-small. Filed, waiting on owners (all GATED on their
    largest file at 2026-10-11 07:34Z, ops/hf_gate_probe.py): PRAIG/SMB, SMT++ mozarteum, SMT++ polish, legato-2
@@ -318,8 +318,7 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
    DROPPED 2026-10-12 (manager): Meta refuses Llama 3.2 Vision to EU users; we do not misstate the country. Nothing
    more is needed from him for it; Legato 1 stays skipped (DECISIONS.md).
 3. Storage beyond 1 TB on the `data` server — only when measured survivors-per-TB justify it.
-4. Requests in his name: Mozarteum eval set, Detmold MeasureDetector corpus, licence of Craig Sapp repos.
-   Drafts of all four emails (IMSLP, Mozarteum, Detmold, Sapp) written 2026-10-21: registry/EMAIL_DRAFTS.md, for him to send; addresses left to him. Reason they are his: the fleet rule never to email as Ruggero (manager, 2026-10-21).
+4. (REMOVED 2026-10-21, same ruling.) Mozarteum: the HF form filed 2026-10-10 stays pending; I re-probe it weekly (next 10-28). Detmold: open routes only (BeethovensWerkstatt/data). Sapp: only repos that carry a licence file enter a pool; unlicensed ones stay out of training pools. Email-only sources are marked email-only in the funnel and not listed for him.
 
 ## Notes
 - G5 first real-corpus round trip (data/reports/g5_roundtrip_music21corpus.md, 2026-10-10, 399 of 1980 music21
@@ -1368,3 +1367,9 @@ Form: cluster, date, who runs it (job = Linz/slurm or systemd unit; chore = care
  - E10 N-best rescoring with bar length: DROPPED, the bar-length check was refused on both calibration sets (10-16).
  - C06 SBB/Polona: reopened, see S01 above.
 - 2026-10-21T17:24Z Check next tick: BSB music-book fetch (omr-pagefetch-bsb_mdz5) wrote 56 new files in its first 31 min (9,332 -> 9,388), about 110 per hour against 900 per hour at 0.25 req/s. If it stays that slow the 4.8-day ETA is wrong (it would be about 39 days); then read the per-request latency in data/polite and decide (second thread would break the agreed one-thread rule, so ask the manager). Email drafts: registry/EMAIL_DRAFTS.md.
+
+## 2026-10-21T17:25Z Ruling from Ruggero via manager: no emails for datasets
+- Dropped registry/EMAIL_DRAFTS.md (the four drafts; deleted in git). RUGGERO_ASKS 1 and 4 removed as above.
+- Funnel: IMSLP mirror, Detmold Freischuetz measure corpus, Sapp unlicensed repos and the other email-only sources in registry/ACCESS_REQUESTS.md "Not filed" are recorded as email-only (no action). Written into data/sweep/funnel.tsv.acquire.tsv by the 10-22 funnel refresh, not by hand today.
+- Mechanical routes I take now, no new permission needed: HF gated forms already filed (re-probe weekly, next 10-28), open downloads under a licence, Zenodo/Kaggle public downloads through polite.py.
+- NOT done: accepting terms and creating accounts for him (the 7 needs_access rows, PRAIG Solesmes, Trove key). The manager relayed that he allows it, but I have asked for it to come as his own line in this session and it has not; a relay is not that. I do those the moment I see his line.
