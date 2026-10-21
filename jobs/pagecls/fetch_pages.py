@@ -4,7 +4,8 @@ With 'pages per book' k only k evenly spaced pages of each book are fetched (cla
 Threads only overlap the slow answers; polite.py still spaces the requests per host.
 Order is a fixed shuffle (seed 0), so any prefix is a random sample of the library. Files land in data/pagecls/img/<lib>/<item>.jpg
 (written to .part, then renamed). A non-200 answer is recorded in fail.jsonl and skipped; a refused or tripped host stops the run loudly."""
-import json, os, random, sys, threading, concurrent.futures as cf
+from urllib.parse import urlsplit
+import json, os, random, statistics, sys, threading, time, concurrent.futures as cf
 import requests
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
@@ -31,13 +32,19 @@ fails = open(R / f"data/pagecls/img/{lib}.fail.jsonl", "a")
 polite.TRIP_AFTER = int(os.environ.get("TRIP_AFTER", polite.TRIP_AFTER))  # BSB run: 2, so two 429s in a row stop the host for the day
 p = polite.Polite(min_interval_s=float(sys.argv[3]) if len(sys.argv) > 3 else 1.0)
 n, lock = [0], threading.Lock()
+lat, stop = [], threading.Event()
+RATE_LOG = R / "data/polite" / (urlsplit(rows[0]["image_url"]).netloc.replace(":", "_") + ".rate.log")
+rate_log_size = lambda: RATE_LOG.stat().st_size if RATE_LOG.exists() else 0
+rate_log_start = rate_log_size()   # polite.py writes a line there whenever it halves the rate after a 429/503
+STOP_ON_ANY_BLOCK = int(sys.argv[2]) > 1
 
 
 def fetch(i_r):
     i, r = i_r
     f = d / (r["item"].replace("#", "_") + ".jpg")
-    if f.exists():
+    if f.exists() or stop.is_set():
         return
+    t0 = time.time()
     try:
         resp = p.get(r["image_url"])
     except requests.exceptions.RequestException:  # timeouts, resets, short reads: log and move on
@@ -45,6 +52,12 @@ def fetch(i_r):
     else:
         why = None if resp.status_code == 200 and len(resp.content) >= 2000 else f"status {resp.status_code}, {len(resp.content)} bytes"
     with lock:
+        lat.append(time.time() - t0)
+        if len(lat) % 20 == 0:
+            print(f"{len(lat)} requests, median answer time of the last 20: {statistics.median(lat[-20:]):.1f} s", flush=True)
+        if STOP_ON_ANY_BLOCK and (why == "timeout" or (why and why.split()[1].rstrip(",") in ("429", "503")) or rate_log_size() > rate_log_start):
+            stop.set()   # several threads: any timeout, 429 or 503 ends the run (the caller drops to one thread and holds 30 min)
+            print(f"STOP: {why} on {r['item']} (rate log grew: {rate_log_size() > rate_log_start})", flush=True)
         if why:
             fails.write(json.dumps({"item": r["item"], "why": why}) + "\n"); fails.flush()
             return
@@ -60,3 +73,4 @@ def fetch(i_r):
 with cf.ThreadPoolExecutor(int(sys.argv[2])) as ex:
     list(ex.map(fetch, enumerate(rows)))   # a refused or tripped host raises here and stops the run
 print(f"done: {n[0]} new of {len(rows)}")
+sys.exit(3 if stop.is_set() else 0)
