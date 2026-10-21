@@ -11,13 +11,18 @@ labels=data/pagecls/labels/$chunk.jsonl
 rows=$(wc -l < data/pagecls/chunks/$chunk/manifest.jsonl)
 R=/data/fs201045/rl41113/pagecls
 rsync -a data/pagecls/chunks/$chunk musica-lnz:$R/chunks/
-job=$(ssh musica-lnz "source ~/musica-env.sh; cd $R; sbatch --parsable --export=ALL,CHUNK=$chunk label_chunk.slurm 2>/dev/null" | tail -1 | cut -d';' -f1)
-echo "$(date -u +%FT%TZ) $chunk: $rows pages, Linz job $job"
+tries=0
 while :; do
-  sleep 600
-  state=$(ssh musica-lnz "source ~/musica-env.sh; sacct -n -X -P -j $job -o State" | head -1)
-  echo "$(date -u +%FT%TZ) $job $state"
-  case "$state" in COMPLETED) break;; PENDING*|RUNNING*|"") ;; *) echo "job $job ended $state"; exit 1;; esac
+  job=$(ssh musica-lnz "source ~/musica-env.sh; cd $R; sbatch --parsable --export=ALL,CHUNK=$chunk label_chunk.slurm 2>/dev/null" | tail -1 | cut -d';' -f1)
+  echo "$(date -u +%FT%TZ) $chunk: $rows pages, Linz job $job"
+  while :; do
+    sleep 600
+    state=$(ssh musica-lnz "source ~/musica-env.sh; sacct -n -X -P -j $job -o State" | head -1)
+    echo "$(date -u +%FT%TZ) $job $state"
+    case "$state" in COMPLETED|NODE_FAIL*) break;; PENDING*|RUNNING*|"") ;; *) echo "job $job ended $state"; exit 1;; esac
+  done
+  [ "$state" = COMPLETED ] && break
+  tries=$((tries+1)); [ $tries -lt 3 ] || { echo "NODE_FAIL 3 times"; exit 1; }   # a node died under the job: resubmit
 done
 scp -q musica-lnz:$R/chunks/$chunk/labels.jsonl "$labels.part"
 [ "$(wc -l < "$labels.part")" = "$rows" ] || { echo "label rows != $rows"; exit 1; }
