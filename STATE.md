@@ -1367,3 +1367,4 @@ Form: cluster, date, who runs it (job = Linz/slurm or systemd unit; chore = care
  - S03 BSB 8,000-item cap: DROPPED, superseded by the per-book classifier route (10-20) and the BSB host trip of 10-20 08:58Z.
  - E10 N-best rescoring with bar length: DROPPED, the bar-length check was refused on both calibration sets (10-16).
  - C06 SBB/Polona: reopened, see S01 above.
+- 2026-10-21T17:24Z Check next tick: BSB music-book fetch (omr-pagefetch-bsb_mdz5) wrote 56 new files in its first 31 min (9,332 -> 9,388), about 110 per hour against 900 per hour at 0.25 req/s. If it stays that slow the 4.8-day ETA is wrong (it would be about 39 days); then read the per-request latency in data/polite and decide (second thread would break the agreed one-thread rule, so ask the manager). Email drafts: registry/EMAIL_DRAFTS.md.
