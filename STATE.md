@@ -1290,3 +1290,9 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 - Counts per state (ops/funnel_counts.py, 190 rows; stage file data/sweep/funnel_stage.tsv, a row counts only if its evidence path exists; checker shown failing on a bad path): rejected 161 (off_topic 117, already_held 15, robots_no 12, too_small 9, no_author 5, no_route 2, low_quality 1), downloaded 16, to_download 3, needs_access 7, to_verify 3. converted 0, in_dataset 0: no funnel row has been turned into training pages yet (data/datasets holds only PDMX, GrandStaff, OLiMPiC).
 - Of the 19 to_download rows, 16 were already fetched. Left: E-LAUTE (edition.onb.ac.at, not on allowed_hosts), Izvor Music (izvormusic.com, not on allowed_hosts, 150-page html crawl), Cantus Index (cantusindex.org /json-cid/ is disallowed by its robots.txt, so it is robots_no, not downloadable).
 - Access forms: I do not accept terms or fill forms in the name of Ruggero without his word; the 7 needs_access rows + PRAIG Solesmes go to him as a list (RUGGERO_ASKS).
+
+## 2026-10-21T00:54Z ia02 labelled, BSB restarted
+- Chunk ia02 (20,000 IA pages, prompt v2, seed 1, n=1; Linz job 163441, 17.6 min): text_only 10,639, music_printed 8,140, blank_or_cover 603, music_manuscript 547, other 68, tablature 3. Labels in data/pagecls/labels/ia02.jsonl; chunk deleted at Linz. Together ia01+ia02 = 30,000 pages labelled.
+- BSB fetcher (unit bsb_mdz3, old code) died 00:28Z on a connection error to api.digitale-sammlungen.de (host not tripped). Restarted as unit omr-pagefetch-bsb_mdz4 with the fixed script, 0.25 req/s, one thread; 7,274 -> 7,281 files after 1 min.
+- Cron 872db2f4 expires ~10-23; re-arm at the next tick after 10-22.
+- Next: prep and label the remaining IA pages; hand-read JosquIntab/TabOMR/CMME/DeepTab; allow edition.onb.ac.at and izvormusic.com.
