@@ -319,6 +319,7 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
    more is needed from him for it; Legato 1 stays skipped (DECISIONS.md).
 3. Storage beyond 1 TB on the `data` server — only when measured survivors-per-TB justify it.
 4. Requests in his name: Mozarteum eval set, Detmold MeasureDetector corpus, licence of Craig Sapp repos.
+   Drafts of all four emails (IMSLP, Mozarteum, Detmold, Sapp) written 2026-10-21: registry/EMAIL_DRAFTS.md, for him to send; addresses left to him. Reason they are his: the fleet rule never to email as Ruggero (manager, 2026-10-21).
 
 ## Notes
 - G5 first real-corpus round trip (data/reports/g5_roundtrip_music21corpus.md, 2026-10-10, 399 of 1980 music21
