@@ -1310,3 +1310,8 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 - BSB per-book sample fetch finished 05:29Z (2,058 new; 9,332 files on disk). First BSB chunk bsb01 (8,000 pages) being cut by unit omr-prep-bsb01; next tick: copy to Linz, sbatch CHUNK=bsb01.
 - Disk: du -sb = 319,219,875,599 bytes (319 GB, 31.9% of 1 TB) at 08:5xZ 10-21. Up from 196 GB: the IA/BSB page fetches.
 - 2026-10-21T08:56Z bsb01 (8,000 BSB sample pages) copied to Linz (8,000 files), labelling job 163994 submitted. Next tick: collect labels to data/pagecls/labels/bsb01.jsonl, delete the Linz chunk.
+
+## 2026-10-21T12:53Z bsb01 labelled
+- bsb01: Linz job 163994, 8,000 BSB sample pages in 8.2 min (prompt v2, n=1): music_printed 3,277, music_manuscript 2,061, blank_or_cover 1,606, text_only 1,016, other 40. Linz chunk deleted.
+- Per book (book id = item before '#'): 1,214 books seen in bsb01; 1,144 have 2 or more music pages in their sample. So most BSB books in the sample are music; the book-level music filter removes only 70 of 1,214 so far. bsb02 (remaining 1,332 sample pages, cut by omr-prep-bsb02) chained to Linz.
+- Next: after bsb02, decide the music-book list from all sample labels, then fetch all pages of music books at 0.25 req/s. At 0.25 req/s, 105,904 ledger pages is 4.9 days of fetching; check size before starting.
