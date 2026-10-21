@@ -1296,3 +1296,8 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 - BSB fetcher (unit bsb_mdz3, old code) died 00:28Z on a connection error to api.digitale-sammlungen.de (host not tripped). Restarted as unit omr-pagefetch-bsb_mdz4 with the fixed script, 0.25 req/s, one thread; 7,274 -> 7,281 files after 1 min.
 - Cron 872db2f4 expires ~10-23; re-arm at the next tick after 10-22.
 - Next: prep and label the remaining IA pages; hand-read JosquIntab/TabOMR/CMME/DeepTab; allow edition.onb.ac.at and izvormusic.com.
+
+## 2026-10-21T02:45Z cron re-armed, ia03 prep started
+- Cron re-armed as 9c329b50 (old 872db2f4 cancelled); expires about 10-28.
+- ia03 (20,000 IA pages) is being cut by unit omr-prep-ia03 (log data/pagecls/prep-ia03.log). Next: copy to Linz, sbatch label_chunk.slurm CHUNK=ia03, collect labels, delete the Linz chunk.
+- BSB fetcher omr-pagefetch-bsb_mdz4 active. Funnel: 190 rows, rejected 161, downloaded 16, needs_access 7, to_verify 3, to_download 3, converted 0, in_dataset 0 (n=190 at 10-21 02:43Z).
