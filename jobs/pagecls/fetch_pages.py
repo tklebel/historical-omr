@@ -14,6 +14,9 @@ R = Path(__file__).resolve().parent.parent.parent
 lib = sys.argv[1]
 rows = [json.loads(l) for l in open(R / f"data/ledger/scans_pages_{lib}/w0.jsonl")]
 rows = [r for r in rows if r["status"] == "done"]
+if os.environ.get("BOOKS_FILE"):  # only these books (item_id per line), e.g. the books the classifier found to be music
+    keep = set(open(os.environ["BOOKS_FILE"]).read().split())
+    rows = [r for r in rows if r["item_id"] in keep]
 if len(sys.argv) > 4:
     k, books = int(sys.argv[4]), {}
     for r in rows:
