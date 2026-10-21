@@ -1301,3 +1301,6 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 - Cron re-armed as 9c329b50 (old 872db2f4 cancelled); expires about 10-28.
 - ia03 (20,000 IA pages) is being cut by unit omr-prep-ia03 (log data/pagecls/prep-ia03.log). Next: copy to Linz, sbatch label_chunk.slurm CHUNK=ia03, collect labels, delete the Linz chunk.
 - BSB fetcher omr-pagefetch-bsb_mdz4 active. Funnel: 190 rows, rejected 161, downloaded 16, needs_access 7, to_verify 3, to_download 3, converted 0, in_dataset 0 (n=190 at 10-21 02:43Z).
+
+## 2026-10-21T04:54Z ia03 at Linz
+- ia03 (20,000 pages) copied to Linz (20,000 files counted there), labelling job 163723 submitted. Next: collect data/pagecls/labels/ia03.jsonl, delete the Linz chunk. Disk du still running (last 196.1 GB).
