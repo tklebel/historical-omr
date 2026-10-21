@@ -1304,3 +1304,8 @@ Also stop if filesystem free < 5%. Hard pause at 80% of budget (800 GB) + one em
 
 ## 2026-10-21T04:54Z ia03 at Linz
 - ia03 (20,000 pages) copied to Linz (20,000 files counted there), labelling job 163723 submitted. Next: collect data/pagecls/labels/ia03.jsonl, delete the Linz chunk. Disk du still running (last 196.1 GB).
+
+## 2026-10-21T08:53Z ia03 labelled, BSB sample fetched
+- ia03: Linz job 163723 labelled 20,000 pages in 17.7 min (prompt v2, n=1): music_printed 9,980, text_only 8,616, blank_or_cover 722, music_manuscript 579, other 93, tablature 10. Labels in data/pagecls/labels/ia03.jsonl; Linz chunk deleted. IA total labelled: 50,000 of 117,993 in the ledger.
+- BSB per-book sample fetch finished 05:29Z (2,058 new; 9,332 files on disk). First BSB chunk bsb01 (8,000 pages) being cut by unit omr-prep-bsb01; next tick: copy to Linz, sbatch CHUNK=bsb01.
+- Disk: du -sb = 319,219,875,599 bytes (319 GB, 31.9% of 1 TB) at 08:5xZ 10-21. Up from 196 GB: the IA/BSB page fetches.
