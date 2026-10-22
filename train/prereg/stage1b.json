@@ -1,0 +1,24 @@
+{
+ "stage": "stage1b-pdmx-size",
+ "issue": 32,
+ "metric": "omr_ned",
+ "dev_set": "olimpic-scanned",
+ "tier": "tuning",
+ "sizes": [
+  8000,
+  16000,
+  32000
+ ],
+ "arms": {
+  "pdmx": {
+   "diff": "--recipe pdmx-piano-norm:1",
+   "budget_flops": 3e+17
+  }
+ },
+ "seeds": "0,1,2 at every size (9 runs)",
+ "steps": 40000,
+ "batch": 16,
+ "hypothesis": "mean NED over 3 seeds at 32,000 lines is below the 8,000-line mean by more than the 8,000-line seed standard deviation",
+ "written": "2026-10-22T08:53:49Z",
+ "prereg_md": "train/prereg/stage1b.md"
+}
