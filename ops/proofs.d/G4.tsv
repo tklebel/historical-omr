@@ -11,7 +11,7 @@ G4	ingest/polite.py	s/time.sleep(min(wait, BACKOFF_CAP_S))/time.sleep(wait)/	tes
 G4	ingest/polite.py	s/timeout=self.timeout_s, allow_redirects=False, \*\*kw/timeout=self.timeout_s, **kw/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/for _ in range(MAX_HOPS + 1):/for _ in range(99):/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/fcntl.flock(l.f, fcntl.LOCK_EX)/pass/	tests/test_g4_polite.py
-G4	ingest/polite.py	s/max(self.min_interval_s, self.crawl_delay.get(host, 0))/self.min_interval_s/	tests/test_g4_polite.py
+G4	ingest/polite.py	s/max(self.min_interval_s \/ rate, self.crawl_delay.get(host, 0))/self.min_interval_s \/ rate/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/                fcntl.flock(l.f, fcntl.LOCK_EX)/                pass/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/            fcntl.flock(f, fcntl.LOCK_EX)  # flock.*$/            pass/	tests/test_g4_polite.py
 G4	ingest/polite.py	s/                wait = max(wait, float(retry_after))/                pass/	tests/test_g4_polite.py
