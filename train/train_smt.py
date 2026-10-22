@@ -32,6 +32,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "data" / "raw" / "git" / "smt"))
 from data_augmentation.data_augmentation import augment  # noqa: E402
 from smt_model import SMTConfig, SMTModelForCausalLM  # noqa: E402
+import tracking  # noqa: E402  (train/ is on sys.path when run as a script)
 
 DATASETS = ROOT / "data" / "datasets"
 VOCAB = Path(os.environ.get("OMR_VOCAB", ROOT / "train" / "vocab_bekern.json"))   # override only for smoke tests
@@ -168,6 +169,9 @@ def main():
     ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--ckpt-every", type=int, default=2000)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--issue", type=int, default=28)
+    ap.add_argument("--group", default="stage1-data-recipe")
+    ap.add_argument("--no-wandb", action="store_true", help="log to files only; recorded in the manifest")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -179,14 +183,14 @@ def main():
     model = model_for(w2i).cuda()
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=0.01)
     man_path, ck_path = out / "manifest.json", out / "last.pt"
-    man = {"issue": 28, "recipe": a.recipe, "lines": a.lines, "lines_used": len(rows), "seed": a.seed,
+    man = {"issue": a.issue, "recipe": a.recipe, "lines": a.lines, "lines_used": len(rows), "seed": a.seed,
            "steps": a.steps, "batch": a.batch, "lr": a.lr, "height": HEIGHT, "max_len": MAX_LEN,
            "params": sum(p.numel() for p in model.parameters()),
            "code_commit": subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip(),
            "smt_commit": "20d8240", "hardware": torch.cuda.get_device_name(), "host": os.uname().nodename,
            "job": os.environ.get("SLURM_JOB_ID") or os.environ.get("OMR_JOB", ""),
            "data_ids_sha": __import__("hashlib").sha256("\n".join(r["id"] for r in rows).encode()).hexdigest(),
-           "step": 0, "target_tokens": 0, "images": 0, "gpu_hours": 0.0, "flop_sample": [], "status": "running"}
+           "wandb": "off" if a.no_wandb else "on", "step": 0, "target_tokens": 0, "images": 0, "gpu_hours": 0.0, "flop_sample": [], "status": "running"}
     if ck_path.exists():
         ck = torch.load(ck_path, map_location="cuda", weights_only=False)
         model.load_state_dict(ck["model"])
@@ -194,6 +198,7 @@ def main():
         man = json.loads(man_path.read_text()) | {"status": "running", "job": man["job"]}
         print("resumed at step", man["step"], flush=True)
     log = open(out / "metrics.jsonl", "a")
+    track = tracking.start(out, {k: v for k, v in man.items() if k != "flop_sample"}, a.group, off=a.no_wandb)
     t0, step = time.time(), man["step"]
     model.train()
     loader = torch.utils.data.DataLoader(StepBatches(rows, w2i, a.seed, a.batch), batch_size=None,
@@ -217,6 +222,7 @@ def main():
         if step % 100 == 0:
             log.write(json.dumps({"step": step, "loss": loss.item(), "t": time.time()}) + "\n")
             log.flush()
+            track.log(step, loss=loss.item(), target_tokens=man["target_tokens"], images=man["images"])
         if step % a.ckpt_every == 0 or step == a.steps:
             man["gpu_hours"] += (time.time() - t0) / 3600
             t0 = time.time()
@@ -228,6 +234,7 @@ def main():
             print(f"step {step} loss {loss.item():.4f} gpu_h {man['gpu_hours']:.3f}", flush=True)
     man["status"] = "done"
     save(man_path, man)
+    track.finish()
 
 
 if __name__ == "__main__":

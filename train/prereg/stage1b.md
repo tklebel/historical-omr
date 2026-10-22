@@ -16,7 +16,7 @@ NED on scanned tuning-dev falls with line count: the 32,000-line mean over 3 see
 | 1b-32k | pdmx-piano-norm | 32,000 | 40,000 x 16 | 0, 1, 2 |
 
 Everything else is the #28 recipe: SMT d_model 256, 8 decoder layers, from scratch, AdamW lr 1e-4, bf16, SMT augmentation only, images height 256, greedy decoding, ekern to MusicXML by train/kern_target.py. Steps are the same in every arm (the #28 8k-line budget, about 1.9e17 FLOPs per run), so more lines means fewer epochs (80, 40, 20), not more compute.
-Command per run: python train/train_smt.py --recipe pdmx-piano-norm:1 --lines N --seed S --steps 40000 --out train/runs/stage1b.pdmx.nN.sS
+Command per run: python train/train_smt.py --recipe pdmx-piano-norm:1 --lines N --seed S --steps 40000 --issue 32 --group stage1b --out train/runs/stage1b.pdmx.nN.sS
 Data: data/datasets/pdmx-piano-norm (80,002 PDMX piano lines built 10-21; 1-track scores only, at most 8 barlines per line, G6 leak check and work exclusion applied by train_smt.py select(); about 56,307 lines usable, so 32,000 fits).
 
 ## Metric and dev set
