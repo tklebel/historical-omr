@@ -27,7 +27,7 @@ G11	eval/claims.py	s/    return max(verdicts, key=lambda bi: (_when(bi\[0\]), bi
 G11	eval/claims.py	s/(_when(bi\[0\]), bi\[1\])/(_when(bi[0]),)/	tests/test_g11_claims.py
 G11	eval/claims.py	s/(b.get("verdict_at") or b\["at"\])/b["at"]/	tests/test_g11_claims.py
 G11	eval/claims.py	s/ and b.get("tolerance") == c\["tolerance"\]\]/]/	tests/test_g11_claims.py
-G11	eval/claims.py	s/    if c\["kind"\] == "reproduced" and c.get("tolerance") is None:/    if False:/	tests/test_g11_claims.py
+G11	eval/claims.py	s/    if c\["kind"\] in ("reproduced", "rescored") and c.get("tolerance") is None:/    if False:/	tests/test_g11_claims.py
 G11	eval/claims.py	s/add((row\["ned"\], row\["kind"\], row.get("tolerance")))/add((row["ned"], row["kind"]))/	tests/test_g11_claims.py
 G11	eval/claims.py	s/b.get("harness_hash") == current and //	tests/test_g11_claims.py
 G11	eval/claims.py	s/ or not 0 <= ned <= 1:/ or not 0 <= ned:/	tests/test_g11_claims.py
@@ -45,13 +45,13 @@ G11	eval/claims.py	s/ and l.get("model") == model and l.get("eval_set") == eval_
 G11	eval/claims.py	s/ and l.get("eval_set") == eval_set$/ and True/	tests/test_g11_claims.py
 G11	eval/claims.py	s/math.isclose(l.get("omr_ned", math.nan), r\["omr_ned"\], abs_tol=1e-9)/True/	tests/test_g11_claims.py
 G11	eval/claims.py	s/ if theirs is None$/ if False/	tests/test_g11_claims.py
-G11	eval/claims.py	s/            if c\["kind"\] == "reproduced":$/            if False:/	tests/test_g11_claims.py
+G11	eval/claims.py	s/^    if c\["kind"\] == "reproduced":$/    if False:/	tests/test_g11_claims.py
 G11	eval/claims.py	s/ or ours.get("gt_hash") != theirs.get("gt_hash")//	tests/test_g11_claims.py
 G11	eval/claims.py	s/(not ours.get("gt_hash") or /(False and /	tests/test_g11_claims.py
 G11	eval/claims.py	s/    if None in gts or len(gts) != 1:/    if False:/	tests/test_g11_claims.py
 G11	eval/claims.py	s/    if not same(v.get("published"), c\["ned"\]):/    if False:/	tests/test_g11_claims.py
 G11	eval/claims.py	s/    if not same(v.get("ours"), theirs.get("omr_ned")):/    if False:/	tests/test_g11_claims.py
-G11	eval/claims.py	s/        elif ours and theirs and (refusal := verdict_binding_problem(/        elif False and (refusal := verdict_binding_problem(/	tests/test_g11_claims.py
+G11	eval/claims.py	s/        elif ours and theirs and c\["kind"\] == "reproduced" and (refusal := verdict_binding_problem(/        elif False and (refusal := verdict_binding_problem(/	tests/test_g11_claims.py
 G11	eval/claims.py	s/isinstance(a, (int, float)) and isinstance(b, (int, float)) and math.isclose(a, b, abs_tol=1e-9)/True/	tests/test_g11_claims.py
 G11	eval/claims.py	s/                and (b.get("scorer") == "own") == (c\["kind"\] == "rescored")\]/                ]/	tests/test_g11_claims.py
 G11	eval/claims.py	s/        verdicts = \[(b, i) for b, i in verdicts if b.get("tolerance") == c\["tolerance"\]\]$/        pass/	tests/test_g11_claims.py
