@@ -1407,3 +1407,5 @@ Form: cluster, date, who runs it (job = Linz/slurm or systemd unit; chore = care
 
 ### Tick 2026-10-23T16:53:40Z
 Acquire round 1 stopped itself (stop_no_engine 13:37Z, engines down until 10-24): 226 of 297 accepted, 5 failed, 66 pending. Ran acquire.py apply (36 decisions, 3 added to the access list) and build (verify grid now 180 cells, 24 new waiting; both run 10-24 with engines). Funnel: 16 downloaded, 3 to_download, 3 to_verify, 5 needs_access. BSB k=20 fetch still running (omr-bsb-k20-1). Laptop rows 17, none new. No GPU of ours in use (artemis cards held by luna). Storage not measured (du policy).
+
+Manager asked (10-23 ~17:30Z) to move acquire and verify to the liquid rung. Done: engines [liquid, kimi, free] in both grid.json (r6/verify-r2 units). Liquid ran 0 attempts: local7 (Linz Qwen3.8-27B) is full from other grids, local2/local3 tunnels dead; acquire stopped again (226/297 accepted, 71 open). Told the manager; rerun with --again when an engine has slots. Manager wants counts one hour after engines take the work.
