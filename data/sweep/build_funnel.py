@@ -15,7 +15,7 @@ import os
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-FINDS = [HERE / "find", HERE / "find-early"]
+FINDS = [HERE / "find", HERE / "find-early", HERE / "find-rerun", HERE / "find-early-rerun"]   # reruns: cells that had no source rows
 LEDGER = HERE / "funnel.tsv"
 COLS = "id name url kind country transcribed format access licence items items_url notes found_in found_at state".split()
 
@@ -32,6 +32,9 @@ def accepted_cells() -> dict:
             for r in map(json.loads, open(find / "ledger.jsonl")):
                 if r.get("verdict") == "accepted":
                     out[(find, r["id"])] = r["ts"]
+        redo = find / "redo.txt"   # accepted cells later found to rest on placeholder evidence: re-run, not harvested
+        for cell in (redo.read_text().split() if redo.exists() else []):
+            out.pop((find, cell), None)
     return {k: t for k, t in out.items() if (k[0] / "out" / f"{k[1]}.tsv").exists()}
 
 
@@ -41,7 +44,7 @@ def main():
     new = {}
     for (find, cell), ts in sorted(accepted_cells().items()):
         a, b = cell.split(".", 1)
-        country, kind = ("", f"early_{a}") if find.name == "find-early" else (a, b)
+        country, kind = ("", f"early_{a}") if find.name.startswith("find-early") else (a, b)
         for d in csv.DictReader(open(find / "out" / f"{cell}.tsv"), delimiter="\t"):
             if d["name"] in ("NONE", "DEFER") or not d["url"]:
                 continue
