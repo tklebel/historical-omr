@@ -1432,3 +1432,12 @@ Manager asked (10-23 ~17:30Z) to move acquire and verify to the liquid rung. Don
 - 2026-10-24 manager request, done: verify grid.json engines now [liquid x4] (no kimi/free, both exhausted); omr-verify-r10 had stopped 16:15Z at 187/245 accepted, 58 pending. Reset the 58 and started omr-verify-r11. acquire.py build resets grid.json engines: redo after every build.
 
 - 2026-10-24 16:53Z tick: verify is moving, 190/245 accepted, 55 pending, last accepted 16:41Z on local3 (liquid). The run doing it is a pi-grid started about 16:24Z outside my units (probably keep-sweeps); my omr-verify-r11 exited on "another pi-grid run holds .lock", which is correct. Do not start another until it exits. Laptop rows 17, none new. Audit fixes dated 10-25 still not started.
+
+## 2026-10-24 CUTOFF on the source sweep (Ruggero, ~18:5xZ, relayed by the manager)
+His words: "we should have a cutoff that after a certain time, after the sweep, we finish downloading the things from the sweep and we go back to training ... with the goal".
+1. No new source searches and no new find or axes grids from now. The verify grid in progress finishes (191/245 accepted, 54 pending at 18:40Z).
+2. Download everything verified as usable by 2026-10-31 23:59Z. Whatever is not downloaded by then goes on a parked list with a reason code (needs_access, too_slow, broken) and stays out of the training data.
+3. After the cutoff: training toward M4-M6. Stage 1b/1c on the fixed 40,000-step budget, then scale, then the sealed claim.
+docs/PLAN_v2.md is Ruggero's file (never edited by this session), so the rule is recorded here only; the manager or Ruggero adds it there if wanted.
+Now: 23 sources on the to_download list (funnel.tsv.acquire.tsv), 95,351 items by their own estimates (items, not pages; most are transcription files without images), 0.79 GB known for 15 of them. 54 more may join after verify. Sizes are small, so 10-31 is enough at polite rates; the slow part is the many-file GitHub/zenodo/ABC sources, none needs more than a day. Park list not needed yet.
+Next preregistered GPU run: stage 1b, issue #32 (9 runs, PDMX piano 8k/16k/32k lines x 3 seeds, 40,000 steps), no run folder exists yet. Smoke run and chain submission via pick-lane.sh on 2026-10-25.
