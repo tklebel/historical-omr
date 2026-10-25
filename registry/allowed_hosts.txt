@@ -68,3 +68,8 @@ austradmusic.au  # austradmusic.au-f791b266: Australian folk tunes, one allabc.a
 abc.sourceforge.net  # abc.sourceforge.net-b3af50ff: Nottingham Music Database ABC, one NMD.zip (ingest/list_fetch.py)
 cantusdatabase.org      # Cantus Database chant records with Volpiano (funnel row cantusindex.org-68940e54, 2026-10-19)
 openapi.bnf.fr          # BnF IIIF image API; CollabScore page images (2026-10-19)
+ifdo.ca  # ifdo.ca-b51ee52d: Nottingham ABC edited by S. Shlien, robots.txt absent (404), 2026-10-25 (ingest/list_fetch.py)
+izvormusic.com  # izvormusic.com-1d5348f1: Izvor Music transcription PDFs, robots.txt absent (404), 2026-10-25 (ingest/list_fetch.py)
+edition.onb.ac.at  # edition.onb.ac.at-9aff8137: E-LAUTE TEI sources, robots.txt absent (404), 2026-10-25 (ingest/list_fetch.py)
+script.google.com  # github.com-6c86fc50: Measuring Polyphony motets metadata JSON (Apps Script), robots.txt absent (404), 2026-10-25
+script.googleusercontent.com  # redirect target of the script.google.com JSON
