@@ -1489,3 +1489,8 @@ Next preregistered GPU run: stage 1b, issue #32 (9 runs, PDMX piano 8k/16k/32k l
 - Mean NED all lines vs lines that stopped normally: 8k 0.8234/0.8228, 16k 0.7809/0.7771, 32k 0.7755/0.7694. Cap hits per run 8k 3/5/10, 16k 47/30/19, 32k 40/25/89. Capped lines ~0.98 NED each. 16k->32k stays small (-0.005 all, -0.008 excluding capped).
 - Open: stop-token misses grow with data; revisit in stage 1c if it persists.
 - Manager agreed (no re-decode). Result tables report both columns (all lines / lines that stopped normally) plus cap-hit counts per run. Missed stop token = OPEN ITEM for stage 1c, not chased in stage 1b.
+
+## 2026-10-25 later: manager rule + compute table
+- Manager (Ruggero 10-25): message the manager only for a result, a decision only Ruggero can make, or a problem I cannot fix. Job wakes, resubmits, progress go here. Chores to CARETAKER_CHORES.log; list work to pi-grid.
+- `python train/compute_table.py 32` works (issue 32): 9 runs, 1.50e9 train tokens, 9.41 GPU-h, 1.33e18 FLOPs, H100. Ready for RESULTS.md.
+- Next: stage 1b results table (both NED columns + cap hits) via decide.py after checking prereg commit order, then confirm-dev once (32k s0), then stage 1c prereg + input audit.
