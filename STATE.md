@@ -1466,3 +1466,7 @@ Next preregistered GPU run: stage 1b, issue #32 (9 runs, PDMX piano 8k/16k/32k l
 - Placeholder lines 2 / 4 / 9. hit_max_len 47 / 30 / 19 (n8000: 0), so decoding hits the length cap on some lines; read before reporting, limit of 5% conversion failure not exceeded.
 - n32000 trained (EXIT_CODE 0, 3 seeds); decode at Linz was 288-816 of 1,396 lines at 12:30Z. An early scoring pass on partial decodes was deleted; rescore only after decode.log shows EXIT_CODE 0.
 - Funnel unchanged (297; downloaded 24). Laptop rows 17, none new. NFS 83% is the whole share, project stays about 31.5% of 1 TB.
+
+## 2026-10-25T12:53Z tick: n32000 decode resubmitted
+- Jobs 168070-72 ended TIMEOUT at 4:00 (12:14Z) with n32000 trained (EXIT_CODE 0) but decode only 288-816 of 1,396 lines. Resubmitted at Linz as 168245/46/47 (seeds 0/1/2; queue.slurm skips finished train and n8000/n16000). Then copy dirs, score with .venv, fill table.
+- n16000 hit_max_len 47/30/19 vs 0 at n8000: read pred before reporting.
