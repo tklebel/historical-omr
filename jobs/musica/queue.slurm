@@ -10,6 +10,7 @@ cd /data/fs201045/rl41113/historical-omr
 export PYTHONUNBUFFERED=1 PYTHONPATH=$PWD/overlay WANDB_MODE=disabled OMR_JOB=lnz-$SLURM_JOB_ID
 step() {   # step <log> <command...>: run, kill on a 15-min stall, log EXIT_CODE
   log=$1; shift
+  touch "$log"   # the stall clock starts now, not at the last write of an earlier attempt
   "$@" >> "$log" 2>&1 & pid=$!
   while kill -0 $pid 2>/dev/null; do
     sleep 60

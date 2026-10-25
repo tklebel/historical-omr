@@ -1472,3 +1472,8 @@ Next preregistered GPU run: stage 1b, issue #32 (9 runs, PDMX piano 8k/16k/32k l
 - n16000 hit_max_len 47/30/19 vs 0 at n8000: read pred before reporting.
 
 - 2026-10-25T15:50:06Z tick: board counts made live (manager request). ops/board.py now counts BSB and Internet Archive page images straight from data/pagecls/img/<lib>/ (the old ledgers stopped changing 10-20), adds BSB requests done/total/pages per hour (10,116 of 18,356, 112 per hour), funnel counts, stage 1b means (n8000 0.8234, n16000 0.7809, 3 seeds each) and disk = baseline + releases + bytes the BSB fetcher wrote (316.5 GB). The trainboard spec historical-omr.yaml points at these (28 rows, board refreshes every 10 min). n32000 row to add after the decodes. Backup of the old spec in the session scratchpad.
+
+## tick 2026-10-25T16:26:43Z: n32000 decode stall-check bug, decimals
+- OMR-NED rows in trainboard spec now use decimals: 3 (x1000 removed); board render not yet seen by me.
+- Jobs 168245/47 died at 2.5 min with "STALL": queue.slurm compared the stall clock to the mtime of an older decode.log. Fix: touch the log at step start (jobs/musica/queue.slurm). s1 decode finished (EXIT_CODE 0). s0 and s2 resubmitted as 168403 / 168404 (Linz).
+- Next: when both end, rsync n32000 dirs (no last.pt), score under 12G cap, check hit_max_len and conversion failures, add stage1b 32000 board row, message manager with n16000 + n32000.
