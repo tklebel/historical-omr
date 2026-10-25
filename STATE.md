@@ -1500,3 +1500,7 @@ Next preregistered GPU run: stage 1b, issue #32 (9 runs, PDMX piano 8k/16k/32k l
 - decide.py does not apply to 1b: it compares >=2 arms by log-log fit, and 1b has one arm (pdmx) over 3 sizes x 3 seeds. The 1b table is the per-size mean/sd (8k .8234, 16k .7809, 32k .7755; n=3 seeds) plus cap hits 40/25/89 and the stopped-lines column; generate it from the per-seed result jsons into RESULTS.md next tick. Per-run FLOPs ~1.5e17 vs budget 3e17.
 - Funnel unchanged (297 decided, 24 downloaded, 4 to_download parked, 6 needs_access, 4 to_verify, 5 disputed). Laptop rows 17, none new. No message to manager (no result/decision).
 - Next: RESULTS.md stage 1b table script, confirm-dev once (32k s0, needs last.pt from Linz), stage 1c prereg + input audit.
+
+## 2026-10-26 tick
+- train/stage1b_table.py written; output saved to results/stage1b_table.md. Means match the earlier scores (8k .8234, 16k .7809, 32k .7755; n=3). Stopped-lines NED: .8228 / .7771 / .7694. Cap hits per seed: 3/5/10, 47/30/19, 40/25/89 of 1,396. Paper numbers still need opus-auditor.
+- Next: opus-auditor on the table, confirm-dev once (32k s0, last.pt at Linz), stage 1c prereg + input audit.
