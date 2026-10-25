@@ -1477,3 +1477,9 @@ Next preregistered GPU run: stage 1b, issue #32 (9 runs, PDMX piano 8k/16k/32k l
 - OMR-NED rows in trainboard spec now use decimals: 3 (x1000 removed); board render not yet seen by me.
 - Jobs 168245/47 died at 2.5 min with "STALL": queue.slurm compared the stall clock to the mtime of an older decode.log. Fix: touch the log at step start (jobs/musica/queue.slurm). s1 decode finished (EXIT_CODE 0). s0 and s2 resubmitted as 168403 / 168404 (Linz).
 - Next: when both end, rsync n32000 dirs (no last.pt), score under 12G cap, check hit_max_len and conversion failures, add stage1b 32000 board row, message manager with n16000 + n32000.
+
+## tick 2026-10-25T17:10:08Z: stage 1b n32000 scored
+- n32000 OMR-NED on olimpic-scanned tuning (1,396 lines): s0 0.7738, s1 0.7721, s2 0.7805, mean 0.7755 sd 0.0044 (n=3). Placeholders 5/4/4, hit_max_len 40/25/89. Table: 8k 0.8234 (sd .0154), 16k 0.7809 (sd .0122), 32k 0.7755. Seed-0 kill rule (>0.9) not met.
+- Board row for 32000 added to the trainboard spec. Manager messaged with all three sizes.
+- Funnel feed refreshed on manager request (acquire.py status data/sweep/acquire/acquire.json); grid idle (297 decided, verify 244/245).
+- Next: look at why hit_max_len grows with data (inspect the capped lines), fill the paper table/figure via compute_table/decide (needs prereg check), confirm-dev once for best arm (32k) seed-0 after the table is filled, stage 1c prereg + input audit.
