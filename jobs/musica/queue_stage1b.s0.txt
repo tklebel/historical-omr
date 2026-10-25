@@ -1,0 +1,3 @@
+stage1b.pdmx.n8000.s0 --recipe pdmx-piano-norm:1 --lines 8000 --seed 0 --steps 40000 --issue 32 --group stage1b
+stage1b.pdmx.n16000.s0 --recipe pdmx-piano-norm:1 --lines 16000 --seed 0 --steps 40000 --issue 32 --group stage1b
+stage1b.pdmx.n32000.s0 --recipe pdmx-piano-norm:1 --lines 32000 --seed 0 --steps 40000 --issue 32 --group stage1b
