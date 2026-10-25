@@ -1488,3 +1488,4 @@ Next preregistered GPU run: stage 1b, issue #32 (9 runs, PDMX piano 8k/16k/32k l
 - Cap = MAX_LEN 1512 (training limit), no re-decode (outside trained lengths). Capped lines are short true lines (median true length 269-470 tokens; 3 of 251 over 1400); strict loop test finds 0-22 loops per run, rest non-periodic.
 - Mean NED all lines vs lines that stopped normally: 8k 0.8234/0.8228, 16k 0.7809/0.7771, 32k 0.7755/0.7694. Cap hits per run 8k 3/5/10, 16k 47/30/19, 32k 40/25/89. Capped lines ~0.98 NED each. 16k->32k stays small (-0.005 all, -0.008 excluding capped).
 - Open: stop-token misses grow with data; revisit in stage 1c if it persists.
+- Manager agreed (no re-decode). Result tables report both columns (all lines / lines that stopped normally) plus cap-hit counts per run. Missed stop token = OPEN ITEM for stage 1c, not chased in stage 1b.
