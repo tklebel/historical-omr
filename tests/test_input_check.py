@@ -45,3 +45,15 @@ def test_select_loads_exclusions_once_per_source(monkeypatch):
     monkeypatch.setattr(T, "excluded", lambda s: calls.append(s) or real(s))
     T.select("pdmx-piano-norm:1", 10)
     assert calls == ["pdmx-piano-norm"]
+
+
+def test_pdmx_staff_is_scaled_down_to_dev_size(tmp_path):
+    import cv2
+    p = str(tmp_path / "a.png"); cv2.imwrite(p, GOOD_IMG[:200])
+    plain, padded = T.load_image(p), T.load_image(p, pad=1.4)
+    assert plain.shape[0] == padded.shape[0] == T.HEIGHT
+    assert padded.shape[1] < plain.shape[1] * 0.75 and (padded[:20] == 255).all()   # white rows added, content smaller
+
+
+def test_only_pdmx_rows_get_the_staff_pad():
+    assert T.STAFF_PAD == {"pdmx-piano-norm": 1.4}

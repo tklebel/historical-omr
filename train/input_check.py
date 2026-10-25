@@ -35,7 +35,7 @@ def main(recipe: str, n: int):
     w2i = json.load(open(T.VOCAB))["w2i"]
     count = collections.Counter()
     for r in T.select(recipe, n):
-        for p in problems(T.load_image(r["image"]), T.tokens(r["ekern"]), w2i):
+        for p in problems(T.load_image(r["image"], T.STAFF_PAD.get(r["source"], 1.0)), T.tokens(r["ekern"]), w2i):
             count[p] += 1
     print(json.dumps({"lines": n, "problems": dict(count)}))
     sys.exit(1 if count else 0)

@@ -113,14 +113,23 @@ def select(recipe: str, n: int) -> list[dict]:
     return rows
 
 
-def load_image(path: str) -> np.ndarray:
+# PDMX staves are drawn about 1.4x larger than OLiMPiC scanned dev (staff-line gap median 11.8 px vs 8.5 px at height 256,
+# measured 2026-10-25 by the outside reader): white rows are added so that the resize to 256 shrinks them to dev size.
+STAFF_PAD = {"pdmx-piano-norm": 1.4}
+
+
+def load_image(path: str, pad: float = 1.0) -> np.ndarray:
     img = cv2.imread(path, cv2.IMREAD_GRAYSCALE)
+    if pad > 1:
+        extra = round(img.shape[0] * (pad - 1))
+        img = np.pad(img, ((extra // 2, extra - extra // 2), (0, 0)), constant_values=255)
     w = min(MAX_W, max(32, round(img.shape[1] * HEIGHT / img.shape[0])))
     return cv2.resize(img, (w, HEIGHT), interpolation=cv2.INTER_AREA)
 
 
 def batch(rows: list[dict], w2i: dict, train: bool):
-    imgs = [augment(load_image(r["image"])) if train else torch.from_numpy(load_image(r["image"]) / 255.0)[None].float()
+    imgs = [augment(load_image(r["image"], STAFF_PAD.get(r.get("source"), 1.0))) if train
+            else torch.from_numpy(load_image(r["image"]) / 255.0)[None].float()
             for r in rows]
     seqs = [[w2i["<bos>"]] + [w2i.get(t, w2i["<unk>"]) for t in tokens(r["ekern"])] + [w2i["<eos>"]] for r in rows]
     x = torch.ones(len(imgs), 1, HEIGHT, max(i.shape[2] for i in imgs))
