@@ -1,0 +1,11 @@
+#!/bin/bash
+# GPU job: decode the confirm tier for ONE finished run (decoding is unlimited; only scoring is the single look).
+# usage: sbatch jobs/musica/decode_confirm.slurm <run name>
+#SBATCH -A p201276 -p zen4_0768_h100x4 --qos idle_zen4_0768_h100x4 --gres=gpu:1 -t 01:00:00
+#SBATCH -o /data/fs201045/rl41113/historical-omr/jobs/musica/decode_confirm.%j.log
+source ~/musica-env.sh && source $MUSICA_VENV/bin/activate
+cd /data/fs201045/rl41113/historical-omr
+export PYTHONUNBUFFERED=1 PYTHONPATH=$PWD/overlay WANDB_MODE=disabled
+dir=train/runs/$1
+python train/predict_smt.py decode "$dir" olimpic-scanned confirm >> "$dir/decode_confirm.log" 2>&1; rc=$?
+echo "EXIT_CODE $rc" >> "$dir/decode_confirm.log"; exit $rc

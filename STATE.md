@@ -1504,3 +1504,9 @@ Next preregistered GPU run: stage 1b, issue #32 (9 runs, PDMX piano 8k/16k/32k l
 ## 2026-10-26 tick
 - train/stage1b_table.py written; output saved to results/stage1b_table.md. Means match the earlier scores (8k .8234, 16k .7809, 32k .7755; n=3). Stopped-lines NED: .8228 / .7771 / .7694. Cap hits per seed: 3/5/10, 47/30/19, 40/25/89 of 1,396. Paper numbers still need opus-auditor.
 - Next: opus-auditor on the table, confirm-dev once (32k s0, last.pt at Linz), stage 1c prereg + input audit.
+
+## 2026-10-26 tick: confirm-dev decode submitted
+- Linz job 169110 (jobs/musica/decode_confirm.slurm stage1b.pdmx.n32000.s0): decodes the 1,076 confirm lines with the 32k seed-0 checkpoint. Decoding is unlimited; only scoring is the single look. Copied 107 MB of confirm images and a path-rewritten manifest to Linz (those images are inputs only, not viewed). last.pt copied back to artemis, sha256 prefix 0993eca2498930e3 matches Linz.
+- train/predict_smt.py score now takes an optional stage (argv[7]) and passes checkpoint=last.pt for confirm/test tiers (harness requires both). Not yet exercised on confirm.
+- Next tick: check `squeue`/decode_confirm.log (EXIT_CODE 0), rsync pred/ to artemis, then ONCE: `python train/predict_smt.py score <dir> olimpic-scanned confirm stage1b.pdmx.n32000 0 stage1b` under systemd-run MemoryMax=12G. Then opus-auditor on results/stage1b_table.md + confirm number, then stage 1c prereg + input audit.
+- Storage: not measured this tick (no full-tree du; last 316.6 GB of 1 TB). Laptop rows 17, none new.
