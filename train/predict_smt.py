@@ -61,7 +61,7 @@ def decode(run: Path, eval_set: str, tier: str):
             print(f"{b + len(chunk)} / {len(rows)}", flush=True)
 
 
-def score(run: Path, eval_set: str, tier: str, model_name: str, seed: int):
+def score(run: Path, eval_set: str, tier: str, model_name: str, seed: int, stage: str | None = None):
     from eval import harness
     from train.kern_target import ekern_to_musicxml
 
@@ -74,7 +74,8 @@ def score(run: Path, eval_set: str, tier: str, model_name: str, seed: int):
         path = xml_dir / f"{p}.musicxml"
         how[p] = ekern_to_musicxml(preds[p]["ekern"], path) if p in preds else "no prediction"
         files[p] = path if path.exists() and path.stat().st_size else None
-    res = harness.score(model_name, eval_set, tier, files, seed_label=f"s{seed}" if seed else "")   # seed 0 unlabelled: the file train/decide.py reads
+    res = harness.score(model_name, eval_set, tier, files, seed_label=f"s{seed}" if seed else "",
+                        checkpoint=run / "last.pt" if tier != "tuning" else None, stage=stage)   # seed 0 unlabelled: the file train/decide.py reads
     conv = {}
     for v in how.values():
         conv[v] = conv.get(v, 0) + 1
@@ -89,4 +90,4 @@ def score(run: Path, eval_set: str, tier: str, model_name: str, seed: int):
 
 if __name__ == "__main__":
     cmd, run, eval_set, tier = sys.argv[1], Path(sys.argv[2]), sys.argv[3], sys.argv[4]
-    decode(run, eval_set, tier) if cmd == "decode" else score(run, eval_set, tier, sys.argv[5], int(sys.argv[6]))
+    decode(run, eval_set, tier) if cmd == "decode" else score(run, eval_set, tier, sys.argv[5], int(sys.argv[6]), *sys.argv[7:8])
