@@ -1494,3 +1494,9 @@ Next preregistered GPU run: stage 1b, issue #32 (9 runs, PDMX piano 8k/16k/32k l
 - Manager (Ruggero 10-25): message the manager only for a result, a decision only Ruggero can make, or a problem I cannot fix. Job wakes, resubmits, progress go here. Chores to CARETAKER_CHORES.log; list work to pi-grid.
 - `python train/compute_table.py 32` works (issue 32): 9 runs, 1.50e9 train tokens, 9.41 GPU-h, 1.33e18 FLOPs, H100. Ready for RESULTS.md.
 - Next: stage 1b results table (both NED columns + cap hits) via decide.py after checking prereg commit order, then confirm-dev once (32k s0), then stage 1c prereg + input audit.
+
+## 2026-10-25 20:30Z tick
+- G10 order check for stage 1b: train/prereg/stage1b.json last commit c7b6d9dc 2026-10-22T08:54Z, before all 9 scored results. OK.
+- decide.py does not apply to 1b: it compares >=2 arms by log-log fit, and 1b has one arm (pdmx) over 3 sizes x 3 seeds. The 1b table is the per-size mean/sd (8k .8234, 16k .7809, 32k .7755; n=3 seeds) plus cap hits 40/25/89 and the stopped-lines column; generate it from the per-seed result jsons into RESULTS.md next tick. Per-run FLOPs ~1.5e17 vs budget 3e17.
+- Funnel unchanged (297 decided, 24 downloaded, 4 to_download parked, 6 needs_access, 4 to_verify, 5 disputed). Laptop rows 17, none new. No message to manager (no result/decision).
+- Next: RESULTS.md stage 1b table script, confirm-dev once (32k s0, needs last.pt from Linz), stage 1c prereg + input audit.
