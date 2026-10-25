@@ -1470,3 +1470,5 @@ Next preregistered GPU run: stage 1b, issue #32 (9 runs, PDMX piano 8k/16k/32k l
 ## 2026-10-25T12:53Z tick: n32000 decode resubmitted
 - Jobs 168070-72 ended TIMEOUT at 4:00 (12:14Z) with n32000 trained (EXIT_CODE 0) but decode only 288-816 of 1,396 lines. Resubmitted at Linz as 168245/46/47 (seeds 0/1/2; queue.slurm skips finished train and n8000/n16000). Then copy dirs, score with .venv, fill table.
 - n16000 hit_max_len 47/30/19 vs 0 at n8000: read pred before reporting.
+
+- 2026-10-25T15:50:06Z tick: board counts made live (manager request). ops/board.py now counts BSB and Internet Archive page images straight from data/pagecls/img/<lib>/ (the old ledgers stopped changing 10-20), adds BSB requests done/total/pages per hour (10,116 of 18,356, 112 per hour), funnel counts, stage 1b means (n8000 0.8234, n16000 0.7809, 3 seeds each) and disk = baseline + releases + bytes the BSB fetcher wrote (316.5 GB). The trainboard spec historical-omr.yaml points at these (28 rows, board refreshes every 10 min). n32000 row to add after the decodes. Backup of the old spec in the session scratchpad.
