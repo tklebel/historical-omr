@@ -103,7 +103,8 @@ def select(recipe: str, n: int) -> list[dict]:
     total = sum(w for _, w in shares)
     for i, (src, w) in enumerate(shares):
         k = round(n * w / total) if i < len(shares) - 1 else n - len(rows)
-        pool = sorted((r for r in map(json.loads, open(DATASETS / src / "train.jsonl")) if r["id"] not in excluded(src)),
+        skip = excluded(src)
+        pool = sorted((r for r in map(json.loads, open(DATASETS / src / "train.jsonl")) if r["id"] not in skip),
                       key=lambda r: r["id"])
         random.Random(0).shuffle(pool)
         if k > len(pool):
