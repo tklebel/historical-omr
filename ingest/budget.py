@@ -91,6 +91,10 @@ def measured_usage(root: Path = PROJECT, force: bool = False) -> int:
     (manager 2026-10-17: a du per finished book was a top source of artemis I/O stalls): while another process holds
     du.lock, the previous walk plus releases since is used instead of a second walk. Bytes written without a
     reservation show up at the next walk."""
+    base = _dir() / "baseline.json"
+    if base.exists():  # manager 2026-10-25: no tree walks on NFS; usage = last measured baseline + bytes written since (releases carry actual bytes)
+        b = json.loads(base.read_text())
+        return b["bytes"] + _released_since(b["at"])
     cache = _dir() / "usage.json"
     c = json.loads(cache.read_text()) if cache.exists() else None
     c = c if c and c["root"] == str(root) else None
@@ -188,16 +192,17 @@ def reserve(owner: str, nbytes: int, root: Path = PROJECT) -> str:
         return rid
 
 
-def release(rid: str):
+def release(rid: str, actual: int | None = None):
     """Call when the job has finished writing; its bytes then count in measured usage (releases.jsonl, see
-    measured_usage) instead of as a hold."""
+    measured_usage) instead of as a hold. Pass the bytes really written as `actual` where known; otherwise the
+    worst-case reserved size counts."""
     with _locked():
         res = _load()
         held = res.pop(rid, None)
         _save(res)
         if held:
             with open(_dir() / "releases.jsonl", "a") as f:
-                f.write(json.dumps({"at": time.time(), "bytes": held["bytes"], "rid": rid}) + "\n")
+                f.write(json.dumps({"at": time.time(), "bytes": held["bytes"] if actual is None else actual, "rid": rid}) + "\n")
 
 
 def _pause(reason: str):

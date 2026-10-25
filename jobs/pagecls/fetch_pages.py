@@ -35,6 +35,7 @@ fails = open(R / f"data/pagecls/img/{lib}.fail.jsonl", "a")
 polite.TRIP_AFTER = int(os.environ.get("TRIP_AFTER", polite.TRIP_AFTER))  # BSB run: 2, so two 429s in a row stop the host for the day
 p = polite.Polite(min_interval_s=float(sys.argv[3]) if len(sys.argv) > 3 else 1.0)
 n, lock = [0], threading.Lock()
+written = [0]   # bytes really written, for the budget release
 lat, stop = [], threading.Event()
 RATE_LOG = R / "data/polite" / (urlsplit(rows[0]["image_url"]).netloc.replace(":", "_") + ".rate.log")
 rate_log_size = lambda: RATE_LOG.stat().st_size if RATE_LOG.exists() else 0
@@ -69,6 +70,7 @@ def fetch(i_r):
     part.rename(f)
     with lock:
         n[0] += 1
+        written[0] += len(resp.content)
         if n[0] % 500 == 0:
             print(f"{n[0]} new, position {i + 1} of {len(rows)}", flush=True)
 
@@ -77,6 +79,6 @@ try:
     with cf.ThreadPoolExecutor(int(sys.argv[2])) as ex:
         list(ex.map(fetch, enumerate(rows)))   # a refused or tripped host raises here and stops the run
 finally:
-    budget.release(reservation)
+    budget.release(reservation, actual=written[0])
 print(f"done: {n[0]} new of {len(rows)}")
 sys.exit(3 if stop.is_set() else 0)
