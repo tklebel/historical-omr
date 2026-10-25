@@ -367,3 +367,14 @@ def test_du_is_not_run_while_another_process_is_running_it(budget, tmp_path, mon
         budget.release(budget.reserve("book", 10 * 10**6, root=tmp_path))
         assert budget.measured_usage(tmp_path) == 1000 + 10 * 10**6   # old du + releases since, no second walk
     assert len(calls.read_text().splitlines()) == 1
+
+
+def test_baseline_manifest_means_no_tree_walk_and_actual_bytes_count(budget, monkeypatch):
+    """Manager 2026-10-25: no full-tree du on NFS. With data/budget/baseline.json, usage = baseline + actual bytes released since."""
+    import time
+    monkeypatch.setattr(budget, "_du", lambda root: (_ for _ in ()).throw(AssertionError("du must not run")))
+    (budget._dir() / "baseline.json").write_text(json.dumps({"bytes": 100_000_000, "at": time.time() - 10, "note": "test"}))
+    rid = budget.reserve("t", 50_000_000)
+    assert budget.measured_usage() == 100_000_000
+    budget.release(rid, actual=7_000_000)
+    assert budget.measured_usage() == 107_000_000
