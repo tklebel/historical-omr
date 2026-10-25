@@ -9,7 +9,7 @@ import json, os, random, statistics, sys, threading, time, concurrent.futures as
 import requests
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
-from ingest import polite
+from ingest import budget, polite
 
 R = Path(__file__).resolve().parent.parent.parent
 lib = sys.argv[1]
@@ -28,6 +28,9 @@ if len(sys.argv) > 4:
 random.Random(0).shuffle(rows)
 d = R / "data/pagecls/img" / lib
 d.mkdir(parents=True, exist_ok=True)
+PAGE_BYTES = 600_000   # upper bound for one 1500 px jpg
+todo = sum(1 for r in rows if not (d / (r["item"].replace("#", "_") + ".jpg")).exists())
+reservation = budget.reserve(f"fetch_pages:{lib}", todo * PAGE_BYTES)   # G2: raises BudgetRefused above the pause line
 fails = open(R / f"data/pagecls/img/{lib}.fail.jsonl", "a")
 polite.TRIP_AFTER = int(os.environ.get("TRIP_AFTER", polite.TRIP_AFTER))  # BSB run: 2, so two 429s in a row stop the host for the day
 p = polite.Polite(min_interval_s=float(sys.argv[3]) if len(sys.argv) > 3 else 1.0)
@@ -70,7 +73,10 @@ def fetch(i_r):
             print(f"{n[0]} new, position {i + 1} of {len(rows)}", flush=True)
 
 
-with cf.ThreadPoolExecutor(int(sys.argv[2])) as ex:
-    list(ex.map(fetch, enumerate(rows)))   # a refused or tripped host raises here and stops the run
+try:
+    with cf.ThreadPoolExecutor(int(sys.argv[2])) as ex:
+        list(ex.map(fetch, enumerate(rows)))   # a refused or tripped host raises here and stops the run
+finally:
+    budget.release(reservation)
 print(f"done: {n[0]} new of {len(rows)}")
 sys.exit(3 if stop.is_set() else 0)
