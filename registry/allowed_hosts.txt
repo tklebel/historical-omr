@@ -73,3 +73,6 @@ izvormusic.com  # izvormusic.com-1d5348f1: Izvor Music transcription PDFs, robot
 edition.onb.ac.at  # edition.onb.ac.at-9aff8137: E-LAUTE TEI sources, robots.txt absent (404), 2026-10-25 (ingest/list_fetch.py)
 script.google.com  # github.com-6c86fc50: Measuring Polyphony motets metadata JSON (Apps Script), robots.txt absent (404), 2026-10-25
 script.googleusercontent.com  # redirect target of the script.google.com JSON
+midis101.com  # midis101.com-ae23754c: national anthem MIDI, robots.txt disallows only /wp-admin/ /admin/, 2026-10-26 (ingest/list_fetch.py)
+singpraises.net  # singpraises.net-61a4c081: tune pages with ABC, robots allows /tunes (crawl-delay 10 for ClaudeBot only; polite honours >=10 s anyway), 2026-10-26
+korpusi.muzikologijaff.si  # repozitorij.uni-lj.si-7ca1462a: MUSCO Slovenian corpora (MusicXML in search JSON), robots.txt absent (404 page), 2026-10-26 (ingest/list_fetch.py)
