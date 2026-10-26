@@ -1541,3 +1541,6 @@ Job 169110 still PENDING; laptop rows 17 (none new); storage 316.8 GB. No change
 - imf: file download running, 1,000 pieces done (762 with xml, 1,033 images), faster than the 10-29 estimate. Funnel unchanged (24 downloaded, 2 converted, 3 to_download, 6 needs_access). Storage 317.6 GB. Laptop rows 17, none new.
 - mustradlib: host still times out from artemis (curl code 000 at 30 s). Chore historical-omr-mustradlib-stage-1026 reruns it. Not a 429.
 - GSC1: parity 5746711 and decode 5746713 still pending behind persona-sweep 5746569.
+
+## Tick 2026-10-26 12:53Z
+- imf 1,200 pieces (853 xml, 1,220 img). mustradlib still down ~4 h (curl 000), reported to manager as stalled. GSC1 5746711/5746713 pending. Funnel unchanged, storage 317.6 GB, laptop rows 17 (none new). Manager told: results above.
