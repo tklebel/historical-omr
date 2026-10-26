@@ -1,0 +1,18 @@
+# Constants the results rest on (checked daily against code and run manifests)
+
+Written 2026-10-26. PLAN_v2.md is Ruggero's file and is not edited; this file holds the numbers.
+`ops/check_plan_constants.py` reads the JSON block below and compares it with the code and with train/runs/stage1b.*/manifest.json.
+
+```json
+{
+ "train_smt.py": {"HEIGHT": 256, "MAX_W": 4096, "MAX_LEN": 1512, "batch_default": 16, "lr_default": 0.0001},
+ "model": {"d_model": 256, "dim_ff": 256, "num_dec_layers": 8, "attn_heads": 4, "use_flash_attn": true},
+ "predict_smt.py": {"BATCH": 48},
+ "stage1b": {"recipe": "pdmx-piano-norm:1", "sizes": [8000, 16000, 32000], "seeds": [0, 1, 2], "steps": 40000, "batch": 16, "lr": 0.0001, "dev_set": "olimpic-scanned", "tuning_tier": "tuning", "metric": "omr_ned", "smt_commit": "20d8240"},
+ "harness": {"SCORER_COMMIT": "646bef943f58aba093d467900908a3a455e1beed", "TIERS": ["tuning", "confirm", "test"]},
+ "pdmx_line_filter": {"MAX_BARLINES": 8},
+ "select": {"PSEUDO_LABEL_SYM_THRESHOLD": 0.25},
+ "kern_target": {"KEEP_BEAMS": true, "KEEP_NATURALS": false, "MERGE_PARTS": true},
+ "budget": {"project_cap_gb": 1000, "pause_fraction": 0.8}
+}
+```
