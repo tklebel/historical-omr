@@ -1557,3 +1557,6 @@ Job 169110 still PENDING; laptop rows 17 (none new); storage 316.8 GB. No change
 - Linz job 169110 cancelled by id (worker did it; squeue says invalid job id).
 - Confirm decode 5746713 running, 240 of 1076 pages at 25 min (~10 pages/min, ~110 min total; 1 h limit too short). Restart chain 5747074 -> 5747075 pending (decode skips pages already written). Done = decode_confirm.log ends EXIT_CODE 0 and confirm.jsonl has 1076 lines.
 - Next: when done, rsync pred to artemis train/runs/stage1b.pdmx.n32000.s0/pred/ and score confirm ONCE.
+
+## 2026-10-26T16:26:43Z tick: confirm decode timed out at 1008/1076, resubmitted
+Jobs 5746713, 5747074, 5747075 all hit the 1 h limit (each ran 60 min); 1008 of 1076 confirm pages written. Resubmitted as 5747085 with -t 03:00:00 (skips written pages, 68 left, ~7 min). Next: when decode_confirm.log ends EXIT_CODE 0 with 1076 lines, rsync pred dir, score confirm once, opus-auditor on stage1b table. Funnel 297 candidates (24 downloaded, 2 converted), storage 317.7 GB, no new laptop rows. mustradlib retry still due after 2026-10-27T13:00Z.
