@@ -1544,3 +1544,6 @@ Job 169110 still PENDING; laptop rows 17 (none new); storage 316.8 GB. No change
 
 ## Tick 2026-10-26 12:53Z
 - imf 1,200 pieces (853 xml, 1,220 img). mustradlib still down ~4 h (curl 000), reported to manager as stalled. GSC1 5746711/5746713 pending. Funnel unchanged, storage 317.6 GB, laptop rows 17 (none new). Manager told: results above.
+
+## 2026-10-26 12:55Z mustradlib paused (manager)
+- Manager tested: mustradlib.net answers 200 from callisto and medea, times out from artemis, so the site drops our IP (likely from earlier requests). Decision (manager): pause 24 h, do not route around it from another host, retry ONCE from artemis after 2026-10-27T13:00Z at 0.5 req/s (set data/polite/mustradlib.net.json rate to 0.5 first). If still dropped: funnel row mustradlib.net-3bd1ceba -> rejected:blocked_us with that day's curl evidence. Chore historical-omr-mustradlib-pause-1026 tells the caretaker not to run the old chore.
