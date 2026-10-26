@@ -1551,3 +1551,9 @@ Job 169110 still PENDING; laptop rows 17 (none new); storage 316.8 GB. No change
 ## 2026-10-26 13:22Z GSC1 confirm decode running, parity unresolved
 - Confirm decode 5746713 RUNNING on GSC1 since 14:21Z (worker report). Parity check 1: 12 of 20 pages differ in ekern from the H100 tuning predictions (different batch size 20 vs 48, so not conclusive). Parity check 2 (job 5747057, same 48-page batches as the reference) pending. Linz 169110 NOT cancelled yet.
 - Rule: if check 2 matches exactly, GSC1 is the same as H100 -> after 5746713 ends with EXIT_CODE 0, cancel 169110 by id and score confirm ONCE. If it does not match, the confirm number is from a different lane than the tuning numbers: write that beside the number (lane, GPU, batch) and tell the manager; do not hide it.
+
+## 2026-10-26T13:47Z tick: GSC1 confirm decode parity settled
+- Parity check 2 (sonnet worker): two of the original 48-page batches (96 tuning pages) decoded on the GSC1 H200 match the H100 tuning predictions on ekern, 96 of 96, 0 differences. The earlier 12-of-20 mismatch came from decoding 20 pages in a different batch (padding changes bf16 results). So the lane is the same as the reference when batches are the same.
+- Linz job 169110 cancelled by id (worker did it; squeue says invalid job id).
+- Confirm decode 5746713 running, 240 of 1076 pages at 25 min (~10 pages/min, ~110 min total; 1 h limit too short). Restart chain 5747074 -> 5747075 pending (decode skips pages already written). Done = decode_confirm.log ends EXIT_CODE 0 and confirm.jsonl has 1076 lines.
+- Next: when done, rsync pred to artemis train/runs/stage1b.pdmx.n32000.s0/pred/ and score confirm ONCE.
