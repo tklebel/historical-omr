@@ -1547,3 +1547,7 @@ Job 169110 still PENDING; laptop rows 17 (none new); storage 316.8 GB. No change
 
 ## 2026-10-26 12:55Z mustradlib paused (manager)
 - Manager tested: mustradlib.net answers 200 from callisto and medea, times out from artemis, so the site drops our IP (likely from earlier requests). Decision (manager): pause 24 h, do not route around it from another host, retry ONCE from artemis after 2026-10-27T13:00Z at 0.5 req/s (set data/polite/mustradlib.net.json rate to 0.5 first). If still dropped: funnel row mustradlib.net-3bd1ceba -> rejected:blocked_us with that day's curl evidence. Chore historical-omr-mustradlib-pause-1026 tells the caretaker not to run the old chore.
+
+## 2026-10-26 13:22Z GSC1 confirm decode running, parity unresolved
+- Confirm decode 5746713 RUNNING on GSC1 since 14:21Z (worker report). Parity check 1: 12 of 20 pages differ in ekern from the H100 tuning predictions (different batch size 20 vs 48, so not conclusive). Parity check 2 (job 5747057, same 48-page batches as the reference) pending. Linz 169110 NOT cancelled yet.
+- Rule: if check 2 matches exactly, GSC1 is the same as H100 -> after 5746713 ends with EXIT_CODE 0, cancel 169110 by id and score confirm ONCE. If it does not match, the confirm number is from a different lane than the tuning numbers: write that beside the number (lane, GPU, batch) and tell the manager; do not hide it.
