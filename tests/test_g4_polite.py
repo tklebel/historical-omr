@@ -279,8 +279,8 @@ def test_robots_html_page_is_unreadable(polite, server, monkeypatch):
         polite.Polite(min_interval_s=0).get(f"http://{server}/fine")
 
 
-@pytest.mark.parametrize("status", [401, 403, 429])
-def test_robots_4xx_other_than_404_is_unreadable_and_refused(polite, server, monkeypatch, status):
+@pytest.mark.parametrize("status", [429])
+def test_robots_429_is_unreadable_and_refused(polite, server, monkeypatch, status):
     monkeypatch.setattr(Handler, "robots_status", status, raising=False)
     c = polite.Polite(min_interval_s=0)
     with pytest.raises(polite.Refused, match="cannot read"):
@@ -289,7 +289,7 @@ def test_robots_4xx_other_than_404_is_unreadable_and_refused(polite, server, mon
     assert str(status) in c.state(server)["robots_path"]
 
 
-@pytest.mark.parametrize("status,allowed", [(404, True), (410, True), (500, True), (503, True)])
+@pytest.mark.parametrize("status,allowed", [(401, True), (403, True), (404, True), (410, True), (500, True), (503, True)])
 def test_robots_absent_or_5xx_means_proceed(polite, server, monkeypatch, status, allowed):
     monkeypatch.setattr(Handler, "robots_status", status, raising=False)
     assert polite.Polite(min_interval_s=0).get(f"http://{server}/private/x").text == "ok"

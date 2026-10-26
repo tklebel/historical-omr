@@ -261,7 +261,7 @@ class Polite:
                 continue
             if r.status_code >= 500:
                 return None, "robots unreachable, assumed open", True
-            if r.status_code in (404, 410):
+            if 400 <= r.status_code < 500 and r.status_code != 429:  # RFC 9309 2.3.1.3 and fleet rule: unavailable file = proceed
                 return Robots(""), f"robots absent ({r.status_code})", True
             body = r.content.decode("utf-8-sig", errors="replace")
             looks_html = "html" in r.headers.get("Content-Type", "").lower() or body.lstrip().startswith("<")
