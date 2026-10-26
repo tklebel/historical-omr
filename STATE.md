@@ -1516,3 +1516,6 @@ Job 169110 (confirm decode, 32k s0, Linz) still PENDING. Funnel unchanged (297 d
 
 ## 2026-10-26 00:54Z tick
 Job 169110 still PENDING. Funnel unchanged (297), laptop rows 17 (none new), storage 316.8 GB. Auditor fix 4 (polite.py): robots 4xx except 429 now proceeds (RFC 9309; 401/403 were refused). Test written first, failed on 401/403, now 78 pass. Running fetchers (BSB) use the old code until restarted at a safe point.
+
+## 2026-10-26 00:55Z tick
+Job 169110 still PENDING; laptop rows 17 (none new); storage 316.8 GB. No change.
