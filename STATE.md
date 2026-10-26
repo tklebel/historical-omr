@@ -1560,3 +1560,4 @@ Job 169110 still PENDING; laptop rows 17 (none new); storage 316.8 GB. No change
 
 ## 2026-10-26T16:26:43Z tick: confirm decode timed out at 1008/1076, resubmitted
 Jobs 5746713, 5747074, 5747075 all hit the 1 h limit (each ran 60 min); 1008 of 1076 confirm pages written. Resubmitted as 5747085 with -t 03:00:00 (skips written pages, 68 left, ~7 min). Next: when decode_confirm.log ends EXIT_CODE 0 with 1076 lines, rsync pred dir, score confirm once, opus-auditor on stage1b table. Funnel 297 candidates (24 downloaded, 2 converted), storage 317.7 GB, no new laptop rows. mustradlib retry still due after 2026-10-27T13:00Z.
+- 2026-10-26 20:26Z tick: 5747085 still PENDING (1008/1076); funnel 297 (24 downloaded, 2 converted); storage 317.8 GB; 17 laptop rows, none new. mustradlib retry after 10-27T13:00Z.
