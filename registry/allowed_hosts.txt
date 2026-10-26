@@ -76,3 +76,6 @@ script.googleusercontent.com  # redirect target of the script.google.com JSON
 midis101.com  # midis101.com-ae23754c: national anthem MIDI, robots.txt disallows only /wp-admin/ /admin/, 2026-10-26 (ingest/list_fetch.py)
 singpraises.net  # singpraises.net-61a4c081: tune pages with ABC, robots allows /tunes (crawl-delay 10 for ClaudeBot only; polite honours >=10 s anyway), 2026-10-26
 korpusi.muzikologijaff.si  # repozitorij.uni-lj.si-7ca1462a: MUSCO Slovenian corpora (MusicXML in search JSON), robots.txt absent (404 page), 2026-10-26 (ingest/list_fetch.py)
+www.mustradlib.net  # mustradlib.net-3bd1ceba: airs PDF+MIDI, robots.txt absent (404), 2026-10-26 (ingest/list_fetch.py)
+mustradlib.net  # mustradlib.net-3bd1ceba, bare host
+musicatradicional.imf.csic.es  # musicatradicional.imf.csic.es-505417d5: MusicXML+scan per piece, robots Crawl-delay 10, 2026-10-26 (ingest/list_fetch.py)
