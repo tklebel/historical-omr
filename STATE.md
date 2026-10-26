@@ -1510,3 +1510,6 @@ Next preregistered GPU run: stage 1b, issue #32 (9 runs, PDMX piano 8k/16k/32k l
 - train/predict_smt.py score now takes an optional stage (argv[7]) and passes checkpoint=last.pt for confirm/test tiers (harness requires both). Not yet exercised on confirm.
 - Next tick: check `squeue`/decode_confirm.log (EXIT_CODE 0), rsync pred/ to artemis, then ONCE: `python train/predict_smt.py score <dir> olimpic-scanned confirm stage1b.pdmx.n32000 0 stage1b` under systemd-run MemoryMax=12G. Then opus-auditor on results/stage1b_table.md + confirm number, then stage 1c prereg + input audit.
 - Storage: not measured this tick (no full-tree du; last 316.6 GB of 1 TB). Laptop rows 17, none new.
+
+## 2026-10-26 00:26Z tick
+Job 169110 (confirm decode, 32k s0, Linz) still PENDING. Funnel unchanged (297 decided). No new laptop rows. Next: when EXIT_CODE 0, rsync pred/, score confirm ONCE.
