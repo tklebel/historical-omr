@@ -1536,3 +1536,8 @@ Job 169110 still PENDING; laptop rows 17 (none new); storage 316.8 GB. No change
 - singpraises: list stage still running (pid 3964148).
 - GSC1: parity 5746711 and decode 5746713 still pending behind persona-sweep 5746569.
 - Funnel: downloaded 24, converted 2, to_download 3, needs_access 6. Storage 317.5 GB. Laptop rows 17, none new.
+
+## Tick 2026-10-26 12:26Z
+- imf: file download running, 1,000 pieces done (762 with xml, 1,033 images), faster than the 10-29 estimate. Funnel unchanged (24 downloaded, 2 converted, 3 to_download, 6 needs_access). Storage 317.6 GB. Laptop rows 17, none new.
+- mustradlib: host still times out from artemis (curl code 000 at 30 s). Chore historical-omr-mustradlib-stage-1026 reruns it. Not a 429.
+- GSC1: parity 5746711 and decode 5746713 still pending behind persona-sweep 5746569.
