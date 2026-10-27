@@ -13,6 +13,7 @@ usage: python -m ingest.list_fetch [--list] HOST IDENT LIST.json
 import hashlib
 import json
 import sys
+import time
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -32,8 +33,12 @@ def list_plan(host: str, ident: str, list_path: Path, client: Polite) -> Plan:
     _require_allowed(*[e["url"] for e in entries])
     items, missing = [], []
     for name, e in zip(names, entries):
-        r = _get(client, e["url"], stream=True, headers={"Accept-Encoding": "identity"})
-        r.close()
+        for attempt in range(3):   # a transient 5xx is retried; the third one still raises below
+            r = _get(client, e["url"], stream=True, headers={"Accept-Encoding": "identity"})
+            r.close()
+            if r.status_code < 500:
+                break
+            time.sleep(30 * (attempt + 1))
         if r.status_code == 404:   # a dead link on the host's own listing: recorded, not fetched
             missing.append(name)
             continue
