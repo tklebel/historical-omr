@@ -1582,3 +1582,5 @@ Re-dated, with reasons (decided by this session): (a) stage 1c prereg was promis
 - Not marked converted in the funnel yet: G6 leak check comes first. Still 2 converted.
 - mustradlib single retry from artemis still due after 13:00Z.
 - 13:01Z mustradlib single retry started from artemis at 0.5 req/s (robots 404 answered in 0.4 s, so the IP block looks lifted). Pid 806942 (run_must.sh). Next tick: if files land, chore mustradlib-stage-1026 continues; if connection timeouts return, set funnel row mustradlib.net-3bd1ceba to rejected:blocked_us with curl evidence.
+
+- 2026-10-27T16:54:25Z tick: mustradlib retry (pid 806942, 0.5 req/s) is alive and sizing its 11,197 files (about 6.2 h, ends ~19:15Z), 0 blocks, robots 404 = absent; no files yet by design. imf died 15:54Z (connection dropped) and singpraises died 10:59Z (HTTP 502 on tune_1904.html); keepalive restarted both 16:53Z, fetch is resumable. Funnel 297: 24 downloaded, 2 converted. Storage 318.8 GB of 1000. 17 laptop rows, none new. Next: if mustradlib is dropped again set mustradlib.net-3bd1ceba rejected:blocked_us; decide zenodo f5fd4fea and github ef467553; G6 leak check before marking converted.
