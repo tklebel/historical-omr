@@ -131,3 +131,7 @@ Measured on both calibration sets, 200 planted errors per type x 3 seeds, bound 
 - 2026-10-16 ~22:40Z Bar-length check re-measured after the excerpt and time-signature fixes: still used for no error type (FRR 0.515 handwritten, 0.235 printed, n=206/2,529). One last rule change fixed in advance (partial second voices allowed: no voice overflows, fullest voice fills); if FRR upper bound stays > 0.2 it is refused for that set and we stop tuning it.
 - 2026-10-16 ~23:30Z Bar-length check REFUSED on both calibration sets, every error type, tuning stopped as pre-committed. After the partial-voice rule: handwritten FRR 0.495 (n=206) > 0.2; printed FRR 0.100 (n=2,529) but rhythm FAR 0.635-0.67 over 3 seeds, far over 0.10.
 - 2026-10-17: shortcut probe features v1 -> v2 after v1 measured note density through glyph-edge pixels on olimpic (per-feature check); the bound (chance + 0.05) is unchanged.
+
+## D-2026-10-27 Discovery swarm until 10-31, then downloads only
+Ruggero, 2026-10-27, relayed by the manager: "no make the swarms really crunch it until the 31st, then u just focus on downloading em".
+Until 2026-10-31 the discovery grids (data/sweep/find-big, data/sweep/competitors) run at maximum parallel on liquid and free engines. From 2026-11-01 no new discovery: only verifying found candidates, then downloading and converting decided ones at full polite speed until done.
