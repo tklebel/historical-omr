@@ -36,3 +36,11 @@ Lane chosen at submit time by ~/claude-code-config/bin/pick-lane.sh.
 - Stop after seed 0 of all three arms and report, if every seed-0 NED on tuning-dev is above 0.9.
 - Stop if more than 5% of decoded lines fail to convert to MusicXML.
 - No run starts without this issue open and W&B logging in train_smt.py.
+
+## Amendments (dated; the text above is the 2026-10-22 original)
+2026-10-27T08:16:39Z, written by the historical-omr session after the manager's plan check (decisions were made earlier, on the dates given):
+1. "Everything else is the #28 recipe" is wrong in one point: PDMX images are padded with white rows by STAFF_PAD 1.4 (train/train_smt.py) before the resize to height 256, so staff-line gaps match the dev set (11.8 px vs 8.5 px). Decided 2026-10-25 by the historical-omr session after the outside reader (opus-auditor) measured the gap; the first jobs 167979-81 were stopped and all 9 runs were resubmitted with it (code: git fedd6325, train_smt.py md5 3952d8dd). Same in all three arms. #28 (olimpic-synthetic) is unaffected.
+2. W&B logging was off in all 9 runs (manifest wandb: off), not on as the Compute section says. Reason: the Linz jobs had no wandb package (first jobs died on it). Decided 2026-10-25 by the historical-omr session; per-run numbers are in the manifests and metrics.jsonl.
+3. Scored with eval/harness.py hash a54b911a7e2d358b (frozen). The confirm tier was scored once, 2026-10-27T05:06:01Z, for the 32,000-line seed-0 checkpoint (sha256 0993eca2...), not for a "best arm"; the best-arm rule had no clear winner between 16,000 and 32,000, so the largest arm was chosen. Decided by the historical-omr session.
+4. Manifests record code_commit 4cbe24a5 (Linz clone HEAD), which lacks STAFF_PAD. The code that ran is identified by the md5 above; results/stage1b_table.md states this.
+5. Compute: the 9 runs took 9.41 GPU-h on H100 (cap 20), 1.33e18 FLOPs.
