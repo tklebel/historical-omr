@@ -1588,3 +1588,9 @@ Re-dated, with reasons (decided by this session): (a) stage 1c prereg was promis
 - SIZE.json (manager request 2026-10-27): rewritten by `.venv/bin/python ops/size_json.py`; run it every tick.
 
 - 2026-10-27 ~19:00Z: find-big (723 cells) and competitors (57 cells) grids running; discovery ends 10-31 (DECISIONS D-2026-10-27). TODO: 3 verifier cells per big source, docs/COMPETITORS.md, TARGET line from SIZE.json, run build_funnel.py as cells land.
+
+## Tick 2026-10-27 20:55Z
+- find-big: 48 accepted of 812 cells after about 2.2 h (about 22 per hour), 6 failed; at this rate all cells finish before 10-31. competitors: 10 of 57 accepted, 1 failed.
+- mustradlib: retry from artemis after the 24 h pause still times out (curl robots.txt http 000, exit 28; example.org 200 same minute). Funnel row set to rejected:blocked_us, both chores closed. imf running, singpraises restarted by keepalive.
+- SIZE.json unchanged: 41,385 converted pages, 11,456 potential.
+- Next: build_funnel.py as cells land; docs/COMPETITORS.md when competitors is filled; verifier cells for big sources.
