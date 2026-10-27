@@ -1,0 +1,15 @@
+{
+ "name": "historical-omr-competitors",
+ "workdir": "/data/nfs/ruggsea/historical-omr",
+ "brief": "brief.md",
+ "cells": "cells.tsv",
+ "check": ".venv/bin/python data/sweep/competitors/check.py {PART} {START} {ID}",
+ "engines": ["liquid", "free", "liquid", "free"],
+ "output": "out/{ID}.tsv",
+ "parallel": "auto",
+ "free_parallel": 4,
+ "timeout_s": 2400,
+ "board": true,
+ "env": {"GRID_TASK": "{ID}"},
+ "worker_cwd": "data/sweep/competitors/work/{ID}"
+}

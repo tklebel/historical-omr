@@ -15,7 +15,7 @@ import os
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-FINDS = [HERE / "find", HERE / "find-early", HERE / "find-rerun", HERE / "find-early-rerun"]   # reruns: cells that had no source rows
+FINDS = [HERE / "find", HERE / "find-early", HERE / "find-rerun", HERE / "find-early-rerun", HERE / "find-big"]   # reruns: cells that had no source rows
 LEDGER = HERE / "funnel.tsv"
 COLS = "id name url kind country transcribed format access licence items items_url notes found_in found_at state".split()
 
@@ -44,7 +44,7 @@ def main():
     new = {}
     for (find, cell), ts in sorted(accepted_cells().items()):
         a, b = cell.split(".", 1)
-        country, kind = ("", f"early_{a}") if find.name.startswith("find-early") else (a, b)
+        country, kind = ("", f"early_{a}") if find.name.startswith("find-early") else ("", f"big_{a}") if find.name == "find-big" else (a, b)
         for d in csv.DictReader(open(find / "out" / f"{cell}.tsv"), delimiter="\t"):
             if d["name"] in ("NONE", "DEFER") or not d["url"]:
                 continue
