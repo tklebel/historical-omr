@@ -1581,3 +1581,4 @@ Re-dated, with reasons (decided by this session): (a) stage 1c prereg was promis
 - Lesson for the grid check: it passed because the worker's own counts matched the disk. Next grid brief must say "never write placeholder files".
 - Not marked converted in the funnel yet: G6 leak check comes first. Still 2 converted.
 - mustradlib single retry from artemis still due after 13:00Z.
+- 13:01Z mustradlib single retry started from artemis at 0.5 req/s (robots 404 answered in 0.4 s, so the IP block looks lifted). Pid 806942 (run_must.sh). Next tick: if files land, chore mustradlib-stage-1026 continues; if connection timeouts return, set funnel row mustradlib.net-3bd1ceba to rejected:blocked_us with curl evidence.
