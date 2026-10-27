@@ -15,6 +15,8 @@ def converted():
     for rep in sorted((root / "data/converted").glob("*/report.json")):
         xmls = list((rep.parent / "xml").glob("*.musicxml"))
         m = sum(measures(p) for p in xmls)
+        if not xmls:
+            continue
         per_source[rep.parent.name] = {"files": len(xmls), "measures": m, "pages": round(m / MEASURES_PER_PAGE)}
         files += len(xmls)
     return per_source, files

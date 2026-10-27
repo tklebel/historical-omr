@@ -1,10 +1,10 @@
 {
- "at": "2026-10-27T18:31:11Z",
+ "at": "2026-10-27T18:31:49Z",
  "unit": "pages of score (measures / 24); target tokens not measured yet, no ekern text exists",
  "converted_measured": {
   "pages": 41385,
   "files": 53481,
-  "sources": 26,
+  "sources": 22,
   "per_source": {
    "abc.sourceforge.net-b3af50ff": {
     "files": 1015,
@@ -20,11 +20,6 @@
     "files": 116,
     "measures": 116,
     "pages": 5
-   },
-   "edition.onb.ac.at-9aff8137": {
-    "files": 0,
-    "measures": 0,
-    "pages": 0
    },
    "github.com-212e032d": {
     "files": 359,
@@ -66,11 +61,6 @@
     "measures": 35977,
     "pages": 1499
    },
-   "github.com-f3dc02de": {
-    "files": 0,
-    "measures": 0,
-    "pages": 0
-   },
    "humdrum.org-afb95972": {
     "files": 8470,
     "measures": 125948,
@@ -80,11 +70,6 @@
     "files": 1005,
     "measures": 22874,
     "pages": 953
-   },
-   "izvormusic.com-1d5348f1": {
-    "files": 0,
-    "measures": 0,
-    "pages": 0
    },
    "midis101.com-ae23754c": {
     "files": 144,
@@ -130,11 +115,6 @@
     "files": 13256,
     "measures": 260316,
     "pages": 10846
-   },
-   "zenodo.org-f5fd4fea": {
-    "files": 0,
-    "measures": 0,
-    "pages": 0
    }
   }
  },
