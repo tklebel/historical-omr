@@ -23,6 +23,6 @@ OUTPUT: a TSV file at {OUT}, this exact header and tab-separated columns:
 name	url	transcribed	format	access	licence	items	items_url	note
 - url: the page you fetched (200) ; transcribed: yes | no | unknown ; format: MEI, MusicXML, kern, ABC, gabc, MIDI, images-only, unknown ; access: download | api | iiif | oai_pmh | repo | html_only | on_request | none
 - licence: as stated on a page, else unknown ; items: integer read on items_url (fetched 200), empty if none ; note: one short line: unit of items (pages/scores/files), period, notation, scans or encoded.
-If after a real search nothing is found, write one row: name DEFER, other columns empty except note listing the URLs you fetched, separated by " ; ".
+If after a real search nothing is found, write one row: name DEFER, other columns empty except note listing the URLs you fetched, separated by " ; ". The row must still have every column: write the word DEFER, then one tab for each remaining column (count them against the header row; a row with fewer tabs is rejected).
 
 {REJECTION}
