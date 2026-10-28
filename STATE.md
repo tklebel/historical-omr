@@ -1603,3 +1603,10 @@ Re-dated, with reasons (decided by this session): (a) stage 1c prereg was promis
 - singpraises fetcher died again, keepalive restarted it; imf alive.
 - SIZE.json: 41,385 converted pages, 53,481 files, 26 downloaded sources.
 - Next: --again on both grids when runs end; COMPETITORS.md when the table fills; verifier cells for big sources; stage 1c prereg + input audit (due 10-29).
+
+## Tick 2026-10-28 04:55Z
+- find-big: 420 of 812 cells accepted, 35 failed, 357 pending (still the old process, ladder now mostly local engines). competitors: process had ended; 21 of 57 accepted, 36 failed; restarted with `pi-grid.py run data/sweep/competitors --again` (four liquid attempts, 3600 s), output data/sweep/competitors/run2.out.
+- acquire grid: 322 of 339 accepted, 0 failed. Funnel rebuilt: 351 candidates (12 new). Verify grid: 246 cells, none added; azbyka.ru-40b60c7d not queued (sample text has no blocks).
+- SIZE.json unchanged: 41,385 converted pages, 53,481 files, 26 downloaded sources.
+- Storage: the NFS volume is 84% full (shared with others); project data/ du started in the background (du -sk, result in /tmp/claude-1004/du_data.txt), figure goes in next tick.
+- Next: spot-check competitors rows when the retry ends, write docs/COMPETITORS.md and send the manager the table; stage 1c prereg + input audit by 10-29.
