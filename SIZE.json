@@ -1,5 +1,5 @@
 {
- "at": "2026-10-27T20:53:50Z",
+ "at": "2026-10-28T04:57:40Z",
  "unit": "pages of score (measures / 24); target tokens not measured yet, no ekern text exists",
  "converted_measured": {
   "pages": 41385,
@@ -256,9 +256,9 @@
   }
  },
  "potential_found": {
-  "sources": 9,
-  "items": 14804,
-  "pages": 11456,
+  "sources": 8,
+  "items": 9204,
+  "pages": 7122,
   "method": "sum of est_items over funnel rows in to_download or needs_access that have no stage row yet (item counts come from the finding step, not measured), times measured pages per converted file (0.77)"
  },
  "method": "converted = measures counted in data/converted/*/xml/*.musicxml; downloaded = files and bytes in the evidence dir of each funnel_stage.tsv row; one item is assumed to be one file"
