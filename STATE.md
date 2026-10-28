@@ -1594,3 +1594,12 @@ Re-dated, with reasons (decided by this session): (a) stage 1c prereg was promis
 - mustradlib: retry from artemis after the 24 h pause still times out (curl robots.txt http 000, exit 28; example.org 200 same minute). Funnel row set to rejected:blocked_us, both chores closed. imf running, singpraises restarted by keepalive.
 - SIZE.json unchanged: 41,385 converted pages, 11,456 potential.
 - Next: build_funnel.py as cells land; docs/COMPETITORS.md when competitors is filled; verifier cells for big sources.
+
+## Tick 2026-10-28 01:00Z
+- find-big: 187 of 812 cells accepted, 31 failed, 594 pending. competitors: 20 of 57 accepted, 33 failed.
+- Cause of most failures (find-big 125, competitors 80 attempts): the free nemotron model returns 404 ("unavailable for free"); 68 + 47 more were 2400 s timeouts. Fix: both grids now use four `liquid` attempts, no `free` rung; competitors timeout 3600 s. The running processes still hold the old ladder; when they end, run `pi-grid.py run <dir> --again` on both to retry the failed cells.
+- find-big brief: spelled out the DEFER row column count (40 rejections were 8-column DEFER rows).
+- Funnel rebuilt: 339 candidates (39 new from find-big). acquire build added 42 cells; acquire grid run started (pid in run.out).
+- singpraises fetcher died again, keepalive restarted it; imf alive.
+- SIZE.json: 41,385 converted pages, 53,481 files, 26 downloaded sources.
+- Next: --again on both grids when runs end; COMPETITORS.md when the table fills; verifier cells for big sources; stage 1c prereg + input audit (due 10-29).
