@@ -4,12 +4,19 @@
  "brief": "brief.md",
  "cells": "cells.tsv",
  "check": ".venv/bin/python data/sweep/find-big/check.py {PART} {START} {ID}",
- "engines": ["liquid", "free", "liquid", "free"],
+ "engines": [
+  "liquid",
+  "liquid",
+  "liquid",
+  "liquid"
+ ],
  "output": "out/{ID}.tsv",
  "parallel": "auto",
  "free_parallel": 4,
  "timeout_s": 2400,
  "board": true,
- "env": {"GRID_TASK": "{ID}"},
+ "env": {
+  "GRID_TASK": "{ID}"
+ },
  "worker_cwd": "data/sweep/find-big/work/{ID}"
 }
