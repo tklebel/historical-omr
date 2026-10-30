@@ -1,18 +1,26 @@
 #!/bin/bash
-# Run one command on a hel card inside our night window (18:00-05:50 UTC; hel is Hussam's 08:00-20:00 Vienna).
-# usage (on hel): jobs/hel_run.sh <card> <log> <command...>   -> log ends with "EXIT_CODE n".
-# A watchdog stops the command at 05:50 UTC (SIGTERM; train_smt.py resumes from last.pt on the next night).
+# Run one command on a hel card inside our night window: Hussam has hel 08:00-20:00 Europe/Vienna (DST-aware), we stop 10 min before his
+# 08:00 (07:50 Vienna = 06:50 UTC in winter). On stop the WHOLE process group is killed (a child that left the group survived the old stop).
+# usage (on hel): jobs/hel_run.sh <card> <log> <command...>   -> log ends with "EXIT_CODE n".  HEL_NOW=HHMM overrides the Vienna clock (tests).
 card=$1 log=$2; shift 2
 cd /data/nfs/ruggsea/historical-omr
 # A07: no issue = no GPU. Caller sets OMR_ISSUE and OMR_PREREG (train/prereg/<stage>.json).
 if ! reason=$(.venv/bin/python ops/gpu_gate.py "${OMR_ISSUE:-0}" "${OMR_PREREG:-none}" 2>&1); then echo "refused (A07): $reason" >> "$log"; exit 4; fi
-h=$(date -u +%H%M); if [ "$h" -ge 0550 ] && [ "$h" -lt 1800 ]; then echo "refused: outside 18:00-05:50 UTC" >> "$log"; exit 3; fi
-end=$(date -u -d "$( [ "$h" -ge 1800 ] && echo tomorrow ) 05:50" +%s)
+h=${HEL_NOW:-$(TZ=Europe/Vienna date +%H%M)}
+if [ "$((10#$h))" -ge 750 ] && [ "$((10#$h))" -lt 2000 ]; then echo "refused: outside Vienna 20:00-07:50" >> "$log"; exit 3; fi
+if [ -n "$HEL_NOW" ]; then end=$(( $(date -u +%s) + ${HEL_END_IN:-3600} )); else end=$(TZ=Europe/Vienna date -d "$( [ "$((10#$h))" -ge 2000 ] && echo tomorrow ) 07:50" +%s); fi
 export OMR_JOB="hel:$card:$$" CUDA_VISIBLE_DEVICES=$card WANDB_ENTITY=ruggero WANDB_PROJECT=historical-omr
-"$@" >> "$log" 2>&1 &
+setsid "$@" >> "$log" 2>&1 &
 pid=$!
 while kill -0 $pid 2>/dev/null; do
-  if [ "$(date -u +%s)" -ge "$end" ]; then echo "05:50 UTC: stopping pid $pid" >> "$log"; kill -TERM $pid; fi
-  sleep 30
+  if [ "$(date -u +%s)" -ge "$end" ]; then
+    members=$(ps -eo pid,pgid | awk -v g=$pid '$2==g{print $1}' | tr '\n' ' ')
+    echo "stop time: SIGTERM to process group $pid (pids: $members)" >> "$log"
+    kill -TERM -- -$pid
+    for i in 1 2 3 4 5 6; do kill -0 $pid 2>/dev/null || break; sleep 5; done
+    kill -0 $pid 2>/dev/null && { echo "still alive after 30 s: SIGKILL to group $pid" >> "$log"; kill -KILL -- -$pid; }
+    break
+  fi
+  sleep 5
 done
 wait $pid; echo "EXIT_CODE $?" >> "$log"
