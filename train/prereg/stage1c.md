@@ -1,6 +1,6 @@
 # Stage 1c: does making clean training lines look like scans lower the error on real scanned lines?
 
-Written 2026-10-30T12:53:59Z, before any stage 1c run exists. Issue #33. Parents: #32 (stage 1b, same model and recipe, 8,000-line arm is the baseline), #28, #27. Status: DRAFT until the issue number and the degradation code with its tests exist; no GPU job before both.
+Written 2026-10-30T12:53:59Z, before any stage 1c run exists. Issue #33. Parents: #32 (stage 1b, same model and recipe, 8,000-line arm is the baseline), #28, #27. Status: READY 2026-10-30 (issue #33, degradation code and tests, input audit train/prereg/stage1c_input_audit.md with outside reader done). Queues jobs/queue_stage1c.card0.txt (1c-a) and card1.txt (1c-b) on hel cards 0 and 1 from 18:00Z via jobs/hel_start_1c.sh; earliest other lane was MUSICA Linz 11-01 (pick-lane 2026-10-30T14:5xZ).
 
 ## Question
 Stage 1b showed that more clean PDMX lines help from 8,000 to 16,000 and are flat after (NED 0.8234, 0.7809, 0.7755, n=3 each, 40,000 steps). With the line count held at 8,000 and the steps held at 40,000, does changing how the training images look (scan-style degradation) lower NED on OLiMPiC scanned tuning-dev more than adding lines does?

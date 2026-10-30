@@ -29,7 +29,8 @@ def test_off_returns_same_pixels():
 def test_page_look_changes_pixels_keeps_shape_and_type():
     img = clean_line()
     out = D.degrade(img, np.random.default_rng(0), mode="page")
-    assert out.shape == img.shape and out.dtype == np.uint8 and not np.array_equal(out, img)
+    assert out.shape == img.shape and out.dtype == np.uint8
+    assert np.abs(out.astype(int) - img.astype(int)).mean() > 3, "look barely changes the pixels"
 
 
 def test_same_seed_same_output_other_seed_other_output():
@@ -40,17 +41,18 @@ def test_same_seed_same_output_other_seed_other_output():
 
 
 def test_staff_still_visible_after_page_look():
-    out = D.degrade(clean_line(), np.random.default_rng(3), mode="page").astype(float)
-    rows = out[:, 100:800].mean(1)
-    dark = np.sort(rows)[:20].mean()
-    assert dark < rows.mean() - 25, "staff lines washed out"
+    for seed in range(30):
+        out = D.degrade(clean_line(), np.random.default_rng(seed), mode="page").astype(float)
+        rows = out[:, 100:800].mean(1)
+        assert np.sort(rows)[:20].mean() < rows.mean() - 20, f"seed {seed}: staff lines washed out"
 
 
-def test_drawn_strengths_inside_written_ranges():
-    for s in range(200):
-        p = D.draw_params(np.random.default_rng(s))
-        for k, (lo, hi) in D.AGE_RANGES.items():
-            assert lo <= p[k] <= hi, (k, p[k])
+def test_drawn_strengths_inside_written_ranges_and_cover_them():
+    draws = [D.draw_params(np.random.default_rng(s)) for s in range(400)]
+    for k, (lo, hi) in D.AGE_RANGES.items():
+        vals = np.array([d[k] for d in draws])
+        assert vals.min() >= lo and vals.max() <= hi, k
+        assert vals.max() - vals.min() > 0.8 * (hi - lo), f"{k}: draws cover under 80% of the range"
 
 
 def test_ranges_in_constants_file_match_code():
@@ -88,19 +90,27 @@ def test_train_smt_age_none_is_bit_identical_and_age_on_changes_pixels(tmp_path)
     assert aged.shape == base.shape and not np.array_equal(aged, base)
 
 
-def test_words_never_touch_the_music():
-    """Found reading the first 29 rendered lines (tmp/audit_1c): words sat on beams."""
+def test_words_never_touch_the_music(monkeypatch):
+    """Found reading the first 29 rendered lines (tmp/audit_1c): words sat on beams. Rotation and blur are switched off so the
+    test is exact: every pixel the words add lies in rows with no music, stems and tips included."""
+    monkeypatch.setitem(D.AGE_RANGES, "rotation_deg", (0.0, 0.0))
+    monkeypatch.setitem(D.AGE_RANGES, "blur_frac", (0.0, 0.0))
+    monkeypatch.setitem(D.AGE_RANGES, "bleed_frac", (0.0, 0.0))
+    monkeypatch.setitem(D.AGE_RANGES, "neighbour_ink_prob", (0.0, 0.0))
     img = clean_line()
     img[60:64, 300:600] = 0       # a beam high above the staff and a stem low below it, as in the real lines
     img[236:240, 100:300] = 0
-    content = np.where((img < 128).sum(1) > 2)[0]
+    img[100:103, 50:52] = 0       # a 3-row tip
+    content = np.where((img < 128).sum(1) > 0)[0]
     top, bot = content.min(), content.max()
+    seen = 0
     for s in range(60):
         page = D.degrade(img, np.random.default_rng(s), mode="page")
         text = D.degrade(img, np.random.default_rng(s), mode="page+text")
-        new_rows = np.where((text.astype(int) < page.astype(int) - 60).any(1))[0]
-        assert len(new_rows), f"seed {s}: no words"
-        assert not ((new_rows > top - 3) & (new_rows < bot + 3)).any(), f"seed {s}: words reach the staff rows"
+        new_rows = np.where((text.astype(int) < page.astype(int) - 40).any(1))[0]
+        seen += len(new_rows) > 0
+        assert not ((new_rows >= top - 1) & (new_rows <= bot + 1)).any(), f"seed {s}: words reach the music rows"
+    assert seen > 40, "words were rarely drawn"
 
 
 def test_words_do_not_overlap_each_other():

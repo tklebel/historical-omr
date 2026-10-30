@@ -49,7 +49,8 @@ def place_words(h, w, content_top, content_bot, rng, edge=0):
                 continue
             x, y = int(rng.integers(0, w - ww)), y_lo + int(rng.integers(0, max(1, room - hh)))
             box = (x, y, x + ww, y + hh, size, word, x0b, y0b)
-            if all(box[2] <= o[0] or o[2] <= box[0] or box[3] <= o[1] or o[3] <= box[1] for o in boxes):
+            gap = size // 2   # words are not set touching
+            if all(box[2] + gap <= o[0] or o[2] + gap <= box[0] or box[3] <= o[1] or o[3] <= box[1] for o in boxes):
                 boxes.append(box)
     return boxes
 
@@ -69,17 +70,19 @@ def degrade(img, rng, mode):
     if mode not in ("page", "page+text"):
         raise ValueError(f"unknown degradation mode {mode!r}")
     p = draw_params(rng)
+    words_rng = np.random.default_rng(int(rng.integers(2**31)))   # always drawn, so "page" and "page+text" share every other draw
     h, w = img.shape
-    content = np.where((img < 128).sum(1) > 2)[0]   # rows with music, before anything is added
+    content = np.where((img < 128).sum(1) > 0)[0]   # rows with music, before anything is added
     content_top, content_bot = (int(content.min()), int(content.max())) if len(content) else (h // 2, h // 2)
+    sh = max(2, int(h * p["neighbour_frac"])) if p["neighbour_ink_prob"] > 0.5 else 0   # neighbour-system ink strip height at each edge
+    if mode == "page+text":   # words go on the clean page, so they get the same blur, rotation and JPEG as the music
+        margin = int(3 * (p["bleed_frac"] + p["blur_frac"]) * h) + 2
+        img = _add_words(img, words_rng, content_top - margin, content_bot + margin, sh)
     ink = 1 - img.astype(np.float32) / 255
     ink = ink * (1 - p["ink_unevenness"] * _smooth_noise(rng, h, w, 40))
-    edge = 0
-    if p["neighbour_ink_prob"] > 0.5:   # strip of staff-like ink cut off at the top and bottom, lifted from this line's own staff rows
-        sh = max(2, int(h * p["neighbour_frac"]))
+    if sh:   # strip of staff-like ink cut off at the top and bottom, lifted from this line's own staff rows
         mid = h // 2
         strip = ink[mid - sh // 2: mid - sh // 2 + sh]
-        edge = sh
         ink[:sh] = np.maximum(ink[:sh], strip[::-1])
         ink[h - sh:] = np.maximum(ink[h - sh:], strip)
     ink_img = Image.fromarray((ink * 255).astype(np.uint8))
@@ -96,11 +99,7 @@ def degrade(img, rng, mode):
         out = out.filter(ImageFilter.GaussianBlur(blur))
     buf = io.BytesIO()
     out.save(buf, "JPEG", quality=int(p["jpeg_quality"]))
-    out = np.asarray(Image.open(buf).convert("L"))
-    if mode == "page":
-        return out
-    move = int(0.5 * w * np.sin(np.radians(abs(p["rotation_deg"])))) + int(3 * (p["bleed_frac"] + p["blur_frac"]) * h) + 2   # rotation and blur shift the music
-    return _add_words(out, rng, content_top - move, content_bot + move, edge)
+    return np.asarray(Image.open(buf).convert("L"))
 
 
 def maybe_degrade(img, rng, share, mode):

@@ -1,0 +1,3 @@
+stage1c.pdmx.n8000.page.s0 --recipe pdmx-piano-norm:1 --lines 8000 --seed 0 --steps 40000 --age page --issue 33 --group stage1c
+stage1c.pdmx.n8000.page.s1 --recipe pdmx-piano-norm:1 --lines 8000 --seed 1 --steps 40000 --age page --issue 33 --group stage1c
+stage1c.pdmx.n8000.page.s2 --recipe pdmx-piano-norm:1 --lines 8000 --seed 2 --steps 40000 --age page --issue 33 --group stage1c

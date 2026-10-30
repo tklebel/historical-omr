@@ -25,5 +25,11 @@ Context 1,512 target tokens: of the 8,000 lines, 0 are over the limit, longest 1
 ## 5. Smoke test shown failing
 tests/test_degrade.py, 12 tests plus the train_smt one, run with .venv-gpu. Shown failing: stub module (collection error); constants file without the degrade block (test_ranges_in_constants_file_match_code failed); bleed range set to 0.08 (staff-visible test failed); a beam placed high above the staff (test_words_never_touch_the_music failed for the first version of the word placement); overlap test (failed with the missing placement function before it existed). ops/check_plan_constants.py shown failing on a missing block and on stain 0.15 vs 0.16.
 
-## 6. Outside reader
-To do: opus-auditor reads tmp/audit_1c montages and targets, not this file's conclusions.
+## 6. Outside reader (opus-auditor, 2026-10-30, report in the session scratchpad, verdict QUALIFIED)
+Verified by the reader: 8 lines compared with their targets note by note, all match; 0 word pixels land on music in 29 pairs; nothing cut off (music in rows 44-61 to 188-212 of 256); no code path touches a target; the 9 ranges in docs/CONSTANTS.md equal AGE_RANGES. Not checked: lines outside the 29 samples.
+Four problems, all handled before any run:
+1. Montage files were older than the code. Regenerated after the last change (tmp/audit_1c/montage_*.png, single PNGs too).
+2. On long lines almost no words (rotation margin used up the free rows). Fixed together with 3.
+3. Words were added after blur, rotation and JPEG, so they were sharper than the music. Now words go on the clean page and get the same blur, rotation and JPEG; the rotation margin is gone. Re-read 11 lines of the new output: words blurred like the music, none on music, long lines have words, two words no longer touch (gap added after the last look).
+4. Weak tests: the strength-range test now also requires draws to cover 80% of every range; the staff test runs 30 seeds; the page-look test needs a mean pixel change above 3; the words test switches rotation, blur and neighbour ink off, includes a 3-row tip, and is exact. The words test was shown failing again by shrinking the margins.
+Left as is, stated: neighbour-system ink is a mirrored strip of this line's own staff (not a real next system).
