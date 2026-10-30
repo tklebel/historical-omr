@@ -1,5 +1,6 @@
 """A07: no GPU job without an open EXP issue and a prereg file that names that issue."""
 import json
+import time
 
 import pytest
 
@@ -40,3 +41,12 @@ def test_unreadable_issue_is_refusal_not_pass(tmp_path):
     def boom(n):
         raise RuntimeError("gh failed")
     assert any("cannot read issue" in r for r in gpu_gate.check(32, prereg(tmp_path, 32), boom))
+
+
+def test_stamp_used_without_gh_and_old_stamp_refused(tmp_path, monkeypatch):
+    monkeypatch.setattr(gpu_gate, "STAMPS", tmp_path)
+    monkeypatch.setattr(gpu_gate.shutil, "which", lambda _: None)
+    (tmp_path / "issue32.json").write_text(json.dumps({"state": "OPEN", "title": "EXP x", "at": time.time()}))
+    assert gpu_gate.check(32, prereg(tmp_path, 32)) == []
+    (tmp_path / "issue32.json").write_text(json.dumps({"state": "OPEN", "title": "EXP x", "at": time.time() - 90000}))
+    assert any("older than 24 h" in r for r in gpu_gate.check(32, prereg(tmp_path, 32)))
