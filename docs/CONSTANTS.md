@@ -14,6 +14,7 @@ Written 2026-10-26. PLAN_v2.md is Ruggero's file and is not edited; this file ho
  "pdmx_line_filter": {"MAX_BARLINES": 8},
  "select": {"PSEUDO_LABEL_SYM_THRESHOLD": 0.25},
  "kern_target": {"KEEP_BEAMS": true, "KEEP_NATURALS": false, "MERGE_PARTS": true},
+ "degrade": {"AGE_RANGES": {"paper_grey": [0.78, 1.0], "stain": [0.0, 0.15], "ink_unevenness": [0.0, 0.5], "bleed_frac": [0.0, 0.004], "blur_frac": [0.0, 0.006], "jpeg_quality": [35, 90], "rotation_deg": [-1.0, 1.0], "neighbour_ink_prob": [0.0, 1.0], "neighbour_frac": [0.03, 0.12]}},
  "budget": {"project_cap_gb": 1000, "pause_fraction": 0.8}
 }
 ```
