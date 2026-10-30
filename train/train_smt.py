@@ -33,6 +33,7 @@ sys.path.insert(0, str(ROOT / "data" / "raw" / "git" / "smt"))
 from data_augmentation.data_augmentation import augment  # noqa: E402
 from smt_model import SMTConfig, SMTModelForCausalLM  # noqa: E402
 import tracking  # noqa: E402  (train/ is on sys.path when run as a script)
+from degrade import maybe_degrade  # noqa: E402
 
 DATASETS = ROOT / "data" / "datasets"
 VOCAB = Path(os.environ.get("OMR_VOCAB", ROOT / "train" / "vocab_bekern.json"))   # override only for smoke tests
@@ -118,17 +119,19 @@ def select(recipe: str, n: int) -> list[dict]:
 STAFF_PAD = {"pdmx-piano-norm": 1.4}
 
 
-def load_image(path: str, pad: float = 1.0) -> np.ndarray:
+def load_image(path: str, pad: float = 1.0, age: tuple = ("none", 0.0)) -> np.ndarray:
     img = cv2.imread(path, cv2.IMREAD_GRAYSCALE)
     if pad > 1:
         extra = round(img.shape[0] * (pad - 1))
         img = np.pad(img, ((extra // 2, extra - extra // 2), (0, 0)), constant_values=255)
+    if age[0] != "none":   # scan-style look (issue #33, train/degrade.py); image only, drawn from the per-step numpy seed
+        img = maybe_degrade(img, np.random.default_rng(np.random.randint(2**31)), age[1], age[0])
     w = min(MAX_W, max(32, round(img.shape[1] * HEIGHT / img.shape[0])))
     return cv2.resize(img, (w, HEIGHT), interpolation=cv2.INTER_AREA)
 
 
-def batch(rows: list[dict], w2i: dict, train: bool):
-    imgs = [augment(load_image(r["image"], STAFF_PAD.get(r.get("source"), 1.0))) if train
+def batch(rows: list[dict], w2i: dict, train: bool, age: tuple = ("none", 0.0)):
+    imgs = [augment(load_image(r["image"], STAFF_PAD.get(r.get("source"), 1.0), age)) if train
             else torch.from_numpy(load_image(r["image"]) / 255.0)[None].float()
             for r in rows]
     seqs = [[w2i["<bos>"]] + [w2i.get(t, w2i["<unk>"]) for t in tokens(r["ekern"])] + [w2i["<eos>"]] for r in rows]
@@ -144,15 +147,15 @@ def batch(rows: list[dict], w2i: dict, train: bool):
 class StepBatches(torch.utils.data.Dataset):
     """Item k = the batch of global step k: lines from a permutation seeded by (seed, epoch), augmentation seeded by
     (seed, step). Built in DataLoader workers, the same batch for a step whichever worker builds it, so resumes replay."""
-    def __init__(self, rows, w2i, seed, bs):
-        self.rows, self.w2i, self.seed, self.bs, self.per_epoch = rows, w2i, seed, bs, len(rows) // bs
+    def __init__(self, rows, w2i, seed, bs, age=("none", 0.0)):
+        self.rows, self.w2i, self.seed, self.bs, self.per_epoch, self.age = rows, w2i, seed, bs, len(rows) // bs, age
 
     def __getitem__(self, step):
         epoch, pos = divmod(step, self.per_epoch)
         order = np.random.default_rng([self.seed, epoch]).permutation(len(self.rows))
         np.random.seed((self.seed * 1_000_003 + step) % 2**32)   # augment() draws from numpy's and torch's global
         torch.manual_seed(self.seed * 1_000_003 + step)            # generators (torchvision RandomApply/Perspective)
-        return batch([self.rows[i] for i in order[pos * self.bs:(pos + 1) * self.bs]], self.w2i, train=True)
+        return batch([self.rows[i] for i in order[pos * self.bs:(pos + 1) * self.bs]], self.w2i, train=True, age=self.age)
 
 
 def model_for(w2i: dict) -> SMTModelForCausalLM:
@@ -181,6 +184,8 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--issue", type=int, default=28)
     ap.add_argument("--group", default="stage1-data-recipe")
+    ap.add_argument("--age", default="none", choices=["none", "page", "page+text"], help="scan-style look of training images (train/degrade.py)")
+    ap.add_argument("--age-share", type=float, default=1.0, help="share of training images that get the look (stage 2 part B1)")
     ap.add_argument("--no-wandb", action="store_true", help="log to files only; recorded in the manifest")
     a = ap.parse_args()
     out = Path(a.out)
@@ -200,6 +205,7 @@ def main():
            "smt_commit": "20d8240", "hardware": torch.cuda.get_device_name(), "host": os.uname().nodename,
            "job": os.environ.get("SLURM_JOB_ID") or os.environ.get("OMR_JOB", ""),
            "data_ids_sha": __import__("hashlib").sha256("\n".join(r["id"] for r in rows).encode()).hexdigest(),
+           "age": a.age, "age_share": a.age_share if a.age != "none" else 0.0,
            "wandb": "off" if a.no_wandb else "on", "step": 0, "target_tokens": 0, "images": 0, "gpu_hours": 0.0, "flop_sample": [], "status": "running"}
     if ck_path.exists():
         ck = torch.load(ck_path, map_location="cuda", weights_only=False)
@@ -211,7 +217,7 @@ def main():
     track = tracking.start(out, {k: v for k, v in man.items() if k != "flop_sample"}, a.group, off=a.no_wandb)
     t0, step = time.time(), man["step"]
     model.train()
-    loader = torch.utils.data.DataLoader(StepBatches(rows, w2i, a.seed, a.batch), batch_size=None,
+    loader = torch.utils.data.DataLoader(StepBatches(rows, w2i, a.seed, a.batch, (a.age, a.age_share)), batch_size=None,
                                          sampler=range(step, a.steps), num_workers=WORKERS, prefetch_factor=4,
                                          pin_memory=True, persistent_workers=False)
     for x, di, y in loader:

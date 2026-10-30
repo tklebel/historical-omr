@@ -257,6 +257,19 @@ def check_prereg(block: dict, mismatches: list):
             mismatches.append(f"MISMATCH prereg {key}: block={exp} prereg={val}")
 
 
+def check_degrade(block: dict, mismatches: list):
+    import ast
+    text = read_file(ROOT / "train" / "degrade.py")
+    m = re.search(r"^AGE_RANGES = (\{.*?\n\})", text, re.MULTILINE | re.DOTALL)
+    if m is None:
+        mismatches.append("MISSING degrade.py AGE_RANGES")
+        return
+    code = ast.literal_eval(re.sub(r"#.*", "", m.group(1)))
+    exp = {k: tuple(v) for k, v in block.get("degrade", {}).get("AGE_RANGES", {}).items()}
+    if code != exp:
+        mismatches.append(f"MISMATCH degrade.AGE_RANGES: block={exp} code={code}")
+
+
 def main():
     block = extract_constants_block()
     mismatches = []
@@ -269,6 +282,7 @@ def main():
     check_select(block, mismatches)
     check_kern_target(block, mismatches)
     check_budget(block, mismatches)
+    check_degrade(block, mismatches)
     check_manifests(block, mismatches)
     check_prereg(block, mismatches)
 
