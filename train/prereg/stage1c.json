@@ -1,0 +1,18 @@
+{
+ "stage": "stage1c-scan-look",
+ "issue": 33,
+ "metric": "omr_ned",
+ "dev_set": "olimpic-scanned",
+ "tier": "tuning",
+ "sizes": [8000],
+ "arms": {
+  "1c-a": {"diff": "--age page", "budget_flops": 3e+17},
+  "1c-b": {"diff": "--age page+text", "budget_flops": 3e+17}
+ },
+ "seeds": "0,1,2 per arm (6 runs)",
+ "steps": 40000,
+ "batch": 16,
+ "hypothesis": "mean NED over 3 seeds of 1c-a is below the 1b-8k mean (0.8234) by more than the 1b-8k seed standard deviation (0.0154); 1c-b below 1c-a by more than the larger seed sd",
+ "written": "2026-10-30T15:05:00Z",
+ "prereg_md": "train/prereg/stage1c.md"
+}
