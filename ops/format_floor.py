@@ -39,8 +39,11 @@ def lmx_worker(src, dst):
     mxl = MxlFile(ET.parse(src))
     try:
         part = mxl.get_piano_part()
-    except AttributeError:  # no instrument-name in the file; the lmx CLI falls back to the first part the same way
-        part = mxl.tree.find("part")
+    except AttributeError:  # no instrument-name in the file: lmx cannot say which part is the piano
+        parts = mxl.tree.findall("part")
+        if len(parts) != 1:
+            raise Exception(f"{len(parts)} parts, none identified as piano")
+        part = parts[0]
     lin = Linearizer(errout=sys.stderr)
     lin.process_part(part)
     dele = Delinearizer(errout=sys.stderr)
