@@ -1627,3 +1627,11 @@ Re-dated, with reasons (decided by this session): (a) stage 1c prereg was promis
 - Stop-token item diagnosed on stage1b.pdmx.n32000.s2 tuning preds: 89 of 1,396 lines hit the cap and they are repetition loops (distinct-token share 0.07 vs 0.39 for lines that stopped); training targets do end in <eos>. Decode rule unchanged for comparability; a repeat guard is a separate decode on saved checkpoints after the table.
 - keepalive restarted imf (205514) and singpraises (205535); singpraises died again on HTTP 502 (tune_8839.html, list_fetch raises after 3 tries). Verify grid: 2 cells still rejecting (hamienet, folkcloud: check schema/empty output).
 - Next: write the degradation code + tests, the input audit (20+ rendered examples per arm), the CONSTANTS entries; IMSLP sizing list (due today); acquire build for the 25 new funnel rows; chores close-out; reply to the manager sent.
+
+### Tick 2026-10-30 evening (stage 2 table)
+- Issue #34 filed: start points x target format x aged share x repertoire; train/prereg/stage2_table.md; PLAN_v2 phase 4 line added (Ruggero allowed it via the manager, concrete only). Cap 320 GPU-h (estimate; SMT 1.0 per run is the only measured figure).
+- Copista: no detector training code or renderer exists anywhere public (docs/COPISTA_NOTES.md section 4); its row retrains the 2M evidence model only.
+- Scan-aging code done: train/degrade.py, tests/test_degrade.py (10 shown failing then passing, plus 1 for train_smt; run with .venv-gpu: 20 passed with test_input_check), ranges in docs/CONSTANTS.md, ops/check_plan_constants.py checks them (shown failing on a one-number change). train_smt.py has --age none|page|page+text and --age-share; age none is bit-identical (tested).
+- docs/DATA_WE_HAVE.md written for the manager.
+- Order, each piece submitted as soon as its own checks pass (manager 10-30): (1) kern/LMX conversion floor on CPU, today; (2) stage 1c input audit, then stage 1c on pick-lane; (3) SMT scratch kern/LMX cells right after the floor; (4) 200-step timing runs for Qwen2.5-VL-7B and olmOCR-2-7B. Dates are written here as each piece goes: none submitted yet.
+- Open: LMX paper (arXiv 2403.13763) and converter not yet read. IMSLP sizing list, chore close-out, acquire grid check still pending.
