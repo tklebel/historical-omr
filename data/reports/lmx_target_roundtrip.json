@@ -1,0 +1,74 @@
+{
+ "rows_tried": 200,
+ "seed": 0,
+ "converted": 200,
+ "failed_by_reason": {},
+ "scored": 200,
+ "unscored_after_convert": 0,
+ "pooled_ned": 0.03445452254976065,
+ "sum_ed": 3282,
+ "sum_numsyms": 95256,
+ "rows_with_ed_0": 28,
+ "error_categories": {
+  "wrong direction": 1805,
+  "entire measure insert/delete": 461,
+  "wrong note": 329,
+  "wrong dynamic": 252,
+  "wrong crescendo": 112,
+  "wrong diminuendo": 112,
+  "wrong barline": 58,
+  "wrong slur": 37,
+  "wrong timesig": 30,
+  "wrong articulation": 25,
+  "wrong ottava": 16,
+  "wrong tuplet": 12,
+  "wrong lyric": 10,
+  "wrong ornament": 10,
+  "wrong flag/beam": 7,
+  "wrong note head": 4,
+  "wrong clef": 1,
+  "wrong dot": 1
+ },
+ "worst": [
+  [
+   "samples/6608395/p2-s3",
+   416,
+   840
+  ],
+  [
+   "samples/6834588/p3-s4",
+   205,
+   545
+  ],
+  [
+   "samples/4976849/p2-s1",
+   147,
+   757
+  ],
+  [
+   "samples/5991526/p3-s3",
+   144,
+   778
+  ],
+  [
+   "samples/6789668/p11-s1",
+   139,
+   437
+  ],
+  [
+   "samples/5060980/p4-s2",
+   128,
+   898
+  ],
+  [
+   "samples/6164267/p1-s1",
+   89,
+   363
+  ],
+  [
+   "samples/5975897/p2-s3",
+   77,
+   551
+  ]
+ ]
+}
