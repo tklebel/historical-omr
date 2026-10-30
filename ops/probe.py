@@ -14,6 +14,7 @@ usage: uv run python ops/probe.py URL [--max-bytes N] [--out FILE]
 import argparse
 import json
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -28,6 +29,9 @@ from ingest import polite  # noqa: E402
 class AnyHost:
     def __contains__(self, host):
         return True
+
+
+MUSIC_TERMS = re.compile(r"music|midi|musicxml|partitur|musik|música|musique|musica|sheet music", re.I)
 
 
 def log(row: dict):
@@ -56,7 +60,8 @@ def main():
         print(json.dumps({"url": a.url, "error": f"{type(e).__name__}: {e}"[:300]}))
         sys.exit(4)
     row = {"url": a.url, "status": r.status_code, "final_url": r.url, "content_type": r.headers.get("Content-Type"),
-           "bytes": len(r.content), "robots_path": p.state(urlsplit(r.url).netloc).get("robots_path")}
+           "bytes": len(r.content), "robots_path": p.state(urlsplit(r.url).netloc).get("robots_path"),
+           "music_terms": len(MUSIC_TERMS.findall(r.content[:400000].decode("utf-8", "replace")))}
     log(row)
     print(json.dumps(row))
     if a.out:
