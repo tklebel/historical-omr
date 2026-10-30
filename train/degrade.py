@@ -1,7 +1,7 @@
 """Scan-style degradation of a training line (stage 1c, issue #33). Image only, never the target.
 
 mode "page": paper tone and stains, uneven ink, ink bleed, blur, JPEG, small rotation, neighbour-system ink clipped at the top and bottom.
-mode "page+text": the same, then printed words in the top and bottom margins. Ranges are in docs/CONSTANTS.md (degrade.AGE_RANGES).
+mode "page+text": the same, then printed words in the free rows above and below the music (never on it, never on each other). Ranges are in docs/CONSTANTS.md (degrade.AGE_RANGES).
 """
 import io
 
@@ -19,8 +19,8 @@ AGE_RANGES = {
     "neighbour_ink_prob": (0.0, 1.0),  # drawn, then compared with a coin; strip height below
     "neighbour_frac": (0.03, 0.12),   # strip height, fraction of height
 }
+_MEASURE = ImageDraw.Draw(Image.new("L", (1, 1)))
 WORDS = ["Allegro", "p", "mf", "cresc.", "dolce", "Lie-be", "und", "Herz", "ritard.", "Andante", "sempre", "Ped.", "la", "Gott"]
-TEXT_BAND = 0.3                       # words only in the top and bottom 30% of rows
 
 
 def draw_params(rng):
@@ -32,17 +32,34 @@ def _smooth_noise(rng, h, w, cell):
     return np.asarray(Image.fromarray((small * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC), np.float32) / 255
 
 
-def _add_words(img, rng):
+def place_words(h, w, content_top, content_bot, rng, edge=0):
+    """(x0, y0, x1, y1, size, word) boxes in the free rows above and below the music (rows content_top..content_bot hold ink); none overlap."""
+    boxes = []
+    for y_lo, y_hi in ((edge, content_top - 2), (content_bot + 3, h - edge)):
+        room = y_hi - y_lo
+        size = min(int(h * 0.09), int(room * 0.8))
+        if size < 8:
+            continue
+        font = ImageFont.load_default(size=size)
+        for _ in range(int(rng.integers(1, 4))):
+            word = str(rng.choice(WORDS))
+            x0b, y0b, x1b, y1b = _MEASURE.textbbox((0, 0), word, font=font, anchor="lt")
+            ww, hh = x1b - x0b, y1b - y0b
+            if ww >= w:
+                continue
+            x, y = int(rng.integers(0, w - ww)), y_lo + int(rng.integers(0, max(1, room - hh)))
+            box = (x, y, x + ww, y + hh, size, word, x0b, y0b)
+            if all(box[2] <= o[0] or o[2] <= box[0] or box[3] <= o[1] or o[3] <= box[1] for o in boxes):
+                boxes.append(box)
+    return boxes
+
+
+def _add_words(img, rng, content_top, content_bot, edge):
     h, w = img.shape
     pil = Image.fromarray(img)
     draw = ImageDraw.Draw(pil)
-    band = int(h * TEXT_BAND)
-    size = max(8, int(h * 0.09))
-    font = ImageFont.load_default(size=size)
-    for top in (True, False):
-        for _ in range(int(rng.integers(1, 4))):
-            y0 = int(rng.integers(0, max(1, band - size))) if top else int(rng.integers(h - band, max(h - band + 1, h - size)))
-            draw.text((int(rng.integers(0, max(1, w - 8 * size))), y0), str(rng.choice(WORDS)), fill=int(rng.integers(0, 70)), font=font)
+    for x0, y0, _, _, size, word, ox, oy in place_words(h, w, content_top, content_bot, rng, edge):
+        draw.text((x0 - ox, y0 - oy), word, fill=int(rng.integers(0, 70)), font=ImageFont.load_default(size=size), anchor="lt")
     return np.asarray(pil)
 
 
@@ -53,12 +70,16 @@ def degrade(img, rng, mode):
         raise ValueError(f"unknown degradation mode {mode!r}")
     p = draw_params(rng)
     h, w = img.shape
+    content = np.where((img < 128).sum(1) > 2)[0]   # rows with music, before anything is added
+    content_top, content_bot = (int(content.min()), int(content.max())) if len(content) else (h // 2, h // 2)
     ink = 1 - img.astype(np.float32) / 255
     ink = ink * (1 - p["ink_unevenness"] * _smooth_noise(rng, h, w, 40))
+    edge = 0
     if p["neighbour_ink_prob"] > 0.5:   # strip of staff-like ink cut off at the top and bottom, lifted from this line's own staff rows
         sh = max(2, int(h * p["neighbour_frac"]))
         mid = h // 2
         strip = ink[mid - sh // 2: mid - sh // 2 + sh]
+        edge = sh
         ink[:sh] = np.maximum(ink[:sh], strip[::-1])
         ink[h - sh:] = np.maximum(ink[h - sh:], strip)
     ink_img = Image.fromarray((ink * 255).astype(np.uint8))
@@ -76,7 +97,10 @@ def degrade(img, rng, mode):
     buf = io.BytesIO()
     out.save(buf, "JPEG", quality=int(p["jpeg_quality"]))
     out = np.asarray(Image.open(buf).convert("L"))
-    return _add_words(out, rng) if mode == "page+text" else out
+    if mode == "page":
+        return out
+    move = int(0.5 * w * np.sin(np.radians(abs(p["rotation_deg"])))) + int(3 * (p["bleed_frac"] + p["blur_frac"]) * h) + 2   # rotation and blur shift the music
+    return _add_words(out, rng, content_top - move, content_bot + move, edge)
 
 
 def maybe_degrade(img, rng, share, mode):

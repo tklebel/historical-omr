@@ -59,16 +59,6 @@ def test_ranges_in_constants_file_match_code():
     assert {k: tuple(v) for k, v in block["degrade"]["AGE_RANGES"].items()} == D.AGE_RANGES
 
 
-def test_text_mode_adds_ink_only_in_top_and_bottom_margins():
-    img = clean_line()
-    page = D.degrade(img, np.random.default_rng(4), mode="page")
-    text = D.degrade(img, np.random.default_rng(4), mode="page+text")
-    mid = slice(int(H * 0.3), int(H * 0.7))
-    assert np.array_equal(page[mid], text[mid])
-    edges = np.r_[0:int(H * 0.3), int(H * 0.7):H]
-    assert (text[edges] < page[edges] - 60).sum() > 20, "no words added"
-
-
 def test_age_share_zero_and_one():
     img = clean_line()
     assert all(np.array_equal(D.maybe_degrade(img, np.random.default_rng(s), 0.0, "page"), img) for s in range(20))
@@ -96,3 +86,28 @@ def test_train_smt_age_none_is_bit_identical_and_age_on_changes_pixels(tmp_path)
     np.random.seed(5)
     aged = T.load_image(p, 1.4, ("page", 1.0))
     assert aged.shape == base.shape and not np.array_equal(aged, base)
+
+
+def test_words_never_touch_the_music():
+    """Found reading the first 29 rendered lines (tmp/audit_1c): words sat on beams."""
+    img = clean_line()
+    img[60:64, 300:600] = 0       # a beam high above the staff and a stem low below it, as in the real lines
+    img[236:240, 100:300] = 0
+    content = np.where((img < 128).sum(1) > 2)[0]
+    top, bot = content.min(), content.max()
+    for s in range(60):
+        page = D.degrade(img, np.random.default_rng(s), mode="page")
+        text = D.degrade(img, np.random.default_rng(s), mode="page+text")
+        new_rows = np.where((text.astype(int) < page.astype(int) - 60).any(1))[0]
+        assert len(new_rows), f"seed {s}: no words"
+        assert not ((new_rows > top - 3) & (new_rows < bot + 3)).any(), f"seed {s}: words reach the staff rows"
+
+
+def test_words_do_not_overlap_each_other():
+    """Found in the same reading: 'Allegro' printed over 'ritard.'."""
+    for s in range(200):
+        boxes = D.place_words(300, 900, 120, 190, np.random.default_rng(s))
+        for a in range(len(boxes)):
+            for b in range(a + 1, len(boxes)):
+                (x0, y0, x1, y1), (u0, v0, u1, v1) = boxes[a][:4], boxes[b][:4]
+                assert x1 <= u0 or u1 <= x0 or y1 <= v0 or v1 <= y0, (s, boxes[a], boxes[b])
