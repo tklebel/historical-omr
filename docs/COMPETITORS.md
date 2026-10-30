@@ -17,7 +17,6 @@ each row can be traced back to its evidence and its `count_url` in `data/polite/
 | dataset | count | unit | licence | year | cell |
 |---|---:|---|---|---:|---|
 | DeepScores V2 | 255,385 | pairs | unknown | 2020 | c04-omr-DeepScores-V2 |
-| Zeus | 112,000 | pairs | CC BY 4.0 | 2026 | c10-omr-MusicXML-to-image-OMR-synthetic-sets |
 | PrIMuS | 87,678 | pairs | unspecified | 2018 | c05-omr-PrIMuS |
 | Camera-PrIMuS | 87,678 | pairs | CC BY 4.0 | 2018 | c06-omr-Camera-PrIMuS |
 | GrandStaff | 53,882 | pairs | MIT (dataset card) / CC BY-SA 4.0 (paper) | 2024 | c00-omr-GrandStaff, LARGEST-omr_pairs |
@@ -156,4 +155,4 @@ robots-aware route), plus a structural check over all 48 rows of the 44 accepted
   (IMSLP, its own score counter) · midi ~2,100,000 (GigaMIDI).
 
 ## TARGET (session, 2026-10-30, from SIZE.json at 2026-10-28T04:57Z)
-We hold 41,385 converted pages (53,481 files, 26 downloaded sources), all symbolic, none yet paired with a scan. Largest competitor in each column: omr_pairs DeepScores V2 255,385 pairs (synthetic-heavy; GrandStaff 53,882 is the largest real-engraving-style set), symbolic PDMX 254,077 scores, scans_only IMSLP 885,000 scores. Our edge is not raw count but historical notation (mensural, early keyboard, tablature, chant) that none of the rows above cover; the count target for historical pairs is set in docs/PLAN_v2.md, not here. Open: Zeus (112k "rows (Text)") may not be image pairs; check before quoting it as a pair count.
+We hold 41,385 converted pages (53,481 files, 26 downloaded sources), all symbolic, none yet paired with a scan. Largest competitor in each column: omr_pairs DeepScores V2 255,385 pairs (synthetic-heavy; GrandStaff 53,882 is the largest real-engraving-style set), symbolic PDMX 254,077 scores, scans_only IMSLP 885,000 scores. Our edge is not raw count but historical notation (mensural, early keyboard, tablature, chant) that none of the rows above cover; the count target for historical pairs is set in docs/PLAN_v2.md, not here. Zeus (Flownium/zeus-dataset) removed from omr_pairs on 2026-10-30: its dataset card (README.md, fetched through ops/probe.py) says synthetic text, tool-use and reasoning mixture (tags structured-decisions, tool-use), not music. Cell c10 was a false accept; the largest real omr_pairs rows are now PrIMuS/Camera-PrIMuS 87,678 after DeepScores V2.
