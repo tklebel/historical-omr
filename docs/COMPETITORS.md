@@ -156,3 +156,12 @@ robots-aware route), plus a structural check over all 48 rows of the 44 accepted
 
 ## TARGET (session, 2026-10-30, from SIZE.json at 2026-10-28T04:57Z)
 We hold 41,385 converted pages (53,481 files, 26 downloaded sources), all symbolic, none yet paired with a scan. Largest competitor in each column: omr_pairs DeepScores V2 255,385 pairs (synthetic-heavy; GrandStaff 53,882 is the largest real-engraving-style set), symbolic PDMX 254,077 scores, scans_only IMSLP 885,000 scores. Our edge is not raw count but historical notation (mensural, early keyboard, tablature, chant) that none of the rows above cover; the count target for historical pairs is set in docs/PLAN_v2.md, not here. Zeus (Flownium/zeus-dataset) removed from omr_pairs on 2026-10-30: its dataset card (README.md, fetched through ops/probe.py) says synthetic text, tool-use and reasoning mixture (tags structured-decisions, tool-use), not music. Cell c10 was a false accept; the largest real omr_pairs rows are now PrIMuS/Camera-PrIMuS 87,678 after DeepScores V2.
+
+## Top-10 verification by the session (2026-10-30, manager request)
+Method: each row's count_url fetched again through ops/probe.py; music terms in the page counted and the stated count looked for in the text.
+Confirmed on the page (music dataset, count as stated): GigaMIDI (over 2.1 million MIDI files, 306 music terms), Aria-MIDI (1,186,253 MIDI files), IMSLP (885,000 scores on the home page), PDMX (254,077 MusicXML files, arXiv 2409.10831v2), Lakh MIDI (176,581 files), Lakh Pianoroll (174,154).
+NOT confirmed, do not quote yet:
+- DeepScores V2 255,385, Los Angeles MIDI ~1,000,000, MetaMIDI 436,631: all on zenodo.org, whose per-host breaker was tripped on 2026-10-28 (5 blocks); not retried. The cell outputs carry quotes, but the pages were not re-read.
+- RISM 193,000 with a digital image: the cited file is a PDF; the probe read no music term from it, so the quote was not found in text.
+- Biblioteca Nacional de España 300,000: the source is a radio programme page (rtve.es) saying the library holds "más de trescientos mil partituras"; a holding count, not a digitised or scan count, and not from the library. Treat as unverified.
+Check change: ops/probe.py now logs music_terms per fetch; data/sweep/competitors/check.py rejects a row whose count_url was fetched with 0 music terms. Shown failing on the Zeus page (exit 1) and passing on the GigaMIDI page (exit 0).
