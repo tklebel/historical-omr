@@ -4,6 +4,8 @@
 # Run on hel: setsid nohup jobs/hel_start_1c.sh > /tmp/hel_start_1c.out 2>&1 < /dev/null &
 cd /data/nfs/ruggsea/historical-omr
 export OMR_ISSUE=33 OMR_PREREG=train/prereg/stage1c.json
+# hel has no ~/.netrc and no gh: W&B key from the shared netrc, issue state from data/gate_stamps (ops/gpu_gate.py --stamp on artemis)
+export WANDB_API_KEY=$(awk '$1=="password"{print $2; exit}' /data/nfs/ruggsea/.netrc)
 in_window() { h=$(TZ=Europe/Vienna date +%H%M); [ "$((10#$h))" -ge 2000 ] || [ "$((10#$h))" -lt 750 ]; }
 done_count() { cat jobs/hel_queue.$1.log 2>/dev/null | grep -c "stage1c.* done"; }
 for night in 1 2 3 4 5; do
