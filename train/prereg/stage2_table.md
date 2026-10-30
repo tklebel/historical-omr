@@ -1,0 +1,47 @@
+# Stage 2 comparison table: which start point, which data mix (DRAFT, issue #34)
+
+Status: draft. No GPU job runs before the input audit, the degradation code with tests shown failing once, and the issue. Requested by Ruggero 2026-10-30 ~15:00Z via the manager: "leverage all of the cluster compute to get the ablation done asap to go towards a hero run with all the data when we get all of the data"; his questions: "also compare different ratios no?", "the ones without transcriptions, how are we leveraging those?", "have we thought about posttraining/cpt their models? like copista?", "also instead repurposing/retraining transcription models like surya qwen ocr olmo ocr".
+
+## Hypothesis
+One backbone and one data mix beat the others on OLiMPiC scanned tuning-dev (n=1,396 lines), NED, by more than the seed spread (sd 0.015 at n=3 for SMT 8k).
+
+## Fixed for every row
+Same training lines (same ids), same number of steps and batch, 3 seeds (0,1,2), frozen eval/harness.py (hash a54b911a7e2d358b), tuning-dev to choose, the confirm tier read once at the end. Same decode rule. Train tokens, GPU-h, FLOPs per run logged by the job.
+
+## Part A: start point (data fixed: PDMX piano lines, scan-aged as chosen by stage 1c)
+| Row | Start point | How trained | Licence | Note |
+|---|---|---|---|---|
+| A1 | SMT from scratch | as stage 1b/1c | ours | baseline, already running |
+| A2 | copista-28m | see "Copista problem" below | Apache-2.0 | demo base for Thomas and HaiLina |
+| A3 | one open vision-language model | fine-tuned on image -> kern lines | Apache-2.0 | pick below |
+| A4 (optional) | Legato | continued training | MIT (HF tag), needs a gated Llama vision encoder | only if A2/A3 leave GPU time |
+
+### Copista problem (found reading docs/COPISTA_NOTES.md and the model card)
+copista is not an image-to-text network. It is a symbol detector (28.7M, 270 classes, boxes) plus a 2M context model plus hand-written rules that write MusicXML. The released files are the detector weights and the context model; the detector training script and the renderer are not released. Continued training on our (image, kern) lines is therefore not possible as is: our lines have no symbol boxes. Options for A2:
+1. Train only the 2M context model on our data with simulated reader errors (the recipe in train.py is public). Cheap (hours), but it corrects detector output and does nothing for the detector on aged scans.
+2. Continue the detector: needs box labels, which come only from a renderer that emits glyph boxes. We would have to build that (Verovio can emit SVG positions). Weeks, not days.
+3. Treat copista as a fixed competitor and as the demo engine, not a training start point.
+Recommendation: A2 = option 1 plus running copista as is on the same tuning-dev lines as a reference row; decide option 2 only after the manager and Ruggero have seen this. This changes what "continued training of copista" means for the 24 h demo, so it goes to the manager now.
+
+### A3 pick
+Candidates: Qwen2.5-VL-7B-Instruct and olmOCR (a Qwen2.5-VL-7B fine-tune for page text). Pick by (a) licence on the model card, (b) fits one H100/H200 for full or LoRA training in bf16 (no quantizing), (c) a 200-step timing run. Default if all equal: Qwen2.5-VL-7B-Instruct, since olmOCR is tuned for prose and adds nothing for staves. Surya: licence not checked here, not a candidate until read. Before the pick I check Artifacts Hub for a newer open vision model.
+
+## Part B: data ratio, crossed with A on the best two backbones from Part A
+- B1 aging: 0 / 50 / 100 percent scan-aged synthetic at a fixed total of lines (more points if cheap).
+- B2 repertoire: PDMX piano versus the mixed repertoires (the 22 converted sources, data/converted), fixed total lines.
+Cells: 3 aging x 2 repertoire = 6 per backbone, 2 backbones, 3 seeds = 36 runs, minus those already run in Part A.
+
+## Part C: the 240,378 unlabelled scans (written now, run after A and B)
+Three ways in, in this order: (1) teacher pseudo-labels: best A x B model decodes the pages, the checker (guarantees G1-G12) keeps lines it accepts, retrain on kept lines plus synthetic; (2) encoder pretraining on the page images (masked reconstruction) before fine-tuning; (3) render reward: render the predicted kern with Verovio and compare with the image. Selected by a small pilot on 5,000 pages with tuning-dev as the measure. The hero run uses the winner.
+
+## Hero run
+Winner of A x B, all data after acquisition is done, plus self-training on the unlabelled pool. Not started by this issue.
+
+## Compute estimate (to be replaced by measured values from the timing runs)
+SMT: 1.0 GPU-h per run measured (#28, #30). Part A SMT: 3 runs. A3 7B model: n.m.; planning figure 8-10 GPU-h per run, 3 runs per row. Part B: 36 runs, of which backbone-dependent. If A3 is a best-two backbone: 18 x 9 + 18 x 1 = about 180 GPU-h; A2 option 1: about 5 GPU-h. Cap proposed: 250 GPU-h for Parts A and B together. This is an estimate, not a measurement.
+
+## Kill criteria
+Stop a row if both seed-0 NED are above 0.9 after 10k steps, or if more than 5 percent of decoded lines fail to convert. Stop the whole table if the input audit finds a field or tokenization difference between rows.
+
+## Before the first job
+Input audit with the six parts (field fates, 20+ rendered inputs per row, same preprocessing on every row, window cuts, a smoke test shown failing, an outside reader), written as train/prereg/stage2_input_audit.md.
