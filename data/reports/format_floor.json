@@ -1,0 +1,161 @@
+{
+ "n": 100,
+ "sets": {
+  "olimpic-scanned": {
+   "kern": {
+    "pages_tried": 100,
+    "converted": 99,
+    "failed": 1,
+    "failed_by_reason": {
+     "to kern: 1 kern spines": 1
+    },
+    "scored": 99,
+    "pooled_ned": 0.06200353045013239,
+    "sum_ed": 2248,
+    "sum_numsyms": 36256,
+    "converters": {
+     "hum2xml": 99
+    }
+   },
+   "lmx": {
+    "pages_tried": 100,
+    "converted": 100,
+    "failed": 0,
+    "failed_by_reason": {},
+    "scored": 100,
+    "pooled_ned": 0.02664412782741689,
+    "sum_ed": 993,
+    "sum_numsyms": 37269,
+    "converters": {
+     "ok": 100
+    }
+   }
+  },
+  "openscore-lieder-camera": {
+   "kern": {
+    "pages_tried": 64,
+    "converted": 14,
+    "failed": 50,
+    "failed_by_reason": {
+     "from kern: converter21 fallback wrote split files, no single output": 49,
+     "to kern: musicxml2hum failed (empty output)": 1
+    },
+    "scored": 14,
+    "pooled_ned": 0.9960084819758014,
+    "sum_ed": 7985,
+    "sum_numsyms": 8017,
+    "converters": {
+     "converter21": 14
+    }
+   },
+   "lmx": {
+    "pages_tried": 64,
+    "converted": 64,
+    "failed": 0,
+    "failed_by_reason": {},
+    "scored": 64,
+    "pooled_ned": 0.04189057484419567,
+    "sum_ed": 4685,
+    "sum_numsyms": 111839,
+    "converters": {
+     "ok": 64
+    }
+   }
+  },
+  "openscore-quartets-camera": {
+   "kern": {
+    "pages_tried": 100,
+    "converted": 0,
+    "failed": 100,
+    "failed_by_reason": {
+     "from kern: converter21 fallback wrote split files, no single output": 100
+    },
+    "scored": 0,
+    "pooled_ned": null,
+    "sum_ed": 0,
+    "sum_numsyms": 0,
+    "converters": {}
+   },
+   "lmx": {
+    "pages_tried": 100,
+    "converted": 0,
+    "failed": 100,
+    "failed_by_reason": {
+     "lmx: Exception: No piano part found:": 100
+    },
+    "scored": 0,
+    "pooled_ned": null,
+    "sum_ed": 0,
+    "sum_numsyms": 0,
+    "converters": {}
+   }
+  },
+  "collabscore": {
+   "kern": {
+    "pages_tried": 100,
+    "converted": 0,
+    "failed": 100,
+    "failed_by_reason": {
+     "to kern: musicxml2hum failed (empty output)": 100
+    },
+    "scored": 0,
+    "pooled_ned": null,
+    "sum_ed": 0,
+    "sum_numsyms": 0,
+    "converters": {}
+   },
+   "lmx": {
+    "pages_tried": 100,
+    "converted": 65,
+    "failed": 35,
+    "failed_by_reason": {
+     "lmx: Exception: 3 parts, none identified as piano": 10,
+     "lmx: Exception: No piano part found:": 18,
+     "lmx: Exception: 5 parts, none identified as piano": 7
+    },
+    "scored": 65,
+    "pooled_ned": 0.8426648888688008,
+    "sum_ed": 74575,
+    "sum_numsyms": 88499,
+    "converters": {
+     "ok": 65
+    }
+   }
+  },
+  "musicorpus-test": {
+   "kern": {
+    "pages_tried": 100,
+    "converted": 0,
+    "failed": 100,
+    "failed_by_reason": {
+     "to kern: musicxml2hum failed (empty output)": 58,
+     "from kern: converter21 fallback wrote split files, no single output": 19,
+     "to kern: musicxml2hum failed (terminate called after throwing an instance of 'st)": 23
+    },
+    "scored": 0,
+    "pooled_ned": null,
+    "sum_ed": 0,
+    "sum_numsyms": 0,
+    "converters": {}
+   },
+   "lmx": {
+    "pages_tried": 100,
+    "converted": 38,
+    "failed": 62,
+    "failed_by_reason": {
+     "lmx: Exception: No piano part found:": 52,
+     "lmx: AssertionError: Token 'staff:4' not in the vocabulary": 10
+    },
+    "scored": 38,
+    "pooled_ned": 0.12597794615905872,
+    "sum_ed": 4090,
+    "sum_numsyms": 32466,
+    "converters": {
+     "ok": 38
+    }
+   }
+  }
+ },
+ "lmx_python": "/tmp/claude-1004/-data-nfs-ruggsea-historical-omr/9f164670-b1a7-40ab-8562-fd9fd5721887/scratchpad/lmxenv/bin/python",
+ "runtime_s": 226
+}
