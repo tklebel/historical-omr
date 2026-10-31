@@ -1666,3 +1666,11 @@ Re-dated, with reasons (decided by this session): (a) stage 1c prereg was promis
 - Confirm tier, scored once for seed 0 of the better arm (1c-a page, by 0.0002): NED 0.8051, CI 0.7940 to 0.8162, 1,076 lines (n=1). For comparison 1b-32k seed 0 confirm was 0.7606.
 - Consequence for the table (issue #34): the ageing code stays as a switch in train_smt.py but part B1 (aged share) is not crossed further at this scale; the lever is lines and start point, not page look.
 - hel gate stamp chore is no longer needed for #33; stage 2 runs need a stamp for #34 and a prereg json.
+
+### Tick 2026-10-31T04:59:06Z: format runs (kern vs LMX, SMT scratch) started on hel
+- The sonnet worker for --target lmx stalled at 16:55Z yesterday (no process, no file change for 12 h). I stopped it, read its diff, ran its 3 tests (pass), broke two things on purpose (strict LMX scoring, row_tokens) and saw each test fail, restored, merged branch lmx-target (9b57ed68). ops/check_plan_constants.py: OK 84. A 30-step LMX smoke train on artemis ran (loss 3.96, manifest target lmx).
+- Input audit for the format pair: train/prereg/stage2_format.md (20 pairs in tmp/audit_fmt/pairs.txt). Same 8,000 ids; 14 kern lines over the cap, 0 LMX; 0 unknown LMX tokens.
+- Prereg train/prereg/stage2_format.json (issue 34), gate stamp written 04:5xZ (valid 24 h). 6 runs, F-kern vs F-lmx, seeds 0-2, 8,000 OLiMPiC synthetic lines, 40,000 x 16, tuning-dev scoring. Hypothesis: LMX below kern by more than the larger seed sd. Arm (c) kern-then-LMX not built yet.
+- pick-lane: Linz 10-31 15:00Z, GSC1 11-01 03:19Z; hel was free now (card 1) and tonight, so hel. jobs/hel_start_format.sh running on hel (lmx.s0 started on card 1; card 0 is persona-sweep's until it drops under 300 MiB). Window stops at 06:50Z; train_smt resumes from last.pt tonight.
+- CHECK next tick: cat jobs/hel_queue.{0,1}.log; tail -2 train/runs/format.olimpic8k.*/train.log. After decode, score on artemis (a score_format.sh like score_stage1c.sh, model name format.olimpic8k.<kern|lmx>).
+- Storage: project data/ was 306 GB (31%) at the last du; the df 85% I saw today is the whole NFS, not our quota.
