@@ -1674,3 +1674,15 @@ Re-dated, with reasons (decided by this session): (a) stage 1c prereg was promis
 - pick-lane: Linz 10-31 15:00Z, GSC1 11-01 03:19Z; hel was free now (card 1) and tonight, so hel. jobs/hel_start_format.sh running on hel (lmx.s0 started on card 1; card 0 is persona-sweep's until it drops under 300 MiB). Window stops at 06:50Z; train_smt resumes from last.pt tonight.
 - CHECK next tick: cat jobs/hel_queue.{0,1}.log; tail -2 train/runs/format.olimpic8k.*/train.log. After decode, score on artemis (a score_format.sh like score_stage1c.sh, model name format.olimpic8k.<kern|lmx>).
 - Storage: project data/ was 306 GB (31%) at the last du; the df 85% I saw today is the whole NFS, not our quota.
+
+### Tick 2026-10-31T08:20Z: unfinished-items answers, format runs after the hel window
+- Hel window closed 06:50Z. format.olimpic8k.lmx.s0 trained and decoded (decode EXIT_CODE 0, jobs/hel_queue.1.log 05:58Z). kern.s1 trained (EXIT_CODE 0); its decode was cut at 06:50Z (EXIT_CODE 143) and reruns tonight. lmx.s2 not started. Card-0 queue (kern.s0, lmx.s1, kern.s2) has not started: persona-sweep still held that card. 1 of 6 decoded.
+- jobs/score_format.sh run under systemd-run (unit omr-score-fmt, MemoryMax 32G) for lmx.s0, the first real use of the script; still scoring at 08:21Z. CHECK: tail jobs/score_format.log; ls train/runs/format.olimpic8k.lmx.s0/score.olimpic-scanned.tuning.json. train/format_table.py is still untested until that file exists.
+- Manager's six unfinished items (10-31):
+  - chore bsb-fetch-watch-1021c: DONE. Journal 'done: 18351 new of 22582'.
+  - chore singpraises-stage-1026: DONE. .fetch.json files 8558, failed 0 (the traceback in the log was the first run; the rerun was a no-op). Staged as downloaded.
+  - chore imf-stage-1026: DONE. files 6041, failed 0, missing 0. Staged as downloaded. (A second imf fetch process I started by mistake was stopped by pid after checking cwd and cmdline; the older one, pid 154434, is still running and will be a no-op.)
+  - chore gate-stamp-1031: CANCELLED. Stage 1c queues finished; the stop condition in the chore was met.
+  - grid omr acquire, 1 pending (hamienet.com-268a4847): the funnel already has its decision, rejected:no_author (one MIDI file, no author). The grid cell is just stale. Dropped.
+  - grid omr find, 1 pending since 10-18 (KH.machine_readable_scores, interrupted): dropped. The cutoff for discovery is today and this is one country by kind cell; five more find cells ended as rejected for a wrong column count in the DEFER row, with no sources found. Not rerun.
+- Funnel now: 26 downloaded + 2 staged today. Downloads still running: see STATE funnel line from the last tick; to_verify 72 unchanged (not worked this tick).
