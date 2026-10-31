@@ -5,6 +5,11 @@ Step 1 (GPU): <run>/pred/<eval_set>.<tier>.jsonl rows {"page_id", "ekern", "n_to
 Step 2 (CPU): MusicXML under <run>/pred/<eval_set>.<tier>/<page_id>.musicxml, then harness.score() with model name
 <stage>.<arm>.n<lines> and seed label s<seed>, so results land in data/eval/results/<model>/ as train/decide.py reads.
 
+For a run whose manifest.json says target lmx, rows carry "lmx" (space-joined LMX tokens) instead of "ekern", and scoring
+converts with train/lmx_target.lmx_to_musicxml(strict=True). A line that fails conversion gets no MusicXML file, so the
+harness replaces it with its unparseable placeholder and musicdiff scores it NED 1, exactly as for kern lines that
+ekern_to_musicxml cannot convert. The count of such lines is reported in the score summary as "n_failed_lines".
+
 usage: python train/predict_smt.py decode <run_dir> <eval_set> <tier>
        python train/predict_smt.py score  <run_dir> <eval_set> <tier> <model_name> <seed>
 """
@@ -19,9 +24,14 @@ sys.path.insert(0, str(ROOT))
 BATCH = 48
 
 
+def run_target(run: Path) -> str:
+    return json.loads((run / "manifest.json").read_text()).get("target", "kern")   # runs from before --target are kern
+
+
 def decode(run: Path, eval_set: str, tier: str):
     import torch
     from train.train_smt import HEIGHT, MAX_LEN, detokenize, load_image, model_for
+    target = run_target(run)
 
     ck = torch.load(run / "last.pt", map_location="cuda", weights_only=False)
     w2i = ck["w2i"]
@@ -55,8 +65,8 @@ def decode(run: Path, eval_set: str, tier: str):
             for r, s, fin in zip(chunk, seq.tolist(), finished.tolist()):
                 toks = [i2w[t] for t in s[1:]]
                 toks = toks[: toks.index("<eos>")] if "<eos>" in toks else toks
-                f.write(json.dumps({"page_id": r["page_id"], "ekern": detokenize(toks), "n_tokens": len(toks),
-                                    "hit_max_len": not fin}) + "\n")
+                text = {"ekern": detokenize(toks)} if target == "kern" else {"lmx": " ".join(t for t in toks if t != "<pad>")}
+                f.write(json.dumps({"page_id": r["page_id"], **text, "n_tokens": len(toks), "hit_max_len": not fin}) + "\n")
             f.flush()
             print(f"{b + len(chunk)} / {len(rows)}", flush=True)
 
@@ -64,6 +74,8 @@ def decode(run: Path, eval_set: str, tier: str):
 def score(run: Path, eval_set: str, tier: str, model_name: str, seed: int, stage: str | None = None):
     from eval import harness
     from train.kern_target import ekern_to_musicxml
+    from train.lmx_target import lmx_to_musicxml
+    target = run_target(run)
 
     preds = {json.loads(l)["page_id"]: json.loads(l) for l in (run / "pred" / f"{eval_set}.{tier}.jsonl").read_text().splitlines()}
     xml_dir = run / "pred" / f"{eval_set}.{tier}"
@@ -72,16 +84,21 @@ def score(run: Path, eval_set: str, tier: str, model_name: str, seed: int, stage
     for r in harness.load_manifest(eval_set, tier):
         p = r["page_id"]
         path = xml_dir / f"{p}.musicxml"
-        how[p] = ekern_to_musicxml(preds[p]["ekern"], path) if p in preds else "no prediction"
+        if p not in preds:
+            how[p] = "no prediction"
+        elif target == "kern":
+            how[p] = ekern_to_musicxml(preds[p]["ekern"], path)
+        else:
+            how[p] = lmx_to_musicxml(preds[p]["lmx"], path, strict=True)
         files[p] = path if path.exists() and path.stat().st_size else None
     res = harness.score(model_name, eval_set, tier, files, seed_label=f"s{seed}" if seed else "",
                         checkpoint=run / "last.pt" if tier != "tuning" else None, stage=stage)   # seed 0 unlabelled: the file train/decide.py reads
     conv = {}
     for v in how.values():
         conv[v] = conv.get(v, 0) + 1
-    summary = {"model": model_name, "seed": seed, "eval_set": eval_set, "tier": tier, "n_pages": res["n_pages"],
+    summary = {"model": model_name, "target": target, "seed": seed, "eval_set": eval_set, "tier": tier, "n_pages": res["n_pages"],
                "omr_ned": res["omr_ned"], "ci95": res["ci95"], "n_replaced_by_placeholder": res["n_replaced_by_placeholder"],
-               "conversion": conv, "hit_max_len": sum(v["hit_max_len"] for v in preds.values())}
+               "conversion": conv, "n_failed_lines": sum(f is None for f in files.values()), "hit_max_len": sum(v["hit_max_len"] for v in preds.values())}
     tmp = run / f".score.{eval_set}.{tier}.json.tmp"
     tmp.write_text(json.dumps(summary, indent=1))
     os.replace(tmp, run / f"score.{eval_set}.{tier}.json")
