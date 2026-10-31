@@ -1,0 +1,18 @@
+{
+ "stage": "stage2-format-smt-scratch",
+ "issue": 34,
+ "metric": "omr_ned",
+ "dev_set": "olimpic-scanned",
+ "tier": "tuning",
+ "sizes": [8000],
+ "arms": {
+  "F-kern": {"diff": "--recipe olimpic-synthetic-norm:1", "budget_flops": 3e+17},
+  "F-lmx": {"diff": "--recipe olimpic-synthetic-lmx:1 --target lmx", "budget_flops": 3e+17}
+ },
+ "seeds": "0,1,2 per arm (6 runs)",
+ "steps": 40000,
+ "batch": 16,
+ "hypothesis": "mean NED over 3 seeds of F-lmx is below F-kern by more than the larger seed standard deviation of the two arms",
+ "written": "2026-10-31T04:57:30Z",
+ "prereg_md": "train/prereg/stage2_format.md"
+}
