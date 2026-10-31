@@ -1687,3 +1687,10 @@ Re-dated, with reasons (decided by this session): (a) stage 1c prereg was promis
   - grid omr find, 1 pending since 10-18 (KH.machine_readable_scores, interrupted): dropped. The cutoff for discovery is today and this is one country by kind cell; five more find cells ended as rejected for a wrong column count in the DEFER row, with no sources found. Not rerun.
 - Funnel now: 26 downloaded + 2 staged today. Downloads still running: see STATE funnel line from the last tick; to_verify 72 unchanged (not worked this tick).
 - 08:25Z: lmx.s0 scored (score_format.sh EXIT_CODE 0): tuning-dev OMR-NED 0.3600 (n=1 seed), 12 of 1,396 lines failed conversion (counted as NED 1), 11 hit the 1,512 cap. Conversion floor for LMX is 0.0266. Not compared with kern yet: no kern run is decoded. train/format_table.py stops with FileNotFoundError while any of the six scores is missing (fails loudly, as intended); its success path is still untested.
+
+### Tick 2026-10-31T09:00Z: to_verify backlog restarted as a swarm
+- Cron re-armed: new id 1f0683d8 (same prompt, every 4 h at :23, next 12:38Z), old 3fe0dfd3 deleted. Expires about 11-07.
+- handoff/registry/sources/: 17 files, newest 10-10, no new laptop rows. Hel idle (0 MiB both cards, outside the 19:00-06:50Z window). Storage data/ 306,232,424 KB (31%).
+- All 29 to_download rows are fetched or decided (hamienet.com-6537f198 is already rejected:off_topic); no downloader is running and ops/keepalive_dl.sh has nothing left to keep alive.
+- 72 to_verify: `acquire.py build` added 67 round-3 cells to data/sweep/acquire/grid/verify (313 cells, 245 accepted). Started `pi-grid.py run ... --parallel auto` as unit omr-verify-grid (MemoryMax 8G). Only local3 was up among the self-hosted engines. CHECK: pi-grid.py status data/sweep/acquire/grid/verify; then `acquire.py apply` and `status` on data/sweep/acquire/acquire.json until to_verify is 0 (disputed_hand rows are mine to decide).
+- Build warnings: BadZipFile for raw.githubusercontent.com-6a6410f9 and zenodo.org-1b6b55ab; zenodo.org-6ea479da not queued (text command printed 1 character). To look at when the grid is done.
