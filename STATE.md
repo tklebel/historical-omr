@@ -22,6 +22,7 @@ judged on ONE fixed budget so neither wins by more data or more steps (manager 2
 Read-out: if 1b's 32k point beats 1c(b) at 8k by more than seed noise, data size is the lever; if not, scan-likeness is.
 
 ## Now / next (F0, first 72 h)
+- [~] 2026-10-31T14:33Z funnel verify: the 72 to_verify rows had no round 2 because the grid units lacked node on PATH (68 cells failed). Rerun with PATH set: 320 of 324 cells answered; apply moved 50+15+9 rows. Now to_verify 7, disputed 2, needs_access 7, retry-wait 1. 4 cells pending on cell arxiv.org-12e57658.v2: the free rung says no_engine, only local3 is up, local2 refused (foreign vLLM on callisto card 0). Next tick: engine up or --again, apply, decide disputed_hand rows. Build warnings open: bad zips raw.githubusercontent.com-6a6410f9, zenodo.org-1b6b55ab; zenodo.org-6ea479da not queued.
 - [x] repo + folders + remote + STATE.md
 - [x] G1 store + ledger, G2 budget, G4 politeness, G12 heartbeat — build + failing proof each (2026-10-10)
 - [~] G5 IR + converters: unit proofs done; real-corpus run (PDMX/OpenScore/Polish) next
