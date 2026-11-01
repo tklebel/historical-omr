@@ -28,6 +28,12 @@ def run_target(run: Path) -> str:
     return json.loads((run / "manifest.json").read_text()).get("target", "kern")   # runs from before --target are kern
 
 
+def split_both(toks: list[str]) -> tuple[list[str], list[str]]:
+    """Target 'both': kern tokens, <sep>, LMX tokens. No <sep> (the kern part never ended): the LMX part is empty."""
+    k = toks.index("<sep>") if "<sep>" in toks else len(toks)
+    return toks[:k], toks[k + 1:]
+
+
 def decode(run: Path, eval_set: str, tier: str):
     import torch
     from train.train_smt import HEIGHT, MAX_LEN, detokenize, load_image, model_for
@@ -65,7 +71,11 @@ def decode(run: Path, eval_set: str, tier: str):
             for r, s, fin in zip(chunk, seq.tolist(), finished.tolist()):
                 toks = [i2w[t] for t in s[1:]]
                 toks = toks[: toks.index("<eos>")] if "<eos>" in toks else toks
-                text = {"ekern": detokenize(toks)} if target == "kern" else {"lmx": " ".join(t for t in toks if t != "<pad>")}
+                if target == "both":   # kern part, <sep>, LMX part; no <sep> means the LMX part is empty and the line fails conversion
+                    kern_toks, lmx_toks = split_both(toks)
+                    text = {"ekern": detokenize(kern_toks), "lmx": " ".join(t for t in lmx_toks if t != "<pad>")}
+                else:
+                    text = {"ekern": detokenize(toks)} if target == "kern" else {"lmx": " ".join(t for t in toks if t != "<pad>")}
                 f.write(json.dumps({"page_id": r["page_id"], **text, "n_tokens": len(toks), "hit_max_len": not fin}) + "\n")
             f.flush()
             print(f"{b + len(chunk)} / {len(rows)}", flush=True)

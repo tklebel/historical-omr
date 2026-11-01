@@ -1,0 +1,22 @@
+{
+ "stage": "stage2-format-both-smt-scratch",
+ "issue": 34,
+ "metric": "omr_ned",
+ "dev_set": "olimpic-scanned",
+ "tier": "tuning",
+ "sizes": [
+  8000
+ ],
+ "arms": {
+  "F-both": {
+   "diff": "--recipe olimpic-synthetic-lmx:1 --target both",
+   "budget_flops": 3e+17
+  }
+ },
+ "seeds": "0,1,2 (3 runs)",
+ "steps": 40000,
+ "batch": 16,
+ "hypothesis": "mean NED (LMX part) over 3 seeds of F-both is below F-lmx (0.3440, n=3, sd 0.0139) by more than the larger seed standard deviation of the two arms",
+ "written": "2026-11-01T01:20:02Z",
+ "prereg_md": "train/prereg/stage2_format_both.md"
+}

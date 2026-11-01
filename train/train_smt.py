@@ -38,6 +38,7 @@ from degrade import maybe_degrade  # noqa: E402
 DATASETS = ROOT / "data" / "datasets"
 VOCAB = Path(os.environ.get("OMR_VOCAB", ROOT / "train" / "vocab_bekern.json"))   # override only for smoke tests
 VOCAB_LMX = ROOT / "train" / "vocab_lmx.json"
+VOCAB_BOTH = ROOT / "train" / "vocab_both.json"
 HEIGHT, MAX_W, MAX_LEN = 256, 4096, 1512
 SPECIAL = ["<pad>", "<bos>", "<eos>", "<unk>", "<b>", "<t>", "<s>"]
 FLOP_SAMPLE = 20
@@ -67,6 +68,8 @@ def tokens(ekern: str) -> list[str]:
 
 def row_tokens(row: dict, target: str = "kern") -> list[str]:
     """Target tokens of one row: bekern tokens of its ekern, or the space-separated LMX tokens of its lmx field (train/lmx_target.py)."""
+    if target == "both":   # kern tokens, <sep>, LMX tokens: the model writes kern first, then LMX; scoring reads the LMX part
+        return tokens(row["ekern"]) + ["<sep>"] + row["lmx"].split()
     return tokens(row["ekern"]) if target == "kern" else row["lmx"].split()
 
 
@@ -193,12 +196,12 @@ def main():
     ap.add_argument("--group", default="stage1-data-recipe")
     ap.add_argument("--age", default="none", choices=["none", "page", "page+text"], help="scan-style look of training images (train/degrade.py)")
     ap.add_argument("--age-share", type=float, default=1.0, help="share of training images that get the look (stage 2 part B1)")
-    ap.add_argument("--target", default="kern", choices=["kern", "lmx"], help="lmx: LMX tokens from the lmx field (recipe source <source>-lmx, vocab_lmx.json)")
+    ap.add_argument("--target", default="kern", choices=["kern", "lmx", "both"], help="lmx: LMX tokens from the lmx field (recipe source <source>-lmx, vocab_lmx.json); both: kern, <sep>, LMX (same recipe, vocab_both.json)")
     ap.add_argument("--no-wandb", action="store_true", help="log to files only; recorded in the manifest")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    w2i = json.loads((VOCAB if a.target == "kern" else VOCAB_LMX).read_text())["w2i"]
+    w2i = json.loads({"kern": VOCAB, "lmx": VOCAB_LMX, "both": VOCAB_BOTH}[a.target].read_text())["w2i"]
     selected = select(a.recipe, a.lines)
     rows = [r for r in selected if len(row_tokens(r, a.target)) + 2 <= MAX_LEN]
     print(f"{len(selected) - len(rows)} of {len(selected)} lines over {MAX_LEN} tokens (incl. bos/eos), dropped", flush=True)
