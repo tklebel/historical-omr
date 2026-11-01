@@ -10,7 +10,7 @@ Same images, same 8,000 lines, same model, same 40,000 steps x 16. Does training
 |---|---|---|---|---|---|
 | F-c | olimpic-synthetic-lmx (carries both the ekern and the lmx field; its ekern equals olimpic-synthetic-norm for all 8,000 ids) | 8,000, minus lines over 1,512 tokens in either format (14) | kern for step < 26,667, LMX from step 26,667 | vocab_both.json (400 tokens, shared with the extra row) | 0, 1, 2 |
 
-Same optimizer, learning rate and batch as the other arms. The output layer is the 400-token one from step 0 (the LMX rows of it are untrained until the switch). Order of lines and augmentation are keyed by (seed, step), so a resume replays the same targets. Decoding and scoring read the LMX output through lmx_to_musicxml(strict=True), as for F-lmx.
+Same optimizer, learning rate and batch as the other arms. The output layer is the 400-token one from step 0 (the LMX outputs get only softmax and weight-decay gradient until the switch). Line order and the image batches equal those of the kern row at every step (same 7,986 lines); they differ from the LMX row, which keeps 8,000 lines and so shuffles differently (outside reader). Order of lines and augmentation are keyed by (seed, step), so a resume replays the same targets. Decoding and scoring read the LMX output through lmx_to_musicxml(strict=True), as for F-lmx.
 
 ## Input audit
 train/prereg/stage2_input_audit.md (six parts, outside reader included).
