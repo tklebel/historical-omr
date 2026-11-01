@@ -117,9 +117,16 @@ class LmxClient:
 
 
 # ---- kern ----
-def to_kern(xml_path, krn_path):
+ONE_STAFF = re.compile(rb"<staves>\s*[2-9]")
+
+
+def to_kern(xml_path, krn_path, data):
     """-> (ok, ekern text or reason)."""
     from train import kern_target as kt
+    if not krn_path and len(re.findall(rb"<score-part[ >]", data)) == 1 and not ONE_STAFF.search(data):
+        # kern_target needs exactly 2 **kern spines; one part with one staff gives 1, so musicxml2hum is not run (it segfaults on
+        # some of these files and every crash costs a second in apport). Checked afterwards: no row with kern_ok has this shape.
+        return False, "kern: not run, 1 part with 1 staff cannot give 2 kern spines"
     try:
         if krn_path:
             return True, kt.humdrum_to_ekern(Path(krn_path).read_text(errors="replace"))
@@ -135,16 +142,26 @@ def to_kern(xml_path, krn_path):
 
 def raw_to_musicxml(src, dst):
     """music21 route for sources without any MusicXML yet. Raises on failure."""
+    import signal
     import music21 as m21
+
+    def timeout(*_):
+        raise TimeoutError(f"> {TIMEOUT}s")
+    signal.signal(signal.SIGALRM, timeout)
+    signal.alarm(TIMEOUT)
+    dst.parent.mkdir(parents=True, exist_ok=True)
     if src.suffix == ".krn":
         import converter21
         converter21.register()
-    score = m21.converter.parse(str(src))
-    if isinstance(score, m21.stream.Opus):
-        raise ValueError(f"{len(score.scores)} tunes in one file, not split")
-    tmp = dst.with_name(dst.name + ".tmp")
-    score.write("musicxml", fp=str(tmp), makeNotation=False)
-    tmp.replace(dst)
+    try:
+        score = m21.converter.parse(str(src))
+        if isinstance(score, m21.stream.Opus):
+            raise ValueError(f"{len(score.scores)} tunes in one file, not split")
+        tmp = dst.with_name(dst.name + ".tmp")
+        score.write("musicxml", fp=str(tmp), makeNotation=False)
+        tmp.replace(dst)
+    finally:
+        signal.alarm(0)
 
 
 _client = None
@@ -169,7 +186,7 @@ def convert_one(job):
     if job["krn"]:
         row["krn_sha256"] = hashlib.sha256(Path(job["krn"]).read_bytes()).hexdigest() if Path(job["krn"]).exists() else None
     out = Path(job["out"])
-    kern_ok, kern = to_kern(xml, job["krn"] if job["krn"] and Path(job["krn"]).exists() else None)
+    kern_ok, kern = to_kern(xml, job["krn"] if job["krn"] and Path(job["krn"]).exists() else None, data)
     if kern_ok:
         write_atomic(out / "kern" / (job["key"] + ".ekern"), kern)
     lmx = _client.run(xml, out / "lmx" / (job["key"] + ".lmx"))
@@ -193,6 +210,14 @@ def load_rows(path):
     return rows
 
 
+def is_musicxml_text(p):  # a plain .xml counts only if it says it is a MusicXML score
+    if p.suffix.lower() != ".xml":
+        return False
+    with open(p, "rb") as f:
+        head = f.read(2048)
+    return b"<score-partwise" in head or b"<score-timewise" in head or b"score-partwise.dtd" in head
+
+
 def list_jobs(raw_dir, out):
     xml_dir = out / "xml"
     xmls = sorted(xml_dir.glob("*.musicxml")) if xml_dir.is_dir() else []
@@ -204,7 +229,7 @@ def list_jobs(raw_dir, out):
             jobs.append(dict(name=p.name, route="krn+xml" if krn and krn.exists() else "xml", xml=str(p), raw=None,
                              krn=str(krn) if krn and krn.exists() else None, key=stem, out=str(out)))
         return jobs
-    raws = sorted(p for p in raw_dir.rglob("*") if p.is_file() and p.suffix.lower() in RAW_EXTS and ".git" not in p.parts)
+    raws = sorted(p for p in raw_dir.rglob("*") if p.is_file() and ".git" not in p.parts and (p.suffix.lower() in RAW_EXTS or is_musicxml_text(p)))
     return [dict(name=str(p.relative_to(raw_dir)), route="raw", xml=str(xml_dir / (str(p.relative_to(raw_dir)).replace("/", "__") + ".musicxml")),
                  raw=str(p), krn=str(p) if p.suffix == ".krn" else None, key=str(p.relative_to(raw_dir)).replace("/", "__"), out=str(out)) for p in raws]
 

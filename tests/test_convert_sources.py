@@ -69,3 +69,12 @@ def test_rerun_skips_done_and_redoes_a_torn_row(tmp_path):
     (out / "results.jsonl").write_text(lines[0] + "\n" + lines[1][:20])  # crash mid-write of the last row
     s = cs.run_source("t", raw, out, workers=1)
     assert s["new_this_run"] == 1 and len(rows_of(out)) == 2
+
+
+def test_raw_route_makes_musicxml_first(tmp_path):
+    raw, out = tmp_path / "raw", tmp_path / "converted"
+    raw.mkdir()
+    piano_xml(raw / "p.musicxml")
+    (raw / "notes.xml").write_text("<html/>")  # a plain .xml that is not MusicXML is not an input
+    s = cs.run_source("t", raw, out, workers=1)
+    assert s["rows"] == 1 and rows_of(out)["p.musicxml"]["status"] == "ok" and (out / "xml" / "p.musicxml.musicxml").exists()
