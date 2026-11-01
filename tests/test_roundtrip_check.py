@@ -128,3 +128,13 @@ def test_rests_are_counted_apart_from_notes():
     assert a[0] == b[0] == 1 and a[3] == 1 and b[3] == 3
     r = rc.compare(a, b)
     assert r["notes_equal"] and not r["rests_equal"] and r["pitches_found"] == 1
+
+
+def test_summary_keeps_notes_and_notes_with_rests(tmp_path, monkeypatch):
+    def more_rests(xml, work):
+        text = xml.read_text()
+        (work / "b.musicxml").write_text(text.replace("</measure>", '<note><rest/><duration>4</duration></note></measure>', 1))
+        return work / "b.musicxml", xml, None
+    r = rc.check_one(job(tmp_path, monkeypatch, more_rests))
+    s = rc.summarise("kern", 1, [r])
+    assert s["notes_match_rate"] == 1.0 and s["rests_match_rate"] == 0.0 and s["notes_and_rests_match_rate"] == 0.0
