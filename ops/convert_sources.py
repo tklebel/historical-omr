@@ -1,6 +1,6 @@
 """Convert a downloaded source to kern (ekern, train/kern_target) and LMX (train/lmx_target vocabulary), one row per input file.
 
-usage: .venv/bin/python ops/convert_sources.py <source id> [--workers 2] [--retry-failed] [--sources-from-funnel]
+usage: .venv/bin/python ops/convert_sources.py <source id> [--workers 2] [--retry-failed] [--sources-from-funnel] [--multipart]
 Input MusicXML = data/converted/<id>/xml/*.musicxml (made earlier from ABC, GABC, MEI, MIDI, zips ...; never modified).
 If a source has none, raw files (.musicxml .mxl .krn .mei .abc .mid) are converted with music21 into that xml/ dir first.
 A source with nothing convertible is reported "unsupported" with its raw extension counts; nothing is invented.
@@ -306,7 +306,13 @@ def main():
     ap.add_argument("sid")
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--retry-failed", action="store_true")
+    ap.add_argument("--multipart", action="store_true", help="kern with any spine count and LMX without a piano part, to kern_mp/ lmx_mp/ results_mp.jsonl (docs/MULTIPART.md)")
     a = ap.parse_args()
+    if a.multipart:
+        import convert_multipart
+        s = convert_multipart.run_source_mp(a.sid, raw_dir_of(a.sid), ROOT / "data/converted" / a.sid, a.workers, a.retry_failed)
+        print(json.dumps(s, indent=1))
+        return
     s = run_source(a.sid, raw_dir_of(a.sid), ROOT / "data/converted" / a.sid, a.workers, a.retry_failed)
     print(json.dumps(s, indent=1))
 
