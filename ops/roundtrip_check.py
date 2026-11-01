@@ -5,7 +5,8 @@ Sample: the first 50 inputs (fewer if fewer) of the rows whose conversion to tha
 (row "input" in results.jsonl). No random numbers, so the same sample every run (the "seed 0").
 Each sampled format file goes back to MusicXML (kern: train/kern_target.ekern_to_musicxml; LMX: lmx Delinearizer in data/tools/lmxenv)
 and is compared with the original MusicXML (LMX: the piano part only, the part the linearizer saw; kern: the whole file):
-  notes_match_rate     files with the same number of notes / n_back_ok
+  notes_match_rate     files with the same number of notes (pitched and unpitched; rests are not notes) / n_back_ok
+  rests_match_rate     files with the same number of rests / n_back_ok (informative: converters add filler rests and show invisible ones)
   measures_match_rate  files with the same number of measures / n_back_ok
   pitch_match_rate     pitches of the original found again in the same measure (multiset per measure index, spelling+octave) / pitches in the originals
   ned_pooled           musicdiff --ml_training_evaluation, sum ed / sum numsyms over the files it scored (null if none)
@@ -43,18 +44,26 @@ def reason_of(e):
 
 
 def stats(parts):
-    """-> (n_notes, n_measures, [Counter of pitches per measure index]); parts = <part> elements, merged by measure index."""
-    n_notes, per_measure = 0, []
+    """-> (n_notes, n_measures, [Counter of pitches per measure index], n_rests); parts = <part> elements, merged by measure index.
+    n_notes counts pitched and unpitched notes, every tied piece as a note (tried and dropped 2026-11-01: counting a tie chain as one note fixed
+    a dotted whole that hum2xml writes as three tied pieces, github.com-5d86e302 Chopin Op. 9 No. 1, but made 3 other files of that source differ).
+    Rests are counted apart (n_rests), because the converters add and change them
+    (hum2xml / converter21 pad voices with filler rests, 2,301 in one file of github.com-6c86fc50, and Sibelius invisible rests come back
+    visible), which is not a change to the music."""
+    n_notes, n_rests, per_measure = 0, 0, []
     for part in parts:
         for i, m in enumerate(part.findall("measure")):
             if i == len(per_measure):
                 per_measure.append(Counter())
             for note in m.findall("note"):
+                if note.find("rest") is not None:
+                    n_rests += 1
+                    continue
                 n_notes += 1
                 p = note.find("pitch")
                 if p is not None:
                     per_measure[i][f"{p.findtext('step')}{p.findtext('alter', '0')}/{p.findtext('octave')}"] += 1
-    return n_notes, len(per_measure), per_measure
+    return n_notes, len(per_measure), per_measure, n_rests
 
 
 def stats_groups(parts, groups):
@@ -68,19 +77,20 @@ def stats_groups(parts, groups):
 
 def compare_groups(orig, back):
     """Part-by-part: lists of stats triples -> compare() summed over the pairs; a different number of parts is never equal."""
-    pairs = [compare(o, b) for o, b in zip(orig, back)] + [compare(o, (0, 0, [])) for o in orig[len(back):]]
+    pairs = [compare(o, b) for o, b in zip(orig, back)] + [compare(o, (0, 0, [], 0)) for o in orig[len(back):]]
     same_shape = len(orig) == len(back)
     return {"notes_equal": same_shape and all(c["notes_equal"] for c in pairs),
+            "rests_equal": same_shape and all(c["rests_equal"] for c in pairs),
             "measures_equal": same_shape and all(c["measures_equal"] for c in pairs),
             "pitches": sum(c["pitches"] for c in pairs), "pitches_found": sum(c["pitches_found"] for c in pairs)}
 
 
 def compare(orig, back):
-    """stats triples -> dict(notes_equal, measures_equal, pitches, pitches_found)."""
-    (n0, m0, pm0), (n1, m1, pm1) = orig, back
+    """stats tuples (a 3-tuple has no rests: 0) -> dict(notes_equal, rests_equal, measures_equal, pitches, pitches_found)."""
+    (n0, m0, pm0, *r0), (n1, m1, pm1, *r1) = orig, back
     total = sum(sum(c.values()) for c in pm0)
     found = sum(sum((c & pm1[i]).values()) for i, c in enumerate(pm0) if i < len(pm1))
-    return {"notes_equal": n0 == n1, "measures_equal": m0 == m1, "pitches": total, "pitches_found": found}
+    return {"notes_equal": n0 == n1, "rests_equal": (r0 or [0]) == (r1 or [0]), "measures_equal": m0 == m1, "pitches": total, "pitches_found": found}
 
 
 # ---- LMX back-conversion, run inside the lmx venv: --lmx-back <orig.musicxml> <in.lmx> <back.musicxml> <ref.musicxml> [mode] [part tokens json] ----
@@ -270,9 +280,9 @@ def summarise(fmt, n_pool_ok, results):
         return sum(r[k] for r in done) / den if den else None
     ed, syms = sum(r["ed"] for r in scored), sum(r["numsyms"] for r in scored)
     return {"n_sampled": len(results), "n_ok_convert": sum(r["ok_convert"] for r in results), "n_back_ok": len(done),
-            "notes_match_rate": rate("notes_equal", len(done)), "measures_match_rate": rate("measures_equal", len(done)),
+            "notes_match_rate": rate("notes_equal", len(done)), "rests_match_rate": rate("rests_equal", len(done)), "measures_match_rate": rate("measures_equal", len(done)),
             "pitch_match_rate": rate("pitches_found", pitches), "ned_pooled": ed / syms if syms else None,
-            "denominators": {"notes_match_rate": len(done), "measures_match_rate": len(done), "pitch_match_rate": pitches,
+            "denominators": {"notes_match_rate": len(done), "rests_match_rate": len(done), "measures_match_rate": len(done), "pitch_match_rate": pitches,
                              "ned_pooled": syms, "ned_files_scored": len(scored)},
             "n_rows_ok_in_results": n_pool_ok, "failures": dict(fails)}
 

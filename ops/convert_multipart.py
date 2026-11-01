@@ -137,6 +137,79 @@ class LmxClient:
 
 
 # ---- kern with any number of spines ----
+def cell_to_ekern_any(cell):
+    """kt.cell_to_ekern, but a rational duration a%b (humdrum: reciprocal a/b, so b/a wholes) is not cut down to its first digits.
+    musicxml2hum writes a longa as 1%4, a dotted longa as 1%6, a whole-note triplet as 3%2. kt.note_to_ekern read only the first digits,
+    so 1%4 became a WHOLE note and a 6/1 measure came out 1.5 wholes long (found on github.com-6c86fc50, 2026-11-01). Here a duration of
+    2, 4 or 8 wholes with 0-3 dots is written 0, 00, 000 plus dots (breve, longa, maxima); any other a%b is kept as written in the duration
+    position (a token outside train/vocab_bekern.json, counted in kern_oov like the others), so the duration is never wrong."""
+    from fractions import Fraction
+    from train import kern_target as kt
+    if cell == ".":
+        return cell
+    out = []
+    for note in cell.split(" "):
+        m = re.search(r"(\d+)%(\d+)", note)
+        if not m:
+            out.append(kt.note_to_ekern(note))
+            continue
+        parts = kt.note_to_ekern(note.replace(m.group(0), "1", 1)).split("·")
+        if parts[0] != "1":
+            raise kt.Unconvertible(f"rational duration {m.group(0)} on a note without duration")
+        spelled = {Fraction(2 ** k) * (2 - Fraction(1, 2 ** d)): ("0" * k, d) for k in (1, 2, 3) for d in range(4)}.get(Fraction(int(m.group(2)), int(m.group(1))))
+        if spelled:
+            parts[0] = spelled[0]
+            if spelled[1]:
+                if len(parts) > 1 and parts[1].startswith("."):
+                    parts[1] += "." * spelled[1]
+                else:
+                    parts.insert(1, "." * spelled[1])
+        else:
+            parts[0] = m.group(0)
+        out.append("·".join(parts))
+    return " ".join(out)
+
+
+def merge_lines(toks, kroots):
+    """Interpretation tokens of the kept columns -> list of lines. Humdrum merges ALL adjacent *v columns into one spine. musicxml2hum keeps the
+    merges of different staves apart by putting other spines (**dynam, **text) between them; once those are dropped, two merges can touch
+    (4 consecutive *v = 1 spine instead of 2), the spine count of the ekern goes wrong and hum2xml refuses it ("spine count does not match
+    18 vs 19": pepi-frommelt 1114 and 1124, 2026-11-01). Merges that would touch are written on separate lines, left to right."""
+    runs, j = [], 0  # runs of consecutive *v: list of groups, a group = consecutive columns of one root
+    while j < len(toks):
+        if toks[j] != "*v":
+            j += 1
+            continue
+        groups, start = [], j
+        while j < len(toks) and toks[j] == "*v":
+            if j > start and kroots[j] != kroots[j - 1]:
+                groups.append((start, j))
+                start = j
+            j += 1
+        groups.append((start, j))
+        runs.append(groups)
+    n_lines = max([len(g) for g in runs] + [1])
+    group_of = {c: (gi, c == a) for g in runs for gi, (a, b) in enumerate(g) for c in range(a, b)}  # column -> (group number, first column of its group)
+    lines = []
+    for k in range(n_lines):
+        line = []
+        for c, t in enumerate(toks):
+            if t == "*v":
+                gi, first = group_of[c]
+                if gi == k:
+                    line.append("*v")
+                elif gi > k:
+                    line.append("*")
+                elif first:
+                    line.append("*")  # merged on an earlier line: one column left
+            elif t == "*^" and k > 0:
+                line += ["*", "*"]
+            else:
+                line.append(t if k == 0 else "*")
+        lines.append(line)
+    return lines
+
+
 def humdrum_to_ekern_any(hum):
     """musicxml2hum output -> ekern of ALL **kern spines (any number >= 1, left to right as written). Same record rules as
     train/kern_target.humdrum_to_ekern, which keeps exactly two spines and refuses a treble spine left of a bass spine (not applied here:
@@ -169,15 +242,17 @@ def humdrum_to_ekern_any(hum):
                     new_roots.append(roots[i])
                 i += 1
             toks = [c if kt.INTERPRETATION.match(c) else "*" for c in (cells[i] for i in keep)]
+            kroots = [roots[i] for i in keep]
             roots = new_roots
-            if any(t != "*" for t in toks):
-                out.append("\t".join(toks))
+            for t in merge_lines(toks, kroots):
+                if any(x != "*" for x in t):
+                    out.append("\t".join(t))
         elif line.startswith("="):
             toks = [re.sub(r"\d+", "", cells[i]) or "=" for i in keep]
             toks = ["=-" if not seen_data and t == "=" else t for t in toks]
             out.append("\t".join(toks))
         else:
-            toks = [kt.cell_to_ekern(cells[i]) for i in keep]
+            toks = [cell_to_ekern_any(cells[i]) for i in keep]
             if any(t != "." for t in toks):
                 seen_data = True
                 out.append("\t".join(toks))
@@ -202,9 +277,25 @@ def ensure_shim():
 def add_default_voice(xml_path, dst):
     """musicxml2hum segfaults on any <note> without <voice> (found by bisection, 2026-11-01: music21 and ABC/GABC/MIDI conversions
     leave it out). MusicXML voices default to one voice per staff, so <voice>1</voice> on voiceless notes changes no musical content.
-    Writes the repaired copy to dst. -> number of notes repaired."""
+    Second repair: <transpose> elements are removed. musicxml2hum applies them and writes concert (sounding) pitch with an *ITr line, which
+    the ekern drops, while the page shows the written pitch that <pitch> holds (Clarinet in B: written B4 came out as a4; found on
+    pepi-frommelt 2026-11-01, 88 of 170 files). Without <transpose> the kern keeps the written pitch.
+    Third repair: <tremolo> elements are removed. musicxml2hum writes a single-note tremolo as 32 tied 32nd notes in place of the one written
+    note (pepi-frommelt 1139: a half note became 32 tied notes, 13 of 170 files have tremolos); the ekern has no tremolo token, and the
+    page shows one note with slashes.
+    Writes the repaired copy to dst. -> (notes given a voice, <transpose> removed, <tremolo> removed)."""
     tree = ET.parse(xml_path)
     n = 0
+    t = 0
+    tremolos = 0
+    for ornaments in tree.getroot().iter("ornaments"):
+        for tr in ornaments.findall("tremolo"):
+            ornaments.remove(tr)
+            tremolos += 1
+    for attrs in tree.getroot().iter("attributes"):
+        for tr in attrs.findall("transpose"):
+            attrs.remove(tr)
+            t += 1
     for note in tree.getroot().iter("note"):
         if note.find("voice") is None:
             v = ET.Element("voice")
@@ -213,7 +304,7 @@ def add_default_voice(xml_path, dst):
             note.insert(after[-1] + 1 if after else len(note), v)  # schema order: ... duration, tie, instrument, footnote, level, voice, type
             n += 1
     tree.write(dst, encoding="utf-8", xml_declaration=True)
-    return n
+    return n, t, tremolos
 
 
 def run_musicxml2hum(xml_path):
@@ -223,33 +314,33 @@ def run_musicxml2hum(xml_path):
 
 
 def to_kern_mp(xml_path, krn_path):
-    """-> (ok, ekern text or reason, notes that got a default voice). musicxml2hum runs for every file; its crash or timeout is the reason."""
+    """-> (ok, ekern text or reason, notes that got a default voice, <transpose> removed, <tremolo> removed). musicxml2hum runs for every file; its crash or timeout is the reason."""
     import tempfile
     from train import kern_target as kt
-    voices = 0
+    voices = transposes = tremolos = 0
     try:
         if krn_path:
-            return True, humdrum_to_ekern_any(Path(krn_path).read_text(errors="replace")), 0
+            return True, humdrum_to_ekern_any(Path(krn_path).read_text(errors="replace")), 0, 0, 0
         with tempfile.TemporaryDirectory() as tmp:
             src = xml_path
             if b"<note" in Path(xml_path).read_bytes():
-                voices = add_default_voice(xml_path, Path(tmp) / "in.musicxml")
-                src = Path(tmp) / "in.musicxml" if voices else xml_path
+                voices, transposes, tremolos = add_default_voice(xml_path, Path(tmp) / "in.musicxml")
+                src = Path(tmp) / "in.musicxml" if voices or transposes or tremolos else xml_path
             r = run_musicxml2hum(src)
         if r.returncode != 0:
             sig = r.returncode - 128 if r.returncode > 128 else -r.returncode if r.returncode < 0 else 0
             what = re.search(r"what\(\):\s*(.*)", r.stderr)
             why = f": {what.group(1)[:50]}" if what else ""
-            return False, (f"kern: musicxml2hum crashed (signal {sig}){why}" if sig else f"kern: musicxml2hum failed (exit {r.returncode})"), voices
+            return False, (f"kern: musicxml2hum crashed (signal {sig}){why}" if sig else f"kern: musicxml2hum failed (exit {r.returncode})"), voices, transposes, tremolos
         if not r.stdout.strip():
-            return False, "kern: musicxml2hum gave no output", voices
-        return True, humdrum_to_ekern_any(r.stdout), voices
+            return False, "kern: musicxml2hum gave no output", voices, transposes, tremolos
+        return True, humdrum_to_ekern_any(r.stdout), voices, transposes, tremolos
     except subprocess.TimeoutExpired:
-        return False, f"kern: timeout {KERN_TIMEOUT} s", voices
+        return False, f"kern: timeout {KERN_TIMEOUT} s", voices, transposes, tremolos
     except kt.Unconvertible as e:
-        return False, "kern: " + str(e), voices
+        return False, "kern: " + str(e), voices, transposes, tremolos
     except Exception as e:
-        return False, "kern: crash " + reason_of(e), voices
+        return False, "kern: crash " + reason_of(e), voices, transposes, tremolos
 
 
 _client = None
@@ -274,8 +365,8 @@ def convert_one_mp(job):
     row["n_parts"] = len(re.findall(rb"<score-part[ >]", data))
     out = Path(job["out"])
     krn = job["krn"] if job["krn"] and Path(job["krn"]).exists() else None
-    kern_ok, kern, voices = to_kern_mp(xml, krn)
-    row.update(kern_voices_added=voices, kern_ok=kern_ok, kern_reason=None if kern_ok else kern, kern_spines=None, kern_tokens=None, kern_oov=None, kern_oov_top=None)
+    kern_ok, kern, voices, transposes, tremolos = to_kern_mp(xml, krn)
+    row.update(kern_voices_added=voices, kern_transposes_removed=transposes, kern_tremolos_removed=tremolos, kern_ok=kern_ok, kern_reason=None if kern_ok else kern, kern_spines=None, kern_tokens=None, kern_oov=None, kern_oov_top=None)
     if kern_ok:
         toks = cs.bekern_tokens(kern)
         row.update(kern_spines=kern.split("\n", 1)[0].count("\t") + 1, kern_tokens=len(toks))
@@ -313,7 +404,7 @@ def summarise_mp(sid, rows, files_in):
             "reasons": dict(reasons.most_common(15))}
 
 
-def run_source_mp(sid, raw_dir, out, workers=2, retry_failed=False):
+def run_source_mp(sid, raw_dir, out, workers=2, retry_failed=False, redo=False):
     import convert_sources as cs
     raw_dir, out = Path(raw_dir), Path(out)
     xmls = sorted((out / "xml").glob("*.musicxml")) if (out / "xml").is_dir() else []
@@ -324,6 +415,11 @@ def run_source_mp(sid, raw_dir, out, workers=2, retry_failed=False):
     ensure_shim()
     jobs = cs.list_jobs(raw_dir, out)
     results = out / "results_mp.jsonl"
+    if redo and results.exists():  # converter changed: every input is converted again; the old rows stay as results_mp.before_redo.jsonl, outputs are overwritten
+        keep = results.with_name("results_mp.before_redo.jsonl")
+        if not keep.exists():
+            cs.write_atomic(keep, results.read_text())
+        cs.write_atomic(results, "")
     done = cs.load_rows(results)
     if results.exists() and len(results.read_text().splitlines()) != len(done):  # torn or duplicate lines: keep valid rows only
         cs.write_atomic(results, "".join(json.dumps(r) + "\n" for r in done.values()))
@@ -352,8 +448,9 @@ def main():
     ap.add_argument("sid")
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--retry-failed", action="store_true")
+    ap.add_argument("--redo", action="store_true", help="convert every input again (after a converter fix); old rows kept as results_mp.before_redo.jsonl")
     a = ap.parse_args()
-    print(json.dumps(run_source_mp(a.sid, cs.raw_dir_of(a.sid), ROOT / "data/converted" / a.sid, a.workers, a.retry_failed), indent=1))
+    print(json.dumps(run_source_mp(a.sid, cs.raw_dir_of(a.sid), ROOT / "data/converted" / a.sid, a.workers, a.retry_failed, a.redo), indent=1))
 
 
 if __name__ == "__main__":

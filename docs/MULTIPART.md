@@ -23,6 +23,17 @@ reported `unsupported` and nothing is made. Output per source: `kern_mp/<name>.e
     in a temporary copy (`kern_voices_added` = how many). The xml in `xml/` is not changed.
   - A crash costs ~4 s through the host crash reporter (apport), serialised. `ops/crash_exit.c` (built to `data/tools/crash_exit.so`, preloaded
     into musicxml2hum only) turns a crash signal into exit status 128+signal. Reason in the row: `musicxml2hum crashed (signal N)`.
+- More repairs on the same temporary copy (2026-11-01, found by the round trip, see docs/CONVERSION_EXCLUSIONS.tsv):
+  - `<transpose>` is removed (`kern_transposes_removed`). musicxml2hum applies it and writes concert pitch (Clarinet in B: written B4 came out a4),
+    while the page shows the written pitch that `<pitch>` holds; the ekern drops the `*ITr` line.
+  - `<tremolo>` is removed (`kern_tremolos_removed`). musicxml2hum writes one tremolo note as a run of tied 32nd notes; the ekern has no tremolo token.
+  - Rational durations `a%b` (longa `1%4`, dotted longa `1%6`, maxima `1%8`, whole-note triplet `3%2`): 2, 4 or 8 wholes with 0-3 dots become
+    `0`, `00`, `000` plus dots, anything else is kept as `a%b` in the duration place (outside the vocabulary, counted in `kern_oov`). Before this,
+    `train/kern_target.note_to_ekern` read only the first digits and a longa became a whole note.
+  - Merges of two staves that touch once the `**dynam`/`**text` columns between them are dropped are written on separate `*v` lines (humdrum reads
+    4 touching `*v` as one merge; hum2xml refused such files with "spine count does not match").
+  - `--redo` (convert_sources.py or convert_multipart.py) converts every input again after a converter change; the old rows stay in
+    `results_mp.before_redo.jsonl`. Outputs of files that fail on the second run stay on disk but have no ok row.
 - Failure reasons are kept as reported: crash/abort (with the C++ message), exit code, timeout, `0 kern spines`, `spine count mismatch`, `no note data`.
 - Limits: no round trip to MusicXML was tested here (another worker builds it). Spines are not paired with parts. Very wide scores give very long
   lines; no length cut is applied (that is a training-time rule). Tokens outside `train/vocab_bekern.json` are counted per row (`kern_oov`,
@@ -58,3 +69,12 @@ status = `ok` (both), `kern_only`, `lmx_only`, `failed`, `unreadable`. Tokens: k
 outputs), lmx = whitespace tokens.
 
 Tests: `.venv/bin/python -m pytest tests/test_convert_multipart.py` (4 cases, each shown failing once by a deliberate break).
+
+## Round trip and exclusions (2026-11-01)
+
+`ops/roundtrip_check.py <id> --suffix mp` writes `roundtrip_mp.json`. Notes count pitched and unpitched notes; rests are counted apart (`rests_match_rate`,
+informative only), because hum2xml and the music21 fallback add filler rests and Sibelius invisible rests come back visible. NED is high on every
+source because the kern and LMX targets carry no lyrics (musicdiff counts each lyric syllable as a deletion).
+A format of a source FAILS when notes, measures or pitch match is below 0.98, or more than 5% of the sampled files fail the back-conversion.
+Failing formats are listed in `docs/CONVERSION_EXCLUSIONS.tsv` (copy of `data/converted/exclusions.tsv`) and carry `EXCLUDED_kern.txt` /
+`EXCLUDED_lmx.txt` in their source folder; no kern or LMX total includes them. Nothing was deleted: their outputs stay on disk.
