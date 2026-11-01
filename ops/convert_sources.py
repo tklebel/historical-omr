@@ -307,10 +307,11 @@ def main():
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--retry-failed", action="store_true")
     ap.add_argument("--multipart", action="store_true", help="kern with any spine count and LMX without a piano part, to kern_mp/ lmx_mp/ results_mp.jsonl (docs/MULTIPART.md)")
+    ap.add_argument("--redo", action="store_true", help="with --multipart: convert every input again after a converter fix (old rows kept)")
     a = ap.parse_args()
     if a.multipart:
         import convert_multipart
-        s = convert_multipart.run_source_mp(a.sid, raw_dir_of(a.sid), ROOT / "data/converted" / a.sid, a.workers, a.retry_failed)
+        s = convert_multipart.run_source_mp(a.sid, raw_dir_of(a.sid), ROOT / "data/converted" / a.sid, a.workers, a.retry_failed, a.redo)
         print(json.dumps(s, indent=1))
         return
     s = run_source(a.sid, raw_dir_of(a.sid), ROOT / "data/converted" / a.sid, a.workers, a.retry_failed)

@@ -68,7 +68,7 @@ def stat(*measures):  # one part: measures = lists of pitch names
 
 def test_all_parts_are_compared_part_by_part():
     two = [stat(["C5", "D5"]), stat(["C3"], ["E3"])]
-    assert rc.compare_groups(two, two) == {"notes_equal": True, "measures_equal": True, "pitches": 4, "pitches_found": 4}
+    assert rc.compare_groups(two, two) == {"notes_equal": True, "rests_equal": True, "measures_equal": True, "pitches": 4, "pitches_found": 4}
     wrong_second = [stat(["C5", "D5"]), stat(["C3"], ["F3"])]
     r = rc.compare_groups(two, wrong_second)
     assert r["notes_equal"] and r["pitches_found"] == 3
@@ -115,5 +115,16 @@ def test_kern_with_three_spines_comes_back(tmp_path):
     assert kt.ekern_to_musicxml(ek, tmp_path / "x.musicxml") == "not two spines"
     how = rc.ekern_any_to_musicxml(ek, out)
     assert out.exists(), how
-    n, m, per = rc.stats(rc.ET.parse(out).getroot().findall("part"))
+    n, m, per, _ = rc.stats(rc.ET.parse(out).getroot().findall("part"))
     assert n == 3 and sum(sum(c.values()) for c in per) == 3
+
+
+def test_rests_are_counted_apart_from_notes():
+    """converter21 pads voices with filler rests and Sibelius invisible rests come back visible: a rest count must not make 'notes' differ."""
+    def xml(n_rests):
+        return ('<score-partwise><part id="P1"><measure number="1"><note><pitch><step>C</step><octave>5</octave></pitch><duration>4</duration></note>'
+                + '<note><rest/><duration>4</duration></note>' * n_rests + '</measure></part></score-partwise>')
+    a, b = (rc.stats(rc.ET.fromstring(xml(k)).findall("part")) for k in (1, 3))
+    assert a[0] == b[0] == 1 and a[3] == 1 and b[3] == 3
+    r = rc.compare(a, b)
+    assert r["notes_equal"] and not r["rests_equal"] and r["pitches_found"] == 1

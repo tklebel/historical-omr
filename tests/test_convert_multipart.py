@@ -70,3 +70,48 @@ def test_failure_is_still_a_failure(tmp_path):
     assert r["status"] == "failed" and r["reason"] and not r["kern_ok"] and not r["lmx_ok"]
     assert not (out / "kern_mp" / "garbage.ekern").exists() and not (out / "lmx_mp" / "garbage.lmx").exists()
     assert s["status"] == {"ok": 1, "failed": 1} and s["kern_mp_ok"] == 1 and s["lmx_mp_ok"] == 1 and sum(s["reasons"].values()) == 2
+
+
+def test_transposing_part_keeps_written_pitch(tmp_path):
+    """<transpose> (Clarinet in B) made musicxml2hum write concert pitch: written C5 came out as b-4 and never matched the MusicXML again."""
+    import re
+    import music21 as m21
+    xml = tmp_path / "plain.musicxml"
+    parts_xml(xml, [m21.instrument.Flute])
+    text = xml.read_text()
+    with_tr = re.sub(r"</attributes>", "<transpose><diatonic>-1</diatonic><chromatic>-2</chromatic></transpose></attributes>", text, count=1)
+    assert with_tr != text
+    out, rows, _ = run(tmp_path, {"clar.musicxml": with_tr})
+    r = rows["clar.musicxml"]
+    kern = (out / "kern_mp" / "clar.ekern").read_text()
+    assert r["kern_ok"] and r["kern_transposes_removed"] == 1
+    assert "1·cc" in kern and "b·-" not in kern and "ITr" not in kern  # written C5 = cc, not the sounding b-4
+
+
+def test_rational_durations_longa_not_whole():
+    """musicxml2hum writes a longa as 1%4; the first digits alone made it a whole note and 6/1 measures came out 1.5 wholes long."""
+    hum = "**kern\n*clefG2\n*M6/1\n=1\n[1%4.F\n=2\n1%6c\n1%8d\n3%2e\n2%5f 4g\n=\n*-\n"
+    ek = mp.humdrum_to_ekern_any(hum).split("\n")
+    assert [l for l in ek if "·" in l] == ["00·.·F·[", "00·.·c", "000·d", "3%2·e", "2%5·f 4·g"]
+
+
+def test_touching_merges_are_written_on_separate_lines():
+    """Two staves merge their voices on the same line; musicxml2hum keeps the merges apart with a **dynam column between them. Dropping
+    those columns leaves 4 touching *v, which humdrum reads as ONE merge of 4 spines."""
+    rows = ["**kern\t**dynam\t**kern\t**dynam", "*^\t*\t*^\t*", "1c\t1d\t.\t1e\t1f\t.", "*v\t*v\t*\t*v\t*v\t*", "=1\t=1\t=1\t=1", "1g\t.\t1a\t.", "*-\t*-\t*-\t*-"]
+    ek = mp.humdrum_to_ekern_any("\n".join(rows) + "\n").split("\n")
+    assert [l.split("\t") for l in ek if "*v" in l] == [["*v", "*v", "*", "*"], ["*", "*v", "*v"]]
+    assert len(ek[-3].split("\t")) == 2  # the data row after the merges: two spines again
+
+
+def test_single_tremolo_stays_one_note(tmp_path):
+    """musicxml2hum wrote a note with <tremolo type="single"> as a run of tied 32nd notes (pepi-frommelt 1139: 32 tied notes for one half note)."""
+    import music21 as m21
+    xml = tmp_path / "plain.musicxml"
+    parts_xml(xml, [m21.instrument.Flute])
+    text = xml.read_text()
+    trem = text.replace("</note>", '<notations><ornaments><tremolo type="single">3</tremolo></ornaments></notations></note>', 1)
+    assert trem != text
+    out, rows, _ = run(tmp_path, {"plain.musicxml": text, "trem.musicxml": trem})
+    assert rows["trem.musicxml"]["kern_tremolos_removed"] == 1 and rows["plain.musicxml"]["kern_tremolos_removed"] == 0
+    assert (out / "kern_mp" / "trem.ekern").read_text() == (out / "kern_mp" / "plain.ekern").read_text()
