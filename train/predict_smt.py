@@ -25,7 +25,8 @@ BATCH = 48
 
 
 def run_target(run: Path) -> str:
-    return json.loads((run / "manifest.json").read_text()).get("target", "kern")   # runs from before --target are kern
+    t = json.loads((run / "manifest.json").read_text()).get("target", "kern")   # runs from before --target are kern
+    return "lmx" if t == "kern-lmx" else t   # kern-lmx ends on LMX targets: decoded and scored as LMX
 
 
 def split_both(toks: list[str]) -> tuple[list[str], list[str]]:

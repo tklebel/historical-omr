@@ -1,0 +1,2 @@
+format.olimpic8k.kernlmx.s0 --recipe olimpic-synthetic-lmx:1 --target kern-lmx --lines 8000 --seed 0 --steps 40000 --issue 34 --group stage2-format
+format.olimpic8k.kernlmx.s2 --recipe olimpic-synthetic-lmx:1 --target kern-lmx --lines 8000 --seed 2 --steps 40000 --issue 34 --group stage2-format

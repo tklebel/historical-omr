@@ -28,3 +28,16 @@ def test_split_round_trip_and_missing_sep():
     k, l = split_both(T.row_tokens(r, "both"))
     assert k == T.tokens(r["ekern"]) and l == r["lmx"].split()
     assert split_both(["a", "b"]) == (["a", "b"], [])   # unfinished kern part: empty LMX part, fails conversion
+
+
+def test_kern_lmx_switches_targets_at_the_switch_step():
+    ds = T.StepBatches(ROWS[:64], W2I, 0, 16, target="kern-lmx", switch_step=10)
+    assert [ds.target_for(k) for k in (0, 9, 10, 39999)] == ["kern", "kern", "lmx", "lmx"]
+    first = [t for row in ds[0][1].tolist() for t in row]   # decoder inputs of the whole batch at step 0
+    late = [t for row in ds[10][1].tolist() for t in row]
+    assert W2I["<sep>"] not in first + late
+    special = {W2I["<pad>"], W2I["<bos>"], W2I["<eos>"]}
+    lmx_ids = {W2I[t] for r in ROWS[:64] for t in r["lmx"].split()}
+    assert set(first) - special <= {W2I[t] for r in ROWS[:64] for t in T.tokens(r["ekern"])}
+    assert set(late) - special <= lmx_ids
+    assert not (set(first) - special) & lmx_ids   # kern step shows no LMX-only token
