@@ -79,3 +79,7 @@ korpusi.muzikologijaff.si  # repozitorij.uni-lj.si-7ca1462a: MUSCO Slovenian cor
 www.mustradlib.net  # mustradlib.net-3bd1ceba: airs PDF+MIDI, robots.txt absent (404), 2026-10-26 (ingest/list_fetch.py)
 mustradlib.net  # mustradlib.net-3bd1ceba, bare host
 musicatradicional.imf.csic.es  # musicatradicional.imf.csic.es-505417d5: MusicXML+scan per piece, robots Crawl-delay 10, 2026-10-26 (ingest/list_fetch.py)
+www.vgmusic.com  # vgmusic.com-ff09f139: NES MIDI list, robots checked at fetch, 2026-11-01 (ingest/list_fetch.py)
+vgmusic.com  # vgmusic.com-ff09f139, bare host
+web.archive.org  # ricercar.croatia.cesr.univ-tours.fr-de1ce561: MEI files as archived snapshots (CDX + id_ raw), 2026-11-01 (ingest/list_fetch.py)
+ricercar.croatia.cesr.univ-tours.fr  # ricercar.croatia.cesr.univ-tours.fr-de1ce561: Omeka site, live /files/ robots-disallowed so only robots/CDX identity, 2026-11-01
