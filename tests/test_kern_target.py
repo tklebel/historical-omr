@@ -63,3 +63,16 @@ def test_ekern_to_one_part_two_staves(tmp_path):
     assert xml.count("<part ") == 1 and "<staves>2</staves>" in xml
     # bass (left spine) is staff 2: the first GGG chord note sits in an F-clef staff
     assert re.search(r'<clef number="2">\s*<sign>F</sign>', xml)
+
+
+@pytest.mark.parametrize("tok,ekern", [("1%4c", "00·c"), ("1%6cc", "00·.·cc"), ("1%2c", "0·c"), ("1%8c", "000·c"), ("3%2d", "3%2·d"), ("4c", "4·c")])
+def test_rational_duration_is_not_cut_to_first_digits(tok, ekern):
+    assert kt.note_to_ekern(tok) == ekern
+
+
+def test_transpose_and_tremolo_are_removed_before_musicxml2hum():
+    xml = b'<?xml version="1.0"?><score-partwise><part id="P1"><measure number="1"><attributes><transpose><chromatic>-2</chromatic></transpose></attributes><note><pitch><step>C</step><octave>4</octave></pitch><notations><ornaments><tremolo type="single">3</tremolo></ornaments></notations></note></measure></part></score-partwise>'
+    out = kt.strip_transpose_tremolo(xml)
+    assert b"transpose" not in out and b"tremolo" not in out and b"<step>C</step>" in out
+    plain = b"<score-partwise/>"
+    assert kt.strip_transpose_tremolo(plain) is plain

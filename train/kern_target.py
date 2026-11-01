@@ -38,17 +38,30 @@ class Unconvertible(Exception):
     """str(e) is the reason a line is dropped."""
 
 
+def rational_duration(m, parts: list) -> list:
+    """Duration part a%b: 2, 4 or 8 wholes with 0-3 dots is written 0, 00, 000 plus dots (breve, longa, maxima); any other a%b is kept as
+    written (outside train/vocab_bekern.json), so the duration is never wrong. Before 2026-11-01 only the first digits were kept: 1%4 read as a whole note."""
+    from fractions import Fraction
+    spelled = {Fraction(2 ** k) * (2 - Fraction(1, 2 ** d)): ("0" * k, d) for k in (1, 2, 3) for d in range(4)}.get(Fraction(int(m.group(2)), int(m.group(1))))
+    if not spelled:
+        return [m.group(0)] + parts[1:]
+    return [spelled[0]] + ["." * spelled[1]] * bool(spelled[1]) + parts[1:]
+
+
 def note_to_ekern(tok: str) -> str:
     """One humdrum kern note or rest (no chord spaces) -> ekern with the GrandStaff token order."""
     pitch = re.search(r"[a-gA-G]+|r", tok)
     if not pitch:
         raise Unconvertible(f"no pitch in {tok!r}")
+    rational = re.search(r"(\d+)%(\d+)", tok)   # musicxml2hum writes a longa as 1%4, a dotted longa as 1%6 (reciprocal a/b = b/a wholes)
     duration = re.search(r"\d+", tok)
     dots = re.search(r"\d(\.+)", tok)
     grace = "q" in tok
     accidental = re.search(r"#+|-+|n", tok[pitch.end():]) if pitch.group() != "r" else None
     parts = [] if grace or not duration else [duration.group()]
     parts += [dots.group(1)] if dots else []
+    if rational and parts:
+        parts = rational_duration(rational, parts)
     parts += [pitch.group()]
     if accidental and (accidental.group() != "n" or KEEP_NATURALS):
         parts.append(accidental.group())
@@ -114,8 +127,28 @@ def musicxml_to_ekern(path) -> str | None:
     return musicxml_to_ekern_or_reason(path)[0]
 
 
+def strip_transpose_tremolo(data: bytes) -> bytes:
+    """musicxml2hum applies <transpose> (concert pitch plus an *ITr line the ekern drops) and writes a single-note <tremolo> as 32 tied 32nds.
+    Both are removed from the copy it reads, so the ekern keeps the written pitch and the written note (pepi-frommelt 2026-11-01)."""
+    if data[:2] == b"PK" or (b"<transpose" not in data and b"<tremolo" not in data):
+        return data
+    root = ET.fromstring(data)
+    for parent in root.iter():
+        for child in list(parent):
+            if child.tag in ("transpose", "tremolo"):
+                parent.remove(child)
+    return ET.tostring(root, xml_declaration=True, encoding="utf-8")
+
+
 def musicxml_to_ekern_or_reason(path) -> tuple[str | None, str]:
-    r = subprocess.run([str(MUSICXML2HUM), str(path)], capture_output=True, text=True, timeout=120)
+    data = Path(path).read_bytes()
+    fixed = strip_transpose_tremolo(data)
+    with tempfile.TemporaryDirectory() as tmp:
+        src = path
+        if fixed is not data:
+            src = Path(tmp) / "score.musicxml"
+            src.write_bytes(fixed)
+        r = subprocess.run([str(MUSICXML2HUM), str(src)], capture_output=True, text=True, timeout=120)
     if r.returncode != 0 or not r.stdout.strip():
         return None, "musicxml2hum failed"
     try:

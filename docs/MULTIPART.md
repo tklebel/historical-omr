@@ -73,8 +73,16 @@ Tests: `.venv/bin/python -m pytest tests/test_convert_multipart.py` (4 cases, ea
 ## Round trip and exclusions (2026-11-01)
 
 `ops/roundtrip_check.py <id> --suffix mp` writes `roundtrip_mp.json`. Notes count pitched and unpitched notes; rests are counted apart (`rests_match_rate`,
-informative only), because hum2xml and the music21 fallback add filler rests and Sibelius invisible rests come back visible. NED is high on every
+informative only; `notes_and_rests_match_rate` keeps the stricter number, files where notes and rests both match), because hum2xml and the music21 fallback add filler rests and Sibelius invisible rests come back visible. NED is high on every
 source because the kern and LMX targets carry no lyrics (musicdiff counts each lyric syllable as a deletion).
 A format of a source FAILS when notes, measures or pitch match is below 0.98, or more than 5% of the sampled files fail the back-conversion.
 Failing formats are listed in `docs/CONVERSION_EXCLUSIONS.tsv` (copy of `data/converted/exclusions.tsv`) and carry `EXCLUDED_kern.txt` /
 `EXCLUDED_lmx.txt` in their source folder; no kern or LMX total includes them. Nothing was deleted: their outputs stay on disk.
+
+## Rule (2026-11-01, manager relay of the rest handling)
+Notes in the pass rule do not count rests. This holds for every source and both formats, single-spine and multi-part runs. Every roundtrip JSON
+carries three numbers: `notes_match_rate` (rests ignored, the one the rule uses), `rests_match_rate` and `notes_and_rests_match_rate` (the old
+stricter reading). The first run after this rule rewrites all roundtrip files with the three; `*.before_fix.json` stay as they were.
+Single-spine path (train/kern_target): since 2026-11-01 `note_to_ekern` spells a rational duration (1%4 is a longa, written 00; 1%6 a dotted longa) instead of
+keeping its first digits, and `musicxml_to_ekern_or_reason` removes `<transpose>` and `<tremolo>` from the copy musicxml2hum reads.
+

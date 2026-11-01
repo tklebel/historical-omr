@@ -6,6 +6,7 @@ Sample: the first 50 inputs (fewer if fewer) of the rows whose conversion to tha
 Each sampled format file goes back to MusicXML (kern: train/kern_target.ekern_to_musicxml; LMX: lmx Delinearizer in data/tools/lmxenv)
 and is compared with the original MusicXML (LMX: the piano part only, the part the linearizer saw; kern: the whole file):
   notes_match_rate     files with the same number of notes (pitched and unpitched; rests are not notes) / n_back_ok
+  notes_and_rests_match_rate  files where notes AND rests match (the old, stricter notes number: kept beside notes_match_rate so the rule change is visible)
   rests_match_rate     files with the same number of rests / n_back_ok (informative: converters add filler rests and show invisible ones)
   measures_match_rate  files with the same number of measures / n_back_ok
   pitch_match_rate     pitches of the original found again in the same measure (multiset per measure index, spelling+octave) / pitches in the originals
@@ -280,9 +281,10 @@ def summarise(fmt, n_pool_ok, results):
         return sum(r[k] for r in done) / den if den else None
     ed, syms = sum(r["ed"] for r in scored), sum(r["numsyms"] for r in scored)
     return {"n_sampled": len(results), "n_ok_convert": sum(r["ok_convert"] for r in results), "n_back_ok": len(done),
-            "notes_match_rate": rate("notes_equal", len(done)), "rests_match_rate": rate("rests_equal", len(done)), "measures_match_rate": rate("measures_equal", len(done)),
+            "notes_match_rate": rate("notes_equal", len(done)), "rests_match_rate": rate("rests_equal", len(done)),
+            "notes_and_rests_match_rate": sum(r["notes_equal"] and r["rests_equal"] for r in done) / len(done) if done else None, "measures_match_rate": rate("measures_equal", len(done)),
             "pitch_match_rate": rate("pitches_found", pitches), "ned_pooled": ed / syms if syms else None,
-            "denominators": {"notes_match_rate": len(done), "rests_match_rate": len(done), "measures_match_rate": len(done), "pitch_match_rate": pitches,
+            "denominators": {"notes_match_rate": len(done), "rests_match_rate": len(done), "notes_and_rests_match_rate": len(done), "measures_match_rate": len(done), "pitch_match_rate": pitches,
                              "ned_pooled": syms, "ned_files_scored": len(scored)},
             "n_rows_ok_in_results": n_pool_ok, "failures": dict(fails)}
 
