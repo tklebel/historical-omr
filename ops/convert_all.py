@@ -1,7 +1,7 @@
 """Launch ops/convert_sources.py for every source, one systemd unit each (omr-conv-<n>, 16G memory cap, no swap, no core dumps).
 Limits (Ruggero, 2026-11-01): at most 12 units at once, at most 24 converter workers in total, at most 2 big (>=8000 files) sources at once,
 and no launch while /proc/pressure/io or /proc/pressure/cpu has avg60 > 5 (wait 60 s, ask again).
-usage: python ops/convert_all.py [--only id,id]   Safe to rerun: finished inputs are skipped by convert_sources.py."""
+usage: python ops/convert_all.py [--only id,id] [--multipart]   Safe to rerun: finished inputs are skipped by convert_sources.py."""
 import argparse
 import subprocess
 import time
@@ -42,12 +42,14 @@ def main():
     ap.add_argument("--only")
     ap.add_argument("--skip", default="", help="ids already running")
     ap.add_argument("--start-n", type=int, default=0, help="unit numbering offset")
+    ap.add_argument("--multipart", action="store_true", help="run convert_sources.py --multipart as units omr-mp-<n> (docs/MULTIPART.md)")
     a = ap.parse_args()
     ids = [i for i in (a.only.split(",") if a.only else source_ids()) if i not in a.skip.split(",")]
     queue = sorted(((size_of(i), i) for i in ids), reverse=True)
     (ROOT / "data/logs/convert").mkdir(parents=True, exist_ok=True)
     running = {}  # unit -> (id, workers, big)
     n = a.start_n
+    prefix, suffix = ("omr-mp", ".mp") if a.multipart else ("omr-conv", "")
     while queue or running:
         for unit in list(running):
             st = state(unit)
@@ -64,10 +66,10 @@ def main():
                 size, sid = pick
                 workers, big = (4 if size >= BIG else 2 if size >= 2000 else 1), size >= BIG
                 n += 1
-                unit, log = f"omr-conv-{n}", ROOT / "data/logs/convert" / f"{sid}.log"
+                unit, log = f"{prefix}-{n}", ROOT / "data/logs/convert" / f"{sid}{suffix}.log"
                 subprocess.run(["systemd-run", "--user", "--unit", unit, "-p", "MemoryMax=16G", "-p", "MemorySwapMax=0", "-p", "LimitCORE=0",
                                 "-p", f"StandardOutput=append:{log}", "-p", f"StandardError=append:{log}", f"--working-directory={ROOT}",
-                                str(ROOT / ".venv/bin/python"), "ops/convert_sources.py", sid, "--workers", str(workers)], check=True, capture_output=True)
+                                str(ROOT / ".venv/bin/python"), "ops/convert_sources.py", sid, "--workers", str(workers)] + (["--multipart"] if a.multipart else []), check=True, capture_output=True)
                 running[unit] = (sid, workers, big)
                 queue.remove(pick)
                 print(f"launched {unit} {sid} ({size} xml, {workers} workers)", flush=True)
