@@ -270,6 +270,27 @@ def check_degrade(block: dict, mismatches: list):
         mismatches.append(f"MISMATCH degrade.AGE_RANGES: block={exp} code={code}")
 
 
+def check_stage2(block: dict, mismatches: list):
+    b = block["stage2"]
+    for name in ("stage2_format", "stage2_format_both", "stage2_format_c"):
+        pre = json.loads((ROOT / "train" / "prereg" / f"{name}.json").read_text())
+        for key, exp in (("steps", b["steps"]), ("batch", b["batch"]), ("dev_set", b["dev_set"]), ("tier", b["tuning_tier"]), ("metric", b["metric"]), ("sizes", [b["lines"]]) if name == "stage2_format" else ("steps", b["steps"])):
+            if pre.get(key) != exp:
+                mismatches.append(f"MISMATCH prereg {name} {key}: block={exp} prereg={pre.get(key)}")
+    for fname, key in (("vocab_bekern", "bekern"), ("vocab_lmx", "lmx"), ("vocab_both", "both")):
+        n = len(json.loads((ROOT / "train" / f"{fname}.json").read_text())["w2i"])
+        if n != b["vocab_sizes"][key]:
+            mismatches.append(f"MISMATCH vocab {fname}: block={b['vocab_sizes'][key]} file={n}")
+    text = read_file(ROOT / "train" / "train_smt.py")
+    m = re.search(r'--switch-frac".*?default=([\d/ .]+),', text)
+    if not m or eval(m.group(1), {"__builtins__": {}}) != 2 / 3:
+        mismatches.append(f"MISMATCH train_smt.py switch_frac default: block=2/3 code={m.group(1) if m else None}")
+    for row in ("kern", "lmx", "both"):
+        man = json.loads((ROOT / "train/runs" / f"format.olimpic8k.{row}.s0" / "manifest.json").read_text())
+        if man["lines"] - man["lines_used"] != b["lines_dropped_of_8000"][row]:
+            mismatches.append(f"MISMATCH dropped lines {row}: block={b['lines_dropped_of_8000'][row]} manifest={man['lines'] - man['lines_used']}")
+
+
 def main():
     block = extract_constants_block()
     mismatches = []
@@ -285,6 +306,7 @@ def main():
     check_degrade(block, mismatches)
     check_manifests(block, mismatches)
     check_prereg(block, mismatches)
+    check_stage2(block, mismatches)
 
     if mismatches:
         for m in mismatches:
