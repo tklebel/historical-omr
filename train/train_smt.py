@@ -156,16 +156,20 @@ def batch(rows: list[dict], w2i: dict, train: bool, age: tuple = ("none", 0.0), 
 class StepBatches(torch.utils.data.Dataset):
     """Item k = the batch of global step k: lines from a permutation seeded by (seed, epoch), augmentation seeded by
     (seed, step). Built in DataLoader workers, the same batch for a step whichever worker builds it, so resumes replay."""
-    def __init__(self, rows, w2i, seed, bs, age=("none", 0.0), target="kern"):
+    def __init__(self, rows, w2i, seed, bs, age=("none", 0.0), target="kern", switch_step=0):
         self.rows, self.w2i, self.seed, self.bs, self.per_epoch, self.age = rows, w2i, seed, bs, len(rows) // bs, age
-        self.target = target
+        self.target, self.switch_step = target, switch_step
+
+    def target_for(self, step):
+        """kern-lmx (plan arm c): kern targets before switch_step, LMX targets from it on; the same images and order either way."""
+        return ("kern" if step < self.switch_step else "lmx") if self.target == "kern-lmx" else self.target
 
     def __getitem__(self, step):
         epoch, pos = divmod(step, self.per_epoch)
         order = np.random.default_rng([self.seed, epoch]).permutation(len(self.rows))
         np.random.seed((self.seed * 1_000_003 + step) % 2**32)   # augment() draws from numpy's and torch's global
         torch.manual_seed(self.seed * 1_000_003 + step)            # generators (torchvision RandomApply/Perspective)
-        return batch([self.rows[i] for i in order[pos * self.bs:(pos + 1) * self.bs]], self.w2i, train=True, age=self.age, target=self.target)
+        return batch([self.rows[i] for i in order[pos * self.bs:(pos + 1) * self.bs]], self.w2i, train=True, age=self.age, target=self.target_for(step))
 
 
 def model_for(w2i: dict) -> SMTModelForCausalLM:
@@ -196,14 +200,16 @@ def main():
     ap.add_argument("--group", default="stage1-data-recipe")
     ap.add_argument("--age", default="none", choices=["none", "page", "page+text"], help="scan-style look of training images (train/degrade.py)")
     ap.add_argument("--age-share", type=float, default=1.0, help="share of training images that get the look (stage 2 part B1)")
-    ap.add_argument("--target", default="kern", choices=["kern", "lmx", "both"], help="lmx: LMX tokens from the lmx field (recipe source <source>-lmx, vocab_lmx.json); both: kern, <sep>, LMX (same recipe, vocab_both.json)")
+    ap.add_argument("--target", default="kern", choices=["kern", "lmx", "both", "kern-lmx"], help="kern-lmx: kern targets for the first --switch-frac of the steps, then LMX (vocab_both.json); lmx: LMX tokens from the lmx field (recipe source <source>-lmx, vocab_lmx.json); both: kern, <sep>, LMX (same recipe, vocab_both.json)")
+    ap.add_argument("--switch-frac", type=float, default=2 / 3, help="kern-lmx only: share of the steps trained on kern targets")
     ap.add_argument("--no-wandb", action="store_true", help="log to files only; recorded in the manifest")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    w2i = json.loads({"kern": VOCAB, "lmx": VOCAB_LMX, "both": VOCAB_BOTH}[a.target].read_text())["w2i"]
+    w2i = json.loads({"kern": VOCAB, "lmx": VOCAB_LMX, "both": VOCAB_BOTH, "kern-lmx": VOCAB_BOTH}[a.target].read_text())["w2i"]
     selected = select(a.recipe, a.lines)
-    rows = [r for r in selected if len(row_tokens(r, a.target)) + 2 <= MAX_LEN]
+    needs = ("kern", "lmx") if a.target == "kern-lmx" else (a.target,)   # kern-lmx trains on both, so a line must fit both
+    rows = [r for r in selected if all(len(row_tokens(r, t)) + 2 <= MAX_LEN for t in needs)]
     print(f"{len(selected) - len(rows)} of {len(selected)} lines over {MAX_LEN} tokens (incl. bos/eos), dropped", flush=True)
     if len(rows) < a.lines * 0.99:
         sys.exit(f"{a.lines - len(rows)} of {a.lines} lines longer than {MAX_LEN} tokens: too many dropped")
@@ -211,7 +217,7 @@ def main():
     model = model_for(w2i).cuda()
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=0.01)
     man_path, ck_path = out / "manifest.json", out / "last.pt"
-    man = {"issue": a.issue, "recipe": a.recipe, "lines": a.lines, "lines_used": len(rows), "target": a.target, "seed": a.seed,
+    man = {"issue": a.issue, "recipe": a.recipe, "lines": a.lines, "lines_used": len(rows), "target": a.target, "switch_step": round(a.steps * a.switch_frac) if a.target == "kern-lmx" else None, "seed": a.seed,
            "steps": a.steps, "batch": a.batch, "lr": a.lr, "height": HEIGHT, "max_len": MAX_LEN,
            "params": sum(p.numel() for p in model.parameters()),
            "code_commit": subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip(),
@@ -230,7 +236,7 @@ def main():
     track = tracking.start(out, {k: v for k, v in man.items() if k != "flop_sample"}, a.group, off=a.no_wandb)
     t0, step = time.time(), man["step"]
     model.train()
-    loader = torch.utils.data.DataLoader(StepBatches(rows, w2i, a.seed, a.batch, (a.age, a.age_share), a.target), batch_size=None,
+    loader = torch.utils.data.DataLoader(StepBatches(rows, w2i, a.seed, a.batch, (a.age, a.age_share), a.target, round(a.steps * a.switch_frac)), batch_size=None,
                                          sampler=range(step, a.steps), num_workers=WORKERS, prefetch_factor=4,
                                          pin_memory=True, persistent_workers=False)
     for x, di, y in loader:

@@ -1,0 +1,21 @@
+{
+ "lines": 8000,
+ "kern_over": 14,
+ "lmx_over": 0,
+ "both_over": 37,
+ "kern_lmx_over(either)": 14,
+ "unk_tokens_vocab_both": 0,
+ "fields": [
+  "ekern",
+  "id",
+  "image",
+  "lmx",
+  "lmx_tokens",
+  "score",
+  "source"
+ ],
+ "ids_unique": 8000,
+ "sources": [
+  "olimpic-synthetic-lmx"
+ ]
+}
