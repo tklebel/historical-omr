@@ -59,3 +59,61 @@ def test_crashing_back_conversion_is_a_failure(tmp_path, monkeypatch):
     assert r["ok_convert"] and not r["back_ok"] and "crash" in r["reason"] and "notes_equal" not in r
     s = rc.summarise("kern", 1, [r])
     assert s["n_back_ok"] == 0 and s["notes_match_rate"] is None and s["pitch_match_rate"] is None and s["failures"]
+
+
+def stat(*measures):  # one part: measures = lists of pitch names
+    from collections import Counter
+    return (sum(len(m) for m in measures), len(measures), [Counter(m) for m in measures])
+
+
+def test_all_parts_are_compared_part_by_part():
+    two = [stat(["C5", "D5"]), stat(["C3"], ["E3"])]
+    assert rc.compare_groups(two, two) == {"notes_equal": True, "measures_equal": True, "pitches": 4, "pitches_found": 4}
+    wrong_second = [stat(["C5", "D5"]), stat(["C3"], ["F3"])]
+    r = rc.compare_groups(two, wrong_second)
+    assert r["notes_equal"] and r["pitches_found"] == 3
+    r = rc.compare_groups(two, two[:1])  # a part lost in the back-conversion
+    assert not r["notes_equal"] and not r["measures_equal"] and r["pitches_found"] == 2 and r["pitches"] == 4
+
+
+def test_lmx_all_parts_end_to_end(tmp_path):
+    """Two real parts -> lmx linearizer (all parts, no separator) -> check_one with mode all_parts and the part token counts."""
+    import json
+    import subprocess
+    if not Path(rc.LMX_PYTHON).exists():
+        import pytest
+        pytest.skip("no lmx venv")
+    xml, lmx = tmp_path / "a.musicxml", tmp_path / "a.lmx"
+    piano_xml(xml)
+    code = ("import sys,json,io,xml.etree.ElementTree as ET\n"
+            "from lmx.linearization.Linearizer import Linearizer\n"
+            "t=ET.parse(sys.argv[1]);lin=Linearizer(errout=io.StringIO());n=[]\n"
+            "for p in t.getroot().findall('part'):\n b=len(lin.output_tokens);lin.process_part(p);n.append(len(lin.output_tokens)-b)\n"
+            "open(sys.argv[2],'w').write(' '.join(lin.output_tokens));print(json.dumps(n))\n")
+    sizes = json.loads(subprocess.run([rc.LMX_PYTHON, "-c", code, str(xml), str(lmx)], capture_output=True, text=True, check=True).stdout)
+    assert len(sizes) == 2
+    r = rc.check_one(("lmx", str(xml), str(lmx), {"mode": "all_parts", "part_tokens": sizes}))
+    assert r["back_ok"], r
+    assert r["notes_equal"] and r["measures_equal"] and r["pitches"] == 8 and r["pitches_found"] == 8
+    wrong = rc.check_one(("lmx", str(xml), str(lmx), {"mode": "all_parts", "part_tokens": [sizes[0] + 1, sizes[1] - 1]}))
+    assert not wrong["back_ok"] or not wrong["pitches_found"] == wrong["pitches"]
+    bad = rc.check_one(("lmx", str(xml), str(lmx), {"mode": "all_parts", "part_tokens": [sizes[0]]}))
+    assert not bad["back_ok"] and "lmx back" in bad["reason"]
+
+
+def test_back_longer_than_original_is_not_equal():
+    one = [stat(["C5"])]
+    r = rc.compare_groups(one, one + [stat(["C3"])])
+    assert not r["notes_equal"] and not r["measures_equal"] and r["pitches"] == 1 and r["pitches_found"] == 1
+
+
+def test_kern_with_three_spines_comes_back(tmp_path):
+    """3 spines (not accepted by ekern_to_musicxml) -> one part, 3 staves, every note back."""
+    ek = "**ekern_1.0\t**ekern_1.0\t**ekern_1.0\n*clefF4\t*clefG2\t*clefG2\n*M4/4\t*M4/4\t*M4/4\n=1\t=1\t=1\n1C\t1c\t1e\n=\t=\t=\n*-\t*-\t*-\n"
+    out = tmp_path / "b.musicxml"
+    from train import kern_target as kt
+    assert kt.ekern_to_musicxml(ek, tmp_path / "x.musicxml") == "not two spines"
+    how = rc.ekern_any_to_musicxml(ek, out)
+    assert out.exists(), how
+    n, m, per = rc.stats(rc.ET.parse(out).getroot().findall("part"))
+    assert n == 3 and sum(sum(c.values()) for c in per) == 3

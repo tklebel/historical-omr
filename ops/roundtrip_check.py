@@ -11,6 +11,11 @@ and is compared with the original MusicXML (LMX: the piano part only, the part t
   ned_pooled           musicdiff --ml_training_evaluation, sum ed / sum numsyms over the files it scored (null if none)
 Any crash, timeout (60 s per step) or unparseable output is a failure with a reason, never a match; the denominators are in `denominators`.
 --suffix mp reads results_mp.jsonl, kern_mp/, lmx_mp/ and writes roundtrip_mp.json; if results_mp.jsonl is missing it exits 2.
+With --suffix the LMX target of each file is the one results_mp.jsonl says (lmx_mode): piano = the piano part (keys repaired as in convert_multipart),
+single = the only part, all_parts = every part in file order; the LMX text is cut into parts by lmx_part_tokens, each part is delinearized
+alone, and original and back are compared part by part (notes, measures, pitches summed over the parts; NED on one score holding all parts).
+kern is always compared with the whole original MusicXML, all parts; with --suffix any number of spines is accepted and they become staves of
+one part (ekern_any_to_musicxml), original and back are both merged by measure index.
 """
 import argparse
 import hashlib
@@ -52,6 +57,24 @@ def stats(parts):
     return n_notes, len(per_measure), per_measure
 
 
+def stats_groups(parts, groups):
+    """parts = all <part> elements of one score; groups = how many of them belong to each source part -> one stats triple per group."""
+    out, i = [], 0
+    for g in groups:
+        out.append(stats(parts[i:i + g]))
+        i += g
+    return out
+
+
+def compare_groups(orig, back):
+    """Part-by-part: lists of stats triples -> compare() summed over the pairs; a different number of parts is never equal."""
+    pairs = [compare(o, b) for o, b in zip(orig, back)] + [compare(o, (0, 0, [])) for o in orig[len(back):]]
+    same_shape = len(orig) == len(back)
+    return {"notes_equal": same_shape and all(c["notes_equal"] for c in pairs),
+            "measures_equal": same_shape and all(c["measures_equal"] for c in pairs),
+            "pitches": sum(c["pitches"] for c in pairs), "pitches_found": sum(c["pitches_found"] for c in pairs)}
+
+
 def compare(orig, back):
     """stats triples -> dict(notes_equal, measures_equal, pitches, pitches_found)."""
     (n0, m0, pm0), (n1, m1, pm1) = orig, back
@@ -60,39 +83,95 @@ def compare(orig, back):
     return {"notes_equal": n0 == n1, "measures_equal": m0 == m1, "pitches": total, "pitches_found": found}
 
 
-# ---- LMX back-conversion, run inside the lmx venv: --lmx-back <orig.musicxml> <in.lmx> <back.musicxml> <ref.musicxml> ----
-def lmx_back(orig, lmx, back, ref):
+# ---- LMX back-conversion, run inside the lmx venv: --lmx-back <orig.musicxml> <in.lmx> <back.musicxml> <ref.musicxml> [mode] [part tokens json] ----
+def combine(scores):
+    """list of ElementTree scores (one source part each) -> (one ElementTree holding all their <part>s, [parts per score])."""
+    root = scores[0].getroot()
+    groups = [len(root.findall("part"))]
+    for k, sc in enumerate(scores[1:], 1):
+        r = sc.getroot()
+        groups.append(len(r.findall("part")))
+        for e in r.find("part-list").findall("score-part") + r.findall("part"):
+            e.set("id", f"{e.get('id')}_{k}")
+            (root.find("part-list") if e.tag == "score-part" else root).append(e)
+    return scores[0], groups
+
+
+def lmx_back(orig, lmx, back, ref, mode="", part_tokens=""):
     from lmx.linearization.Delinearizer import Delinearizer
     from lmx.symbolic.MxlFile import MxlFile
     from lmx.symbolic.part_to_score import part_to_score
-    mxl = MxlFile(ET.parse(orig))
-    try:
-        part = mxl.get_piano_part()
-    except AttributeError:  # same rule as ops/convert_sources
-        parts = mxl.tree.findall("part")
-        if len(parts) != 1:
-            raise Exception(f"{len(parts)} parts, none identified as piano")
-        part = parts[0]
-    part_to_score(part).write(ref, encoding="utf-8", xml_declaration=True)
-    dele = Delinearizer(errout=sys.stderr)
-    dele.process_text(Path(lmx).read_text())
-    part_to_score(dele.part_element).write(back, encoding="utf-8", xml_declaration=True)
+    tree = ET.parse(orig)
+    if mode:  # multipart run: same key repair and part choice as ops/convert_multipart
+        from convert_multipart import fix_keys
+        fix_keys(tree.getroot())
+    mxl = MxlFile(tree)
+    if mode in ("single", "all_parts"):
+        parts = tree.getroot().findall("part")
+        if mode == "single" and len(parts) != 1:
+            raise Exception(f"mode single but {len(parts)} parts")
+    elif mode == "piano":
+        parts = [mxl.get_piano_part()]
+    else:
+        try:
+            parts = [mxl.get_piano_part()]
+        except AttributeError:  # same rule as ops/convert_sources
+            parts = tree.getroot().findall("part")
+            if len(parts) != 1:
+                raise Exception(f"{len(parts)} parts, none identified as piano")
+    tokens = Path(lmx).read_text().split()
+    sizes = json.loads(part_tokens) if part_tokens else [len(tokens)]
+    if len(sizes) != len(parts) or sum(sizes) != len(tokens):
+        raise Exception(f"{len(parts)} parts / {sum(sizes)} tokens expected, lmx file has {len(tokens)} tokens")
+    refs, backs, start = [], [], 0
+    for part, n in zip(parts, sizes):
+        refs.append(part_to_score(part))
+        dele = Delinearizer(errout=sys.stderr)
+        dele.process_text(" ".join(tokens[start:start + n]))
+        backs.append(part_to_score(dele.part_element))
+        start += n
+    for path, scores in ((ref, refs), (back, backs)):
+        sc, groups = combine(scores)
+        sc.write(path, encoding="utf-8", xml_declaration=True)
+        Path(str(path) + ".groups").write_text(json.dumps(groups))
 
 
-def back_lmx(xml, lmx, work):
+def back_lmx(xml, lmx, work, mode="", part_tokens=None):
     back, ref = work / "back.musicxml", work / "ref.musicxml"
-    r = subprocess.run([LMX_PYTHON, str(Path(__file__).resolve()), "--lmx-back", str(xml), str(lmx), str(back), str(ref)],
-                       capture_output=True, text=True, timeout=TIMEOUT)
+    cmd = [LMX_PYTHON, str(Path(__file__).resolve()), "--lmx-back", str(xml), str(lmx), str(back), str(ref)]
+    if mode:
+        cmd += [mode, json.dumps(part_tokens)]
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=TIMEOUT)
     if r.returncode != 0 or not back.exists() or not ref.exists():
         errs = [l for l in r.stderr.splitlines() if l.strip()]
         return None, None, "lmx back: " + (errs[-1][:70] if errs else f"exit {r.returncode}")
     return back, ref, None
 
 
-def back_kern(xml, ekern, work):
+def ekern_any_to_musicxml(text, out_path):
+    """Like train.kern_target.ekern_to_musicxml but for any number of spines: all of them become staves of ONE part (left spine = lowest
+    staff), as that function does for two. -> converter used or failure reason."""
+    from train import kern_target as kt
+    from eval.convert_kern import convert
+    import music21
+    lines = text.replace("·", "").replace("**ekern_1.0", "**kern").split("\n")
+    n = lines[0].count("\t") + 1
+    lines[1:1] = ["\t".join(["*part1"] * n), "\t".join(f"*staff{n - i}" for i in range(n))]
+    out = Path(out_path)
+    try:
+        how = convert("\n".join(lines), str(kt.HUM2XML), out)
+    except music21.exceptions21.Music21Exception as e:
+        out.unlink(missing_ok=True)
+        return f"unconvertible: {type(e).__name__}: {str(e)[:120]}"
+    if how == "hum2xml" and kt.MERGE_PARTS and n == 2:  # merge_parts is written for exactly two; stats() merges by measure anyway
+        out.write_text(kt.merge_parts(out.read_text()))
+    return how
+
+
+def back_kern(xml, ekern, work, any_spines=False):
     from train import kern_target as kt
     back = work / "back.musicxml"
-    how = kt.ekern_to_musicxml(Path(ekern).read_text(), back)
+    how = (ekern_any_to_musicxml if any_spines else kt.ekern_to_musicxml)(Path(ekern).read_text(), back)
     if not back.exists():
         return None, None, "kern back: " + how[:60]
     return back, Path(xml), None
@@ -130,8 +209,8 @@ def with_alarm(fn, *a):  # in-process steps (music21 fallbacks) get the same 60 
 
 
 def check_one(job):
-    """job: (fmt, xml, out_file) -> dict(fmt, ok_convert, back_ok, reason, compare.., ed, numsyms, ned_reason). Never raises."""
-    fmt, xml, out_file = job
+    """job: (fmt, xml, out_file[, {"mode", "part_tokens"}]) -> dict(fmt, ok_convert, back_ok, reason, compare.., ed, numsyms, ned_reason). Never raises."""
+    fmt, xml, out_file, *extra = job
     res = {"fmt": fmt, "ok_convert": False, "back_ok": False, "reason": None}
     if not Path(out_file).is_file() or Path(out_file).stat().st_size == 0:
         return {**res, "reason": "format output missing or empty"}
@@ -139,11 +218,16 @@ def check_one(job):
     with tempfile.TemporaryDirectory() as d:
         work = Path(d)
         try:
-            back, ref, why = with_alarm(back_lmx if fmt == "lmx" else back_kern, xml, out_file, work)
+            kw = extra[0] if extra else {}
+            back, ref, why = with_alarm(lambda: (back_lmx if fmt == "lmx" else back_kern)(xml, out_file, work, **kw))
             if why:
                 return {**res, "reason": why}
-            pa = [ET.parse(ref).getroot().findall("part"), ET.parse(back).getroot().findall("part")]
-            res.update(compare(stats(pa[0]), stats(pa[1])), back_ok=True)
+            sides = []
+            for f in (ref, back):
+                parts = ET.parse(f).getroot().findall("part")
+                g = Path(str(f) + ".groups")
+                sides.append(stats_groups(parts, json.loads(g.read_text()) if g.exists() else [len(parts)]))
+            res.update(compare_groups(*sides), back_ok=True)
         except subprocess.TimeoutExpired:
             return {**res, "reason": f"{fmt} back: timeout"}
         except StepTimeout:
@@ -167,7 +251,12 @@ def sample(rows, fmt, n):
 def job_of(out, suffix, fmt, r):
     key = r["input"].replace("/", "__") if r["route"] == "raw" else r["input"][:-len(".musicxml")]
     ext = "ekern" if fmt == "kern" else "lmx"
-    return (fmt, str(out / "xml" / (key + ".musicxml")), str(out / f"{fmt}{suffix}" / f"{key}.{ext}"))
+    job = (fmt, str(out / "xml" / (key + ".musicxml")), str(out / f"{fmt}{suffix}" / f"{key}.{ext}"))
+    if suffix and fmt == "kern":
+        job += ({"any_spines": True},)
+    if suffix and fmt == "lmx":
+        job += ({"mode": r["lmx_mode"], "part_tokens": r["lmx_part_tokens"]},)
+    return job
 
 
 def summarise(fmt, n_pool_ok, results):
@@ -190,7 +279,7 @@ def summarise(fmt, n_pool_ok, results):
 
 def main():
     if "--lmx-back" in sys.argv:
-        return lmx_back(*sys.argv[2:6])
+        return lmx_back(*sys.argv[2:8])
     ap = argparse.ArgumentParser()
     ap.add_argument("sid")
     ap.add_argument("--suffix", default="")
