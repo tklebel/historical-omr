@@ -1,5 +1,5 @@
 #!/bin/bash
-# On artemis: score the three kern-then-LMX runs (issue #34) on tuning-dev, model format.olimpic8k.<kern|lmx> with seed label s<seed>.
+# On artemis: score the three kern + sep + LMX (extra row) runs (issue #34) on tuning-dev, model format.olimpic8k.<kern|lmx> with seed label s<seed>.
 # usage: systemd-run --user --unit omr-score-fmt -p MemoryMax=32G -p MemorySwapMax=0 --working-directory=$PWD jobs/score_both.sh
 cd /data/nfs/ruggsea/historical-omr
 for fmt in both; do for s in 0 1 2; do

@@ -231,6 +231,8 @@ def main():
         model.load_state_dict(ck["model"])
         opt.load_state_dict(ck["opt"])
         man = json.loads(man_path.read_text()) | {"status": "running", "job": man["job"]}
+        if man.get("switch_step") != (round(a.steps * a.switch_frac) if a.target == "kern-lmx" else None):
+            sys.exit(f"resume: saved switch_step {man.get('switch_step')} differs from this command line; refusing")
         print("resumed at step", man["step"], flush=True)
     log = open(out / "metrics.jsonl", "a")
     track = tracking.start(out, {k: v for k, v in man.items() if k != "flop_sample"}, a.group, off=a.no_wandb)
