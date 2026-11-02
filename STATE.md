@@ -9,10 +9,10 @@ Deliver an OMR model that reads historical score scans and beats every reproduce
 - Model now: none beats a competitor. Best from-scratch SMT, 8,000 OLiMPiC lines, OMR-NED on tuning-dev (lower is better, n=3, not audited): LMX 0.3440, kern then LMX 0.3596, kern+sep+LMX 0.3785, kern 0.4606.
 Ends when: M5 (a model beats every reproduced baseline on confirmation-dev) and M6 (sealed test opened once, claim table generated and checked by opus-auditor). Stage 2 cap 320 GPU-h.
 
-## Current step (2026-11-02T18:30Z)
-Stage 2 format table done (arm c scored). Converting the 11-02 downloads (vgmusic, fuga zenodo, jaCappella, gangqinpu); SIZE.json refresh after they end.
+## Current step (2026-11-02T21:05Z)
+Stage 2 format table done (arm c scored). 11-02 downloads: jaCappella (kern 85 ok, LMX 0) and gangqinpu (parquet, not converted) done; omr-conv-1102b was OOM-killed 18:22Z during vgmusic, restarted as omr-conv-1102d (vgmusic, fuga zenodo, 8G cap). SIZE.json refresh after it ends.
 Blocked on: manager/Ruggero: keep or rebuild olimpic train.jsonl (388 of 14,390 lines differ), 1-spine kern, C clefs, quarter tones, lyrics, multi-part definition. Caretaker: ricercar MEI retry (0 of 68 fetched).
-Owned jobs (restart myself when the loop wakes; all resumable, scripts skip finished inputs): omr-conv-1102b (tmp/conv_1102b.sh), omr-conv-1102c (tmp/conv_1102c.sh). Loop: cron 6f092d74 (replaced 1f0683d8 on 11-02, prompt names the four records) every 4 h at :23, re-arm about 11-09.
+Owned jobs (restart myself when the loop wakes; all resumable): omr-conv-1102d (tmp/conv_1102d.sh, log data/logs/conv_1102d.log, ALL_DONE at end). Loop: cron 6f092d74 (replaced 1f0683d8 on 11-02, prompt names the four records) every 4 h at :23, re-arm about 11-09.
 Newest records: DECISIONS D-2026-11-02-a..f; LIMITATIONS 2026-11-02 (all entries).
 
 ## RUGGERO_ASKS (waiting on him; the project works around these)

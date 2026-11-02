@@ -31,3 +31,9 @@
 ## 2026-11-02: format comparison is one data size, one model, tuning-dev only
 - Limit: Stage 2 numbers are SMT from scratch on 8,000 lines, 3 seeds, scored once on OLiMPiC scanned tuning-dev (1,396 lines); not opus-audited; the confirmation tier is not yet scored.
 - Paper wording: "The target-format comparison is run at a single small data size."
+
+## 2026-11-02: jaCappella has kern only, gangqinpu not converted
+- Limit: jaCappella (huggingface.co-5ec6145f) is 6-voice a cappella; 87 of 150 MusicXML files convert (63 unreadable), all to multi-part kern (85 ok, 2 musicxml2hum crashes), 0 to LMX because LMX needs a piano part ("No piano part found", 87 files). Round trip kern (n=50 sampled): notes 1.00, measures 1.00, pitch 1.00, rests 0.96. gangqinpu (huggingface.co-5e3151a8, Wayne42/gangqinpu) is 11 parquet files, no MusicXML: not converted.
+- Size: jaCappella 14,464 measures in the first-pass summary; gangqinpu 0 pages. Evidence: data/converted/huggingface.co-5ec6145f/{summary_mp,roundtrip_mp}.json, data/converted/huggingface.co-5e3151a8/summary.json
+- Why accepted: LMX is defined for piano; the parquet layout has no converter yet and the format (guqin tablature) is outside the stage 2 targets | Decided by: the session 2026-11-02T21:05Z
+- Paper wording: "A cappella choral scores enter the kern training pool only; the LMX pool contains piano parts only. Guqin tablature is not covered."
