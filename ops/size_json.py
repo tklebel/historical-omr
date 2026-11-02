@@ -12,12 +12,12 @@ def measures(path):
 
 def converted():
     per_source, files = {}, 0
-    for rep in sorted((root / "data/converted").glob("*/report.json")):
-        xmls = list((rep.parent / "xml").glob("*.musicxml"))
+    for xml_dir in sorted((root / "data/converted").glob("*/xml")):   # every converted source; report.json exists only for the first 22 (convert_sources writes summary.json)
+        xmls = list(xml_dir.glob("*.musicxml"))
         m = sum(measures(p) for p in xmls)
         if not xmls:
             continue
-        per_source[rep.parent.name] = {"files": len(xmls), "measures": m, "pages": round(m / MEASURES_PER_PAGE)}
+        per_source[xml_dir.parent.name] = {"files": len(xmls), "measures": m, "pages": round(m / MEASURES_PER_PAGE)}
         files += len(xmls)
     return per_source, files
 
