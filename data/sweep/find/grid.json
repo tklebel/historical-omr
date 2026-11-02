@@ -5,9 +5,9 @@
  "cells": "cells.tsv",
  "check": ".venv/bin/python data/sweep/find/check.py {PART} {START} {ID}",
  "engines": [
-  "local2",
-  "local2",
-  "local2"
+  "liquid",
+  "liquid",
+  "liquid"
  ],
  "output": "out/{ID}.tsv",
  "parallel": 2,
@@ -16,6 +16,6 @@
  "env": {
   "GRID_TASK": "{ID}"
  },
- "note": "2026-10-18 ~00:0xZ: local2 = gpt-oss-120b on callisto (manager); fetch-log check + DEFER rule stay on. Was local (Laguna) x3. | 2026-10-18 08:5xZ: worker_cwd set (manager: workers ran grep -R over the repo on NFS); probe.py by absolute path.",
+ "note": "2026-10-18 ~00:0xZ: local2 = gpt-oss-120b on callisto (manager); fetch-log check + DEFER rule stay on. Was local (Laguna) x3. | 2026-10-18 08:5xZ: worker_cwd set (manager: workers ran grep -R over the repo on NFS); probe.py by absolute path. | 2026-11-02 manager: engines -> liquid (was ['local2', 'local2', 'local2']; kimi/free exhausted, local2 down)",
  "worker_cwd": "data/sweep/find/work/{ID}"
 }
