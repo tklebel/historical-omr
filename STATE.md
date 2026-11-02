@@ -22,6 +22,7 @@ judged on ONE fixed budget so neither wins by more data or more steps (manager 2
 Read-out: if 1b's 32k point beats 1c(b) at 8k by more than seed noise, data size is the lever; if not, scan-likeness is.
 
 ## Now / next (F0, first 72 h)
+- 2026-11-02T16:40Z tick: no change. Nothing running; no new registry rows; ricercar ASK still open, 0 fetched. Open asks with the manager/Ruggero unchanged. Hel is Hussam's until 20:00 Vienna; no GPU work queued.
 - 2026-11-02T12:40Z tick: nothing running; no new registry rows; ricercar retry still with the caretaker (0 fetched at 12:37Z). No reply yet from the manager/Ruggero on the open asks (train.jsonl rebuild, 1-spine kern, C clefs, quarter tones, lyrics, multi-part definition).
 - 2026-11-02T08:40Z tick: ricercar MEI fetch failed again (web.archive.org refuses connections; 68 listed, 0 fetched); retry handed to the caretaker (ASK historical-omr-ricercar-retry-1102). Nothing else running; no new registry rows. Same asks open with the manager/Ruggero.
 - 2026-11-02T04:40Z tick: nothing running except omr-ricercar (list_fetch retry, web.archive.org answers again, 302 at 04:37Z). No new registry rows. Waiting on the manager/Ruggero: keep or rebuild olimpic train.jsonl, 1-spine kern, C clefs, quarter tones, lyrics, multi-part definition.
