@@ -1,0 +1,10 @@
+id: gangqinpu
+name: gangqinpu (Wayne42, guqin notation)
+url: https://huggingface.co/datasets/Wayne42/gangqinpu
+tier: train
+adapter: repo
+access: gated (auto); ACCESS GRANTED 2026-11-02
+terms: Licence as stated on the dataset card; non-commercial research use.
+decision: 'Ruggero, 2026-11-02 ~18:00Z (verbatim, via manager): "Se devi avere robe per cui devi cliccare accetta con il mio account dal browser, fallo tu. Questa è una regola generale." Last sentence as typed (speech-to-text): "Perché per historica lo o è mai oro." Earlier standing grant, 2026-10-18 (verbatim): "In case for some datasets accept terms or make accounts for me as long as ts not needed to send an email. U are authorized for me." Gate accepted by the manager session with his account 2026-11-02.'
+pages: '-'
+firewall: symbolic scores; train pool only after the G6 leak check against the eval sets.
