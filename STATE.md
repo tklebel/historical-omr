@@ -12,7 +12,7 @@ Ends when: M5 (a model beats every reproduced baseline on confirmation-dev) and 
 ## Current step (2026-11-02T18:30Z)
 Stage 2 format table done (arm c scored). Converting the 11-02 downloads (vgmusic, fuga zenodo, jaCappella, gangqinpu); SIZE.json refresh after they end.
 Blocked on: manager/Ruggero: keep or rebuild olimpic train.jsonl (388 of 14,390 lines differ), 1-spine kern, C clefs, quarter tones, lyrics, multi-part definition. Caretaker: ricercar MEI retry (0 of 68 fetched).
-Owned jobs (restart myself when the loop wakes; all resumable, scripts skip finished inputs): omr-conv-1102b (tmp/conv_1102b.sh), omr-conv-1102c (tmp/conv_1102c.sh). Loop: cron 1f0683d8 every 4 h at :23, re-arm about 11-07.
+Owned jobs (restart myself when the loop wakes; all resumable, scripts skip finished inputs): omr-conv-1102b (tmp/conv_1102b.sh), omr-conv-1102c (tmp/conv_1102c.sh). Loop: cron 6f092d74 (replaced 1f0683d8 on 11-02, prompt names the four records) every 4 h at :23, re-arm about 11-09.
 Newest records: DECISIONS D-2026-11-02-a..f; LIMITATIONS 2026-11-02 (all entries).
 
 ## RUGGERO_ASKS (waiting on him; the project works around these)
