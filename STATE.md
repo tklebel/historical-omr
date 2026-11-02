@@ -3,6 +3,14 @@
 Owner: Claude session in tmux window `historical-omr` on artemis. Reports to `ruggsea-fd` (manager).
 Brief: `docs/PLAN_v2.md` (copy of handoff/PLAN_v2.md, 2026-10-09). Started 2026-10-10.
 
+## GOAL (set 2026-11-02, manager relay of Ruggero; numbers as of 2026-11-02T18:30Z)
+Deliver: an OMR model that reads historical score scans and beats every reproduced competitor on every usable evaluation set, scored with our frozen harness (eval/harness.py hash a54b911a7e2d358b), plus the training data built without new human labelling.
+Numbers now:
+- Symbolic training text: 55,226 pages of converted MusicXML (measures / 24), 59,343 files, 31 sources (SIZE.json, 18:24Z; vgmusic, jaCappella and gangqinpu still converting). 40 of 46 source/format pairs pass the round trip (6 excluded, docs/CONVERSION_EXCLUSIONS.tsv). Unlabelled scans: 240k, not yet used.
+- Model: no model beats a competitor yet. Best from-scratch SMT on 8,000 OLiMPiC lines, OMR-NED on tuning-dev (lower is better, n=3, not audited): LMX 0.3440, kern then LMX 0.3596, kern+sep+LMX 0.3785, kern 0.4606.
+Ends when: M5 (a model beats every reproduced baseline on confirmation-dev) and M6 (sealed test opened once, claim table generated and audited by opus-auditor). Compute cap Stage 2: 320 GPU-h.
+
+
 ## Plan (what ends the work: M6 — sealed test opened once, generated claim table)
 Phase 0 — guarantees G1–G12, each shown failing once on a case it should catch.   ← NOW
 Phase 1 — frozen eval harness, eval sets ingested + firewalled, baselines rerun (M1).
