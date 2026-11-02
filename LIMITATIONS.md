@@ -37,3 +37,9 @@
 - Size: jaCappella 14,464 measures in the first-pass summary; gangqinpu 0 pages. Evidence: data/converted/huggingface.co-5ec6145f/{summary_mp,roundtrip_mp}.json, data/converted/huggingface.co-5e3151a8/summary.json
 - Why accepted: LMX is defined for piano; the parquet layout has no converter yet and the format (guqin tablature) is outside the stage 2 targets | Decided by: the session 2026-11-02T21:05Z
 - Paper wording: "A cappella choral scores enter the kern training pool only; the LMX pool contains piano parts only. Guqin tablature is not covered."
+
+## 2026-11-02: vgmusic excluded in both formats, fuga zenodo not converted
+- Limit: vgmusic (MIDI transcriptions, 811 files with MusicXML) fails the round trip in both formats on a sample of 50: kern notes 0.96, LMX pitch 0.972 (rule: 0.98). It is out of every kern and LMX total. The fuga zenodo set (zenodo.org-c9e653af, 15864673@r4) is one zip plus one json, not unpacked: 0 files converted.
+- Size: vgmusic kern 545 and LMX 400 files converted, none counted. Evidence: data/converted/vgmusic.com-ff09f139/roundtrip_mp.json, docs/CONVERSION_EXCLUSIONS.tsv
+- Why accepted: the 0.98 rule from 11-01 applies to every source | Decided by: the session 2026-11-02T21:15Z
+- Paper wording: "Game-music MIDI transcriptions were dropped because converting them to kern and LMX and back did not reproduce the notes at 0.98."
