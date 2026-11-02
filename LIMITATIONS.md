@@ -1,0 +1,33 @@
+# LIMITATIONS (dated; each becomes paper wording)
+
+## 2026-11-02: six source/format pairs left out of the kern and LMX totals
+- Limit: kern for github.com-5d86e302, -91a782ab (SymbTr), -ef467553, midis101.com-ae23754c, and LMX for midis101.com-ae23754c and github.com-6c86fc50 fail the round trip and are excluded.
+- Size: source MusicXML pages 262, 4,434, 1,499, 1,569 (midis101, both formats) and 451 (SIZE.json 2026-11-02, measures / 24). Evidence: docs/CONVERSION_EXCLUSIONS.tsv, data/converted/*/roundtrip_mp.json.
+- Why accepted: pitch or note match below 0.98 (SymbTr quarter tones 0.887; midis101 54% of sampled files fail; collabscore repo is OMR output) | Decided by: session rule D-2026-11-02-c.
+- Paper wording: "Sources whose conversion did not survive a back-conversion check (match below 0.98) were left out of the symbolic training text."
+
+## 2026-11-02: quarter tones, mensural meters and lyrics are not in the target
+- Limit: kern and LMX cannot spell microtonal accidentals, 6/1 and 9/1 meters, or lyrics; musicdiff counts lyrics as deletions (NED about 0.6 on Fauvel).
+- Size: SymbTr 4,434 pages, Fauvel 451 pages. Evidence: docs/MULTIPART.md.
+- Why accepted: vocabulary is fixed by the OLiMPiC-style target; Ruggero decides on extending it (open) | Decided by: open.
+- Paper wording: "Our target format covers western notation without microtones, lyrics or mensural meters."
+
+## 2026-11-02: sources not fetched or not usable
+- Limit: arabicmusiclibrary.com (paid, 1,000+ items, 9 to 139 per song), zenodo 6900390 (about 155 GB listed, authors only), PRAIG/Solesmes_staffLevel (854 items, 737 MB, request pending), micronesian.school (login), ricercar MEI (68 files, web.archive.org refuses), danbinaerin.com (host not on the allowlist).
+- Why accepted: paid, author-email-only, pending, login with personal email, and an unreachable mirror | Decided by: Ruggero 2026-11-02 via manager (paid, author email), session (others). Evidence: data/sweep/funnel.tsv.acquire.tsv.
+- Paper wording: "A few collections could not be used because they are paid, restricted to their authors or behind a login."
+
+## 2026-11-02: two downloaded repositories hold no usable scores
+- Limit: humdrum-tools/humdrum-data is a list of 26,490 kern files in other repositories (22 list files cloned); m-july/jianpu-omr-datasets holds images and JSON, no MusicXML. Neither converts.
+- Size: funnel estimated 26,490 and 1,088 items; 0 converted. Evidence: data/converted/github.com-0f536695/summary.json, github.com-0dafadb2/summary.json.
+- Why accepted: not yet cloned from the list; the jianpu set needs its own converter | Decided by: session.
+- Paper wording: "Numeric jianpu notation is not part of the training text."
+
+## 2026-11-02: OLiMPiC kern targets built before the converter fix
+- Limit: 388 of 14,390 olimpic-synthetic training lines (2.7%) carry old tremolo and breve/longa spellings; train.jsonl was not rebuilt (D-2026-11-02-b).
+- Why accepted: same for every kern arm; Ruggero has not answered | Decided by: open. Evidence: commit c98bc887.
+- Paper wording: "Kern training targets contain a converter artefact on 2.7% of lines, equal across arms."
+
+## 2026-11-02: format comparison is one data size, one model, tuning-dev only
+- Limit: Stage 2 numbers are SMT from scratch on 8,000 lines, 3 seeds, scored once on OLiMPiC scanned tuning-dev (1,396 lines); not opus-audited; the confirmation tier is not yet scored.
+- Paper wording: "The target-format comparison is run at a single small data size."

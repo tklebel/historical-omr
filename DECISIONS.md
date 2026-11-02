@@ -142,3 +142,40 @@ Most proposals repeated existing values or were formats/audio, not holders; pick
 
 ## D-2026-10-30c Stage 2 comparison table (issue #34)
 Via the manager, Ruggero 2026-10-30: "yeah do that, leverage all of the cluster compute to get the ablation done asap to go towards a hero run with all the data when we get all of the data". Table design in train/prereg/stage2_table.md: start points (SMT, copista, one open vision model, optional Legato) x data ratios (aged 0/50/100, piano vs mixed), 3 seeds, frozen harness. PLAN_v2.md not edited (standing rule: Ruggero's file); the phase 4 amendment line is for the manager or Ruggero to add. Finding: copista is a detector plus rules, its detector cannot be trained from our lines (no boxes, no training script), so "continued training" needs a decision.
+
+## D-2026-11-02-a: the plan's arm (c) is kern for 2/3 of the steps, then LMX (target "kern-lmx"), scored as LMX
+- Chosen: kern for steps below 26,667, LMX for the last third, 3 seeds; the concatenation ("both") run stays as a labelled extra.
+- Alternatives: kern and LMX concatenated in one sequence (what I first built as (c); it is a different method). Kept as the extra row.
+- Why: the manager's plan-fidelity review 2026-11-01 found my first (c) was not the plan's (c). Result: kern-lmx 0.3596 (n=3, sd 0.0097) vs LMX 0.3440 (n=3), not separable at n=3 (train/format_table.py).
+- Decided by: Ruggero via manager (plan arm (c); date not recorded here, see STATE_ARCHIVE.md 2026-11-01 09:00Z; issue #34).
+- Change if: a larger data ratio changes the ordering in the Stage 2 table. Evidence: train/prereg/stage2_format_c.json, train/runs/format.olimpic8k.kernlmx.s{0,1,2}.
+- Moves a reported number: yes (Stage 2 format table; not opus-audited).
+
+## D-2026-11-02-b: single-spine kern path fixed (longa, transpose, tremolo); olimpic train.jsonl not rebuilt
+- Chosen: train/kern_target.py spells 1%4 as a longa and strips <transpose> and <tremolo> before musicxml2hum (commit c98bc887). train.jsonl of olimpic-synthetic stays as built.
+- Alternatives: rebuild train.jsonl and rerun the kern, both and kern-lmx arms (changes the input of arms already run and of the preregistered table).
+- Why: 388 of 14,390 training lines (2.7%) would change target, 0 become unconvertible (compared on the 493 affected files); every kern arm saw the same old targets, so the comparison is like for like.
+- Decided by: the session (recommendation); OPEN with manager/Ruggero, asked 2026-11-02 00:55Z, not answered.
+- Change if: Ruggero wants the footnote removed. Evidence: tmp comparison in session scratchpad, commit c98bc887, tests/test_kern_target.py.
+- Moves a reported number: possibly (kern, both, kern-lmx rows).
+
+## D-2026-11-02-c: round-trip pass rule: notes ignore rests; a format fails below 0.98 or above 5% failed files
+- Chosen: notes_match_rate does not count rests; rests_match_rate and notes_and_rests_match_rate are kept in every JSON. A source/format fails when notes, measures or pitch match is below 0.98, or more than 5% of the 50 sampled files fail the back-conversion.
+- Alternatives: count rests (converters add filler rests: 2,301 in one Fauvel file; Sibelius invisible rests come back visible).
+- Why: 40 of 46 pairs pass; the same 6 fail with and without rests (ops/roundtrip_check.py, data/converted/*/roundtrip_mp.json).
+- Decided by: manager 2026-11-02 ("fine, write it in docs/MULTIPART.md as the rule"); threshold 0.98 set by the session 2026-11-01.
+- Change if: Ruggero names another threshold. Evidence: docs/MULTIPART.md, docs/CONVERSION_EXCLUSIONS.tsv.
+- Moves a reported number: yes (which sources enter kern and LMX totals).
+
+## D-2026-11-02-d: gated Hugging Face sets jaCappella and gangqinpu fetched; paid and author-only sources rejected
+- Chosen: registry/sources rows with ACCESS GRANTED for jaCappella/jaCappella and Wayne42/gangqinpu, then fetch (4.0 GB and 1.8 GB). arabicmusiclibrary.com (2 rows) rejected:paid; zenodo 6900390 rejected:needs_author_email; PRAIG/Solesmes_staffLevel waits (retry 2026-11-09); micronesian.school left needs_access, no account made.
+- Alternatives: buy the paid transcriptions (9 to 139 per song); email the authors of 6900390 (no emails sent for datasets, Ruggero 2026-10-21); register on micronesian.school with his name and email.
+- Why: Ruggero 2026-11-02 (verbatim): "Se devi avere robe per cui devi cliccare accetta con il mio account dal browser, fallo tu. Questa è una regola generale." Typed last sentence: "Perché per historica lo o è mai oro." Earlier grant 2026-10-18: "In case for some datasets accept terms or make accounts for me as long as ts not needed to send an email. U are authorized for me." Registration there asks for his email, which I did not use.
+- Decided by: Ruggero 2026-11-02 via manager; session for the rejections. Change if: Ruggero says to register or to buy. Evidence: registry/sources/jacappella.yaml, gangqinpu.yaml, data/sweep/funnel.tsv.acquire.tsv.
+- Moves a reported number: no.
+
+## D-2026-11-02-e: all grid engines set to liquid
+- Chosen: every data/sweep/**/grid.json lists liquid only (10 files, same list length). Alternatives: keep kimi/free/local2 (exhausted or down). Why: manager audit 2026-11-02: find grid had a pending cell that never started because local2 was down. Decided by: manager. Change if: kimi or free recover. Evidence: git log of data/sweep grid files. Moves a reported number: no.
+
+## D-2026-11-02-f: clones that overran the 4x reservation fetched again at 20x
+- Chosen: OMR_GIT_FACTOR=20 for Guqin-Dataset, SejongMusic, fds-scores, Bach_chorale_FB (tmp/dl_1102.sh). Alternatives: leave them out. Why: the 11-01 run deleted them as over reservation but exited 0 and I reported "all exit 0" (my mistake, corrected 2026-11-02). Decided by: the session. Change if: budget pressure (294 GB of 1 TB). Evidence: data/logs/dl/sweep_1101*.log, sweep_1102.log. Moves a reported number: no.
