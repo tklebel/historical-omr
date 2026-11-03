@@ -219,3 +219,8 @@ Via the manager, Ruggero 2026-10-30: "yeah do that, leverage all of the cluster 
 - Alternatives: one part per staff; merge parts by instrument.
 - Why: it is what the converter does and what the round trip passed. Decided by: the session 2026-11-03. Change if: Ruggero names another definition. Evidence: docs/MULTIPART.md, tests/test_convert_multipart.py.
 - Moves a reported number: no.
+
+## D-2026-11-03-g: correction to D-2026-11-03-a: 482 lines change, not 388
+- Chosen: the number of changed training lines is 482 of 14,390 (3.3%), measured by comparing train.jsonl.before_fix with the rebuilt file on 2026-11-03; the 388 in D-2026-11-02-b and D-2026-11-03-a came from comparing the 493 affected source files and was too low. Same ids, same images, LMX targets identical (checked on all 14,390).
+- Alternatives: none; this is a measurement. Decided by: the session 2026-11-03. Change if: n/a. Evidence: data/datasets/olimpic-synthetic/train.jsonl{,.before_fix}.
+- Moves a reported number: no (the rebuild decision stands; the paper says 482).
