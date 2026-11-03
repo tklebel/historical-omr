@@ -244,3 +244,10 @@ Via the manager, Ruggero 2026-10-30: "yeah do that, leverage all of the cluster 
 - Why: the table (train/prereg/stage2_table.md A5) already states "weights CC-BY-4.0; code AGPL-3.0 (research use, we do not ship the code)". Running research code is not distribution. Pin a revision hash when the run starts (model card asks).
 - Decided by: the session 2026-11-03 (10-09 rule). Change if: Ruggero or the lab object to running AGPL code, or the zero-shot run fails on single-system lines. Evidence: train/train_smt_init.py, WORKER_STATE_A4A5.md.
 - Moves a reported number: no.
+
+## D-2026-11-03-k: the first G6 check of converted scores is withdrawn; rebuilt before any source enters training
+- Chosen: all 29 (+2 new) converted sources return to 'converted'; the 8.0% number is not used anywhere. G6 for scores is rebuilt: (1) eval_grams.json rebuilt from every eval set listed in the eval manifests, with a check that fails when an eval set on disk has no key in it; (2) containment measured as the share of the eval page n-grams found in the file, with an absolute minimum of shared n-grams, and a separate exact-run rule for eval pages under 40 n-grams (so short and scale-run pages neither never match nor exclude half a source); (3) time-ordered merged-voice n-grams added next to the per-part ones; (4) work-key matches exclude (same piece in another arrangement is a leak for a page-level claim); (5) the same check on PDMX; (6) new planted tests: a CollabScore page, a short page, a re-voiced copy; each shown failing first. Then the audit again.
+- Alternatives: keep the check and report 8.0% (audit: 22 CollabScore leaks kept, paper sentence false); drop the 0.25 rule for a stricter one without the rebuild (does not fix the missing eval set).
+- Why: opus-auditor 2026-11-03 verdict BROKEN, evidence in LIMITATIONS 2026-11-03.
+- Decided by: the session 2026-11-03 after the audit. Change if: the second audit shows the rebuilt check sound.
+- Moves a reported number: no (nothing trained on these sources yet).
