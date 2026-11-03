@@ -179,3 +179,43 @@ Via the manager, Ruggero 2026-10-30: "yeah do that, leverage all of the cluster 
 
 ## D-2026-11-02-f: clones that overran the 4x reservation fetched again at 20x
 - Chosen: OMR_GIT_FACTOR=20 for Guqin-Dataset, SejongMusic, fds-scores, Bach_chorale_FB (tmp/dl_1102.sh). Alternatives: leave them out. Why: the 11-01 run deleted them as over reservation but exited 0 and I reported "all exit 0" (my mistake, corrected 2026-11-02). Decided by: the session. Change if: budget pressure (294 GB of 1 TB). Evidence: data/logs/dl/sweep_1101*.log, sweep_1102.log. Moves a reported number: no.
+
+## D-2026-11-03-a: olimpic train.jsonl rebuilt with the fixed converter (reverses D-2026-11-02-b)
+- Chosen: rebuild data/datasets/olimpic-synthetic/train.jsonl (and the -norm file derived from it) with train/kern_target.py as fixed in c98bc887; old files kept as train.jsonl.before_fix. All kern, both and kern-lmx rows are rerun on the new file in the Stage 2 queue; the 11-02 rows (kern 0.4606, both 0.3785, kern-lmx 0.3596, n=3) stay in the table labelled "old targets".
+- Alternatives: keep the old file with a footnote (D-2026-11-02-b).
+- Why: 388 of 14,390 lines (2.7%) change target; eval/harness.py does not import kern_target, so the frozen eval sets and hash a54b911a7e2d358b are untouched; a training set from a known-buggy converter is a paper limitation for nothing (manager lean, same day).
+- Decided by: the session 2026-11-03, on the manager message "decide each yourself today" (10-09 rule: projects decide ordinary choices).
+- Change if: the rebuilt file fails the leak check or the line count differs from 14,390. Evidence: commit c98bc887, tests/test_kern_target.py.
+- Moves a reported number: yes (kern, both, kern-lmx rows; LMX row not affected).
+
+## D-2026-11-03-b: kern for a score is written both ways, tagged
+- Chosen: single-spine kern (train/kern_target) and multi-part kern (kern_mp) both stay; each file keeps the path as a tag. Piano grand-staff lines use the two-spine ekern; other scores use kern_mp.
+- Alternatives: multi-part only; single-spine only (drops the sources that only convert one way).
+- Why: the round trip decides per source and format (docs/CONVERSION_EXCLUSIONS.tsv); dropping either loses passing sources.
+- Decided by: the session 2026-11-03. Change if: Ruggero names one definition. Evidence: docs/MULTIPART.md.
+- Moves a reported number: no.
+
+## D-2026-11-03-c: C clefs kept as written
+- Chosen: *clefC1-4 stay as in the source, not rewritten to G or F. In Stage 2 they are outside the vocabulary and read as <unk>, counted per source (kern_oov_top); the hero-run vocabulary adds them.
+- Alternatives: transpose to G/F (changes the notated pitch relation the model must read; historical scores use C clefs).
+- Why: the eval target is historical scores, where C clefs are the thing to read; editing the vocabulary now would change arms already run.
+- Decided by: the session 2026-11-03. Change if: Ruggero wants them rewritten, or C-clef lines exceed 5% of a source. Evidence: docs/MULTIPART.md (kern_oov_top).
+- Moves a reported number: no.
+
+## D-2026-11-03-d: quarter tones stay out of the target, files kept and tagged
+- Chosen: no microtone tokens; SymbTr and similar stay in the pool list tagged microtonal, outside every total (kern pitch 0.887 fails the 0.98 rule).
+- Alternatives: add tokens to kern and LMX (changes both vocabularies and the converter; no eval set contains them).
+- Why: nothing we are scored on has quarter tones. Decided by: the session 2026-11-03. Change if: an eval set with microtones is added. Evidence: LIMITATIONS 2026-11-02 quarter tones.
+- Moves a reported number: no.
+
+## D-2026-11-03-e: lyrics are left out of the target; sources with lyrics stay
+- Chosen: kern and LMX carry no lyrics; scores with lyrics are used for the notes only.
+- Alternatives: add a lyric spine (musicdiff counts each syllable as a deletion, NED about 0.6 on Fauvel, so the round trip would fail).
+- Why: OLiMPiC and the other eval sets have no lyrics. Decided by: the session 2026-11-03. Change if: an eval set scores lyrics. Evidence: docs/MULTIPART.md.
+- Moves a reported number: no.
+
+## D-2026-11-03-f: a part is one MusicXML <part>, in file order
+- Chosen: multi-part kern: one spine group per part in file order; multi-part LMX: the piano part alone if one exists, else all parts concatenated in file order with part lengths recorded (lmx_part_tokens). As docs/MULTIPART.md.
+- Alternatives: one part per staff; merge parts by instrument.
+- Why: it is what the converter does and what the round trip passed. Decided by: the session 2026-11-03. Change if: Ruggero names another definition. Evidence: docs/MULTIPART.md, tests/test_convert_multipart.py.
+- Moves a reported number: no.
