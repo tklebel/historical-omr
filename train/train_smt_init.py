@@ -1,0 +1,365 @@
+"""Train SMT (Sheet Music Transformer, data/raw/git/smt) from scratch on one data recipe: piano system image -> ekern.
+
+Same recipe in every arm (issue #28); only --recipe and --lines change. Fixed number of optimizer steps, so runs at one
+data size spend the same compute. Data order is a permutation seeded by (seed, epoch), so a resumed run replays the
+exact batches it would have seen. Checkpoints are written temp + rename every --ckpt-every steps and on exit.
+
+Recipe: comma list of <source>:<share>, sources are data/datasets/<source>/train.jsonl rows {"id", "image", "ekern"}.
+The subset of --lines lines is chosen with selection seed 0 (not the training seed), so sizes are nested
+(3,750 within 7,500 within 15,000) and all training seeds of one size see the same lines.
+
+Compute, logged to <out>/manifest.json: target tokens trained on, images seen, GPU-hours (wall time x GPUs),
+FLOPs (forward+backward of real steps measured with torch's FlopCounterMode on the first FLOP_SAMPLE steps,
+mean per target token, times all target tokens: an estimate, recorded with its method).
+
+--init <hf repo id or local dir> starts from released weights (issue #34 rows A4, A5), see load_init() and transcoda_batch().
+  PRAIG/smt-fp-grandstaff: same architecture; rows of the embedding and the output layer are copied token by token into OUR vocabulary
+  (train/vocab_bekern.json stays the source of truth), tokens it has never seen keep their fresh random init; the rest loads unchanged.
+  btrkeks/transcoda-59M-zeroshot-v1: a different model (ConvNeXt-V2 encoder, 3000-token BPE over raw **kern, 1485x1050 page input);
+  we keep ITS tokenizer, convert our ekern to kern (drop '·'), and load the weights through the repo's own files at run time (nothing copied here).
+
+usage: python train/train_smt_init.py --recipe grandstaff:1 --lines 15000 --seed 0 --steps 40000 --out train/runs/<name>
+"""
+import argparse
+import json
+import os
+import random
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import cv2
+import numpy as np
+import torch
+from torch.utils.flop_counter import FlopCounterMode
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "data" / "raw" / "git" / "smt"))
+from data_augmentation.data_augmentation import augment  # noqa: E402
+from smt_model import SMTConfig, SMTModelForCausalLM  # noqa: E402
+import tracking  # noqa: E402  (train/ is on sys.path when run as a script)
+from degrade import maybe_degrade  # noqa: E402
+
+DATASETS = ROOT / "data" / "datasets"
+VOCAB = Path(os.environ.get("OMR_VOCAB", ROOT / "train" / "vocab_bekern.json"))   # override only for smoke tests
+VOCAB_LMX = ROOT / "train" / "vocab_lmx.json"
+VOCAB_BOTH = ROOT / "train" / "vocab_both.json"
+HEIGHT, MAX_W, MAX_LEN = 256, 4096, 1512
+SPECIAL = ["<pad>", "<bos>", "<eos>", "<unk>", "<b>", "<t>", "<s>"]
+FLOP_SAMPLE = 20
+WORKERS = int(os.environ.get("OMR_WORKERS", 12))
+DEV = "cuda" if torch.cuda.is_available() else "cpu"   # cpu only for smoke tests
+TR_H, TR_W = 1485, 1050   # Transcoda page input, from its model card
+
+
+def tokens(ekern: str) -> list[str]:
+    """ekern -> bekern tokens: records by <b>, spines by <t>, chord notes by <s>, the parts of a note split at '·'.
+    Header and bar numbers are dropped (the decoder writes **ekern_1.0 back)."""
+    lines = [l for l in ekern.strip("\n").split("\n") if not l.startswith("**")]
+    out = []
+    for i, line in enumerate(lines):
+        if i:
+            out.append("<b>")
+        for j, field in enumerate(line.split("\t")):
+            if j:
+                out.append("<t>")
+            for k, note in enumerate(field.split(" ")):
+                if k:
+                    out.append("<s>")
+                parts = note.split("·")
+                if parts[0].startswith("="):
+                    parts[0] = "=" + parts[0][1:].lstrip("0123456789")
+                out.extend(p for p in parts if p)
+    return out
+
+
+def row_tokens(row: dict, target: str = "kern") -> list[str]:
+    """Target tokens of one row: bekern tokens of its ekern, or the space-separated LMX tokens of its lmx field (train/lmx_target.py)."""
+    if target == "both":   # kern tokens, <sep>, LMX tokens: the model writes kern first, then LMX; scoring reads the LMX part
+        return tokens(row["ekern"]) + ["<sep>"] + row["lmx"].split()
+    return tokens(row["ekern"]) if target == "kern" else row["lmx"].split()
+
+
+def detokenize(toks: list[str], n_spines: int = 2) -> str:
+    """bekern tokens -> ekern text (inverse of tokens())."""
+    text, note = "", []
+    for t in toks + ["<b>"]:
+        if t in ("<b>", "<t>", "<s>"):
+            text += "·".join(note) + {"<b>": "\n", "<t>": "\t", "<s>": " "}[t]
+            note = []
+        elif t not in SPECIAL:
+            note.append(t)
+    return "\t".join(["**ekern_1.0"] * n_spines) + "\n" + text
+
+
+def build_vocab(sources: list[str]) -> dict:
+    """One vocabulary for every arm: all tokens of all sources' full train sets (built once, committed)."""
+    seen = set()
+    for s in sources:
+        for line in open(DATASETS / s / "train.jsonl"):
+            seen.update(tokens(json.loads(line)["ekern"]))
+    w2i = {t: i for i, t in enumerate(SPECIAL + sorted(seen - set(SPECIAL)))}
+    VOCAB.write_text(json.dumps({"sources": sources, "w2i": w2i}, indent=0))
+    return w2i
+
+
+def excluded(src: str) -> set[str]:
+    """Lines the G6 checks keep out of training: train/leak_check_lines.py (required) and, where it exists,
+    train/olimpic_work_exclusion.py."""
+    leak = DATASETS / src / "leak_check.json"
+    if not leak.exists():
+        sys.exit(f"{src}: no {leak.name}; run train/leak_check_lines.py {src} before training on it")
+    out = set(json.loads(leak.read_text())["excluded"])
+    work = DATASETS / src / "work_exclusion.json"
+    return out | set(json.loads(work.read_text())["excluded_lines"]) if work.exists() else out
+
+
+def select(recipe: str, n: int) -> list[dict]:
+    rows = []
+    shares = [(s, float(w)) for s, w in (part.split(":") for part in recipe.split(","))]
+    total = sum(w for _, w in shares)
+    for i, (src, w) in enumerate(shares):
+        k = round(n * w / total) if i < len(shares) - 1 else n - len(rows)
+        skip = excluded(src.removesuffix("-lmx"))   # <source>-lmx has the same ids as <source>, so the same leak and work exclusions
+        pool = sorted((r for r in map(json.loads, open(DATASETS / src / "train.jsonl")) if r["id"] not in skip),
+                      key=lambda r: r["id"])
+        random.Random(0).shuffle(pool)
+        if k > len(pool):
+            sys.exit(f"{src}: {k} lines asked, {len(pool)} available")
+        rows += [{**r, "source": src} for r in pool[:k]]
+    return rows
+
+
+# PDMX staves are drawn about 1.4x larger than OLiMPiC scanned dev (staff-line gap median 11.8 px vs 8.5 px at height 256,
+# measured 2026-10-25 by the outside reader): white rows are added so that the resize to 256 shrinks them to dev size.
+STAFF_PAD = {"pdmx-piano-norm": 1.4}
+
+
+def load_image(path: str, pad: float = 1.0, age: tuple = ("none", 0.0)) -> np.ndarray:
+    img = cv2.imread(path, cv2.IMREAD_GRAYSCALE)
+    if pad > 1:
+        extra = round(img.shape[0] * (pad - 1))
+        img = np.pad(img, ((extra // 2, extra - extra // 2), (0, 0)), constant_values=255)
+    if age[0] != "none":   # scan-style look (issue #33, train/degrade.py); image only, drawn from the per-step numpy seed
+        img = maybe_degrade(img, np.random.default_rng(np.random.randint(2**31)), age[1], age[0])
+    w = min(MAX_W, max(32, round(img.shape[1] * HEIGHT / img.shape[0])))
+    return cv2.resize(img, (w, HEIGHT), interpolation=cv2.INTER_AREA)
+
+
+def batch(rows: list[dict], w2i: dict, train: bool, age: tuple = ("none", 0.0), target: str = "kern"):
+    imgs = [augment(load_image(r["image"], STAFF_PAD.get(r.get("source"), 1.0), age)) if train
+            else torch.from_numpy(load_image(r["image"]) / 255.0)[None].float()
+            for r in rows]
+    seqs = [[w2i["<bos>"]] + [w2i.get(t, w2i["<unk>"]) for t in row_tokens(r, target)] + [w2i["<eos>"]] for r in rows]
+    x = torch.ones(len(imgs), 1, HEIGHT, max(i.shape[2] for i in imgs))
+    for i, im in enumerate(imgs):
+        x[i, :, : im.shape[1], : im.shape[2]] = im
+    y = torch.zeros(len(seqs), max(map(len, seqs)), dtype=torch.long)
+    for i, s in enumerate(seqs):
+        y[i, : len(s)] = torch.tensor(s)
+    return x, y[:, :-1], y[:, 1:]
+
+
+class StepBatches(torch.utils.data.Dataset):
+    """Item k = the batch of global step k: lines from a permutation seeded by (seed, epoch), augmentation seeded by
+    (seed, step). Built in DataLoader workers, the same batch for a step whichever worker builds it, so resumes replay."""
+    def __init__(self, rows, w2i, seed, bs, age=("none", 0.0), target="kern", switch_step=0, tok=None):
+        self.rows, self.w2i, self.seed, self.bs, self.per_epoch, self.age = rows, w2i, seed, bs, len(rows) // bs, age
+        self.target, self.switch_step, self.tok = target, switch_step, tok
+
+    def target_for(self, step):
+        """kern-lmx (plan arm c): kern targets before switch_step, LMX targets from it on; the same images and order either way."""
+        return ("kern" if step < self.switch_step else "lmx") if self.target == "kern-lmx" else self.target
+
+    def __getitem__(self, step):
+        epoch, pos = divmod(step, self.per_epoch)
+        order = np.random.default_rng([self.seed, epoch]).permutation(len(self.rows))
+        np.random.seed((self.seed * 1_000_003 + step) % 2**32)   # augment() draws from numpy's and torch's global
+        torch.manual_seed(self.seed * 1_000_003 + step)            # generators (torchvision RandomApply/Perspective)
+        if self.tok is not None:
+            return transcoda_batch([self.rows[i] for i in order[pos * self.bs:(pos + 1) * self.bs]], self.tok, train=True)
+        return batch([self.rows[i] for i in order[pos * self.bs:(pos + 1) * self.bs]], self.w2i, train=True, age=self.age, target=self.target_for(step))
+
+
+def kern_text(ekern: str) -> str:
+    """ekern -> plain **kern for Transcoda: the '·' note-part separators go, the header becomes **kern."""
+    return ekern.replace("**ekern_1.0", "**kern").replace("·", "")
+
+
+def transcoda_image(path: str, train: bool) -> tuple[torch.Tensor, int]:
+    """Model-card preprocessing: width 1050 keeping aspect, top-crop or white-pad to 1485, RGB in [-1,1]. Returns (3,1485,1050), content height."""
+    img = cv2.imread(path, cv2.IMREAD_GRAYSCALE)
+    img = cv2.resize(img, (TR_W, max(1, int(img.shape[0] * TR_W / img.shape[1]))), interpolation=cv2.INTER_LINEAR)[:TR_H]
+    if train:
+        img = (augment(img).squeeze(0).numpy() * 255).astype(np.uint8)[:TR_H]
+    content = img.shape[0]
+    x = torch.ones(TR_H, TR_W)
+    x[:content] = torch.from_numpy(img[:, :TR_W] / 255.0).float()
+    return ((x - 0.5) / 0.5).expand(3, -1, -1).contiguous(), content
+
+
+def transcoda_batch(rows: list[dict], tok, train: bool):
+    """-> pixel_values (B,3,1485,1050), image_sizes (B,2), labels (B,T) padded with -100. tok adds <eos>; the model prepends <bos> itself."""
+    ims = [transcoda_image(r["image"], train) for r in rows]
+    ids = [tok(kern_text(r["ekern"]))["input_ids"] for r in rows]
+    y = torch.full((len(ids), max(map(len, ids))), -100, dtype=torch.long)
+    for i, s in enumerate(ids):
+        y[i, : len(s)] = torch.tensor(s)
+    return torch.stack([i for i, _ in ims]), torch.tensor([[c, TR_W] for _, c in ims]), y
+
+
+def load_init(init: str, w2i: dict):
+    """--init for the SMT architecture: -> (model, info). Shared tokens keep their released embedding / output rows, new tokens stay random."""
+    from huggingface_hub import snapshot_download
+    from safetensors.torch import load_file
+    d = Path(init) if Path(init).is_dir() else Path(snapshot_download(init))
+    cfg = json.loads((d / "config.json").read_text())
+    if cfg.get("model_type") != "SMT":
+        sys.exit(f"--init {init}: model_type {cfg.get('model_type')!r}, expected 'SMT' (Transcoda is handled in main)")
+    old = cfg["w2i"]
+    sd = load_file(d / "model.safetensors")
+    model = model_for(w2i)
+    own = model.state_dict()
+    vocab_keys = {"decoder.embedding.weight", "decoder.vocab_projection.weight", "decoder.vocab_projection.bias"}
+    other = {k: v for k, v in sd.items() if k not in vocab_keys}
+    bad = [k for k, v in other.items() if k not in own or own[k].shape != v.shape] + [k for k in own if k not in sd]
+    if bad:
+        sys.exit(f"--init {init}: architecture differs from ours in {sorted(set(bad))[:5]}")
+    model.load_state_dict(other, strict=False)
+    shared = [t for t in w2i if t in old]
+    new_ids, old_ids = torch.tensor([w2i[t] for t in shared]), torch.tensor([old[t] for t in shared])
+    with torch.no_grad():
+        for k in vocab_keys:
+            own[k][new_ids] = sd[k][old_ids]
+    info = {"init": init, "init_kind": "smt", "vocab": "ours (train/vocab_bekern.json), rows copied by token string",
+            "tokens_ours": len(w2i), "tokens_remapped": len(shared), "tokens_new_random_init": len(w2i) - len(shared),
+            "tokens_released_dropped": len(set(old) - set(w2i)), "tokens_new_list": sorted(set(w2i) - set(old))}
+    return model, info
+
+
+def load_transcoda(init: str):
+    from transformers import AutoModelForCausalLM, PreTrainedTokenizerFast
+    model = AutoModelForCausalLM.from_pretrained(init, trust_remote_code=True)
+    tok = PreTrainedTokenizerFast.from_pretrained(init)
+    return model, tok, {"init": init, "init_kind": "transcoda", "vocab": "released BPE tokenizer (our vocab files unused); targets are kern text",
+                        "tokens_ours": None, "tokens_remapped": 0, "tokens_new_random_init": 0, "tokens_released_dropped": 0}
+
+
+def is_transcoda(init) -> bool:
+    return bool(init) and "transcoda" in init.lower()
+
+
+def model_for(w2i: dict) -> SMTModelForCausalLM:
+    i2w = {i: t for t, i in w2i.items()}
+    cfg = SMTConfig(maxh=HEIGHT, maxw=MAX_W, maxlen=MAX_LEN, out_categories=len(w2i), padding_token=w2i["<pad>"],
+                    in_channels=1, w2i=w2i, i2w=i2w, d_model=256, dim_ff=256, num_dec_layers=8, attn_heads=4,
+                    use_flash_attn=True)
+    return SMTModelForCausalLM(cfg)
+
+
+def save(path: Path, obj):
+    tmp = path.with_name(f".{path.name}.tmp")
+    torch.save(obj, tmp) if path.suffix == ".pt" else tmp.write_text(json.dumps(obj, indent=1))
+    os.replace(tmp, path)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--recipe", required=True)
+    ap.add_argument("--lines", type=int, required=True)
+    ap.add_argument("--seed", type=int, required=True)
+    ap.add_argument("--steps", type=int, required=True)
+    ap.add_argument("--batch", type=int, default=16)
+    ap.add_argument("--lr", type=float, default=1e-4)
+    ap.add_argument("--ckpt-every", type=int, default=2000)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--issue", type=int, default=28)
+    ap.add_argument("--group", default="stage1-data-recipe")
+    ap.add_argument("--age", default="none", choices=["none", "page", "page+text"], help="scan-style look of training images (train/degrade.py)")
+    ap.add_argument("--age-share", type=float, default=1.0, help="share of training images that get the look (stage 2 part B1)")
+    ap.add_argument("--target", default="kern", choices=["kern", "lmx", "both", "kern-lmx"], help="kern-lmx: kern targets for the first --switch-frac of the steps, then LMX (vocab_both.json); lmx: LMX tokens from the lmx field (recipe source <source>-lmx, vocab_lmx.json); both: kern, <sep>, LMX (same recipe, vocab_both.json)")
+    ap.add_argument("--switch-frac", type=float, default=2 / 3, help="kern-lmx only: share of the steps trained on kern targets")
+    ap.add_argument("--init", default=None, help="start from released weights: HF repo id or local dir (PRAIG/smt-fp-grandstaff, btrkeks/transcoda-59M-zeroshot-v1)")
+    ap.add_argument("--no-wandb", action="store_true", help="log to files only; recorded in the manifest")
+    a = ap.parse_args()
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    w2i = json.loads({"kern": VOCAB, "lmx": VOCAB_LMX, "both": VOCAB_BOTH, "kern-lmx": VOCAB_BOTH}[a.target].read_text())["w2i"]
+    selected = select(a.recipe, a.lines)
+    needs = ("kern", "lmx") if a.target == "kern-lmx" else (a.target,)   # kern-lmx trains on both, so a line must fit both
+    rows = [r for r in selected if all(len(row_tokens(r, t)) + 2 <= MAX_LEN for t in needs)]
+    print(f"{len(selected) - len(rows)} of {len(selected)} lines over {MAX_LEN} tokens (incl. bos/eos), dropped", flush=True)
+    if len(rows) < a.lines * 0.99:
+        sys.exit(f"{a.lines - len(rows)} of {a.lines} lines longer than {MAX_LEN} tokens: too many dropped")
+    torch.manual_seed(a.seed)
+    tok, init_info = None, {"init": None}
+    if is_transcoda(a.init):
+        model, tok, init_info = load_transcoda(a.init)
+    elif a.init:
+        model, init_info = load_init(a.init, w2i)
+    else:
+        model = model_for(w2i)
+    model = model.to(DEV)
+    pad = -100 if tok is not None else w2i["<pad>"]
+    opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=0.01)
+    man_path, ck_path = out / "manifest.json", out / "last.pt"
+    man = {"issue": a.issue, "recipe": a.recipe, "lines": a.lines, "lines_used": len(rows), "target": a.target, "switch_step": round(a.steps * a.switch_frac) if a.target == "kern-lmx" else None, "seed": a.seed,
+           "steps": a.steps, "batch": a.batch, "lr": a.lr, "height": HEIGHT, "max_len": MAX_LEN,
+           "params": sum(p.numel() for p in model.parameters()),
+           "code_commit": subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip(),
+           "smt_commit": "20d8240", "init": init_info, "hardware": torch.cuda.get_device_name() if DEV == "cuda" else "cpu", "host": os.uname().nodename,
+           "job": os.environ.get("SLURM_JOB_ID") or os.environ.get("OMR_JOB", ""),
+           "data_ids_sha": __import__("hashlib").sha256("\n".join(r["id"] for r in rows).encode()).hexdigest(),
+           "age": a.age, "age_share": a.age_share if a.age != "none" else 0.0,
+           "wandb": "off" if a.no_wandb else "on", "step": 0, "target_tokens": 0, "images": 0, "gpu_hours": 0.0, "flop_sample": [], "status": "running"}
+    if ck_path.exists():
+        ck = torch.load(ck_path, map_location=DEV, weights_only=False)
+        model.load_state_dict(ck["model"])
+        opt.load_state_dict(ck["opt"])
+        man = json.loads(man_path.read_text()) | {"status": "running", "job": man["job"]}
+        if man.get("switch_step") != (round(a.steps * a.switch_frac) if a.target == "kern-lmx" else None):
+            sys.exit(f"resume: saved switch_step {man.get('switch_step')} differs from this command line; refusing")
+        print("resumed at step", man["step"], flush=True)
+    log = open(out / "metrics.jsonl", "a")
+    track = tracking.start(out, {k: v for k, v in man.items() if k != "flop_sample"}, a.group, off=a.no_wandb)
+    t0, step = time.time(), man["step"]
+    model.train()
+    loader = torch.utils.data.DataLoader(StepBatches(rows, w2i, a.seed, a.batch, (a.age, a.age_share), a.target, round(a.steps * a.switch_frac), tok), batch_size=None,
+                                         sampler=range(step, a.steps), num_workers=WORKERS, prefetch_factor=4,
+                                         pin_memory=DEV == "cuda", persistent_workers=False)
+    for x, di, y in loader:
+        x, di, y = x.to(DEV, non_blocking=True), di.to(DEV), y.to(DEV)
+        sampling = len(man["flop_sample"]) < FLOP_SAMPLE
+        with FlopCounterMode(display=False) if sampling else torch.enable_grad() as fc:
+            with torch.autocast(DEV, dtype=torch.bfloat16):
+                loss = (model(pixel_values=x, image_sizes=di, labels=y) if tok is not None else model(encoder_input=x, decoder_input=di, labels=y)).loss
+            opt.zero_grad(set_to_none=True)
+            loss.backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        opt.step()
+        ntok = int((y != pad).sum())
+        if sampling:
+            man["flop_sample"].append([fc.get_total_flops(), ntok])
+        step += 1
+        man["step"], man["target_tokens"], man["images"] = step, man["target_tokens"] + ntok, man["images"] + len(x)
+        if step % 100 == 0:
+            log.write(json.dumps({"step": step, "loss": loss.item(), "t": time.time()}) + "\n")
+            log.flush()
+            track.log(step, loss=loss.item(), target_tokens=man["target_tokens"], images=man["images"])
+        if step % a.ckpt_every == 0 or step == a.steps:
+            man["gpu_hours"] += (time.time() - t0) / 3600
+            t0 = time.time()
+            f, t = map(sum, zip(*man["flop_sample"]))
+            man["flops"] = f / t * man["target_tokens"]   # read by train/decide.py budget_audit
+            man["flops_method"] = f"FlopCounterMode fwd+bwd on the first {FLOP_SAMPLE} steps, per target token, x all target tokens"
+            save(ck_path, {"model": model.state_dict(), "opt": opt.state_dict(), "w2i": w2i, "step": step})
+            save(man_path, man)
+            print(f"step {step} loss {loss.item():.4f} gpu_h {man['gpu_hours']:.3f}", flush=True)
+    man["status"] = "done"
+    save(man_path, man)
+    track.finish()
+
+
+if __name__ == "__main__":
+    main()
