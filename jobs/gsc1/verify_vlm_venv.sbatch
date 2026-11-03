@@ -5,7 +5,7 @@
 #SBATCH -o /cl_tmp/lazzaron/historical-omr/jobs/vlm_verify.%j.log
 source /cl_tmp/lazzaron/vlm-venv/bin/activate
 cd /cl_tmp/lazzaron/historical-omr
-export PYTHONPATH=$PWD/overlay HF_HOME=/cl_tmp/lazzaron/hf-cache
+export HF_HOME=/cl_tmp/lazzaron/hf-cache
 nvidia-smi -L
 python - <<'P'
 import torch, transformers, peft, sys

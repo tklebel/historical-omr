@@ -10,7 +10,7 @@
 #SBATCH -o /cl_tmp/lazzaron/historical-omr/jobs/vlm.%j.log
 source /cl_tmp/lazzaron/vlm-venv/bin/activate
 cd /cl_tmp/lazzaron/historical-omr
-export PYTHONUNBUFFERED=1 PYTHONPATH=$PWD/overlay HF_HOME=/cl_tmp/lazzaron/hf-cache WANDB_ENTITY=ruggero WANDB_PROJECT=historical-omr OMR_JOB=gsc1:$SLURM_JOB_ID
+export PYTHONUNBUFFERED=1 HF_HOME=/cl_tmp/lazzaron/hf-cache WANDB_ENTITY=ruggero WANDB_PROJECT=historical-omr OMR_JOB=gsc1:$SLURM_JOB_ID
 export CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-0}
 name=$1; shift
 dir=train/runs/$name; mkdir -p "$dir"
