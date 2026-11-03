@@ -9,6 +9,8 @@ if ! reason=$(.venv/bin/python ops/gpu_gate.py "${OMR_ISSUE:-0}" "${OMR_PREREG:-
 h=${HEL_NOW:-$(TZ=Europe/Vienna date +%H%M)}
 if [ "$((10#$h))" -ge 750 ] && [ "$((10#$h))" -lt 2000 ]; then echo "refused: outside Vienna 20:00-07:50" >> "$log"; exit 3; fi
 if [ -n "$HEL_NOW" ]; then end=$(( $(date -u +%s) + ${HEL_END_IN:-3600} )); else end=$(TZ=Europe/Vienna date -d "$( [ "$((10#$h))" -ge 2000 ] && echo tomorrow ) 07:50" +%s); fi
+# optional earlier stop (UTC, HH:MM), e.g. HEL_STOP_UTC=05:50 when another engine starts then; the next run resumes from last.pt
+if [ -n "$HEL_STOP_UTC" ]; then cap=$(date -u -d "$HEL_STOP_UTC" +%s); [ "$cap" -le "$(date -u +%s)" ] && cap=$(date -u -d "tomorrow $HEL_STOP_UTC" +%s); [ "$cap" -lt "$end" ] && end=$cap; fi
 export OMR_JOB="hel:$card:$$" CUDA_VISIBLE_DEVICES=$card WANDB_ENTITY=ruggero WANDB_PROJECT=historical-omr
 setsid "$@" >> "$log" 2>&1 &
 pid=$!
