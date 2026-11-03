@@ -1,0 +1,61 @@
+"""G6 leak check v2 for line-level training sets (data/datasets/<set>/train.jsonl, ekern lines), same rules as
+ops/leak_check_sources.py (firewall/leak_v2.py: containment of the eval page in the line with K and T, run rule for short eval pages),
+
+plus the two reverse-direction rules of firewall/leak_v2.verdict_all (file_in_page, file_run: a system that is a piece of a longer eval
+page; R_rev=16, null 0 of 211 Ottoman files). No work keys: a line carries no composer or title (train/olimpic_work_exclusion.py and work_exclusion.json cover that, separately).
+Output: data/datasets/<set>/leak_check_v2.json {n_lines, excluded: {id: [score, eval page, rule] | "unparsable"}, ...}. train/leak_check_lines.py
+and its leak_check.json are untouched.
+usage: python ops/leak_check_lines_v2.py <set> [workers]
+"""
+import json
+import os
+import sys
+from collections import defaultdict
+from multiprocessing import Pool
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from firewall import leak_v2  # noqa: E402
+
+V = leak_v2
+
+
+def parse(ekern: str):
+    import music21
+    return music21.converter.parse(ekern.replace("·", "").replace("**ekern_1.0", "**kern"), format="humdrum")
+
+
+def line_verdict(score):
+    v = V.verdict_all(score)
+    return None if v is None else [v[1], v[2], v[0]]    # [score, eval page, rule]
+
+
+def check(row):
+    try:
+        return row["id"], line_verdict(parse(row["ekern"])), None
+    except Exception as e:  # noqa: BLE001  music21's humdrum parser raises many types; the line is excluded and counted
+        return row["id"], None, type(e).__name__
+
+
+def run(source: str, workers: int = 12, root: Path = ROOT / "data" / "datasets") -> dict:
+    rows = [json.loads(l) for l in open(root / source / "train.jsonl")]
+    V.load()
+    with Pool(workers) as p:
+        res = p.map(check, rows, chunksize=64)
+    excluded = {i: ("unparsable" if err else v) for i, v, err in res if err or v}
+    by_rule = defaultdict(int)
+    for v in excluded.values():
+        by_rule["unparsable" if v == "unparsable" else v[2]] += 1
+    out = {"version": 2, "n_lines": len(rows), "n_excluded": len(excluded), "by_rule": dict(by_rule), "rules": V.RULES,
+           "eval_answer_files": len(V.EVAL), "excluded": excluded}
+    path = root / source / "leak_check_v2.json"
+    tmp = path.with_name(".leak_check_v2.json.tmp")
+    tmp.write_text(json.dumps(out, indent=0))
+    os.replace(tmp, path)
+    return out
+
+
+if __name__ == "__main__":
+    o = run(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 12)
+    print(f"{sys.argv[1]} n_lines={o['n_lines']} n_excluded={o['n_excluded']} by_rule={o['by_rule']}")
