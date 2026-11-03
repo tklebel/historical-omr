@@ -56,3 +56,9 @@
 - Size: audit /tmp/claude-1004/audit_g6/ (recompute_*.jsonl, variants.json); until a rebuilt check passes the audit, all converted sources are 'converted', none 'in_dataset', and no job reads them.
 - Why accepted: not accepted; this is the reason the sources stay out of training | Decided by: the session 2026-11-03 (D-2026-11-03-k).
 - Paper wording: none yet; written after the rebuilt check passes the audit.
+
+## 2026-11-03: reported Stage 1b/1c and format-table runs saw 0.25-0.51% training lines that the rebuilt leak check flags
+- Limit: the rebuilt line-level check (ops/leak_check_lines_v2.py, eval n-grams from every eval set incl. CollabScore) flags lines that the 11-02 runs selected: stage1b/1c PDMX n8000 38 of 8,000 (0.47%), n16000 61 (0.38%), n32000 130 (0.41%); olimpic-synthetic n8000 (kern, and the LMX and mix variants of the format table) 41 of 7,986-8,000 (0.51%); mix 20 (0.25%); grandstaff 21 (0.26%). Almost all are against the OLiMPiC calibration/confirm pages; CollabScore 1-3 lines; quartets 3, lieder 2 (n32000). 51 runs reproduced exactly (sha matches data_ids_sha). PDMX full-set check still running (resumable, ~2.5 h).
+- Size: table in WORKER_STATE_G6B.md; per set data/datasets/<set>/leak_check_v2.json. From 2026-11-03 the new exclusions are merged into leak_check.json (v1 kept as leak_check.json.v1): olimpic +114 lines, pdmx-piano +253, grandstaff +90, so every run started after this reads the cleaned selection (the nine format2 runs tonight do).
+- Why accepted: the old rows stay labelled "trained with 0.25-0.51% flagged lines" until retrained; the retraining is the format2 set (olimpic) and the Stage 2 rows; stage1b/1c are retrained only if a number from them enters the paper | Decided by: the session 2026-11-03 (manager request).
+- Paper wording: "Stage 1 models saw at most 0.5% of training lines that overlap an evaluation page; later runs exclude them."
