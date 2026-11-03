@@ -50,3 +50,9 @@
 - Size: 129 of 4,188 lines for kern then LMX. Evidence: train/runs/format.olimpic8k.*/score.olimpic-scanned.tuning.json (conversion, n_failed_lines).
 - Why accepted: failed lines are part of what the model produces; hiding them would favour the format that fails most | Decided by: the session 2026-11-03 (manager audit item 9).
 - Paper wording: "Lines whose output could not be converted back to MusicXML count as errors of 1; kern then LMX produced 129 such lines in 4,188, LMX 25 and kern 5."
+
+## 2026-11-03: 8.0% of converted score files are kept out of training by the leak check
+- Limit: of 58,388 files in 29 converted sources, 4,674 (8.0%) are excluded because their interval n-grams overlap an eval or calibration answer (containment >= 0.25 against any of 3,472 answers, whole score or any part) or because they cannot be parsed (1 file); 53,714 are kept. Work-key matches (composer + title) are recorded and do not exclude. Duplicate sources (zenodo.org-27836d9a = raw.githubusercontent.com-a97bc468; the two pepi-frommelt sources) are removed at pool build.
+- Size: per source in data/converted/<id>/leak_check.json; log data/logs/leak_check_1103.log. Evidence: ops/leak_check_sources.py, tests/test_leak_check_sources.py (planted case shown failing with the check disabled). Method audit by opus-auditor requested 2026-11-03 (open; the numbers are not final until it reports).
+- Why accepted: a page-level claim needs no eval piece in training; we drop 8.0% of files rather than risk a leak | Decided by: the session 2026-11-03, audit asked by the manager.
+- Paper wording: "Before training, every converted score was compared with all evaluation answers by transposition-invariant interval n-grams; 4,674 of 58,388 files (8.0%) overlapping an evaluation piece were excluded."
