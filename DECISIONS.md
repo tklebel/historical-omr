@@ -251,3 +251,9 @@ Via the manager, Ruggero 2026-10-30: "yeah do that, leverage all of the cluster 
 - Why: opus-auditor 2026-11-03 verdict BROKEN, evidence in LIMITATIONS 2026-11-03.
 - Decided by: the session 2026-11-03 after the audit. Change if: the second audit shows the rebuilt check sound.
 - Moves a reported number: no (nothing trained on these sources yet).
+
+## D-2026-11-03-l: 26 converted sources enter the training pool list after three audits; 5 duplicate sources dropped
+- Chosen: funnel stage in_dataset for 26 sources (leak_check.json from rules v2b + manual list, evidence in the file), stage duplicate for the 5 drop ids of docs/DUPLICATE_SOURCES.tsv; excluded files are never read by a pool build; pool build also applies work-key matches and dedups by the file. vgmusic and midis101 stay outside (round trip).
+- Alternatives: keep all 31 as converted until PDMX is checked (PDMX is a separate pool, not a reason to hold these); a stricter threshold (audit: costs recall elsewhere).
+- Why: audit 3 (opus-auditor, QUALIFIED, two missed files now on the manual list, wording as a range). Decided by: the session 2026-11-03 on the manager request to run audits; Change if: a fourth look finds a same-work file in the kept data (then add it to the manual list and rerun), or an eval set is added (rebuild eval_grams_v2 and rerun).
+- Moves a reported number: no (nothing trained on these yet).
