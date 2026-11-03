@@ -1,9 +1,9 @@
 {
- "at": "2026-11-02T21:09:42Z",
+ "at": "2026-11-03T14:41:52Z",
  "unit": "pages of score (measures / 24); target tokens not measured yet, no ekern text exists",
  "converted_measured": {
-  "pages": 55226,
-  "files": 59343,
+  "pages": 54004,
+  "files": 60601,
   "sources": 31,
   "per_source": {
    "abc.sourceforge.net-b3af50ff": {
@@ -15,6 +15,11 @@
     "files": 930,
     "measures": 22568,
     "pages": 940
+   },
+   "danbinaerin.com-d598873e": {
+    "files": 97,
+    "measures": 19329,
+    "pages": 805
    },
    "echoes.fcsh.unl.pt-c47c0f60": {
     "files": 116,
@@ -96,11 +101,6 @@
     "measures": 22874,
     "pages": 953
    },
-   "midis101.com-ae23754c": {
-    "files": 144,
-    "measures": 37665,
-    "pages": 1569
-   },
    "musicatradicional.imf.csic.es-505417d5": {
     "files": 2285,
     "measures": 34716,
@@ -141,11 +141,6 @@
     "measures": 5365,
     "pages": 224
    },
-   "vgmusic.com-ff09f139": {
-    "files": 811,
-    "measures": 133255,
-    "pages": 5552
-   },
    "zenodo.org-0d8e61b2": {
     "files": 409,
     "measures": 3706,
@@ -156,6 +151,11 @@
     "measures": 54813,
     "pages": 2284
    },
+   "zenodo.org-c9e653af": {
+    "files": 2116,
+    "measures": 122247,
+    "pages": 5094
+   },
    "zenodo.org-ea238335": {
     "files": 13256,
     "measures": 260316,
@@ -165,58 +165,58 @@
  },
  "downloaded_measured": {
   "sources": 43,
-  "files": 83308,
-  "bytes": 13031729472,
+  "files": 12621,
+  "bytes": 3100563814,
   "per_source": {
    "humdrum.org-afb95972": {
-    "stage": "converted",
+    "stage": "in_dataset",
     "files": 0,
     "bytes": 0
    },
    "github.com-53b7663d": {
-    "stage": "converted",
+    "stage": "in_dataset",
     "files": 0,
     "bytes": 0
    },
    "github.com-ef467553": {
-    "stage": "downloaded",
-    "files": 1830,
-    "bytes": 157867950
+    "stage": "in_dataset",
+    "files": 0,
+    "bytes": 0
    },
    "abc.sourceforge.net-b3af50ff": {
-    "stage": "downloaded",
-    "files": 15,
-    "bytes": 452779
+    "stage": "in_dataset",
+    "files": 0,
+    "bytes": 0
    },
    "austradmusic.au-f791b266": {
-    "stage": "downloaded",
-    "files": 2,
-    "bytes": 685290
+    "stage": "in_dataset",
+    "files": 0,
+    "bytes": 0
    },
    "echoes.fcsh.unl.pt-c47c0f60": {
-    "stage": "downloaded",
-    "files": 405,
-    "bytes": 4565790
+    "stage": "in_dataset",
+    "files": 0,
+    "bytes": 0
    },
    "github.com-5d86e302": {
-    "stage": "downloaded",
-    "files": 77,
-    "bytes": 1529673
+    "stage": "in_dataset",
+    "files": 0,
+    "bytes": 0
    },
    "github.com-7e8f1aeb": {
-    "stage": "downloaded",
-    "files": 39150,
-    "bytes": 335783363
+    "stage": "in_dataset",
+    "files": 0,
+    "bytes": 0
    },
    "norbeck.nu-3ec8c984": {
-    "stage": "downloaded",
-    "files": 2,
-    "bytes": 639010
+    "stage": "in_dataset",
+    "files": 0,
+    "bytes": 0
    },
    "raw.githubusercontent.com-8f033a60": {
-    "stage": "downloaded",
-    "files": 865,
-    "bytes": 39233462
+    "stage": "in_dataset",
+    "files": 0,
+    "bytes": 0
    },
    "zenodo.org-f5fd4fea": {
     "stage": "downloaded",
@@ -224,44 +224,44 @@
     "bytes": 598168863
    },
    "zenodo.org-0d8e61b2": {
-    "stage": "downloaded",
-    "files": 3,
-    "bytes": 58073653
+    "stage": "in_dataset",
+    "files": 0,
+    "bytes": 0
    },
    "zenodo.org-27836d9a": {
-    "stage": "downloaded",
-    "files": 2,
-    "bytes": 3529484
+    "stage": "in_dataset",
+    "files": 0,
+    "bytes": 0
    },
    "zenodo.org-ea238335": {
-    "stage": "downloaded",
-    "files": 5,
-    "bytes": 29458971
+    "stage": "in_dataset",
+    "files": 0,
+    "bytes": 0
    },
    "pepi-frommelt-stiftung.li-a4712af2": {
-    "stage": "downloaded",
-    "files": 362,
-    "bytes": 88595004
+    "stage": "in_dataset",
+    "files": 0,
+    "bytes": 0
    },
    "pepi-frommelt-stiftung.li-80913464": {
-    "stage": "downloaded",
-    "files": 362,
-    "bytes": 88595004
+    "stage": "in_dataset",
+    "files": 0,
+    "bytes": 0
    },
    "github.com-212e032d": {
-    "stage": "downloaded",
-    "files": 1426,
-    "bytes": 169150584
+    "stage": "in_dataset",
+    "files": 0,
+    "bytes": 0
    },
    "github.com-91a782ab": {
-    "stage": "downloaded",
-    "files": 8819,
-    "bytes": 350194077
+    "stage": "in_dataset",
+    "files": 0,
+    "bytes": 0
    },
    "github.com-afb37bd6": {
-    "stage": "downloaded",
-    "files": 512,
-    "bytes": 41723045
+    "stage": "in_dataset",
+    "files": 0,
+    "bytes": 0
    },
    "github.com-f3dc02de": {
     "stage": "downloaded",
@@ -269,14 +269,14 @@
     "bytes": 31067899
    },
    "github.com-6c86fc50": {
-    "stage": "downloaded",
-    "files": 129,
-    "bytes": 19946647
+    "stage": "in_dataset",
+    "files": 0,
+    "bytes": 0
    },
    "ifdo.ca-b51ee52d": {
-    "stage": "downloaded",
-    "files": 14,
-    "bytes": 491625
+    "stage": "in_dataset",
+    "files": 0,
+    "bytes": 0
    },
    "izvormusic.com-1d5348f1": {
     "stage": "downloaded",
@@ -289,14 +289,14 @@
     "bytes": 856620
    },
    "midis101.com-ae23754c": {
-    "stage": "downloaded",
-    "files": 145,
-    "bytes": 1397247
+    "stage": "converted",
+    "files": 0,
+    "bytes": 0
    },
    "repozitorij.uni-lj.si-7ca1462a": {
-    "stage": "downloaded",
-    "files": 55,
-    "bytes": 115351649
+    "stage": "in_dataset",
+    "files": 0,
+    "bytes": 0
    },
    "singpraises.net-61a4c081": {
     "stage": "downloaded",
@@ -304,19 +304,19 @@
     "bytes": 323585121
    },
    "musicatradicional.imf.csic.es-505417d5": {
-    "stage": "downloaded",
-    "files": 6042,
-    "bytes": 2374400419
+    "stage": "in_dataset",
+    "files": 0,
+    "bytes": 0
    },
    "danbinaerin.com-d598873e": {
-    "stage": "downloaded",
-    "files": 261,
-    "bytes": 136877682
+    "stage": "converted",
+    "files": 0,
+    "bytes": 0
    },
    "github.com-147c4360": {
-    "stage": "downloaded",
-    "files": 261,
-    "bytes": 136877682
+    "stage": "in_dataset",
+    "files": 0,
+    "bytes": 0
    },
    "github.com-0dafadb2": {
     "stage": "downloaded",
@@ -329,9 +329,9 @@
     "bytes": 374988
    },
    "github.com-562a7839": {
-    "stage": "downloaded",
-    "files": 608,
-    "bytes": 114311142
+    "stage": "in_dataset",
+    "files": 0,
+    "bytes": 0
    },
    "github.com-61cc4088": {
     "stage": "downloaded",
@@ -339,14 +339,14 @@
     "bytes": 11382802
    },
    "github.com-abbf86d6": {
-    "stage": "downloaded",
-    "files": 488,
-    "bytes": 24822286
+    "stage": "in_dataset",
+    "files": 0,
+    "bytes": 0
    },
    "github.com-dfdab85d": {
-    "stage": "downloaded",
-    "files": 1328,
-    "bytes": 42959277
+    "stage": "in_dataset",
+    "files": 0,
+    "bytes": 0
    },
    "huggingface.co-99135630": {
     "stage": "downloaded",
@@ -354,29 +354,29 @@
     "bytes": 102124646
    },
    "raw.githubusercontent.com-2f40d99e": {
-    "stage": "downloaded",
-    "files": 724,
-    "bytes": 5902074
+    "stage": "in_dataset",
+    "files": 0,
+    "bytes": 0
    },
    "raw.githubusercontent.com-a97bc468": {
-    "stage": "downloaded",
-    "files": 758,
-    "bytes": 66922435
+    "stage": "in_dataset",
+    "files": 0,
+    "bytes": 0
    },
    "vgmusic.com-ff09f139": {
-    "stage": "downloaded",
-    "files": 4207,
-    "bytes": 89062258
+    "stage": "converted",
+    "files": 0,
+    "bytes": 0
    },
    "zenodo.org-c9e653af": {
-    "stage": "downloaded",
-    "files": 2,
-    "bytes": 1165539372
+    "stage": "converted",
+    "files": 0,
+    "bytes": 0
    },
    "huggingface.co-5ec6145f": {
-    "stage": "downloaded",
-    "files": 1828,
-    "bytes": 4266226724
+    "stage": "in_dataset",
+    "files": 0,
+    "bytes": 0
    },
    "huggingface.co-5e3151a8": {
     "stage": "downloaded",
@@ -386,10 +386,10 @@
   }
  },
  "potential_found": {
-  "sources": 5,
-  "items": 1286,
-  "pages": 1197,
-  "method": "sum of est_items over funnel rows in to_download or needs_access that have no stage row yet (item counts come from the finding step, not measured), times measured pages per converted file (0.93)"
+  "sources": 3,
+  "items": 1026,
+  "pages": 914,
+  "method": "sum of est_items over funnel rows in to_download or needs_access that have no stage row yet (item counts come from the finding step, not measured), times measured pages per converted file (0.89)"
  },
  "method": "converted = measures counted in data/converted/*/xml/*.musicxml; downloaded = files and bytes in the evidence dir of each funnel_stage.tsv row; one item is assumed to be one file"
 }
