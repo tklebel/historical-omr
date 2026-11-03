@@ -9,11 +9,11 @@ Deliver an OMR model that reads historical score scans and beats every reproduce
 - Model now: none beats a competitor. Best from-scratch SMT, 8,000 OLiMPiC lines, OMR-NED on tuning-dev (lower is better, n=3, not audited): LMX 0.3440, kern then LMX 0.3596, kern+sep+LMX 0.3785, kern 0.4606.
 Ends when: M5 (a model beats every reproduced baseline on confirmation-dev) and M6 (sealed test opened once, claim table generated and checked by opus-auditor). Stage 2 cap 320 GPU-h.
 
-## Current step (2026-11-03T12:53Z, nothing changed since 00:53Z; io pressure avg60 0.02, none of our jobs running, ricercar ASK still open (no DONE line), waiting on the open questions; 11-02 conversions all done, see log)
-Stage 2 format table done (arm c scored). 11-02 downloads: jaCappella (kern 85 ok, LMX 0) and gangqinpu (parquet, not converted) done; omr-conv-1102b was OOM-killed 18:22Z during vgmusic, restarted as omr-conv-1102d, ALL_DONE 21:07Z: vgmusic fails round trip in both formats (kern notes 0.96, LMX pitch 0.972), excluded; fuga zenodo is an unpacked zip, 0 converted. SIZE.json refreshed 21:09Z: 55,226 pages, 59,343 files, unchanged from 18:24Z (before round-trip exclusions).
-Blocked on: manager/Ruggero: keep or rebuild olimpic train.jsonl (388 of 14,390 lines differ), 1-spine kern, C clefs, quarter tones, lyrics, multi-part definition. Caretaker: ricercar MEI retry (0 of 68 fetched).
-Owned jobs: none. Storage: du of data = 308 GB of 1 TB (31%) at 00:58Z, limit 80%. Nothing else of ours running at 00:53Z; no new rows in handoff/registry/sources (17 files). Loop: cron 6f092d74 (replaced 1f0683d8 on 11-02, prompt names the four records) every 4 h at :23, re-arm about 11-09.
-Newest records: DECISIONS D-2026-11-02-a..f; LIMITATIONS 2026-11-02 (all entries).
+## Current step (2026-11-03T14:20Z)
+Manager 14:00Z: decide the open data questions myself (DECISIONS D-2026-11-03-a..f, all six made). olimpic train.jsonl rebuilt (482 of 14,390 lines change ekern; LMX targets unchanged; old files kept as *.before_fix). Stage 2 rerun queued on hel: kern, both, kern-lmx x 3 seeds as format2.* (jobs/hel_start_format2.sh, pid on hel, starts 20:00 Vienna = 19:00Z; prereg amendment in stage2_format_c.md). Source search: propose-axes run on data/sweep/find-1103 (log data/logs/propose_1103.log), then pick values and add cells.
+Blocked on: nothing from Ruggero. Caretaker: ricercar MEI retry (0 of 68 fetched, ASK open since 11-02 08:40Z). Pending funnel rows: 4a8a79ce, a21738f4, ricercar de1ce561.
+Owned jobs: hel_start_format2.sh on hel (waits for the night window, then hel_queue.sh per card; restart by rerunning it, finished runs are skipped); propose-axes find-1103 (rerun the same command). Storage 308 GB of 1 TB at 00:58Z.
+Newest records: DECISIONS D-2026-11-03-a..f; LIMITATIONS 2026-11-02 (vgmusic, jaCappella).
 
 ## RUGGERO_ASKS (waiting on him; the project works around these)
 1. (REMOVED 2026-10-21, Ruggero via manager: he does not want to send emails for datasets and nobody sends them for him.) IMSLP mirror email: marked email-only, left. IMSLP stays on its open routes: public metadata API and the IIIF/open pages robots allows.
