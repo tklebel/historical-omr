@@ -224,3 +224,9 @@ Via the manager, Ruggero 2026-10-30: "yeah do that, leverage all of the cluster 
 - Chosen: the number of changed training lines is 482 of 14,390 (3.3%), measured by comparing train.jsonl.before_fix with the rebuilt file on 2026-11-03; the 388 in D-2026-11-02-b and D-2026-11-03-a came from comparing the 493 affected source files and was too low. Same ids, same images, LMX targets identical (checked on all 14,390).
 - Alternatives: none; this is a measurement. Decided by: the session 2026-11-03. Change if: n/a. Evidence: data/datasets/olimpic-synthetic/train.jsonl{,.before_fix}.
 - Moves a reported number: no (the rebuild decision stands; the paper says 482).
+
+## D-2026-11-03-h: funnel stages written for converted sources; two stuck rows decided
+- Chosen: funnel_stage.tsv now has in_dataset for 29 sources (at least one format passes the round trip and is not in docs/CONVERSION_EXCLUSIONS.tsv), converted for 2 that fail both formats (vgmusic, midis101: overlay state rejected:round_trip, files kept, outside totals); 12 stay downloaded (unsupported layout or no conversion run). raw.githubusercontent.com-4a8a79ce (32 items, rule 50) -> rejected:too_small; zenodo.org-a21738f4 (PDF paper only) -> rejected:off_topic.
+- Alternatives: keep stage rows at downloaded (the ledger understated 31 converted sources as 2).
+- Why: the manager's funnel review 2026-11-03 found the ledger and SIZE.json disagreeing. Decided by: the session 2026-11-03 on the manager message. Change if: Ruggero wants the 50-item rule changed. Evidence: ops/funnel_counts.py, data/sweep/funnel_stage.tsv.
+- Moves a reported number: no.
