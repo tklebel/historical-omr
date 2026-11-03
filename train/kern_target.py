@@ -39,10 +39,12 @@ class Unconvertible(Exception):
 
 
 def rational_duration(m, parts: list) -> list:
-    """Duration part a%b: 2, 4 or 8 wholes with 0-3 dots is written 0, 00, 000 plus dots (breve, longa, maxima); any other a%b is kept as
-    written (outside train/vocab_bekern.json), so the duration is never wrong. Before 2026-11-01 only the first digits were kept: 1%4 read as a whole note."""
+    """Duration part a%b means b/a wholes. A value that is a note of 2**k wholes with 0-3 dots is spelled the usual way: k >= 1 as 0, 00, 000 (breve,
+    longa, maxima), k <= 0 as 1, 2, 4, 8 ... plus dots (16%3 = 3/16 = dotted eighth = 8.); any other a%b is kept as written (outside
+    train/vocab_bekern.json), so the duration is never wrong. Before 2026-11-01 only the first digits were kept: 1%4 read as a whole note, 16%3 as a sixteenth."""
     from fractions import Fraction
-    spelled = {Fraction(2 ** k) * (2 - Fraction(1, 2 ** d)): ("0" * k, d) for k in (1, 2, 3) for d in range(4)}.get(Fraction(int(m.group(2)), int(m.group(1))))
+    base = lambda k: "0" * k if k > 0 else str(2 ** -k)
+    spelled = {Fraction(2) ** k * (2 - Fraction(1, 2 ** d)): (base(k), d) for k in range(-7, 4) for d in range(4)}.get(Fraction(int(m.group(2)), int(m.group(1))))
     if not spelled:
         return [m.group(0)] + parts[1:]
     return [spelled[0]] + ["." * spelled[1]] * bool(spelled[1]) + parts[1:]

@@ -65,7 +65,7 @@ def test_ekern_to_one_part_two_staves(tmp_path):
     assert re.search(r'<clef number="2">\s*<sign>F</sign>', xml)
 
 
-@pytest.mark.parametrize("tok,ekern", [("1%4c", "00·c"), ("1%6cc", "00·.·cc"), ("1%2c", "0·c"), ("1%8c", "000·c"), ("3%2d", "3%2·d"), ("4c", "4·c")])
+@pytest.mark.parametrize("tok,ekern", [("1%4c", "00·c"), ("1%6cc", "00·.·cc"), ("1%2c", "0·c"), ("1%8c", "000·c"), ("3%2d", "3%2·d"), ("4c", "4·c"), ("16%3c", "8·.·c"), ("8%3c", "4·.·c"), ("64%3c", "32·.·c"), ("56%3c", "56%3·c")])
 def test_rational_duration_is_not_cut_to_first_digits(tok, ekern):
     assert kt.note_to_ekern(tok) == ekern
 
