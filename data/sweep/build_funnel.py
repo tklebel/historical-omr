@@ -15,7 +15,7 @@ import os
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-FINDS = [HERE / "find", HERE / "find-early", HERE / "find-rerun", HERE / "find-early-rerun", HERE / "find-big"]   # reruns: cells that had no source rows
+FINDS = [HERE / "find", HERE / "find-early", HERE / "find-rerun", HERE / "find-early-rerun", HERE / "find-big", HERE / "find-1103"]   # reruns: cells that had no source rows
 LEDGER = HERE / "funnel.tsv"
 COLS = "id name url kind country transcribed format access licence items items_url notes found_in found_at state".split()
 
