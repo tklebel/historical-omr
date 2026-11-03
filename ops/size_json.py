@@ -10,12 +10,21 @@ count_measures = re.compile(rb"<measure[ >]")
 def measures(path):
     return len(count_measures.findall(path.read_bytes()))
 
+def failed_both_formats():
+    """sources whose kern and LMX both fail the round trip (docs/CONVERSION_EXCLUSIONS.tsv): outside every total"""
+    fmts = {}
+    for line in (root / "docs/CONVERSION_EXCLUSIONS.tsv").read_text().splitlines()[1:]:
+        f = line.split("\t")
+        fmts.setdefault(f[0], set()).add(f[1])
+    return {i for i, v in fmts.items() if {"kern", "lmx"} <= v}
+
 def converted():
     per_source, files = {}, 0
+    skip = failed_both_formats()
     for xml_dir in sorted((root / "data/converted").glob("*/xml")):   # every converted source; report.json exists only for the first 22 (convert_sources writes summary.json)
         xmls = list(xml_dir.glob("*.musicxml"))
         m = sum(measures(p) for p in xmls)
-        if not xmls:
+        if not xmls or xml_dir.parent.name in skip:
             continue
         per_source[xml_dir.parent.name] = {"files": len(xmls), "measures": m, "pages": round(m / MEASURES_PER_PAGE)}
         files += len(xmls)

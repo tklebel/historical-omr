@@ -23,10 +23,11 @@
 - Why accepted: not yet cloned from the list; the jianpu set needs its own converter | Decided by: session.
 - Paper wording: "Numeric jianpu notation is not part of the training text."
 
-## 2026-11-02: OLiMPiC kern targets built before the converter fix
-- Limit: 388 of 14,390 olimpic-synthetic training lines (2.7%) carry old tremolo and breve/longa spellings; train.jsonl was not rebuilt (D-2026-11-02-b).
-- Why accepted: same for every kern arm; Ruggero has not answered | Decided by: open. Evidence: commit c98bc887.
-- Paper wording: "Kern training targets contain a converter artefact on 2.7% of lines, equal across arms."
+## 2026-11-03: the nine first format runs used the old OLiMPiC kern targets (updated from the 11-02 entry)
+- Limit: the 11-02 Stage 2 format rows (kern 0.4606, both 0.3785, kern-lmx 0.3596; n=3 each) were trained on the kern targets before the converter fix: 482 of 14,390 olimpic-synthetic lines (3.3%) differ from the rebuilt file (D-2026-11-03-a, correction D-2026-11-03-g). train.jsonl is rebuilt; the LMX row (0.3440) is unaffected (LMX targets identical on all 14,390 lines). The nine reruns (format2.*) replace these rows when they finish.
+- Size: 482 lines. Evidence: data/datasets/olimpic-synthetic/train.jsonl{,.before_fix}, commit c98bc887.
+- Why accepted: the old rows stay in the table labelled "old targets" until the reruns exist | Decided by: the session 2026-11-03.
+- Paper wording: "The reported kern-based rows use targets rebuilt with the corrected converter; an earlier run with 3.3% of lines carrying a converter artefact is kept as a reference."
 
 ## 2026-11-02: format comparison is one data size, one model, tuning-dev only
 - Limit: Stage 2 numbers are SMT from scratch on 8,000 lines, 3 seeds, scored once on OLiMPiC scanned tuning-dev (1,396 lines); not opus-audited; the confirmation tier is not yet scored.
@@ -43,3 +44,9 @@
 - Size: vgmusic kern 545 and LMX 400 files converted, none counted. Evidence: data/converted/vgmusic.com-ff09f139/roundtrip_mp.json, docs/CONVERSION_EXCLUSIONS.tsv
 - Why accepted: the 0.98 rule from 11-01 applies to every source | Decided by: the session 2026-11-02T21:15Z
 - Paper wording: "Game-music MIDI transcriptions were dropped because converting them to kern and LMX and back did not reproduce the notes at 0.98."
+
+## 2026-11-03: failed conversions are scored as NED 1 and differ a lot between formats
+- Limit: model output that cannot be turned back into MusicXML scores NED 1 for that line and stays in the mean. Failed lines summed over 3 seeds (each seed scores 1,396 lines): kern 5, LMX 25, kern then LMX 129, kern+sep+LMX 45. Seed 0 of kern-then-LMX: 22 failed lines, mostly LMX grammar errors (a suffix token such as fermata after a half note, a dangling prefix token); only the last third of the steps writes LMX, so the model has less practice with its syntax.
+- Size: 129 of 4,188 lines for kern then LMX. Evidence: train/runs/format.olimpic8k.*/score.olimpic-scanned.tuning.json (conversion, n_failed_lines).
+- Why accepted: failed lines are part of what the model produces; hiding them would favour the format that fails most | Decided by: the session 2026-11-03 (manager audit item 9).
+- Paper wording: "Lines whose output could not be converted back to MusicXML count as errors of 1; kern then LMX produced 129 such lines in 4,188, LMX 25 and kern 5."
