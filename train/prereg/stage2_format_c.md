@@ -20,3 +20,6 @@ Per arm mean and standard deviation over 3 seeds (n=3), NED (down is better), fa
 - F-c below F-lmx by more than the larger seed sd: kern pretraining then LMX post-training is the better format for SMT scratch, and it is the format used for the SMT pretrained and Transcoda rows (plan: a and c).
 - Otherwise: no gain over LMX throughout.
 Kill: stop a seed if its NED on the 1,396 lines is above 0.9 after the run, or more than 5 percent of decoded lines fail to convert (stage2_table.md kill criteria).
+
+## Amendment 2026-11-03 (DECISIONS D-2026-11-03-a)
+olimpic-synthetic train.jsonl was rebuilt with the fixed kern converter (482 of 14,390 lines change ekern; ids, images and LMX targets unchanged; eval sets and harness hash a54b911a7e2d358b untouched). The kern, both and kern-lmx arms are rerun on it as run names format2.* (group stage2-format2), 3 seeds, same lines, steps and seeds; the LMX arm is not rerun. The 11-02 rows stay in results/stage2_format_table.md labelled "old targets".
