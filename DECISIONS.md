@@ -237,3 +237,10 @@ Via the manager, Ruggero 2026-10-30: "yeah do that, leverage all of the cluster 
 - Why: the old targets had wrong durations on about 99 lines (0.7%), and the exact value has a standard spelling inside the vocabulary. 36 lines (0.25%) still carry a non-dyadic duration outside the vocabulary; they read as <unk>.
 - Decided by: the session 2026-11-03. Change if: the 36 lines matter in the per-line errors. Evidence: tests/test_kern_target.py (4 new cases, shown failing on the old code), data/logs/rebuild_olimpic_1103b.log.
 - Moves a reported number: yes (all kern, both, kern-lmx rows; old rows kept labelled).
+
+## D-2026-11-03-j: A5 Transcoda is trained with its own remote code, loaded from the HF cache, not copied
+- Chosen: row A5 loads btrkeks/transcoda-59M-zeroshot-v1 with trust_remote_code from the HF cache (AGPL-3.0 code runs, nothing from it is copied into the repo or shipped); the tokenizer and decoder of the model are kept (3,000-token BPE over raw **kern), our ekern is converted to kern for its targets. Needs a torchtune shim outside the repo (PYTHONPATH=/data/nfs/ruggsea/hf-cache/pylib_tt_shim). A zero-shot run on tuning-dev lines comes before any training.
+- Alternatives: write our own decoder that loads the weights (days of work); drop A5.
+- Why: the table (train/prereg/stage2_table.md A5) already states "weights CC-BY-4.0; code AGPL-3.0 (research use, we do not ship the code)". Running research code is not distribution. Pin a revision hash when the run starts (model card asks).
+- Decided by: the session 2026-11-03 (10-09 rule). Change if: Ruggero or the lab object to running AGPL code, or the zero-shot run fails on single-system lines. Evidence: train/train_smt_init.py, WORKER_STATE_A4A5.md.
+- Moves a reported number: no.
