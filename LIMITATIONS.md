@@ -24,7 +24,7 @@
 - Paper wording: "Numeric jianpu notation is not part of the training text."
 
 ## 2026-11-03: the nine first format runs used the old OLiMPiC kern targets (updated from the 11-02 entry)
-- Limit: the 11-02 Stage 2 format rows (kern 0.4606, both 0.3785, kern-lmx 0.3596; n=3 each) were trained on the kern targets before the converter fix: 482 of 14,390 olimpic-synthetic lines (3.3%) differ from the rebuilt file (D-2026-11-03-a, correction D-2026-11-03-g). train.jsonl is rebuilt; the LMX row (0.3440) is unaffected (LMX targets identical on all 14,390 lines). The nine reruns (format2.*) replace these rows when they finish.
+- Limit: the 11-02 Stage 2 format rows (kern 0.4606, both 0.3785, kern-lmx 0.3596; n=3 each) were trained on the kern targets before the converter fix: 482 of 14,390 olimpic-synthetic lines (3.3%) differ from the rebuilt file (D-2026-11-03-a, correction D-2026-11-03-g). train.jsonl is rebuilt; the LMX row (0.3440) is unaffected (LMX targets identical on all 14,390 lines). Of the 482, about 99 lines had a dotted eighth, dotted quarter or dotted 32nd read as the plain note (D-2026-11-03-i); 36 lines still carry a non-dyadic duration outside the vocabulary (read as <unk>). The nine reruns (format2.*) replace these rows when they finish.
 - Size: 482 lines. Evidence: data/datasets/olimpic-synthetic/train.jsonl{,.before_fix}, commit c98bc887.
 - Why accepted: the old rows stay in the table labelled "old targets" until the reruns exist | Decided by: the session 2026-11-03.
 - Paper wording: "The reported kern-based rows use targets rebuilt with the corrected converter; an earlier run with 3.3% of lines carrying a converter artefact is kept as a reference."

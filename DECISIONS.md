@@ -230,3 +230,10 @@ Via the manager, Ruggero 2026-10-30: "yeah do that, leverage all of the cluster 
 - Alternatives: keep stage rows at downloaded (the ledger understated 31 converted sources as 2).
 - Why: the manager's funnel review 2026-11-03 found the ledger and SIZE.json disagreeing. Decided by: the session 2026-11-03 on the manager message. Change if: Ruggero wants the 50-item rule changed. Evidence: ops/funnel_counts.py, data/sweep/funnel_stage.tsv.
 - Moves a reported number: no.
+
+## D-2026-11-03-i: dotted durations written as a%b are spelled the usual way (adds to D-2026-11-03-a)
+- Chosen: train/kern_target.rational_duration spells any a%b that is a note of 2**k wholes with 0-3 dots the usual way (16%3 = 3/16 = 8.; 8%3 = 4.; 64%3 = 32.), not only breve/longa/maxima. Other a%b (non-dyadic: 56%3, 8%9, 16%9, 88%3 ...) stay as written. olimpic-synthetic, -norm and -lmx train.jsonl rebuilt a second time (still 482 lines changed, ids unchanged).
+- Alternatives: the first rebuild of 11-03 kept 16%3 as written: 99 lines then held tokens outside train/vocab_bekern.json and tests/test_target_both.py::test_no_unknown_token_in_300_rows failed (found by the A4/A5 worker); the old code kept only the first digits, so 3/16 was read as a sixteenth.
+- Why: the old targets had wrong durations on about 99 lines (0.7%), and the exact value has a standard spelling inside the vocabulary. 36 lines (0.25%) still carry a non-dyadic duration outside the vocabulary; they read as <unk>.
+- Decided by: the session 2026-11-03. Change if: the 36 lines matter in the per-line errors. Evidence: tests/test_kern_target.py (4 new cases, shown failing on the old code), data/logs/rebuild_olimpic_1103b.log.
+- Moves a reported number: yes (all kern, both, kern-lmx rows; old rows kept labelled).
