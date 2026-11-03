@@ -1,14 +1,15 @@
 """G6 leak check v2 for line-level training sets (data/datasets/<set>/train.jsonl, ekern lines), same rules as
-ops/leak_check_sources.py (firewall/leak_v2.py: containment of the eval page in the line with K and T, run rule for short eval pages),
+ops/leak_check_sources.py (firewall/leak_v2.py, rule set v2b or LEAK_RULES=v2a: containment of the eval page in the line with K and T, run rule for short eval pages),
 
 plus the two reverse-direction rules of firewall/leak_v2.verdict_all (file_in_page, file_run: a system that is a piece of a longer eval
-page; R_rev=16, null 0 of 211 Ottoman files). No work keys: a line carries no composer or title (train/olimpic_work_exclusion.py and work_exclusion.json cover that, separately).
-Output: data/datasets/<set>/leak_check_v2.json {n_lines, excluded: {id: [score, eval page, rule] | "unparsable"}, ...}. train/leak_check_lines.py
+page; R_rev 16 in v2a, 17 in v2b). No work keys: a line carries no composer or title (train/olimpic_work_exclusion.py and work_exclusion.json cover that, separately).
+Output: data/datasets/<set>/leak_check_v2.json (the v2a file is kept once as leak_check_v2.json.v2a) {n_lines, excluded: {id: [score, eval page, rule] | "unparsable"}, ...}. train/leak_check_lines.py
 and its leak_check.json are untouched.
 usage: python ops/leak_check_lines_v2.py <set> [workers]
 """
 import json
 import os
+import shutil
 import sys
 from collections import defaultdict
 from multiprocessing import Pool
@@ -38,6 +39,13 @@ def check(row):
         return row["id"], None, type(e).__name__
 
 
+def keep_v2a(path: Path):
+    """The file the v2a rules wrote is kept once as <name>.v2a before a v2b run replaces it."""
+    keep = path.with_name(path.name + ".v2a")
+    if path.exists() and not keep.exists() and "min_pc" not in json.loads(path.read_text()).get("rules", {}):
+        shutil.copy2(path, keep)
+
+
 def run(source: str, workers: int = 12, root: Path = ROOT / "data" / "datasets") -> dict:
     rows = [json.loads(l) for l in open(root / source / "train.jsonl")]
     V.load()
@@ -47,9 +55,10 @@ def run(source: str, workers: int = 12, root: Path = ROOT / "data" / "datasets")
     by_rule = defaultdict(int)
     for v in excluded.values():
         by_rule["unparsable" if v == "unparsable" else v[2]] += 1
-    out = {"version": 2, "n_lines": len(rows), "n_excluded": len(excluded), "by_rule": dict(by_rule), "rules": V.RULES,
+    out = {"version": 2, "rule_version": V.VERSION, "n_lines": len(rows), "n_excluded": len(excluded), "by_rule": dict(by_rule), "rules": V.RULES,
            "eval_answer_files": len(V.EVAL), "excluded": excluded}
     path = root / source / "leak_check_v2.json"
+    keep_v2a(path)
     tmp = path.with_name(".leak_check_v2.json.tmp")
     tmp.write_text(json.dumps(out, indent=0))
     os.replace(tmp, path)

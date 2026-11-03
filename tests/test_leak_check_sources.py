@@ -122,3 +122,77 @@ def test_cache_verify_fails_when_an_eval_set_is_missing(tmp_path):
     assert r.returncode == 1 and b"172 without a key" in r.stdout
     ok = subprocess.run([sys.executable, str(ROOT / "firewall" / "eval_grams_v2.py"), "--verify"], capture_output=True)
     assert ok.returncode == 0, ok.stdout
+
+
+# ---- v2b (second audit, 2026-11-03): figures that carry no melody must not make a hit -------------------------------------------------
+# The audit found containment 1 of 25 and file_run 6 of 18 sampled hits to be the same music: repeated-note figures and block-chord
+# stacks shared by thousands of unrelated files. LEAK_TEST_RULES=v2a runs these two tests against the old rule: both fail there.
+RULES_UNDER_TEST = os.environ.get("LEAK_TEST_RULES", "v2b")
+
+
+def score_from_grams(grams):
+    """One part: every gram written out as its 7 notes, one segment after another with a leap in between."""
+    st = music21.stream.Part()
+    for g in grams:
+        pitch = [0]
+        for i in g:
+            pitch.append(pitch[-1] + i)
+        for m in pitch:
+            st.append(music21.note.Note(30 + m - min(pitch)))
+        st.append(music21.note.Note(100 - len(st) % 3))
+    sc = music21.stream.Score()
+    sc.insert(0, st)
+    return sc
+
+
+def flagged_under(score, rules):
+    leak_v2.use(rules)
+    try:
+        return lc.check_score(score)[0]
+    finally:
+        leak_v2.use("v2b")
+
+
+def repeated_note_grams():
+    """Grams of a long eval page that are repeated-note figures (>= 2 zero intervals, more than 2 distinct values, fewer than 3 pitch
+    classes): at least half of one variant of the page and 25 grams, so the old containment rule (40% of the page) fires on a file made of them."""
+    leak_v2.use("v2b")
+    for e in leak_v2.EVAL.values():
+        for s in e["sets"].values():
+            g = [x for x in s if not leak_v2.trivial(x) and sum(i == 0 for i in x) >= 2 and leak_v2.stack_like(x)]
+            if not e["short"] and len(s) >= 40 and len(g) >= 25 and len(g) / len(s) >= 0.5:
+                return g
+    raise LookupError("no eval page made of repeated-note figures")
+
+
+def chord_stack_run():
+    """13 distinct consecutive grams of a SHORT eval page's merged line (every pitch of the score sorted by onset): a run the old run
+    rule (12) counts, that the new rule breaks up because chord voicings repeat up the keyboard in it; its part lines have no such run."""
+    leak_v2.use("v2a")
+    cand = [(e, i) for e in leak_v2.EVAL.values() if e["short"] and e["seqs"]
+            for i in range(len(e["seqs"][-1]) - 13) if len(set(e["seqs"][-1][i:i + 13])) == 13
+            and leak_v2.longest_run(e["seqs"][-1][i:i + 13], set(e["seqs"][-1])) >= 12]
+    leak_v2.use("v2b")
+    for e, i in cand:
+        w = e["seqs"][-1][i:i + 13]
+        if leak_v2.longest_run(w, set(w), merged=True) < 12 and max(leak_v2.longest_run(s, set(s)) for s in e["seqs"][:-1] or [[]]) < 12:
+            return w
+    raise LookupError("no eval page with a chord-stack run")
+
+
+def test_repeated_note_overlap_is_not_a_hit():
+    sc = score_from_grams(repeated_note_grams())
+    assert flagged_under(sc, "v2a"), "the old rule flags it (containment of the eval page): that is the false positive"
+    assert flagged_under(sc, RULES_UNDER_TEST) is None
+
+
+def test_chord_stack_overlap_is_not_a_hit():
+    run = chord_stack_run()
+    sc = score_from_grams(run)
+    assert flagged_under(sc, "v2a")[0] == "run", "the old run rule flags a 13-gram run on the merged line of a short eval page"
+    assert flagged_under(sc, RULES_UNDER_TEST) is None
+
+
+def test_v2b_still_excludes_a_real_copy_of_a_short_page(tmp_path):
+    out = run_check(tmp_path, {"short": lambda d: transposed(page_with("olimpic-scanned", 30, 40)[0], d)})
+    assert "short.musicxml" in out["excluded"]

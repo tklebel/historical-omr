@@ -19,7 +19,8 @@ Chosen numbers (T=0.4, K=20, R=12), measured 2026-11-03 on three kinds of cases:
   46 of 3,644 answer files are too short for the run rule to ever reach R=12 distinct n-grams; a copy of one of them is not detectable by
     n-grams (work keys still apply).
 usage: python ops/leak_check_sources.py <source id> [workers]
-Output: data/converted/<id>/leak_check.json (atomic); the previous file is copied to leak_check.json.v1 once.
+Output: data/converted/<id>/leak_check.json (atomic); a v1 file is copied to leak_check.json.v1 once, a file written by the v2a rules to
+leak_check.json.v2a once. Rule set: v2b, or v2a with LEAK_RULES=v2a (firewall/leak_v2.py).
 """
 import json
 import os
@@ -76,13 +77,17 @@ def run(source: str, workers: int = 12, root: Path = ROOT / "data" / "converted"
         if CHECK_ENABLED and keys:
             wk[name] = keys
             excluded.setdefault(name, [1.0, keys[0], "work_key"])
-    out = {"version": 2, "n_files": len(files), "excluded": excluded, "eval_answer_files": len(leak_v2.EVAL),
+    out = {"version": 2, "rule_version": leak_v2.VERSION, "n_files": len(files), "excluded": excluded, "eval_answer_files": len(leak_v2.EVAL),
            "rules": leak_v2.RULES, "n_unparsable": sum(v == "unparsable" for v in excluded.values()),
            "n_work_key_excluded": len(wk), "work_key_matches": wk}
     out["n_excluded"] = len(excluded)
     path = d / "leak_check.json"
-    if path.exists() and not (d / "leak_check.json.v1").exists():
-        shutil.copy2(path, d / "leak_check.json.v1")
+    if path.exists():
+        old = json.loads(path.read_text())
+        if old.get("version") != 2 and not (d / "leak_check.json.v1").exists():
+            shutil.copy2(path, d / "leak_check.json.v1")
+        if old.get("version") == 2 and "min_pc" not in old.get("rules", {}) and not (d / "leak_check.json.v2a").exists():
+            shutil.copy2(path, d / "leak_check.json.v2a")   # the file the v2a rules wrote (manual exclusions included)
     tmp = d / ".leak_check.json.tmp"
     tmp.write_text(json.dumps(out, indent=0))
     os.replace(tmp, path)
