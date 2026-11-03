@@ -1,6 +1,6 @@
 """Per trained run: how many of the lines it trained on are excluded by the v2 line check (ops/leak_check_lines_v2.py).
-Reproduces each run's lines with the selection code of train/train_smt.py (tokens, row_tokens, excluded, select are read out of that file
-with ast and executed here: it cannot be imported on this venv, which has no torch), applies the same token-length filter and checks
+Reproduces each run's lines with the selection code of train/train_smt.py (tokens, row_tokens, select are read out of that file
+with ast and executed here, excluded is replaced by excluded_v1 below: it cannot be imported on this venv, which has no torch), applies the same token-length filter and checks
 the sha256 of the ids against data_ids_sha in train/runs/<run>/manifest.json. No training, no change to train_smt.py.
 usage: python ops/leak_runs_v2.py   -> markdown table on stdout (runs with the same ids are one row)
 """
@@ -19,6 +19,18 @@ for node in ast.parse(SRC).body:
     if isinstance(node, ast.FunctionDef) and node.name in ("tokens", "row_tokens", "excluded", "select"):
         exec(compile(ast.Module([node], []), "train_smt.py", "exec"), ns)
 V2 = {}
+
+
+def excluded_v1(src):
+    """What train_smt.excluded returned on 2026-11-02, when the runs were selected: leak_check.json.v1 (the v1 line check) plus work_exclusion.json.
+    data/datasets/<set>/leak_check.json now holds the v2 exclusions merged in (2026-11-03) and would select other lines."""
+    d = ROOT / "data" / "datasets" / src
+    out = set(json.loads((d / "leak_check.json.v1").read_text())["excluded"])
+    work = d / "work_exclusion.json"
+    return out | set(json.loads(work.read_text())["excluded_lines"]) if work.exists() else out
+
+
+ns["excluded"] = excluded_v1
 
 
 def v2(src):
