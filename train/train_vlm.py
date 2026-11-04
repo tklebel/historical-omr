@@ -209,7 +209,7 @@ def train(a):
         sys.exit(f"{a.lines - len(rows)} of {a.lines} lines too long: too many dropped")
     torch.manual_seed(a.seed)
     if a.mem_cap_gb:   # pretend the card is smaller (a 141 GB H200 acting as a 96 GB card): allocations past the cap raise OOM
-        torch.cuda.set_per_process_memory_fraction(a.mem_cap_gb * 2**30 / torch.cuda.get_device_properties(0).total_memory)
+        torch.cuda.set_per_process_memory_fraction(min(1.0, a.mem_cap_gb * 2**30 / torch.cuda.get_device_properties(0).total_memory))   # a cap above the card size is no cap (hel card: 95.06 GiB total)
     model = load_model(a.model, a.mode, dev, a.lora_r, bool(a.lora_vit), a.seed, a.grad_ckpt)
     params = [p for p in model.parameters() if p.requires_grad]
     opt = AdamW(params, wd=a.wd, master=a.master == "fp32")
@@ -247,7 +247,7 @@ def train(a):
         man["gpu_hours"] += (time.time() - t0) / 3600
         f, t = map(sum, zip(*man["flop_sample"])) if man["flop_sample"] else (0, 1)
         man["flops"] = f / t * man["train_tokens"]   # read by train/decide.py budget_audit
-        man["flops_method"] = f"FlopCounterMode fwd+bwd (with checkpoint recompute) on the first {FLOP_SAMPLE} steps, per processed token (image + prompt + answer), x all processed tokens"
+        man["flops_method"] = f"FlopCounterMode fwd+bwd (with checkpoint recompute) on the first {a.flop_steps} steps, per processed token (image + prompt + answer), x all processed tokens"
         man["flops_formula"] = 6 * n_params * man["train_tokens"]   # prereg formula 6*N*train tokens, N = all parameters
         if not a.no_ckpt:
             save(out / f"opt.{step}.pt", opt.state_dict())
@@ -261,7 +261,7 @@ def train(a):
         t_step = time.time()
         n_target = sum(int((m["labels"] != -100).sum()) for m in micro)
         n_all = sum(int(m["attention_mask"].sum()) for m in micro)
-        sampling = len(man["flop_sample"]) < FLOP_SAMPLE
+        sampling = len(man["flop_sample"]) < a.flop_steps
         lr = lr_at(step, a.lr, a.steps, a.warmup)
         loss_sum = 0.0
         with FlopCounterMode(display=False) if sampling else torch.enable_grad() as fc:
@@ -383,6 +383,7 @@ def main():
     ap.add_argument("--age-share", type=float, default=1.0)
     ap.add_argument("--target", default="kern", choices=["kern", "lmx"])
     ap.add_argument("--no-wandb", action="store_true")
+    ap.add_argument("--flop-steps", type=int, default=FLOP_SAMPLE, help="steps measured with FlopCounterMode (0 = none; the 11-04 memory runs OOM-ed at 94 GB inside it)")
     ap.add_argument("--no-ckpt", action="store_true", help="memory/timing runs: write manifest.json only, no last.pt / opt.*.pt (such a run cannot be decoded or resumed)")
     ap.add_argument("--mem-cap-gb", type=float, default=0, help="cap GPU memory at this many GiB (test a 96 GB card on a bigger one)")
     a = ap.parse_args()
