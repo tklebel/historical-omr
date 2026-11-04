@@ -5,17 +5,16 @@
  "cells": "cells.tsv",
  "check": "python3 /home/ruggsea/claude-code-config/bin/acquire.py check {PART} {START} {ID} /data/nfs/ruggsea/historical-omr/data/sweep/acquire/acquire.json",
  "engines": [
-  "liquid",
-  "liquid",
-  "liquid",
-  "liquid",
-  "liquid"
+  "local3",
+  "local2",
+  "local",
+  "kimi",
+  "free"
  ],
  "parallel": 3,
  "timeout_s": 3600,
  "env": {
   "GRID_TASK": "{ID}"
  },
- "worker_cwd": "/data/nfs/ruggsea/historical-omr/data/sweep/acquire/samples/{ID}",
- "note": "2026-11-02 manager: engines -> liquid (was ['local3', 'local2', 'local', 'kimi', 'free']; kimi/free exhausted, local2 down)"
+ "worker_cwd": "/data/nfs/ruggsea/historical-omr/data/sweep/acquire/samples/{ID}"
 }
