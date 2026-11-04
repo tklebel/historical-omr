@@ -257,3 +257,23 @@ Via the manager, Ruggero 2026-10-30: "yeah do that, leverage all of the cluster 
 - Alternatives: keep all 31 as converted until PDMX is checked (PDMX is a separate pool, not a reason to hold these); a stricter threshold (audit: costs recall elsewhere).
 - Why: audit 3 (opus-auditor, QUALIFIED, two missed files now on the manual list, wording as a range). Decided by: the session 2026-11-03 on the manager request to run audits; Change if: a fourth look finds a same-work file in the kept data (then add it to the manual list and rerun), or an eval set is added (rebuild eval_grams_v2 and rerun).
 - Moves a reported number: no (nothing trained on these yet).
+
+## D-2026-11-04-a: the 7B start-point rows (A3 Qwen2.5-VL-7B, A3b olmOCR-2-7B) train on an equal number of lines seen: 32,000 (2,000 steps x 16)
+- Chosen: every 7B cell uses 2,000 steps x batch 16 = 32,000 line presentations (4 epochs of the 8,000 selected lines), LoRA r=64 (full fine-tune only if the memory run says it fits), same recipe for A3 and A3b and for every target (kern, LMX), seed 0 first. Reported as 5% of the 640,000 presentations (40,000 x 16) of the SMT rows.
+- Alternatives: the SMT recipe of 40,000 steps (impossible: about 15 s per step measured on hel, 150 h per cell); equal GPU-h (SMT 0.8 GPU-h vs 7B 8 GPU-h would give 7B 10x fewer presentations than 2,000 steps); equal tokens (answer length differs by tokenizer, hard to state).
+- Why: measured on hel card 0 (RTX PRO 6000 Blackwell 96 GB), LoRA r=64 micro-batch 4, 200-step timing run 2026-11-04: 13.5-15.4 s per step of 16 lines, peak 31 GB (jobs/hel_memtime.log, train/runs/memtime3.hel.lora.mb4); 2,000 steps is about 8 GPU-h per cell. Four seed-0 cells (A3, A3b x kern, LMX) about 32 GPU-h; seeds 1-2 for the top two start points x two formats 8 cells about 64 GPU-h; both inside the 320 GPU-h cap. H200 speed not measured. Lane: hel nights (one cell per night per card) unless Linz/GSC1 start within a day (pick-lane at submit).
+- Decided by: the session 2026-11-04 on the manager request ("a smaller-step recipe for 7B is fine if it is the same for every 7B cell and reported").
+- Change if: the timing run shows the H200 is more than 3x faster (then a longer recipe for all 7B cells), or 2,000 steps is visibly under-trained (loss still falling at the end).
+- Moves a reported number: no (new rows).
+
+## D-2026-11-04-b: SMT from scratch also trained on the same 32,000 line presentations (equal-budget reference row)
+- Chosen: add an SMT-from-scratch row at 2,000 steps x 16 lines (32,000 presentations), the same 8,000 selected lines, n=3 seeds, formats LMX, kern-then-LMX (the two in play) and kern; about 0.05 GPU-h training per run plus decode. The 640,000-presentation SMT rows stay as the long-budget reference. The start-point table (A1 to A5) is compared at equal presentations; the long-budget SMT rows are shown beside it.
+- Alternatives: compare 7B at 32,000 against SMT at 640,000 only (reviewer: unequal budget).
+- Why: manager request 2026-11-04; the SMT runs are cheap (0.8 GPU-h for 40,000 steps).
+- Decided by: the session 2026-11-04. Change if: the short SMT runs do not converge to a usable model (then report them as under-trained).
+- Moves a reported number: no.
+
+## D-2026-11-04-c: seeds 3 and 4 for LMX and kern-then-LMX at the main size
+- Chosen: 4 extra runs (LMX and kern-then-LMX, seeds 3 and 4, 8,000 lines, 40,000 steps, tuning-dev), about 3 GPU-h; the format call then rests on n=5 for these two formats. The LMX seeds 3-4 use the cleaned selection of format2 (the 11-02 LMX seeds 0-2 used the older selection: LMX targets are unchanged, the 114 flagged olimpic lines were not removed for them); all three LMX seeds 0-2 are rerun as format2 LMX runs if the cost is accepted (3 more runs).
+- Why: seed sd 0.014 (LMX) is larger than the gap to kern-then-LMX 0.012 (manager, 2026-11-04). Decided by: the session. Change if: n=5 separates them clearly earlier (stop at 3 extra).
+- Moves a reported number: yes (LMX mean and sd over 5 seeds).
