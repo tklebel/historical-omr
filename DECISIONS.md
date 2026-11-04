@@ -284,3 +284,8 @@ Via the manager, Ruggero 2026-10-30: "yeah do that, leverage all of the cluster 
 - Why: fits in a third of the card and trains fast; a full fine-tune can be tried on an H200 later as an extra row if LoRA is clearly worse.
 - Decided by: the session 2026-11-04. Change if: the H200 timing shows full fine-tune fits and costs under 2x, or LoRA cells under-train (loss still falling at 2,000 steps).
 - Moves a reported number: no (new rows).
+
+## D-2026-11-04-e: correction to D-2026-11-04-d: the full fine-tune memory test was confounded
+- Chosen: the out-of-memory of the full fine-tune run (master none, micro-batch 4) is not evidence that it does not fit: its error message shows "Process 858158 has 18.54 GiB memory in use" on the same card at that moment (a process that was not this run; gone by 05:52Z, owner unknown), and this run had 75.6 GiB. Full fine-tune on 96 GB is therefore untested; the LoRA decision of -d stands on its own measurement.
+- Decided by: the session 2026-11-04. Change if: a clean run of the full variant (card empty at start) is made.
+- Moves a reported number: no.
