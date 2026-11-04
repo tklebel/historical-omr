@@ -277,3 +277,10 @@ Via the manager, Ruggero 2026-10-30: "yeah do that, leverage all of the cluster 
 - Chosen: 4 extra runs (LMX and kern-then-LMX, seeds 3 and 4, 8,000 lines, 40,000 steps, tuning-dev), about 3 GPU-h; the format call then rests on n=5 for these two formats. The LMX seeds 3-4 use the cleaned selection of format2 (the 11-02 LMX seeds 0-2 used the older selection: LMX targets are unchanged, the 114 flagged olimpic lines were not removed for them); all three LMX seeds 0-2 are rerun as format2 LMX runs if the cost is accepted (3 more runs).
 - Why: seed sd 0.014 (LMX) is larger than the gap to kern-then-LMX 0.012 (manager, 2026-11-04). Decided by: the session. Change if: n=5 separates them clearly earlier (stop at 3 extra).
 - Moves a reported number: yes (LMX mean and sd over 5 seeds).
+
+## D-2026-11-04-d: A3 and A3b use LoRA r=64, micro-batch 4 (measured on hel)
+- Chosen: LoRA r=64 (language model and vision blocks), micro-batch 4, for A3 and A3b. 200-step timing run 2026-11-04 on hel card 0 (RTX PRO 6000 Blackwell 96 GB), 16 lines per step: 0.768 GPU-h for 200 steps (13.8 s per step), peak 33.9 GB, loss 0.087 at step 200 (0.096 at step 140), EXIT_CODE 0 (train/runs/memtime3.hel.lora.mb4). So the 2,000-step cell of D-2026-11-04-a costs about 7.7 GPU-h.
+- Alternatives: full fine-tune without fp32 master weights, micro-batch 4: ran out of memory on the 96 GB card (train/runs/memtime3.hel.full.none.mb4, EXIT_CODE 1); full with fp32 master needs about 112 GB (not tried on this card). A first LoRA try also ran out of memory because FlopCounterMode was active on the first steps (fixed: --flop-steps 0; FLOPs then come from the 6*N*tokens formula only).
+- Why: fits in a third of the card and trains fast; a full fine-tune can be tried on an H200 later as an extra row if LoRA is clearly worse.
+- Decided by: the session 2026-11-04. Change if: the H200 timing shows full fine-tune fits and costs under 2x, or LoRA cells under-train (loss still falling at 2,000 steps).
+- Moves a reported number: no (new rows).
