@@ -243,6 +243,7 @@ def train(a):
     stop = []
     signal.signal(signal.SIGTERM, lambda *_: stop.append(1))
     t0, step = time.time(), man["step"]
+    bad_in_a_row = 0
     model.train()
     loader = torch.utils.data.DataLoader(StepBatches(rows, processor, a.seed, a.batch, a.micro_batch, a.target, (a.age, a.age_share)), batch_size=None,
                                          sampler=range(step, a.steps), num_workers=a.workers, prefetch_factor=2 if a.workers else None, pin_memory=dev == "cuda")
@@ -277,7 +278,15 @@ def train(a):
                 (loss * w).backward()
                 loss_sum += loss.item() * w
         gn = torch.nn.utils.clip_grad_norm_(params, 1.0)
-        opt.step(lr)
+        if torch.isfinite(gn) and math.isfinite(loss_sum):
+            opt.step(lr)
+            bad_in_a_row = 0
+        else:   # one non-finite step must not poison the weights (11-06: all three 7B runs were NaN from step ~10-40 on); a run of them is a real divergence
+            man["skipped_steps"] = man.get("skipped_steps", 0) + 1
+            bad_in_a_row += 1
+            print(f"step {step + 1}: non-finite loss/grad, update skipped ({man['skipped_steps']} so far)", flush=True)
+            if bad_in_a_row >= 10:
+                raise SystemExit(f"10 non-finite steps in a row at step {step + 1}: diverged, exiting")
         opt.zero_grad()
         if sampling:
             man["flop_sample"].append([fc.get_total_flops(), n_all])
