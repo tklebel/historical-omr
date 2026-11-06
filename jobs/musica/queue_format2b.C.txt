@@ -1,9 +1,9 @@
-short.olimpic8k.lmx.s0 --recipe olimpic-synthetic-lmx:1 --target lmx --lines 8000 --seed 0 --steps 2000 --issue 34 --group stage2-short
-short.olimpic8k.kernlmx.s0 --recipe olimpic-synthetic-lmx:1 --target kern-lmx --lines 8000 --seed 0 --steps 2000 --issue 34 --group stage2-short
-short.olimpic8k.kern.s0 --recipe olimpic-synthetic-norm:1 --lines 8000 --seed 0 --steps 2000 --issue 34 --group stage2-short
-short.olimpic8k.lmx.s1 --recipe olimpic-synthetic-lmx:1 --target lmx --lines 8000 --seed 1 --steps 2000 --issue 34 --group stage2-short
-short.olimpic8k.kernlmx.s1 --recipe olimpic-synthetic-lmx:1 --target kern-lmx --lines 8000 --seed 1 --steps 2000 --issue 34 --group stage2-short
-short.olimpic8k.kern.s1 --recipe olimpic-synthetic-norm:1 --lines 8000 --seed 1 --steps 2000 --issue 34 --group stage2-short
-short.olimpic8k.lmx.s2 --recipe olimpic-synthetic-lmx:1 --target lmx --lines 8000 --seed 2 --steps 2000 --issue 34 --group stage2-short
-short.olimpic8k.kernlmx.s2 --recipe olimpic-synthetic-lmx:1 --target kern-lmx --lines 8000 --seed 2 --steps 2000 --issue 34 --group stage2-short
-short.olimpic8k.kern.s2 --recipe olimpic-synthetic-norm:1 --lines 8000 --seed 2 --steps 2000 --issue 34 --group stage2-short
+short.olimpic8k.lmx.s0 --recipe olimpic-synthetic-lmx:1 --target lmx --lines 8000 --seed 0 --steps 2000 --issue 34 --group stage2-short --no-wandb
+short.olimpic8k.kernlmx.s0 --recipe olimpic-synthetic-lmx:1 --target kern-lmx --lines 8000 --seed 0 --steps 2000 --issue 34 --group stage2-short --no-wandb
+short.olimpic8k.kern.s0 --recipe olimpic-synthetic-norm:1 --lines 8000 --seed 0 --steps 2000 --issue 34 --group stage2-short --no-wandb
+short.olimpic8k.lmx.s1 --recipe olimpic-synthetic-lmx:1 --target lmx --lines 8000 --seed 1 --steps 2000 --issue 34 --group stage2-short --no-wandb
+short.olimpic8k.kernlmx.s1 --recipe olimpic-synthetic-lmx:1 --target kern-lmx --lines 8000 --seed 1 --steps 2000 --issue 34 --group stage2-short --no-wandb
+short.olimpic8k.kern.s1 --recipe olimpic-synthetic-norm:1 --lines 8000 --seed 1 --steps 2000 --issue 34 --group stage2-short --no-wandb
+short.olimpic8k.lmx.s2 --recipe olimpic-synthetic-lmx:1 --target lmx --lines 8000 --seed 2 --steps 2000 --issue 34 --group stage2-short --no-wandb
+short.olimpic8k.kernlmx.s2 --recipe olimpic-synthetic-lmx:1 --target kern-lmx --lines 8000 --seed 2 --steps 2000 --issue 34 --group stage2-short --no-wandb
+short.olimpic8k.kern.s2 --recipe olimpic-synthetic-norm:1 --lines 8000 --seed 2 --steps 2000 --issue 34 --group stage2-short --no-wandb
