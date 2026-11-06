@@ -1,165 +1,186 @@
 {
- "at": "2026-11-03T14:41:52Z",
+ "at": "2026-11-06T17:14:57Z",
  "unit": "pages of score (measures / 24); target tokens not measured yet, no ekern text exists",
  "converted_measured": {
-  "pages": 54004,
-  "files": 60601,
-  "sources": 31,
+  "pages": 46691,
+  "pages_counting_each_measure_once_per_score": 36321,
+  "files": 58310,
+  "sources": 25,
   "per_source": {
    "abc.sourceforge.net-b3af50ff": {
     "files": 1015,
     "measures": 23006,
-    "pages": 959
+    "pages": 959,
+    "measures_per_score": 22925,
+    "pages_per_score": 955
    },
    "austradmusic.au-f791b266": {
     "files": 930,
     "measures": 22568,
-    "pages": 940
-   },
-   "danbinaerin.com-d598873e": {
-    "files": 97,
-    "measures": 19329,
-    "pages": 805
+    "pages": 940,
+    "measures_per_score": 22339,
+    "pages_per_score": 931
    },
    "echoes.fcsh.unl.pt-c47c0f60": {
     "files": 116,
     "measures": 116,
-    "pages": 5
+    "pages": 5,
+    "measures_per_score": 116,
+    "pages_per_score": 5
    },
    "github.com-147c4360": {
     "files": 97,
     "measures": 19329,
-    "pages": 805
+    "pages": 805,
+    "measures_per_score": 3985,
+    "pages_per_score": 166
    },
    "github.com-212e032d": {
     "files": 359,
     "measures": 78613,
-    "pages": 3276
+    "pages": 3276,
+    "measures_per_score": 16685,
+    "pages_per_score": 695
    },
    "github.com-53b7663d": {
     "files": 38,
     "measures": 1540,
-    "pages": 64
+    "pages": 64,
+    "measures_per_score": 1495,
+    "pages_per_score": 62
    },
    "github.com-562a7839": {
     "files": 211,
     "measures": 14731,
-    "pages": 614
+    "pages": 614,
+    "measures_per_score": 14731,
+    "pages_per_score": 614
    },
    "github.com-5d86e302": {
     "files": 68,
     "measures": 6279,
-    "pages": 262
+    "pages": 262,
+    "measures_per_score": 5744,
+    "pages_per_score": 239
    },
    "github.com-6c86fc50": {
     "files": 63,
     "measures": 10820,
-    "pages": 451
+    "pages": 451,
+    "measures_per_score": 3458,
+    "pages_per_score": 144
    },
    "github.com-7e8f1aeb": {
     "files": 19544,
     "measures": 19544,
-    "pages": 814
+    "pages": 814,
+    "measures_per_score": 19544,
+    "pages_per_score": 814
    },
    "github.com-91a782ab": {
     "files": 2197,
     "measures": 106421,
-    "pages": 4434
+    "pages": 4434,
+    "measures_per_score": 106421,
+    "pages_per_score": 4434
    },
    "github.com-abbf86d6": {
     "files": 479,
     "measures": 19719,
-    "pages": 822
+    "pages": 822,
+    "measures_per_score": 19719,
+    "pages_per_score": 822
    },
    "github.com-afb37bd6": {
     "files": 107,
     "measures": 2880,
-    "pages": 120
+    "pages": 120,
+    "measures_per_score": 2880,
+    "pages_per_score": 120
    },
    "github.com-dfdab85d": {
     "files": 658,
     "measures": 6522,
-    "pages": 272
-   },
-   "github.com-ef467553": {
-    "files": 68,
-    "measures": 35977,
-    "pages": 1499
+    "pages": 272,
+    "measures_per_score": 5597,
+    "pages_per_score": 233
    },
    "huggingface.co-5ec6145f": {
     "files": 87,
     "measures": 14464,
-    "pages": 603
+    "pages": 603,
+    "measures_per_score": 2400,
+    "pages_per_score": 100
    },
    "humdrum.org-afb95972": {
     "files": 8470,
     "measures": 125948,
-    "pages": 5248
-   },
-   "ifdo.ca-b51ee52d": {
-    "files": 1005,
-    "measures": 22874,
-    "pages": 953
+    "pages": 5248,
+    "measures_per_score": 125948,
+    "pages_per_score": 5248
    },
    "musicatradicional.imf.csic.es-505417d5": {
     "files": 2285,
     "measures": 34716,
-    "pages": 1446
+    "pages": 1446,
+    "measures_per_score": 33859,
+    "pages_per_score": 1411
    },
    "norbeck.nu-3ec8c984": {
     "files": 3431,
     "measures": 84286,
-    "pages": 3512
+    "pages": 3512,
+    "measures_per_score": 84286,
+    "pages_per_score": 3512
    },
    "pepi-frommelt-stiftung.li-80913464": {
     "files": 170,
     "measures": 38825,
-    "pages": 1618
-   },
-   "pepi-frommelt-stiftung.li-a4712af2": {
-    "files": 170,
-    "measures": 38825,
-    "pages": 1618
+    "pages": 1618,
+    "measures_per_score": 7182,
+    "pages_per_score": 299
    },
    "raw.githubusercontent.com-2f40d99e": {
     "files": 692,
     "measures": 34636,
-    "pages": 1443
+    "pages": 1443,
+    "measures_per_score": 4532,
+    "pages_per_score": 189
    },
    "raw.githubusercontent.com-8f033a60": {
     "files": 848,
     "measures": 12851,
-    "pages": 535
-   },
-   "raw.githubusercontent.com-a97bc468": {
-    "files": 542,
-    "measures": 54813,
-    "pages": 2284
+    "pages": 535,
+    "measures_per_score": 12851,
+    "pages_per_score": 535
    },
    "repozitorij.uni-lj.si-7ca1462a": {
     "files": 531,
     "measures": 5365,
-    "pages": 224
-   },
-   "zenodo.org-0d8e61b2": {
-    "files": 409,
-    "measures": 3706,
-    "pages": 154
+    "pages": 224,
+    "measures_per_score": 5295,
+    "pages_per_score": 221
    },
    "zenodo.org-27836d9a": {
     "files": 542,
     "measures": 54813,
-    "pages": 2284
+    "pages": 2284,
+    "measures_per_score": 9035,
+    "pages_per_score": 376
    },
    "zenodo.org-c9e653af": {
     "files": 2116,
     "measures": 122247,
-    "pages": 5094
+    "pages": 5094,
+    "measures_per_score": 82819,
+    "pages_per_score": 3451
    },
    "zenodo.org-ea238335": {
     "files": 13256,
     "measures": 260316,
-    "pages": 10846
+    "pages": 10846,
+    "measures_per_score": 257869,
+    "pages_per_score": 10745
    }
   }
  },
@@ -224,7 +245,7 @@
     "bytes": 598168863
    },
    "zenodo.org-0d8e61b2": {
-    "stage": "in_dataset",
+    "stage": "duplicate",
     "files": 0,
     "bytes": 0
    },
@@ -239,7 +260,7 @@
     "bytes": 0
    },
    "pepi-frommelt-stiftung.li-a4712af2": {
-    "stage": "in_dataset",
+    "stage": "duplicate",
     "files": 0,
     "bytes": 0
    },
@@ -274,7 +295,7 @@
     "bytes": 0
    },
    "ifdo.ca-b51ee52d": {
-    "stage": "in_dataset",
+    "stage": "duplicate",
     "files": 0,
     "bytes": 0
    },
@@ -309,7 +330,7 @@
     "bytes": 0
    },
    "danbinaerin.com-d598873e": {
-    "stage": "converted",
+    "stage": "duplicate",
     "files": 0,
     "bytes": 0
    },
@@ -359,7 +380,7 @@
     "bytes": 0
    },
    "raw.githubusercontent.com-a97bc468": {
-    "stage": "in_dataset",
+    "stage": "duplicate",
     "files": 0,
     "bytes": 0
    },
@@ -369,7 +390,7 @@
     "bytes": 0
    },
    "zenodo.org-c9e653af": {
-    "stage": "converted",
+    "stage": "in_dataset",
     "files": 0,
     "bytes": 0
    },
@@ -388,8 +409,8 @@
  "potential_found": {
   "sources": 3,
   "items": 1026,
-  "pages": 914,
-  "method": "sum of est_items over funnel rows in to_download or needs_access that have no stage row yet (item counts come from the finding step, not measured), times measured pages per converted file (0.89)"
+  "pages": 822,
+  "method": "sum of est_items over funnel rows in to_download or needs_access that have no stage row yet (item counts come from the finding step, not measured), times measured pages per converted file (0.80)"
  },
  "method": "converted = measures counted in data/converted/*/xml/*.musicxml; downloaded = files and bytes in the evidence dir of each funnel_stage.tsv row; one item is assumed to be one file"
 }
