@@ -8,7 +8,7 @@ in_window() { h=$(date -u +%H%M); [ "$((10#$h))" -ge 1900 ] || [ "$((10#$h))" -l
 free_card() { [ "$(nvidia-smi -i 0 --query-gpu=memory.used --format=csv,noheader,nounits)" -lt 300 ]; }
 for night in 1 2; do
   until in_window && free_card; do sleep 120; done
-  .venv/bin/python ops/gpu_gate.py 34 $OMR_PREREG --stamp | tail -1   # the A07 stamp lasts 24 h: refresh at the start of the night (11-03 lesson)
+  # A07 stamp: hel has no gh, so it is refreshed from artemis by the session before each night (11-06: first night failed on a 24 h old stamp)
   jobs/hel_queue.sh 0 jobs/queue_format2b.card0.txt
   [ "$(grep -c "done$" jobs/hel_queue.0.log)" -gt 0 ] && n=$(grep -c "format2.olimpic8k.lmx.s4 done\|short.olimpic8k.kern.s2 done" jobs/hel_queue.0.log) && [ "$n" -ge 2 ] && break
 done
