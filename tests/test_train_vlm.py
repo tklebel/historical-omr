@@ -113,3 +113,11 @@ def test_train_resume_decode(tiny, tmp_path, mode, target, recipe, extra):
     assert set(preds[0]) == {"page_id", field, "n_tokens", "hit_max_len"}   # the keys predict_smt.decode writes for this target
     run("decode", str(out), "olimpic-scanned", "tuning", "--limit", "3", "--max-new", "12", "--device", "cpu")   # resumable: nothing new
     assert len((out / "pred" / "olimpic-scanned.tuning.jsonl").read_text().splitlines()) == 3
+
+
+def test_olmocr_nested_text_config_loads_on_pinned_transformers():
+    """olmOCR-2-7B-1025 config has a nested text_config dict; transformers 4.49 crashed on it (GSC1 jobs 5761694/5, 2026-11-06)."""
+    import inspect
+    import train_vlm
+    src = inspect.getsource(train_vlm.load_model)
+    assert 'isinstance(getattr(config, "text_config", None), dict)' in src
