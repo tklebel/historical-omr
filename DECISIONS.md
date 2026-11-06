@@ -319,3 +319,12 @@ Via the manager, Ruggero 2026-10-30: "yeah do that, leverage all of the cluster 
 - Change if: Ruggero says the gated sets may be shared with cs2 (then chmod g+rX on them).
 - Evidence: moved 2026-11-06T21:04Z; the gated list is in this entry. Not covered: converted/ and store/ may hold material derived from sources not on the list above; those are readable by cs2. Linz/Vienna keep their own copies.
 - Moves a reported number: no.
+
+## D-2026-11-06-f: gated HF sources opened to cs2 (reverses the private part of D-2026-11-06-e, except eval/musicorpus-test)
+- Chosen: the gated raw sets, their converted data and the OpenScore/polish eval sets listed in D-2026-11-06-e get group cs2 and g+rX, like the rest of /data/nfs/datasets/historical-omr/. eval/musicorpus-test (sealed test set) stays mode 700, ruggsea only.
+- Alternatives: keep them private (the default of D-2026-11-06-e).
+- Why: the Manager asked Ruggero whether the gated sources can be opened to the lab group; answer relayed by the Manager 2026-11-06 ~23Z, Ruggero: "2 yes".
+- Decided by: Ruggero, 2026-11-06 (words as quoted by the Manager).
+- Change if: a source owner's terms forbid sharing inside the lab (terms in registry/sources/*.yaml).
+- Evidence: permission pass logged in /tmp/omr_gated_perm.log, checked with stat after it ends.
+- Moves a reported number: no.
