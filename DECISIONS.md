@@ -296,3 +296,10 @@ Via the manager, Ruggero 2026-10-30: "yeah do that, leverage all of the cluster 
 - Why: other project's model has no other lane. Decided by: the Manager 2026-11-06 (relay; lane choice is inside this project's remit, adopted). 
 - Change if: MUSICA wait over 12 h, or the Linz env is not ready (no venv with transformers 4.49 + peft there yet).
 - Evidence: Manager message 11-06 ~17:05Z. Moves a reported number: no (same seed and config).
+
+## D-2026-11-06-c: second dev set = OpenScore Lieder + Quartets camera pages, cut into single systems; ready 2026-11-09
+- Chosen: data/eval/openscore-lieder-camera (64 pages) and openscore-quartets-camera (252 pages): real photographs, ground-truth MusicXML already converted, a different source and engraver from OLiMPiC. Cut into single-system lines (one image + its kern/LMX target per line) with the cluster split of G6 (by work), scored with the frozen harness (hash a54b911a7e2d358b) in the same way as tuning-dev. Built on CPU only. Date: manifest + leak check 11-08, first scoring of the 12 format runs 11-09.
+- Alternatives: OLiMPiC confirm tier (rejected: scored once at the end); more OLiMPiC songs (rejected: same source, not a second set); collabscore/polish-scores/musicorpus-test (not chosen: unmeasured line alignment; reconsider if system cutting fails).
+- Why: the Manager asked for a second dev set that needs no GPU (11-06); only these two are real photographs with converted answers and a work key for the leak check (PDMX overlap file data/eval/pdmx_overlap.json lists Lieder overlap: those works are excluded from training anyway).
+- Decided by: the session 2026-11-06, on the Manager's request. Change if: system cutting does not give lines whose answer I can align (then collabscore).
+- Evidence: data/eval/*-camera manifests. Moves a reported number: no (adds a column).
