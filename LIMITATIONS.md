@@ -98,3 +98,8 @@
 - Size: all 7B rows. Evidence: GSC1 job 5761689 log (train/runs/vlm.a3.kern.s0 before rerun).
 - Why accepted: GPU-hours and tokens are logged exactly; the count is only a cross-check. Decided by: the session 2026-11-06.
 - Paper wording: "FLOPs for the 7B models are estimated from parameter and token counts."
+
+## 2026-11-06: 7B LoRA first attempt diverged (NaN), update-skip guard added
+- Limit: the first three 7B runs (a3.kern, a3.lmx, a3b.kern, seed 0) had finite loss at step 1 and 10 but NaN by step 10-40 and for the next 1,300 steps (lr 2e-4, grad norm 9 at step 10); a NaN gradient was applied, which poisoned all weights. Cancelled at step ~1,340 (about 3.8 h each, 11 GPU-h lost). Evidence: train/runs/vlm.*.s0.nan1106 on GSC1.
+- Fix: train_vlm.py now skips an update when loss or grad norm is not finite, counts skips in the manifest (skipped_steps), exits non-zero after 10 in a row. Cause of the first NaN not found; if skips recur the lr (2e-4) is the first suspect.
+- Paper wording: "Runs with more than a few skipped updates are reported with that count."

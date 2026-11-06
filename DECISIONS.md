@@ -289,3 +289,10 @@ Via the manager, Ruggero 2026-10-30: "yeah do that, leverage all of the cluster 
 - Chosen: the out-of-memory of the full fine-tune run (master none, micro-batch 4) is not evidence that it does not fit: its error message shows "Process 858158 has 18.54 GiB memory in use" on the same card at that moment (a process that was not this run; gone by 05:52Z, owner unknown), and this run had 75.6 GiB. Full fine-tune on 96 GB is therefore untested; the LoRA decision of -d stands on its own measurement.
 - Decided by: the session 2026-11-04. Change if: a clean run of the full variant (card empty at start) is made.
 - Moves a reported number: no.
+
+## D-2026-11-06-b: 7B cells go to MUSICA first; GSC1 only if the MUSICA wait is over 12 h
+- Chosen: new 7B LoRA cells (A3, A3b) are submitted to MUSICA Linz/Vienna first (pick-lane.sh), GSC1 idealab_cs2 only if the MUSICA wait is over 12 h. The 4th cell (a3b.lmx.s0) is not on GSC1; it goes to MUSICA once the env is ready there.
+- Alternatives: keep all four on GSC1 (blocks persona-sweep Qwen3.8-Flash-Next, 360 GB, 4 cards, which fits only there; our 7B fits one H100 94 GB, peak 38.7 GiB).
+- Why: other project's model has no other lane. Decided by: the Manager 2026-11-06 (relay; lane choice is inside this project's remit, adopted). 
+- Change if: MUSICA wait over 12 h, or the Linz env is not ready (no venv with transformers 4.49 + peft there yet).
+- Evidence: Manager message 11-06 ~17:05Z. Moves a reported number: no (same seed and config).
