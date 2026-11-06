@@ -5,7 +5,7 @@
 # Needs: ~1.4 GB for 16,862 images (14,390 olimpic-synthetic lines + 2,472 olimpic-scanned tuning/confirm), code, the SMT repo (imports only).
 set -euo pipefail
 cd /data/nfs/ruggsea/historical-omr
-SRC=/data/nfs/ruggsea/historical-omr/ DST=/cl_tmp/lazzaron/historical-omr/ H=gsc1
+SRC=/data/nfs/ruggsea/historical-omr/ DST=${DST:-/cl_tmp/lazzaron/historical-omr/} H=${H:-gsc1}   # MUSICA: H=musica-lnz DST=/data/fs201045/rl41113/historical-omr/
 T=$(mktemp -d); trap 'rm -rf $T' EXIT
 python3 - "$T" <<'P'
 import json, sys
