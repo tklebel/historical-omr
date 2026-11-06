@@ -92,3 +92,9 @@
 - Size: data/pools/pdmx_leak_check_v2.jsonl (one line per score), data/pools/pdmx_leak_check_v2.json (summary). Evidence: data/logs/leak_check_pdmx_v2_1103b.log.
 - Why accepted: dropping 1.4% of PDMX is cheap compared with a leak | Decided by: the session 2026-11-03.
 - Paper wording: "The PDMX piano pool was screened with the same rules; 3,484 of 254,035 scores (1.4%) were excluded, plus all scores sharing title and composer with an evaluation work."
+
+## 2026-11-06: 7B compute table uses estimated FLOPs
+- Limit: train_vlm runs with --flop-steps 0 because FlopCounterMode runs out of memory on a 140 GB H200 at micro-batch 4; FLOPs are estimated (6·N·train tokens + 2·N·forward tokens), not counted.
+- Size: all 7B rows. Evidence: GSC1 job 5761689 log (train/runs/vlm.a3.kern.s0 before rerun).
+- Why accepted: GPU-hours and tokens are logged exactly; the count is only a cross-check. Decided by: the session 2026-11-06.
+- Paper wording: "FLOPs for the 7B models are estimated from parameter and token counts."
