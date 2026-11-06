@@ -1,4 +1,4 @@
-format2.olimpic8k.lmx.s3 --recipe olimpic-synthetic-lmx:1 --target lmx --lines 8000 --seed 3 --steps 40000 --issue 34 --group stage2-format2
-format2.olimpic8k.lmx.s4 --recipe olimpic-synthetic-lmx:1 --target lmx --lines 8000 --seed 4 --steps 40000 --issue 34 --group stage2-format2
-format2.olimpic8k.kernlmx.s3 --recipe olimpic-synthetic-lmx:1 --target kern-lmx --lines 8000 --seed 3 --steps 40000 --issue 34 --group stage2-format2
-format2.olimpic8k.kernlmx.s4 --recipe olimpic-synthetic-lmx:1 --target kern-lmx --lines 8000 --seed 4 --steps 40000 --issue 34 --group stage2-format2
+format2.olimpic8k.lmx.s3 --recipe olimpic-synthetic-lmx:1 --target lmx --lines 8000 --seed 3 --steps 40000 --issue 34 --group stage2-format2 --no-wandb
+format2.olimpic8k.lmx.s4 --recipe olimpic-synthetic-lmx:1 --target lmx --lines 8000 --seed 4 --steps 40000 --issue 34 --group stage2-format2 --no-wandb
+format2.olimpic8k.kernlmx.s3 --recipe olimpic-synthetic-lmx:1 --target kern-lmx --lines 8000 --seed 3 --steps 40000 --issue 34 --group stage2-format2 --no-wandb
+format2.olimpic8k.kernlmx.s4 --recipe olimpic-synthetic-lmx:1 --target kern-lmx --lines 8000 --seed 4 --steps 40000 --issue 34 --group stage2-format2 --no-wandb
