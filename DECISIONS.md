@@ -328,3 +328,22 @@ Via the manager, Ruggero 2026-10-30: "yeah do that, leverage all of the cluster 
 - Change if: a source owner's terms forbid sharing inside the lab (terms in registry/sources/*.yaml).
 - Evidence: permission pass logged in /tmp/omr_gated_perm.log, checked with stat after it ends.
 - Moves a reported number: no.
+
+## D-2026-11-07-a: bulk read of eval/ at 2026-11-06T23:18Z; sealed set checked, not modified
+- Chosen: the manager's audit found all 618 files of eval/musicorpus-test with atime 23:18:01-23:18:11Z. The same 10 seconds touched all of openscore-lieder-camera (257/257), openscore-quartets-camera (1,009/1,009), polish-scores (449/449) and retired (1,914/1,914), and 172 of 345 files in collabscore: a sweep of the whole eval/ folder, not of the sealed set. No process record survives (no unit, no log line); the permission passes (chgrp/chmod) do not read contents and ended 23:08Z (gated) and 02:53Z (main). Most likely a recursive content search or a lab backup scan of the newly shared folder; I cannot prove which. Checks run 2026-11-07: mtimes of all 619 files are 2026-10-12 (unchanged since the set was built); sha256 of all 309 images equals image_sha256 in the manifest (0 mismatches); stamp of images, gt and manifest in results/musicorpus-test.sha256 (committed); access row {"event": "integrity_check"} appended to sealed_access.jsonl under the flock. The sealed set stays mode 700; copista was scored once on it on 2026-10-12, no other model.
+- Alternatives: declare the set burned (no evidence of a read by a model or a person, and reading by a scanner changes no label or score).
+- Why: the sealed claim needs "unchanged and never scored by a model we tuned"; the stamp lets the final test show the first and the ledger shows the second.
+- Decided by: the session 2026-11-07, on the manager's audit item 1. Change if: someone shows a model or person used the contents.
+- Evidence: results/musicorpus-test.sha256, data/eval/sealed_access.jsonl last row. Moves a reported number: no.
+
+## D-2026-11-07-b: format rows mix hardware; two checks before the format choice
+- Chosen: the manifests record code_commit 4cbe24a for the 7 Linz runs; that is the git HEAD of the Linz copy (old), while its files are identical by md5 to artemis HEAD (train_smt.py c04d13a8, degrade.py, predict_smt.py, harness.py). train/train_smt.py has no diff between the hel commits and HEAD, so the code is the same; torch is 2.11.0+cu130 on hel and Linz. The difference is hardware: LMX 5 seeds on H100; kern, both and kernlmx s0-2 on hel Blackwell; kernlmx s3-4 on H100 (0.3576, 0.3810 against 0.3568, 0.3526, 0.3597 on hel). Two checks, 1 GPU-h each: hwcheck.olimpic8k.lmx.s0 on hel tonight (same command as LMX seed 0; compare with 0.3484 on H100), and rerun.olimpic8k.kernlmx.s4 at Linz without interruption (184485; compare with 0.3810). Resume restores model, optimizer and step; data order and augmentation are seeded by (seed, step) so a resumed run replays the same batches (train_smt.py lines 157-171, 231-242). The loss spike at step 27,000 (1.4-1.6) is the kern-to-LMX switch at step 26,667 and is present in all kernlmx runs.
+- Alternatives: rerun all rows on one machine (about 13 GPU-h) before looking; judged after the two checks if they disagree.
+- Why: one hel-vs-H100 pair per format tells whether hardware moves NED by more than the seed spread (sd 0.004-0.012).
+- Decided by: the session 2026-11-07 (manager audit item 3). Change if: hwcheck differs from 0.3484 by more than 2 sd (0.025): then all LMX seeds move to hel or all others to Linz.
+- Moves a reported number: possibly (the format table); not audited.
+
+## D-2026-11-07-c: format-choice date moved 11-11 to 11-14
+- Chosen: format chosen by 2026-11-14. Reason, measured: the 2,000- and 14,390-line runs do not exist (24 runs, about 24 H100-h, need a prereg amendment on issue 34 first); the second dev set manifest is due 11-08; the hardware checks above run 11-07/08. Submit sizes by 11-09, at Linz only so each size compares like with like.
+- Alternatives: keep 11-11 with sizes untrained (no).
+- Decided by: the session 2026-11-07. Change if: sizes run faster than 3 Linz jobs of 8 h.
