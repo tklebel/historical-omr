@@ -1,0 +1,1 @@
+rerun.olimpic8k.kernlmx.s4 --recipe olimpic-synthetic-lmx:1 --target kern-lmx --lines 8000 --seed 4 --steps 40000 --issue 34 --group stage2-rerun --no-wandb
