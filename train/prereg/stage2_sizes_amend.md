@@ -8,3 +8,7 @@ The 14,390 in the first prereg is the raw size of olimpic-synthetic-norm. train_
 Sizes are 2,000 (unchanged, 12 runs submitted), 4,000 (new, 12 runs) and 8,000 (existing). Nested lines (selection seed 0). 4 formats x seeds 0,1,2, 40,000 steps x 16, Linz H100, same recipe and decode. Larger scale comes from the humdrum and abc source lines (16,021 usable) in later arms, not from this table.
 ## Reading
 Unchanged from stage2_sizes.md. Budget about 1.3 H100-h x 12 = 16 H100-h (2,000-line runs measure about 0.7-0.8 H100-h, so less).
+
+## Cells and nesting (added 2026-11-07, Manager question)
+Cells: 8,000-line rows exist for all four formats (kern 3 old-vocab + 3 new-vocab seeds, kern-then-LMX n=5, LMX n=5, kern+sep+LMX n=3); 2,000 and 4,000 are queued for all four x seeds 0,1,2. No cell is missing. The 8,000-line kern reference is the 226-token rerun (0.4464, n=3). Hardware: 8,000-line rows mix hel Blackwell and Linz H100 (hwcheck pending, D-2026-11-07-b); the 2,000 and 4,000 rows are all Linz H100.
+Nesting: train_smt.select() sorts the usable pool by id, shuffles it with random.Random(0) (selection seed fixed, independent of the training seed) and takes the first k lines, so 2,000 is the first 2,000 of 4,000 which is the first 4,000 of 8,000. olimpic-synthetic-norm and -lmx hold the same 14,390 ids (checked 2026-11-07, set equality) and use the same exclusion set, so the four formats see the same lines at each size. Checked from the code and the id sets, not by diffing the selected lists (the import of train_smt for that exceeded a 2-minute limit).
