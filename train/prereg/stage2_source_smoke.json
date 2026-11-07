@@ -1,0 +1,20 @@
+{
+ "stage": "stage2-source-smoke-smt-scratch",
+ "issue": 34,
+ "metric": "omr_ned",
+ "dev_set": "olimpic-scanned",
+ "tier": "tuning",
+ "sizes": [10000],
+ "arms": {
+  "S-abc": {
+   "diff": "--recipe olimpic-synthetic-norm:0.8,src-abc.sourceforge.net-b3af50ff:0.2 --lines 10000 --target kern (8,000 OLiMPiC lines + 2,000 lines of one leak-cleared converted source)",
+   "budget_flops": 3e+17
+  }
+ },
+ "seeds": "0,1,2 (3 runs)",
+ "steps": 40000,
+ "batch": 16,
+ "hypothesis": "adding 2,000 lines from the leak-cleared converted source abc.sourceforge.net-b3af50ff to the 8,000 OLiMPiC lines does not raise OMR-NED on OLiMPiC scanned tuning-dev: mean over 3 seeds of S-abc is at most the kern baseline (format2.olimpic8k.kern, 0.4425, n=3, sd 0.0152) plus the larger seed sd of the two",
+ "written": "2026-11-07T13:05:24Z",
+ "prereg_md": "train/prereg/stage2_source_smoke.md"
+}
