@@ -109,3 +109,9 @@
 - Size: about 77,000 listed items (estimate from the finding step, not pages). Evidence: docs/NO_CONVERTER.tsv.
 - Why accepted: no target format for them in the pipeline (kern or LMX); building one costs more than the staff-notation sources still unconverted. Decided by: the session 2026-11-07 (D-2026-11-07-e).
 - Paper wording: "We train on staff notation; numbered notation (jianpu) and tablature are not covered."
+
+## 2026-11-07: the line-level leak checks have only been tested on planted copies
+- Limit: neither leak check on line-level training sets (v1 containment >= 0.25 of a line's interval 6-grams in one eval page, train/leak_check_lines.py; v2 run rules, ops/leak_check_lines_v2.py) has been tested on a real tune that is present both in the training data and in an eval set; both were shown failing only on planted copies (CollabScore page, short page, re-voiced copy, 11-03).
+- Size: abc.sourceforge lines, 5,815 built, v1 excludes 120 (2.1%, containment 0.25 to 0.55, generic stepwise grams in 2 to 633 eval pages each, read 11-07), v2 excludes 0; the runs use v1. Evidence: data/datasets/src-abc.sourceforge.net-b3af50ff/leak_check.json, leak_check_v2.json; work-key checks (eval_work_key 0, leak_work_key 0) in build_report.json.
+- Why accepted: no near-copy exists in this source (max v1 containment 0.55; a copied excerpt sits near 1.0); a real shared tune cannot be built without opening eval pages. Decided by: the Manager relay 2026-11-07 ("Use v1, the stricter one, and drop the 120 lines ... The runs count.").
+- Paper wording: "Leakage between training lines and evaluation pages was checked by interval n-gram containment and run rules; both rules were validated on planted copies, not on naturally shared tunes."
