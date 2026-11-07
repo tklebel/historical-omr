@@ -414,16 +414,16 @@
  },
  "method": "converted = measures counted in data/converted/*/xml/*.musicxml; downloaded = files and bytes in the evidence dir of each funnel_stage.tsv row; one item is assumed to be one file",
  "pool": {
-  "at": "2026-11-07T13:58:58Z",
+  "at": "2026-11-07T14:47:56Z",
   "lmx_tokens": 18851327,
   "funnel": {
    "rejected": 274,
    "cleared": 25,
    "deferred": 70,
    "duplicate": 5,
-   "checked": 15,
+   "checked": 17,
    "converted": 2,
-   "found": 3
+   "downloaded": 1
   },
   "upstream": {
    "downloaded_not_converted_sources": 0,
