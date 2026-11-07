@@ -17,7 +17,7 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).absolute().parents[3]   # not resolve(): data/ is a symlink since 11-06
 HEADER = ["name", "url", "transcribed", "format", "access", "licence", "items", "items_url", "note"]
 TRANSCRIBED = {"yes", "no", "unknown"}
 GENERIC = ("google.", "bing.com", "duckduckgo.com", "wikipedia.org", "wikimedia.org", "yahoo.com")
