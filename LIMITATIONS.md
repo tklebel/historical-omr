@@ -103,3 +103,9 @@
 - Limit: the first three 7B runs (a3.kern, a3.lmx, a3b.kern, seed 0) had finite loss at step 1 and 10 but NaN by step 10-40 and for the next 1,300 steps (lr 2e-4, grad norm 9 at step 10); a NaN gradient was applied, which poisoned all weights. Cancelled at step ~1,340 (about 3.8 h each, 11 GPU-h lost). Evidence: train/runs/vlm.*.s0.nan1106 on GSC1.
 - Fix: train_vlm.py now prints the micro-batch details and exits non-zero at the first non-finite loss or grad norm (no skipping, Manager 11-06). Cause of the first NaN not found; if skips recur the lr (2e-4) is the first suspect.
 - Paper wording: "The first attempt diverged and was discarded."
+
+## 2026-11-07: numbered (jianpu) and tablature notations are outside the training data
+- Limit: the Chinese jianpu corpus (58,208 items), gangqinpu (18,786 guqin tablature items), jianpu-omr images and lute abctab csv (1,053 files) are downloaded or listed but not converted; the model is trained on staff notation only.
+- Size: about 77,000 listed items (estimate from the finding step, not pages). Evidence: docs/NO_CONVERTER.tsv.
+- Why accepted: no target format for them in the pipeline (kern or LMX); building one costs more than the staff-notation sources still unconverted. Decided by: the session 2026-11-07 (D-2026-11-07-e).
+- Paper wording: "We train on staff notation; numbered notation (jianpu) and tablature are not covered."

@@ -1,0 +1,9 @@
+id	code	files_on_disk	est_pages	why	decided
+github.com-61cc4088	no_converter	301	180	GagakuXML: custom per-instrument XML (not MusicXML); 291 items x 0.62 pages is 0.5% of the pool, a converter costs more than it adds	2026-11-07
+edition.onb.ac.at-9aff8137	no_converter	8	5	TEI files, 8 of them	2026-11-07
+huggingface.co-5e3151a8	not_staff_notation	0	0	Gangqinpu: guqin tablature in parquet (18,786 items); the model reads staff notation, a guqin target format does not exist	2026-11-07
+huggingface.co-99135630	not_staff_notation	0	0	chinese-jianpu-corpus: numbered notation (jianpu) as jsonl, 58,208 items; same reason, scope decision LIMITATIONS 2026-11-07	2026-11-07
+github.com-0dafadb2	not_symbolic	2224	0	jianpu-omr-datasets: 2,011 png and 213 pickles (images and labels of numbered notation), no MusicXML	2026-11-07
+github.com-f3dc02de	no_converter	1053	0	lute manuscripts: 1,053 abctab csv (lute tablature); no tablature target format	2026-11-07
+izvormusic.com-1d5348f1	scans_only	39	0	39 PDFs of score images; belongs to the scans route, not the symbolic converter	2026-11-07
+singpraises.net-61a4c081	too_small	8558	130	Tongan hymnal: 204 hymns as html with ABC inside (about 130 pages); an extractor plus abc2xml costs more than 0.4% of the pool	2026-11-07
