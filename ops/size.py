@@ -161,6 +161,7 @@ def main():
     # ---- built and dropped, read from the build reports
     DROP_KEYS = {"dropped_too_few_notes": "too_few_notes", "dropped_unknown_token": "unknown_token", "dropped_render: too wide": "too_wide", "dropped_spines": "spines"}
     built_lines, built_rows, dropped, usable, chunks, kept = 0, 0, Counter(), 0, 0, 0
+    unclassified = 0
     for i, s in state.items():
         if s != "in_dataset":
             continue
@@ -174,6 +175,7 @@ def main():
         for k, v in rep.items():
             if k.startswith("dropped"):
                 dropped[DROP_KEYS[k.split(":")[0] if k.startswith("dropped_spines") else k]] += v   # a new dropped_* key in a build report must be named here: KeyError is the alarm
+        unclassified += rep["chunks"] - rep["kept"] - sum(v for k, v in rep.items() if k.startswith("dropped"))   # chunks the build report neither kept nor gave a drop reason
         lc = d / "leak_check.json"
         usable += n - (json.load(open(lc))["n_excluded"] if lc.exists() else 0)
 
@@ -235,7 +237,7 @@ def main():
         "built": {"value": built_lines, "unit": "lines", "rows": built_rows, "usable_after_leak_check_v1": usable, "note": "lines in data/datasets/src-<id>/train.jsonl; train_smt drops the leak_check.json exclusions at train time"},
         "converted": {"value": conv_pages, "unit": "pages", "rows": in_pool_rows, "files": conv_files,
                       "note": "sources counted in the value; the 2 converted/to_check sources (vgmusic, midis101) fail the round trip and are outside it; pages_with_lmx_estimate in pool"},
-        "dropped": {"unit": "chunks", "total": chunks, "kept": kept, "by_reason": dropped, "source": "build_report.json of the in_dataset sources"},
+        "dropped": {"unit": "chunks", "total": chunks, "kept": kept, "by_reason": {**dropped, "unclassified": unclassified}, "note": "unclassified = chunks - kept - the dropped_* counts of each build report; the report gives no reason for them (not guessed here)", "source": "build_report.json of the in_dataset sources"},
         "bytes_on_disk": {"value": disk_bytes, "folders": len([p for p in rows_of if p in folders]), "rejected_bytes": rej_bytes, "note": "distinct raw folders of rows in downloaded or later (stage paths); files counted by os.walk"},
         "estimates": {"potential": {"value": round(pot_items * pages_per_file), "unit": "pages", "rows": len(pot_ids), "rows_without_estimate": sum(1 for i in pot_ids if not est(i)),
                                     "method": f"acquire est_items x {pages_per_file} pages/file"}},
@@ -252,6 +254,12 @@ def main():
     for k in ("pool", "downloaded_measured", "potential_found"):
         if k in old:
             doc[k] = old[k]
+    for i, v in doc.get("downloaded_measured", {}).get("per_source", {}).items():
+        v["stage"] = state.get(i, "not_in_ledger")   # current state names (was the old stage names, 20 rows said in_dataset)
+    if "potential_found" in doc:
+        doc["potential_found"]["note"] = ("legacy block from ops/size_json.py, board key up_found_not_downloaded_*: only rows in to_download or needs_access with no stage row. estimates.potential is the one to quote: "
+                                          "all found rows and all checked rows except deferred scans, from the same acquire est_items; the two overlap and are not additive")
+    doc["estimates"]["potential"]["note"] = "the potential number to quote; potential_found is the older, narrower count (see its note)"
     tmp = ROOT / "SIZE.json.tmp"
     tmp.write_text(json.dumps(doc, indent=1) + "\n")
     tmp.replace(ROOT / "SIZE.json")
