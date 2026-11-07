@@ -1,6 +1,6 @@
 {
  "project": "historical-omr",
- "at": "2026-11-07T19:28:59Z",
+ "at": "2026-11-07T21:19:56Z",
  "ledger": {
   "path": "data/sweep/funnel.tsv",
   "rows": 394,
@@ -46,8 +46,10 @@
    "too_wide": 2955,
    "spines": 3164,
    "too_few_notes": 1613,
-   "unknown_token": 151
+   "unknown_token": 151,
+   "unclassified": 1729
   },
+  "note": "unclassified = chunks - kept - the dropped_* counts of each build report; the report gives no reason for them (not guessed here)",
   "source": "build_report.json of the in_dataset sources"
  },
  "bytes_on_disk": {
@@ -62,7 +64,8 @@
    "unit": "pages",
    "rows": 17,
    "rows_without_estimate": 6,
-   "method": "acquire est_items x 0.8 pages/file"
+   "method": "acquire est_items x 0.8 pages/file",
+   "note": "the potential number to quote; potential_found is the older, narrower count (see its note)"
   }
  },
  "other_units": {
@@ -669,7 +672,7 @@
   }
  },
  "pool": {
-  "at": "2026-11-07T19:29:31Z",
+  "at": "2026-11-07T20:47:29Z",
   "lmx_tokens": 33197527,
   "funnel": {
    "rejected": 274,
@@ -714,17 +717,17 @@
   "bytes": 3100563814,
   "per_source": {
    "humdrum.org-afb95972": {
-    "stage": "in_dataset",
+    "stage": "converted",
     "files": 0,
     "bytes": 0
    },
    "github.com-53b7663d": {
-    "stage": "in_dataset",
+    "stage": "converted",
     "files": 0,
     "bytes": 0
    },
    "github.com-ef467553": {
-    "stage": "in_dataset",
+    "stage": "rejected",
     "files": 0,
     "bytes": 0
    },
@@ -734,102 +737,102 @@
     "bytes": 0
    },
    "austradmusic.au-f791b266": {
-    "stage": "in_dataset",
+    "stage": "converted",
     "files": 0,
     "bytes": 0
    },
    "echoes.fcsh.unl.pt-c47c0f60": {
-    "stage": "in_dataset",
+    "stage": "converted",
     "files": 0,
     "bytes": 0
    },
    "github.com-5d86e302": {
-    "stage": "in_dataset",
+    "stage": "converted",
     "files": 0,
     "bytes": 0
    },
    "github.com-7e8f1aeb": {
-    "stage": "in_dataset",
+    "stage": "converted",
     "files": 0,
     "bytes": 0
    },
    "norbeck.nu-3ec8c984": {
-    "stage": "in_dataset",
+    "stage": "converted",
     "files": 0,
     "bytes": 0
    },
    "raw.githubusercontent.com-8f033a60": {
-    "stage": "in_dataset",
+    "stage": "converted",
     "files": 0,
     "bytes": 0
    },
    "zenodo.org-f5fd4fea": {
-    "stage": "downloaded",
+    "stage": "rejected",
     "files": 7,
     "bytes": 598168863
    },
    "zenodo.org-0d8e61b2": {
-    "stage": "duplicate",
+    "stage": "rejected",
     "files": 0,
     "bytes": 0
    },
    "zenodo.org-27836d9a": {
-    "stage": "in_dataset",
+    "stage": "converted",
     "files": 0,
     "bytes": 0
    },
    "zenodo.org-ea238335": {
-    "stage": "in_dataset",
+    "stage": "converted",
     "files": 0,
     "bytes": 0
    },
    "pepi-frommelt-stiftung.li-a4712af2": {
-    "stage": "duplicate",
+    "stage": "rejected",
     "files": 0,
     "bytes": 0
    },
    "pepi-frommelt-stiftung.li-80913464": {
-    "stage": "in_dataset",
+    "stage": "converted",
     "files": 0,
     "bytes": 0
    },
    "github.com-212e032d": {
-    "stage": "in_dataset",
+    "stage": "converted",
     "files": 0,
     "bytes": 0
    },
    "github.com-91a782ab": {
-    "stage": "in_dataset",
+    "stage": "converted",
     "files": 0,
     "bytes": 0
    },
    "github.com-afb37bd6": {
-    "stage": "in_dataset",
+    "stage": "converted",
     "files": 0,
     "bytes": 0
    },
    "github.com-f3dc02de": {
-    "stage": "downloaded",
+    "stage": "rejected",
     "files": 1127,
     "bytes": 31067899
    },
    "github.com-6c86fc50": {
-    "stage": "in_dataset",
+    "stage": "converted",
     "files": 0,
     "bytes": 0
    },
    "ifdo.ca-b51ee52d": {
-    "stage": "duplicate",
+    "stage": "rejected",
     "files": 0,
     "bytes": 0
    },
    "izvormusic.com-1d5348f1": {
-    "stage": "downloaded",
+    "stage": "rejected",
     "files": 40,
     "bytes": 2937414
    },
    "edition.onb.ac.at-9aff8137": {
-    "stage": "downloaded",
+    "stage": "rejected",
     "files": 9,
     "bytes": 856620
    },
@@ -839,72 +842,72 @@
     "bytes": 0
    },
    "repozitorij.uni-lj.si-7ca1462a": {
-    "stage": "in_dataset",
+    "stage": "converted",
     "files": 0,
     "bytes": 0
    },
    "singpraises.net-61a4c081": {
-    "stage": "downloaded",
+    "stage": "rejected",
     "files": 8559,
     "bytes": 323585121
    },
    "musicatradicional.imf.csic.es-505417d5": {
-    "stage": "in_dataset",
+    "stage": "converted",
     "files": 0,
     "bytes": 0
    },
    "danbinaerin.com-d598873e": {
-    "stage": "duplicate",
+    "stage": "rejected",
     "files": 0,
     "bytes": 0
    },
    "github.com-147c4360": {
-    "stage": "in_dataset",
+    "stage": "converted",
     "files": 0,
     "bytes": 0
    },
    "github.com-0dafadb2": {
-    "stage": "downloaded",
+    "stage": "rejected",
     "files": 2448,
     "bytes": 164569831
    },
    "github.com-0f536695": {
-    "stage": "downloaded",
+    "stage": "in_dataset",
     "files": 37,
     "bytes": 374988
    },
    "github.com-562a7839": {
-    "stage": "in_dataset",
+    "stage": "converted",
     "files": 0,
     "bytes": 0
    },
    "github.com-61cc4088": {
-    "stage": "downloaded",
+    "stage": "rejected",
     "files": 308,
     "bytes": 11382802
    },
    "github.com-abbf86d6": {
-    "stage": "in_dataset",
+    "stage": "converted",
     "files": 0,
     "bytes": 0
    },
    "github.com-dfdab85d": {
-    "stage": "in_dataset",
+    "stage": "converted",
     "files": 0,
     "bytes": 0
    },
    "huggingface.co-99135630": {
-    "stage": "downloaded",
+    "stage": "rejected",
     "files": 25,
     "bytes": 102124646
    },
    "raw.githubusercontent.com-2f40d99e": {
-    "stage": "in_dataset",
+    "stage": "converted",
     "files": 0,
     "bytes": 0
    },
    "raw.githubusercontent.com-a97bc468": {
-    "stage": "duplicate",
+    "stage": "rejected",
     "files": 0,
     "bytes": 0
    },
@@ -914,17 +917,17 @@
     "bytes": 0
    },
    "zenodo.org-c9e653af": {
-    "stage": "in_dataset",
+    "stage": "converted",
     "files": 0,
     "bytes": 0
    },
    "huggingface.co-5ec6145f": {
-    "stage": "in_dataset",
+    "stage": "converted",
     "files": 0,
     "bytes": 0
    },
    "huggingface.co-5e3151a8": {
-    "stage": "downloaded",
+    "stage": "rejected",
     "files": 61,
     "bytes": 1865495630
    }
@@ -934,6 +937,7 @@
   "sources": 3,
   "items": 1026,
   "pages": 822,
-  "method": "sum of est_items over funnel rows in to_download or needs_access that have no stage row yet (item counts come from the finding step, not measured), times measured pages per converted file (0.80)"
+  "method": "sum of est_items over funnel rows in to_download or needs_access that have no stage row yet (item counts come from the finding step, not measured), times measured pages per converted file (0.80)",
+  "note": "legacy block from ops/size_json.py, board key up_found_not_downloaded_*: only rows in to_download or needs_access with no stage row. estimates.potential is the one to quote: all found rows and all checked rows except deferred scans, from the same acquire est_items; the two overlap and are not additive"
  }
 }
