@@ -88,8 +88,8 @@ def funnel() -> tuple[dict, dict, dict]:
         "downloaded_not_converted_est_pages_staff": round(PAGES_PER_FILE * sum(items(i) for i in stuck if i not in NOT_WESTERN)),
         "humdrum_claimed_files": items(HUMDRUM),
         "humdrum_est_pages": round(PAGES_PER_FILE * items(HUMDRUM)),
-        "scans_later_rows": sum(1 for r in sib.values() if r["state"] == "scans_later"),
-        "scans_later_est_items": sum(int(r["est_items"]) for r in sib.values() if r["state"] == "scans_later" and r["est_items"].isdigit()),
+        "deferred_scans_rows": sum(1 for r in sib.values() if r["state"].startswith("deferred:")),
+        "deferred_scans_est_items": sum(int(r["est_items"]) for r in sib.values() if r["state"].startswith("deferred:") and r["est_items"].isdigit()),
     }
     return states, counts, up
 
@@ -124,6 +124,12 @@ def update() -> dict:
     }
     with open(HIST, "a") as f:
         f.write(json.dumps(point) + "\n")
+    # SIZE.json is the one counts file (Ruggero 2026-11-07, DATASET_COUNTS_RULE.md): the board reads these keys, nobody retypes a number
+    size["pool"] = {k: point[k] for k in ("at", "lmx_tokens", "funnel", "upstream", "training", "converted_source_pages_in_training")}
+    size["pool"]["candidates"] = sum(point["funnel"].values())
+    tmp = ROOT / "SIZE.json.new"
+    tmp.write_text(json.dumps(size, indent=1) + "\n")
+    tmp.replace(ROOT / "SIZE.json")
     return point
 
 
@@ -147,17 +153,19 @@ def moved_24h(p: dict):
 
 def show(key: str) -> None:
     p = newest()
-    if key == "pages": v = p["pages"]
-    elif key == "files": v = p["files"]
-    elif key == "sources": v = p["sources"]
-    elif key == "lmx_tokens": v = p["lmx_tokens"]
-    elif key == "in_training": v = p["converted_source_pages_in_training"]
+    size = json.load(open(ROOT / "SIZE.json"))
+    cm, pool = size["converted_measured"], size["pool"]
+    if key == "pages": v = cm["pages_counting_each_measure_once_per_score"]
+    elif key == "files": v = cm["files"]
+    elif key == "sources": v = cm["sources"]
+    elif key == "lmx_tokens": v = pool["lmx_tokens"]
+    elif key == "in_training": v = pool["converted_source_pages_in_training"]
     elif key == "moved_24h": v = moved_24h(p)
     elif key == "decided_24h":
         cut = datetime.fromtimestamp(time.time() - 24 * 3600, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         v = sum(1 for r in tsv(DATA / "sweep" / "funnel.tsv.acquire.tsv") if r["decided_at"] >= cut)
-    elif key.startswith("funnel_"): v = p["funnel"].get(key[7:], 0)
-    elif key.startswith("up_"): v = p["upstream"][key[3:]]
+    elif key.startswith("funnel_"): v = pool["funnel"].get(key[7:], 0)
+    elif key.startswith("up_"): v = pool["upstream"][key[3:]]
     elif key == "age_h": v = round((time.time() - datetime.strptime(p["at"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).timestamp()) / 3600, 1)
     else: sys.exit(f"unknown key {key}")
     if v is None:

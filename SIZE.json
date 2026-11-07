@@ -412,5 +412,44 @@
   "pages": 822,
   "method": "sum of est_items over funnel rows in to_download or needs_access that have no stage row yet (item counts come from the finding step, not measured), times measured pages per converted file (0.80)"
  },
- "method": "converted = measures counted in data/converted/*/xml/*.musicxml; downloaded = files and bytes in the evidence dir of each funnel_stage.tsv row; one item is assumed to be one file"
+ "method": "converted = measures counted in data/converted/*/xml/*.musicxml; downloaded = files and bytes in the evidence dir of each funnel_stage.tsv row; one item is assumed to be one file",
+ "pool": {
+  "at": "2026-11-07T13:49:18Z",
+  "lmx_tokens": 18851327,
+  "funnel": {
+   "rejected": 273,
+   "cleared": 25,
+   "deferred": 70,
+   "duplicate": 5,
+   "checked": 14,
+   "downloaded": 1,
+   "converted": 2,
+   "found": 4
+  },
+  "upstream": {
+   "downloaded_not_converted_sources": 1,
+   "downloaded_not_converted_est_items": 3000,
+   "downloaded_not_converted_est_pages_staff": 1860,
+   "humdrum_claimed_files": 26490,
+   "humdrum_est_pages": 16424,
+   "deferred_scans_rows": 70,
+   "deferred_scans_est_items": 1413763,
+   "found_not_downloaded_est_pages": 822,
+   "found_not_downloaded_sources": 3,
+   "unlabelled_scan_pages": 240378
+  },
+  "training": {
+   "grandstaff": 41598,
+   "grandstaff-norm": 41598,
+   "olimpic-synthetic": 14390,
+   "olimpic-synthetic-lmx": 14390,
+   "olimpic-synthetic-norm": 14390,
+   "pdmx-piano": 80002,
+   "pdmx-piano-norm": 80002,
+   "smoke-grandstaff": 2000,
+   "src-abc.sourceforge.net-b3af50ff": 5815
+  },
+  "converted_source_pages_in_training": 0,
+  "candidates": 394
+ }
 }
