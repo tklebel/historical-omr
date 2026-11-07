@@ -1,10 +1,10 @@
 {
  "project": "historical-omr",
- "at": "2026-11-07T15:21:50Z",
+ "at": "2026-11-07T19:03:53Z",
  "ledger": {
   "path": "data/sweep/funnel.tsv",
   "rows": 394,
-  "sha256": "e4884a3368dbd30d8b75a77ff684546642b3d8e927ba9eb1c4ec9142edad0b9a",
+  "sha256": "417ac74cff5b6be71c7c4ed413099236080560c38c99c80c06df347afcd65ae3",
   "writers": [
    "data/sweep/build_funnel.py",
    "acquire.py apply",
@@ -25,10 +25,10 @@
   "where": null
  },
  "built": {
-  "value": 5815,
+  "value": 20400,
   "unit": "lines",
-  "rows": 1,
-  "usable_after_leak_check_v1": 5695,
+  "rows": 2,
+  "usable_after_leak_check_v1": 19964,
   "note": "lines in data/datasets/src-<id>/train.jsonl; train_smt drops the leak_check.json exclusions at train time"
  },
  "converted": {
@@ -40,13 +40,13 @@
  },
  "dropped": {
   "unit": "chunks",
-  "total": 6115,
-  "kept": 5815,
+  "total": 36716,
+  "kept": 20400,
   "by_reason": {
-   "too_wide": 2,
-   "spines": 1,
-   "too_few_notes": 211,
-   "unknown_token": 20
+   "too_wide": 457,
+   "spines": 3164,
+   "too_few_notes": 1369,
+   "unknown_token": 9597
   },
   "source": "build_report.json of the in_dataset sources"
  },
@@ -88,8 +88,8 @@
    "found": 4,
    "checked": 83,
    "downloaded": 0,
-   "converted": 27,
-   "in_dataset": 1,
+   "converted": 26,
+   "in_dataset": 2,
    "rejected": 279
   }
  },
@@ -110,7 +110,7 @@
    "synthetic": 6
   },
   "converted": {
-   "cleared": 25,
+   "cleared": 24,
    "to_check": 2
   },
   "checked": {
@@ -123,7 +123,7 @@
    "retry": 4
   },
   "in_dataset": {
-   "-": 1
+   "-": 2
   }
  },
  "by_source": [
@@ -390,11 +390,12 @@
    "group": "github.com-0f536695",
    "name": "Humdrum Data",
    "label": "github.com-0f536695 (Humdrum Data)",
-   "state": "converted",
-   "reason": "cleared",
+   "state": "in_dataset",
+   "reason": "",
    "path": "data/raw/github.com/humdrum-data-repos@20261107",
    "bytes": 981730583,
-   "converted": 17690
+   "converted": 17690,
+   "built": 14585
   },
   {
    "group": "github.com-dfdab85d",
@@ -668,16 +669,15 @@
   }
  },
  "pool": {
-  "at": "2026-11-07T14:47:56Z",
-  "lmx_tokens": 18851327,
+  "at": "2026-11-07T19:03:47Z",
+  "lmx_tokens": 33197527,
   "funnel": {
    "rejected": 274,
    "cleared": 25,
    "deferred": 70,
    "duplicate": 5,
-   "checked": 17,
-   "converted": 2,
-   "downloaded": 1
+   "checked": 18,
+   "converted": 2
   },
   "upstream": {
    "downloaded_not_converted_sources": 0,
@@ -700,11 +700,12 @@
    "pdmx-piano": 80002,
    "pdmx-piano-norm": 80002,
    "smoke-grandstaff": 2000,
-   "src-abc.sourceforge.net-b3af50ff": 5815
+   "src-abc.sourceforge.net-b3af50ff": 5815,
+   "src-github.com-0f536695": 14585
   },
   "converted_source_pages_in_training": 0,
-  "pages_with_lmx_estimate": 31792,
-  "files_with_lmx": 55788,
+  "pages_with_lmx_estimate": 47387,
+  "files_with_lmx": 63894,
   "candidates": 394
  },
  "downloaded_measured": {

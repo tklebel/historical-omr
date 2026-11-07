@@ -159,7 +159,7 @@ def main():
     in_pool_rows = len(counted)
 
     # ---- built and dropped, read from the build reports
-    DROP_KEYS = {"dropped_too_few_notes": "too_few_notes", "dropped_unknown_token": "unknown_token", "dropped_render: too wide": "too_wide", "dropped_spines: 4": "spines"}
+    DROP_KEYS = {"dropped_too_few_notes": "too_few_notes", "dropped_unknown_token": "unknown_token", "dropped_render: too wide": "too_wide", "dropped_spines": "spines"}
     built_lines, built_rows, dropped, usable, chunks, kept = 0, 0, Counter(), 0, 0, 0
     for i, s in state.items():
         if s != "in_dataset":
@@ -173,7 +173,7 @@ def main():
         kept += rep["kept"]
         for k, v in rep.items():
             if k.startswith("dropped"):
-                dropped[DROP_KEYS[k]] += v   # a new dropped_* key in a build report must be named here: KeyError is the alarm
+                dropped[DROP_KEYS[k.split(":")[0] if k.startswith("dropped_spines") else k]] += v   # a new dropped_* key in a build report must be named here: KeyError is the alarm
         lc = d / "leak_check.json"
         usable += n - (json.load(open(lc))["n_excluded"] if lc.exists() else 0)
 

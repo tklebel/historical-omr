@@ -115,3 +115,9 @@
 - Size: abc.sourceforge lines, 5,815 built, v1 excludes 120 (2.1%, containment 0.25 to 0.55, generic stepwise grams in 2 to 633 eval pages each, read 11-07), v2 excludes 0; the runs use v1. Evidence: data/datasets/src-abc.sourceforge.net-b3af50ff/leak_check.json, leak_check_v2.json; work-key checks (eval_work_key 0, leak_work_key 0) in build_report.json.
 - Why accepted: no near-copy exists in this source (max v1 containment 0.55; a copied excerpt sits near 1.0); a real shared tune cannot be built without opening eval pages. Decided by: the Manager relay 2026-11-07 ("Use v1, the stricter one, and drop the 120 lines ... The runs count.").
 - Paper wording: "Leakage between training lines and evaluation pages was checked by interval n-gram containment and run rules; both rules were validated on planted copies, not on naturally shared tunes."
+
+## 2026-11-07: leak check v1 cannot judge short lines (humdrum-data lines)
+- Limit: train/leak_check_lines.py compares interval 6-grams; 11,620 of the 14,585 humdrum-data lines (80%) are too short to check (train/leak_check_lines.py output "n_too_short_to_check"), so they pass unchecked. It excluded 316 lines (2.2%); v2 excluded 0.
+- Size: github.com-0f536695 (45 humdrum repos), 2,855 scores. Evidence: data/logs/leaklines_hd.log. The file-level check (96 of 9,195 files, 25 by work key) ran before the build and applies to all lines.
+- Why accepted: not yet decided as acceptable; recorded so no humdrum run is read as leak-free for short lines. Before any humdrum line enters a reported run, the Manager decides (drop short lines, or lower the n-gram length for short lines).
+- Paper wording: "Lines too short for the n-gram check were checked only at file level."
