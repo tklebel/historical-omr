@@ -1,0 +1,2 @@
+size.14k.kern.s0 --recipe olimpic-synthetic-norm:1 --target kern --lines 14390 --seed 0 --steps 40000 --issue 34 --group stage2-sizes --no-wandb
+size.14k.kern.s1 --recipe olimpic-synthetic-norm:1 --target kern --lines 14390 --seed 1 --steps 40000 --issue 34 --group stage2-sizes --no-wandb
