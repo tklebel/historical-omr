@@ -1,0 +1,20 @@
+{
+ "stage": "stage2-vocab-baseline-smt-scratch",
+ "issue": 34,
+ "metric": "omr_ned",
+ "dev_set": "olimpic-scanned",
+ "tier": "tuning",
+ "sizes": [8000],
+ "arms": {
+  "K-v226": {
+   "diff": "--recipe olimpic-synthetic-norm:1 --lines 8000 --target kern, same as format2.olimpic8k.kern, with train/vocab_bekern.json at 226 tokens (D-2026-11-07-k) instead of 219",
+   "budget_flops": 3e+17
+  }
+ },
+ "seeds": "0,1,2 (3 runs)",
+ "steps": 40000,
+ "batch": 16,
+ "hypothesis": "the 7 appended vocabulary tokens do not change the kern baseline: mean OMR-NED over 3 seeds under the 226-token vocabulary is within the larger seed sd of the 219-token baseline (format2.olimpic8k.kern, 0.4425, n=3, sd 0.0152); the old row stays in the table as a footnote",
+ "written": "2026-11-07T19:30:45Z",
+ "prereg_md": "train/prereg/stage2_vocab_baseline.md"
+}
