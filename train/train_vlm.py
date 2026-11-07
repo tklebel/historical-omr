@@ -175,7 +175,7 @@ def load_model(model_id: str, mode: str, device: str, lora_r=64, lora_vit=True, 
     config = AutoConfig.from_pretrained(model_id)
     if isinstance(getattr(config, "text_config", None), dict):  # olmOCR-2 was saved by transformers 4.55: a nested dict that 4.49 cannot read; the flat top-level fields are the same text config
         del config.text_config
-    model = Qwen2_5_VLForConditionalGeneration.from_pretrained(model_id, config=config, torch_dtype=torch.bfloat16, attn_implementation="sdpa").to(device)
+    model = Qwen2_5_VLForConditionalGeneration.from_pretrained(model_id, config=config, torch_dtype=torch.bfloat16, attn_implementation=os.environ.get("OMR_ATTN", "sdpa")).to(device)   # 11-07: OMR_ATTN=eager to test the NaN at step 9
     if mode == "lora":
         from peft import LoraConfig, get_peft_model
         torch.manual_seed(seed)
