@@ -1,6 +1,6 @@
 {
  "project": "historical-omr",
- "at": "2026-11-07T19:03:53Z",
+ "at": "2026-11-07T19:18:02Z",
  "ledger": {
   "path": "data/sweep/funnel.tsv",
   "rows": 394,
@@ -28,7 +28,7 @@
   "value": 20400,
   "unit": "lines",
   "rows": 2,
-  "usable_after_leak_check_v1": 19964,
+  "usable_after_leak_check_v1": 11530,
   "note": "lines in data/datasets/src-<id>/train.jsonl; train_smt drops the leak_check.json exclusions at train time"
  },
  "converted": {
@@ -669,7 +669,7 @@
   }
  },
  "pool": {
-  "at": "2026-11-07T19:03:47Z",
+  "at": "2026-11-07T19:18:34Z",
   "lmx_tokens": 33197527,
   "funnel": {
    "rejected": 274,
