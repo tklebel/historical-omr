@@ -1,0 +1,1 @@
+size.4k.lmx.s2 --recipe olimpic-synthetic-lmx:1 --target lmx --lines 4000 --seed 2 --steps 40000 --issue 34 --group stage2-sizes --no-wandb

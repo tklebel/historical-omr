@@ -1,0 +1,2 @@
+size.4k.kernlmx.s0 --recipe olimpic-synthetic-lmx:1 --target kern-lmx --lines 4000 --seed 0 --steps 40000 --issue 34 --group stage2-sizes --no-wandb
+size.4k.kernlmx.s1 --recipe olimpic-synthetic-lmx:1 --target kern-lmx --lines 4000 --seed 1 --steps 40000 --issue 34 --group stage2-sizes --no-wandb
