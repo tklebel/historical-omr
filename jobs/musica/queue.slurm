@@ -20,7 +20,7 @@ step() {   # step <log> <command...>: run, kill on a 15-min stall, log EXIT_CODE
 }
 while read -r name args; do
   [ -z "$name" ] && continue
-  dir=train/runs/$name; mkdir -p "$dir"
+  dir=/scratch/fs201045/rl41113/omr-runs/$name; mkdir -p "$dir"   # 11-07 Manager: checkpoints on /scratch until the fileset floor is set
   grep -q "EXIT_CODE 0" "$dir/train.log" 2>/dev/null || step "$dir/train.log" python train/train_smt.py $args --out "$dir" || exit 1
   grep -q "EXIT_CODE 0" "$dir/decode.log" 2>/dev/null || step "$dir/decode.log" python train/predict_smt.py decode "$dir" olimpic-scanned tuning || exit 1
   echo "$(date -u +%FT%TZ) $name done"
