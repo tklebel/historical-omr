@@ -1,0 +1,20 @@
+{
+ "stage": "stage2-sizes-smt-scratch",
+ "issue": 34,
+ "metric": "omr_ned",
+ "dev_set": "olimpic-scanned",
+ "tier": "tuning",
+ "sizes": [2000, 14390],
+ "arms": {
+  "S-kern": {"diff": "--recipe olimpic-synthetic-norm:1 --target kern", "budget_flops": 3e+17},
+  "S-lmx": {"diff": "--recipe olimpic-synthetic-lmx:1 --target lmx", "budget_flops": 3e+17},
+  "S-kernlmx": {"diff": "--recipe olimpic-synthetic-lmx:1 --target kern-lmx", "budget_flops": 3e+17},
+  "S-both": {"diff": "--recipe olimpic-synthetic-lmx:1 --target both", "budget_flops": 3e+17}
+ },
+ "seeds": "0,1,2 per arm and size (24 runs)",
+ "steps": 40000,
+ "batch": 16,
+ "hypothesis": "the format ranking at 8,000 lines (LMX < kern-then-LMX < kern+sep+LMX < kern, OMR-NED) holds at 2,000 and 14,390 lines: at each size the mean over 3 seeds of LMX is below the mean of kern by more than the larger seed sd",
+ "written": "2026-11-07T20:48:18Z",
+ "prereg_md": "train/prereg/stage2_sizes.md"
+}
