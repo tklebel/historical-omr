@@ -1,0 +1,1 @@
+kern.v226.olimpic8k.s0 --recipe olimpic-synthetic-norm:1 --lines 8000 --seed 0 --steps 40000 --issue 34 --group stage2-vocab226 --no-wandb
