@@ -1,6 +1,6 @@
 {
  "project": "historical-omr",
- "at": "2026-11-07T19:18:02Z",
+ "at": "2026-11-07T19:28:59Z",
  "ledger": {
   "path": "data/sweep/funnel.tsv",
   "rows": 394,
@@ -25,10 +25,10 @@
   "where": null
  },
  "built": {
-  "value": 20400,
+  "value": 27104,
   "unit": "lines",
   "rows": 2,
-  "usable_after_leak_check_v1": 11530,
+  "usable_after_leak_check_v1": 16021,
   "note": "lines in data/datasets/src-<id>/train.jsonl; train_smt drops the leak_check.json exclusions at train time"
  },
  "converted": {
@@ -41,12 +41,12 @@
  "dropped": {
   "unit": "chunks",
   "total": 36716,
-  "kept": 20400,
+  "kept": 27104,
   "by_reason": {
-   "too_wide": 457,
+   "too_wide": 2955,
    "spines": 3164,
-   "too_few_notes": 1369,
-   "unknown_token": 9597
+   "too_few_notes": 1613,
+   "unknown_token": 151
   },
   "source": "build_report.json of the in_dataset sources"
  },
@@ -395,7 +395,7 @@
    "path": "data/raw/github.com/humdrum-data-repos@20261107",
    "bytes": 981730583,
    "converted": 17690,
-   "built": 14585
+   "built": 21289
   },
   {
    "group": "github.com-dfdab85d",
@@ -669,7 +669,7 @@
   }
  },
  "pool": {
-  "at": "2026-11-07T19:18:34Z",
+  "at": "2026-11-07T19:29:31Z",
   "lmx_tokens": 33197527,
   "funnel": {
    "rejected": 274,
@@ -701,7 +701,7 @@
    "pdmx-piano-norm": 80002,
    "smoke-grandstaff": 2000,
    "src-abc.sourceforge.net-b3af50ff": 5815,
-   "src-github.com-0f536695": 14585
+   "src-github.com-0f536695": 21289
   },
   "converted_source_pages_in_training": 0,
   "pages_with_lmx_estimate": 47387,
