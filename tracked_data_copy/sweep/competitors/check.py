@@ -2,7 +2,7 @@
 (data/polite/probe_log.jsonl, task == cell id, since the attempt start); count an integer; quote non-empty. Prints reasons, nothing on accept."""
 import json, sys
 from pathlib import Path
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).absolute().parents[3]   # not resolve(): data/ is a symlink since 11-06
 HEADER = ["dataset", "column", "count", "unit", "licence", "year", "count_url", "count_quote", "note"]
 COLUMNS = {"omr_pairs", "symbolic", "scans_only", "midi"}
 norm = lambda u: u.strip().rstrip("/").removeprefix("https://").removeprefix("http://")
