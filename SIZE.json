@@ -414,22 +414,21 @@
  },
  "method": "converted = measures counted in data/converted/*/xml/*.musicxml; downloaded = files and bytes in the evidence dir of each funnel_stage.tsv row; one item is assumed to be one file",
  "pool": {
-  "at": "2026-11-07T13:49:18Z",
+  "at": "2026-11-07T13:58:02Z",
   "lmx_tokens": 18851327,
   "funnel": {
-   "rejected": 273,
+   "rejected": 274,
    "cleared": 25,
    "deferred": 70,
    "duplicate": 5,
    "checked": 14,
-   "downloaded": 1,
    "converted": 2,
    "found": 4
   },
   "upstream": {
-   "downloaded_not_converted_sources": 1,
-   "downloaded_not_converted_est_items": 3000,
-   "downloaded_not_converted_est_pages_staff": 1860,
+   "downloaded_not_converted_sources": 0,
+   "downloaded_not_converted_est_items": 0,
+   "downloaded_not_converted_est_pages_staff": 0,
    "humdrum_claimed_files": 26490,
    "humdrum_est_pages": 16424,
    "deferred_scans_rows": 70,
@@ -450,6 +449,8 @@
    "src-abc.sourceforge.net-b3af50ff": 5815
   },
   "converted_source_pages_in_training": 0,
+  "pages_with_lmx_estimate": 31792,
+  "files_with_lmx": 55788,
   "candidates": 394
  }
 }
