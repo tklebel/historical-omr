@@ -17,7 +17,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 FINDS = [HERE / "find", HERE / "find-early", HERE / "find-rerun", HERE / "find-early-rerun", HERE / "find-big", HERE / "find-1103"]   # reruns: cells that had no source rows
 LEDGER = HERE / "funnel.tsv"
-COLS = "id name url kind country transcribed format access licence items items_url notes found_in found_at state".split()
+COLS = "id name url kind country transcribed format access licence items items_url notes found_in found_at state reason".split()   # 11-07: shared state names (DATASET_ACCOUNTING_DESIGN) + reason, written by ops/size.py --write-ledger
 
 
 def norm(u: str) -> str:
@@ -55,7 +55,7 @@ def main():
                     row["found_in"] += " " + cell
                 continue
             new[key] = {"id": f"{key.split('/')[0]}-{hashlib.sha1(key.encode()).hexdigest()[:8]}", "kind": kind,
-                        "country": country, "found_in": cell, "found_at": ts, "state": "found",
+                        "country": country, "found_in": cell, "found_at": ts, "state": "found", "reason": "new",
                         **{k: d[k] for k in "name url transcribed format access licence items items_url".split()},
                         "notes": f"transcribed={d['transcribed']}; format={d['format']}; access={d['access']}; "
                                  f"items={d['items'] or '?'}; {d['note']}"}

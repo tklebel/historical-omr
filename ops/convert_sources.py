@@ -292,9 +292,12 @@ def run_source(sid, raw_dir, out, workers=2, retry_failed=False):
 
 
 def raw_dir_of(sid):
+    found = None
     for r in csv.DictReader(open(ROOT / "data/sweep/funnel_stage.tsv"), delimiter="\t"):
         if r["id"] == sid and r["stage"] == "downloaded":
-            return ROOT / r["evidence"]
+            found = ROOT / r["evidence"]   # the stage file is an append-only log: the last downloaded row wins (11-07: humdrum-data was re-downloaded into a new dir)
+    if found:
+        return found
     rep = json.load(open(ROOT / "data/converted" / sid / "report.json"))
     return ROOT / rep["raw_dir"]
 

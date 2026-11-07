@@ -1,11 +1,487 @@
 {
- "at": "2026-11-06T17:14:57Z",
- "unit": "pages of score (measures / 24); target tokens not measured yet, no ekern text exists",
+ "project": "historical-omr",
+ "at": "2026-11-07T15:21:50Z",
+ "ledger": {
+  "path": "data/sweep/funnel.tsv",
+  "rows": 394,
+  "sha256": "e4884a3368dbd30d8b75a77ff684546642b3d8e927ba9eb1c4ec9142edad0b9a",
+  "writers": [
+   "data/sweep/build_funnel.py",
+   "acquire.py apply",
+   "funnel_stage.tsv appender"
+  ],
+  "state_fn": "ops/size.py state rule (ops/state.py in step 2)"
+ },
+ "unit": {
+  "name": "pages",
+  "definition": "measures / 24, each measure counted once per score (first part), in data/converted/<id>/xml/*.musicxml",
+  "tokenizer": null,
+  "tokenizer_sha256": null
+ },
+ "target": {
+  "value": null,
+  "unit": "pages",
+  "set_by": null,
+  "where": null
+ },
+ "built": {
+  "value": 5815,
+  "unit": "lines",
+  "rows": 1,
+  "usable_after_leak_check_v1": 5695,
+  "note": "lines in data/datasets/src-<id>/train.jsonl; train_smt drops the leak_check.json exclusions at train time"
+ },
+ "converted": {
+  "value": 54011,
+  "unit": "pages",
+  "rows": 26,
+  "files": 67505,
+  "note": "sources counted in the value; the 2 converted/to_check sources (vgmusic, midis101) fail the round trip and are outside it; pages_with_lmx_estimate in pool"
+ },
+ "dropped": {
+  "unit": "chunks",
+  "total": 6115,
+  "kept": 5815,
+  "by_reason": {
+   "too_wide": 2,
+   "spines": 1,
+   "too_few_notes": 211,
+   "unknown_token": 20
+  },
+  "source": "build_report.json of the in_dataset sources"
+ },
+ "bytes_on_disk": {
+  "value": 10585895273,
+  "folders": 28,
+  "rejected_bytes": 3610605258,
+  "note": "distinct raw folders of rows in downloaded or later (stage paths); files counted by os.walk"
+ },
+ "estimates": {
+  "potential": {
+   "value": 10631,
+   "unit": "pages",
+   "rows": 17,
+   "rows_without_estimate": 6,
+   "method": "acquire est_items x 0.8 pages/file"
+  }
+ },
+ "other_units": {
+  "scan_items": {
+   "rows": 70,
+   "value": 1413763,
+   "unit": "items",
+   "rows_without_estimate": 24
+  },
+  "training_lines_external": {
+   "grandstaff": 41598,
+   "grandstaff-norm": 41598,
+   "olimpic-synthetic": 14390,
+   "olimpic-synthetic-lmx": 14390,
+   "olimpic-synthetic-norm": 14390,
+   "pdmx-piano": 80002,
+   "pdmx-piano-norm": 80002,
+   "smoke-grandstaff": 2000
+  }
+ },
+ "by_state": {
+  "source": {
+   "found": 4,
+   "checked": 83,
+   "downloaded": 0,
+   "converted": 27,
+   "in_dataset": 1,
+   "rejected": 279
+  }
+ },
+ "by_reason": {
+  "rejected": {
+   "off_topic": 146,
+   "no_author": 8,
+   "licence_not_open": 10,
+   "no_route": 5,
+   "robots_no": 18,
+   "duplicate": 34,
+   "too_small": 38,
+   "eval_set": 1,
+   "no_converter": 4,
+   "unreachable": 1,
+   "not_target_kind": 4,
+   "low_quality": 4,
+   "synthetic": 6
+  },
+  "converted": {
+   "cleared": 25,
+   "to_check": 2
+  },
+  "checked": {
+   "deferred": 70,
+   "needs_access": 3,
+   "to_download": 1,
+   "to_verify": 9
+  },
+  "found": {
+   "retry": 4
+  },
+  "in_dataset": {
+   "-": 1
+  }
+ },
+ "by_source": [
+  {
+   "group": "humdrum.org-afb95972",
+   "name": "Humdrum Databases \u2013 Austrian Folk Songs",
+   "label": "humdrum.org-afb95972 (Humdrum Databases \u2013 Austrian Folk Songs)",
+   "state": "converted",
+   "reason": "cleared",
+   "path": "data/raw/github.com/ccarh__essen-folksong-collection@2d0ca75e87dc",
+   "bytes": 6000443,
+   "converted": 5248
+  },
+  {
+   "group": "github.com-53b7663d",
+   "name": "ChineseMusicScore",
+   "label": "github.com-53b7663d (ChineseMusicScore)",
+   "state": "converted",
+   "reason": "cleared",
+   "path": "data/raw/github.com/ujfjhz__ChineseMusicScore@859d1f9e9b30",
+   "bytes": 4044850,
+   "converted": 62
+  },
+  {
+   "group": "abc.sourceforge.net-b3af50ff",
+   "name": "Nottingham Music Database (ABC version)",
+   "label": "abc.sourceforge.net-b3af50ff (Nottingham Music Database (ABC version))",
+   "state": "in_dataset",
+   "reason": "",
+   "path": "data/raw/abc.sourceforge.net/NMD@668e037352c6",
+   "bytes": 452779,
+   "converted": 955,
+   "built": 5815
+  },
+  {
+   "group": "austradmusic.au-f791b266",
+   "name": "Australian Traditional Music Archive",
+   "label": "austradmusic.au-f791b266 (Australian Traditional Music Archive)",
+   "state": "converted",
+   "reason": "cleared",
+   "path": "data/raw/austradmusic.au/allabc@43a90013c119",
+   "bytes": 685290,
+   "converted": 931
+  },
+  {
+   "group": "echoes.fcsh.unl.pt-c47c0f60",
+   "name": "Cantus Ultimus Aquitanian Neume Dataset",
+   "label": "echoes.fcsh.unl.pt-c47c0f60 (Cantus Ultimus Aquitanian Neume Dataset)",
+   "state": "converted",
+   "reason": "cleared",
+   "path": "data/raw/github.com/ECHOES-from-the-Past__GABCtoMEI@6bf817b61a44",
+   "bytes": 4565790,
+   "converted": 5
+  },
+  {
+   "group": "github.com-5d86e302",
+   "name": "MuseTrainer MusicXML library",
+   "label": "github.com-5d86e302 (MuseTrainer MusicXML library)",
+   "state": "converted",
+   "reason": "cleared",
+   "path": "data/raw/github.com/musetrainer__library@9128876f6164",
+   "bytes": 1529673,
+   "converted": 239
+  },
+  {
+   "group": "github.com-7e8f1aeb",
+   "name": "Brazil Gregorian Chants Project",
+   "label": "github.com-7e8f1aeb (Brazil Gregorian Chants Project)",
+   "state": "converted",
+   "reason": "cleared",
+   "path": "data/raw/github.com/ruantos__Brazil-Gregorian-Chants-Project@bb9a408bdb03",
+   "bytes": 335783363,
+   "converted": 814
+  },
+  {
+   "group": "norbeck.nu-3ec8c984",
+   "name": "Henrik Norbeck's ABC Tunes",
+   "label": "norbeck.nu-3ec8c984 (Henrik Norbeck's ABC Tunes)",
+   "state": "converted",
+   "reason": "cleared",
+   "path": "data/raw/norbeck.nu/hn202601@4783599d853f",
+   "bytes": 639010,
+   "converted": 3512
+  },
+  {
+   "group": "raw.githubusercontent.com-8f033a60",
+   "name": "iFolk",
+   "label": "raw.githubusercontent.com-8f033a60 (iFolk)",
+   "state": "converted",
+   "reason": "cleared",
+   "path": "data/raw/github.com/EA-Digifolk__iFolk@9e40fb63c9ef",
+   "bytes": 39233462,
+   "converted": 535
+  },
+  {
+   "group": "zenodo.org-27836d9a",
+   "name": "Bach Chorales Figured Bass (BCFB) dataset",
+   "label": "zenodo.org-27836d9a (Bach Chorales Figured Bass (BCFB) dataset)",
+   "state": "converted",
+   "reason": "cleared",
+   "path": "data/raw/zenodo.org/5084914@r9",
+   "bytes": 3529484,
+   "converted": 376
+  },
+  {
+   "group": "zenodo.org-ea238335",
+   "name": "British Folk Database (BFDB)",
+   "label": "zenodo.org-ea238335 (British Folk Database (BFDB))",
+   "state": "converted",
+   "reason": "cleared",
+   "path": "data/raw/zenodo.org/14692025@r4",
+   "bytes": 29458971,
+   "converted": 10745
+  },
+  {
+   "group": "pepi-frommelt-stiftung.li-80913464",
+   "name": "Pepi-Frommelt Stiftung Music Archive",
+   "label": "pepi-frommelt-stiftung.li-80913464 (Pepi-Frommelt Stiftung Music Archive)",
+   "state": "converted",
+   "reason": "cleared",
+   "path": "data/raw/pepi-frommelt-stiftung.li/musikarchiv@87c038a47f33",
+   "bytes": 88595004,
+   "converted": 299
+  },
+  {
+   "group": "github.com-212e032d",
+   "name": "SEILS Mensural OMR",
+   "label": "github.com-212e032d (SEILS Mensural OMR)",
+   "state": "converted",
+   "reason": "cleared",
+   "path": "data/raw/github.com/SEILSdataset__SEILSdataset@00d442f460f3",
+   "bytes": 169150584,
+   "converted": 695
+  },
+  {
+   "group": "github.com-6c86fc50",
+   "name": "Measuring Polyphony",
+   "label": "github.com-6c86fc50 (Measuring Polyphony)",
+   "state": "converted",
+   "reason": "cleared",
+   "path": "data/raw/github.com/MeasuringPolyphony__mp-music-files@de9817b3b2fd",
+   "bytes": 19946647,
+   "converted": 144
+  },
+  {
+   "group": "github.com-91a782ab",
+   "name": "SymbTr Turkish Makam Music Symbolic Data Collection",
+   "label": "github.com-91a782ab (SymbTr Turkish Makam Music Symbolic Data Collection)",
+   "state": "converted",
+   "reason": "cleared",
+   "path": "data/raw/github.com/MTG__SymbTr@246bbe362ef1",
+   "bytes": 350194077,
+   "converted": 4434
+  },
+  {
+   "group": "github.com-afb37bd6",
+   "name": "ArmTunes",
+   "label": "github.com-afb37bd6 (ArmTunes)",
+   "state": "converted",
+   "reason": "cleared",
+   "path": "data/raw/github.com/topchyan__ArmTunes@88bc7b8ac801",
+   "bytes": 41723045,
+   "converted": 120
+  },
+  {
+   "group": "huggingface.co-5ec6145f",
+   "name": "jaCappella",
+   "label": "huggingface.co-5ec6145f (jaCappella)",
+   "state": "converted",
+   "reason": "cleared",
+   "path": "data/raw/hf/jaCappella__jaCappella@440b8e89428a-4f53cda1",
+   "bytes": 4266226724,
+   "converted": 100
+  },
+  {
+   "group": "midis101.com-ae23754c",
+   "name": "National Anthem - St Kitts Nevis.mid (Midis101)",
+   "label": "midis101.com-ae23754c (National Anthem - St Kitts Nevis.mid (Midis101))",
+   "state": "converted",
+   "reason": "to_check",
+   "path": "data/raw/midis101.com/anthems@3c1e44229d91",
+   "bytes": 1397247
+  },
+  {
+   "group": "repozitorij.uni-lj.si-7ca1462a",
+   "name": "Introducing the digitised dataset of Slovenian folk ballads",
+   "label": "repozitorij.uni-lj.si-7ca1462a (Introducing the digitised dataset of Slovenian folk ballads)",
+   "state": "converted",
+   "reason": "cleared",
+   "path": "data/raw/korpusi.muzikologijaff.si/musco@38e7d373ef74",
+   "bytes": 115351649,
+   "converted": 221
+  },
+  {
+   "group": "musicatradicional.imf.csic.es-505417d5",
+   "name": "Fondo de M\u00fasica Tradicional (FMT)",
+   "label": "musicatradicional.imf.csic.es-505417d5 (Fondo de M\u00fasica Tradicional (FMT))",
+   "state": "converted",
+   "reason": "cleared",
+   "path": "data/raw/musicatradicional.imf.csic.es/pieces@645480b96e27",
+   "bytes": 2374400419,
+   "converted": 1411
+  },
+  {
+   "group": "github.com-147c4360",
+   "name": "SejongMusic (MALerLab)",
+   "label": "github.com-147c4360 (SejongMusic (MALerLab))",
+   "state": "converted",
+   "reason": "cleared",
+   "path": "data/raw/github.com/MALerLab__SejongMusic@ffc645d4134f",
+   "bytes": 136877682,
+   "converted": 166
+  },
+  {
+   "group": "github.com-562a7839",
+   "name": "Ottoman Sarki Project",
+   "label": "github.com-562a7839 (Ottoman Sarki Project)",
+   "state": "converted",
+   "reason": "cleared",
+   "path": "data/raw/github.com/dhmit__Ottoman-Sarki@f15225c550e3",
+   "bytes": 114311142,
+   "converted": 614
+  },
+  {
+   "group": "github.com-abbf86d6",
+   "name": "Guqin Dataset",
+   "label": "github.com-abbf86d6 (Guqin Dataset)",
+   "state": "converted",
+   "reason": "cleared",
+   "path": "data/raw/github.com/lukewys__Guqin-Dataset@e7feb0c2e7e4",
+   "bytes": 24822286,
+   "converted": 822
+  },
+  {
+   "group": "raw.githubusercontent.com-2f40d99e",
+   "name": "polyrhythm-project/fds-scores",
+   "label": "raw.githubusercontent.com-2f40d99e (polyrhythm-project/fds-scores)",
+   "state": "converted",
+   "reason": "cleared",
+   "path": "data/raw/github.com/polyrhythm-project__fds-scores@c3699bcc5150",
+   "bytes": 5902074,
+   "converted": 189
+  },
+  {
+   "group": "vgmusic.com-ff09f139",
+   "name": "VGMusic",
+   "label": "vgmusic.com-ff09f139 (VGMusic)",
+   "state": "converted",
+   "reason": "to_check",
+   "path": "data/raw/www.vgmusic.com",
+   "bytes": 89062258
+  },
+  {
+   "group": "zenodo.org-c9e653af",
+   "name": "Folkoteca Galega (MusicXML)",
+   "label": "zenodo.org-c9e653af (Folkoteca Galega (MusicXML))",
+   "state": "converted",
+   "reason": "cleared",
+   "path": "data/raw/zenodo.org/15864673@r4",
+   "bytes": 1337321460,
+   "converted": 3451
+  },
+  {
+   "group": "github.com-0f536695",
+   "name": "Humdrum Data",
+   "label": "github.com-0f536695 (Humdrum Data)",
+   "state": "converted",
+   "reason": "cleared",
+   "path": "data/raw/github.com/humdrum-data-repos@20261107",
+   "bytes": 981730583,
+   "converted": 17690
+  },
+  {
+   "group": "github.com-dfdab85d",
+   "name": "Debussy OMR Dataset",
+   "label": "github.com-dfdab85d (Debussy OMR Dataset)",
+   "state": "converted",
+   "reason": "cleared",
+   "path": "data/raw/github.com/HugoSchtr__debussy-omr-dataset@0a5921061f2e",
+   "bytes": 42959277,
+   "converted": 233
+  }
+ ],
+ "shared_folders": [
+  {
+   "folder": "data/raw/github.com/humdrum-data-repos@20261107",
+   "rows": [
+    "github.com-0f536695"
+   ],
+   "bytes": 981730583,
+   "overlaps_older_dirs": [
+    "data/raw/github.com/Computational-Cognitive-Musicology-Lab__CoCoPops@0958afa6fc50",
+    "data/raw/github.com/Computational-Cognitive-Musicology-Lab__MCFlow@2f743913424f",
+    "data/raw/github.com/Computational-Cognitive-Musicology-Lab__Star-Wars-Thematic-Corpus@86eb4e73f975",
+    "data/raw/github.com/DDMAL__Flexible_harmonic_chorale_annotations@87efd245d5ed",
+    "data/raw/github.com/TassoInMusicProject__tasso-scores@6eb85020ee29",
+    "data/raw/github.com/WolfgangDrescher__lassus-geistliche-psalmen@79d88cfedc57",
+    "data/raw/github.com/WolfgangDrescher__ulenberg-psalmen-davids@30ff0e1a5bcd",
+    "data/raw/github.com/benory__1520s-project-scores@7f1dec9bddd0",
+    "data/raw/github.com/craigsapp__Musikalisches-Wuerfelspiel@55f93e67ac13",
+    "data/raw/github.com/craigsapp__art-of-the-fugue@c970eb9e723a",
+    "data/raw/github.com/craigsapp__bach-370-chorales@a95574f9e93b",
+    "data/raw/github.com/craigsapp__bach-musical-offering@2487a50d62be",
+    "data/raw/github.com/craigsapp__beethoven-piano-sonatas@2d6627b8a2b0",
+    "data/raw/github.com/craigsapp__beethoven-string-quartets@1b0a3d999ac3",
+    "data/raw/github.com/craigsapp__chopin-mazurkas@fc3a8fb6cba7",
+    "data/raw/github.com/craigsapp__chopin-preludes@f8fb01f09d71",
+    "data/raw/github.com/craigsapp__creighton-nova-scotia@ea5c34917de5",
+    "data/raw/github.com/craigsapp__densmore-teton-sioux@7821222674fb",
+    "data/raw/github.com/craigsapp__erk-liederschatz@7093a93e8a6c",
+    "data/raw/github.com/craigsapp__haydn-piano-sonatas@299abc8f11ee",
+    "data/raw/github.com/craigsapp__hummel-preludes@afdbebf863bc",
+    "data/raw/github.com/craigsapp__joplin@ad0840eb97e8",
+    "data/raw/github.com/craigsapp__mozart-piano-sonatas@0f1f49d91449",
+    "data/raw/github.com/craigsapp__scarlatti-keyboard-sonatas@567731b13020",
+    "data/raw/github.com/hleveillegauvin__KernScores@d56eac131c7b",
+    "data/raw/github.com/humdrum-tools__bach-wtc@0b4f4d84b90b",
+    "data/raw/github.com/humdrum-tools__barbershop@a7c4f23c7446",
+    "data/raw/github.com/humdrum-tools__child-ballads@97ef4032f587",
+    "data/raw/github.com/humdrum-tools__foster-songs@9444582124bd",
+    "data/raw/github.com/humdrum-tools__gershwin-songs@e92d1bf72c6e",
+    "data/raw/github.com/humdrum-tools__inventions@93183f6fdb9a",
+    "data/raw/github.com/humdrum-tools__liber-usualis@845e831b8537",
+    "data/raw/github.com/humdrum-tools__liber-usualis-ddmal@e91b8792b938",
+    "data/raw/github.com/humdrum-tools__schubert-songs@dc115578c463",
+    "data/raw/github.com/humdrum-tools__tonerow@705bfb5970f1",
+    "data/raw/github.com/jasonleeubc__Cantopop-corpus@018e88540b91",
+    "data/raw/github.com/musedata__humdrum-bach-brandenburg@ec7aa22c9f27",
+    "data/raw/github.com/musedata__humdrum-bach-chorales-185@1ffbbe6e7b9d",
+    "data/raw/github.com/musedata__humdrum-corelli@5931c5dbc2a3",
+    "data/raw/github.com/musedata__humdrum-haydn-quartets@3047e9958ad0",
+    "data/raw/github.com/musedata__humdrum-haydn-symphonies@fa453a295003",
+    "data/raw/github.com/musedata__humdrum-mozart-quartets@a56fda43a1c0",
+    "data/raw/github.com/musedata__vivaldi@597599eaca27",
+    "data/raw/github.com/pl-wnifc__humdrum-chopin-first-editions@95dfb105c166",
+    "data/raw/github.com/shanahdt__densmore@163cc3cbae1e"
+   ],
+   "overlap_bytes": 981730583
+  }
+ ],
+ "orphans": {
+  "folders_without_row": [],
+  "rows_without_folder": []
+ },
+ "writer_mismatch": {
+  "count": 0,
+  "ids": [],
+  "note": "funnel.tsv state column against this rule; the ledger is not rewritten in step 1"
+ },
+ "changed_24h": {
+  "rows": 10,
+  "source": "acquire decided_at in the last 24 h"
+ },
  "converted_measured": {
-  "pages": 46691,
-  "pages_counting_each_measure_once_per_score": 36321,
-  "files": 58310,
-  "sources": 25,
+  "pages": 93196,
+  "pages_counting_each_measure_once_per_score": 54011,
+  "files": 67505,
+  "sources": 26,
   "per_source": {
    "abc.sourceforge.net-b3af50ff": {
     "files": 1015,
@@ -27,6 +503,13 @@
     "pages": 5,
     "measures_per_score": 116,
     "pages_per_score": 5
+   },
+   "github.com-0f536695": {
+    "files": 9195,
+    "measures": 1116126,
+    "pages": 46505,
+    "measures_per_score": 424555,
+    "pages_per_score": 17690
    },
    "github.com-147c4360": {
     "files": 97,
@@ -183,6 +666,46 @@
     "pages_per_score": 10745
    }
   }
+ },
+ "pool": {
+  "at": "2026-11-07T14:47:56Z",
+  "lmx_tokens": 18851327,
+  "funnel": {
+   "rejected": 274,
+   "cleared": 25,
+   "deferred": 70,
+   "duplicate": 5,
+   "checked": 17,
+   "converted": 2,
+   "downloaded": 1
+  },
+  "upstream": {
+   "downloaded_not_converted_sources": 0,
+   "downloaded_not_converted_est_items": 0,
+   "downloaded_not_converted_est_pages_staff": 0,
+   "humdrum_claimed_files": 26490,
+   "humdrum_est_pages": 16424,
+   "deferred_scans_rows": 70,
+   "deferred_scans_est_items": 1413763,
+   "found_not_downloaded_est_pages": 822,
+   "found_not_downloaded_sources": 3,
+   "unlabelled_scan_pages": 240378
+  },
+  "training": {
+   "grandstaff": 41598,
+   "grandstaff-norm": 41598,
+   "olimpic-synthetic": 14390,
+   "olimpic-synthetic-lmx": 14390,
+   "olimpic-synthetic-norm": 14390,
+   "pdmx-piano": 80002,
+   "pdmx-piano-norm": 80002,
+   "smoke-grandstaff": 2000,
+   "src-abc.sourceforge.net-b3af50ff": 5815
+  },
+  "converted_source_pages_in_training": 0,
+  "pages_with_lmx_estimate": 31792,
+  "files_with_lmx": 55788,
+  "candidates": 394
  },
  "downloaded_measured": {
   "sources": 43,
@@ -411,46 +934,5 @@
   "items": 1026,
   "pages": 822,
   "method": "sum of est_items over funnel rows in to_download or needs_access that have no stage row yet (item counts come from the finding step, not measured), times measured pages per converted file (0.80)"
- },
- "method": "converted = measures counted in data/converted/*/xml/*.musicxml; downloaded = files and bytes in the evidence dir of each funnel_stage.tsv row; one item is assumed to be one file",
- "pool": {
-  "at": "2026-11-07T14:47:56Z",
-  "lmx_tokens": 18851327,
-  "funnel": {
-   "rejected": 274,
-   "cleared": 25,
-   "deferred": 70,
-   "duplicate": 5,
-   "checked": 17,
-   "converted": 2,
-   "downloaded": 1
-  },
-  "upstream": {
-   "downloaded_not_converted_sources": 0,
-   "downloaded_not_converted_est_items": 0,
-   "downloaded_not_converted_est_pages_staff": 0,
-   "humdrum_claimed_files": 26490,
-   "humdrum_est_pages": 16424,
-   "deferred_scans_rows": 70,
-   "deferred_scans_est_items": 1413763,
-   "found_not_downloaded_est_pages": 822,
-   "found_not_downloaded_sources": 3,
-   "unlabelled_scan_pages": 240378
-  },
-  "training": {
-   "grandstaff": 41598,
-   "grandstaff-norm": 41598,
-   "olimpic-synthetic": 14390,
-   "olimpic-synthetic-lmx": 14390,
-   "olimpic-synthetic-norm": 14390,
-   "pdmx-piano": 80002,
-   "pdmx-piano-norm": 80002,
-   "smoke-grandstaff": 2000,
-   "src-abc.sourceforge.net-b3af50ff": 5815
-  },
-  "converted_source_pages_in_training": 0,
-  "pages_with_lmx_estimate": 31792,
-  "files_with_lmx": 55788,
-  "candidates": 394
  }
 }
