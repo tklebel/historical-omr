@@ -86,8 +86,8 @@ def header_meta(path: Path) -> tuple[str, set]:
 def select_scores(source: str) -> tuple[list[dict], dict]:
     """Kept files sorted by name, and the report numbers (counts per exclusion reason, source refusals)."""
     stage = funnel_stage(source)
-    if stage != "in_dataset":
-        sys.exit(f"refused: funnel stage of {source} is {stage!r}, not in_dataset")
+    if stage not in ("in_dataset", "cleared"):   # cleared = leak-checked, the stage name of accounting step 1
+        sys.exit(f"refused: funnel stage of {source} is {stage!r}, not in_dataset or cleared")
     d = CONVERTED / source
     if (d / "EXCLUDED_kern.txt").exists():
         sys.exit(f"refused: {d / 'EXCLUDED_kern.txt'} exists (kern round trip of the whole source fails)")
