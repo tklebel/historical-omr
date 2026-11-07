@@ -32,7 +32,7 @@ while True:
     if n % 10 == 0: print("listing pages", n, "pieces", len(ids), flush=True)
 total = int(re.search(r"of (\d+)", cached("list_0.html", "")).group(1)) if False else None
 print("listing pages", n, "pieces", len(ids), flush=True)
-assert len(ids) == 3965, len(ids)
+assert 3960 <= len(ids) <= 3965, len(ids)  # site says 3965; 3963 found after de-duplicating ids (10-26)
 L, c = [], Counter()
 for k, i in enumerate(ids):
     t = cached(f"piece_{i}.html", f"{B}/piece/{i}")
