@@ -269,13 +269,18 @@ def train(a):
         lr = lr_at(step, a.lr, a.steps, a.warmup)
         loss_sum = 0.0
         with FlopCounterMode(display=False) if sampling else torch.enable_grad() as fc:
-            for m in micro:
+            for mi, m in enumerate(micro):
                 m = {k: v.to(dev, non_blocking=True) for k, v in m.items()}
                 with torch.autocast(device_type=dev, dtype=torch.bfloat16):
                     loss = model(**m).loss
                 w = int((m["labels"] != -100).sum()) / n_target   # HF loss is a mean over the micro-batch answer tokens; weight it to a token mean over the step
                 (loss * w).backward()
                 loss_sum += loss.item() * w
+                bad = [n for n, q in model.named_parameters() if q.grad is not None and not torch.isfinite(q.grad).all()]
+                if bad:   # 11-07: loss finite but grad norm NaN at step 9 of the smoke; name the micro-batch and the parameters
+                    print(f"step {step + 1}: non-finite grad after micro-batch {mi}: {len(bad)} tensors, first {bad[:3]}, last {bad[-2:]}; lengths {m['attention_mask'].sum(1).tolist()}, "
+                          f"target tokens {int((m['labels'] != -100).sum())}, loss {loss.item()}", flush=True)
+                    raise SystemExit(f"non-finite grad at step {step + 1}")
                 if not math.isfinite(loss.item()):
                     print(f"step {step + 1}: micro-batch loss {loss.item()}, target tokens {int((m['labels'] != -100).sum())}, lengths {m['attention_mask'].sum(1).tolist()}, "
                           f"pixel_values finite {bool(torch.isfinite(m['pixel_values']).all())}", flush=True)
