@@ -121,3 +121,7 @@
 - Size: github.com-0f536695 (45 humdrum repos), 2,855 scores. Evidence: data/logs/leaklines_hd.log. The file-level check (96 of 9,195 files, 25 by work key) ran before the build and applies to all lines.
 - Why accepted: not yet decided as acceptable; recorded so no humdrum run is read as leak-free for short lines. Before any humdrum line enters a reported run, the Manager decides (drop short lines, or lower the n-gram length for short lines).
 - Paper wording: "Lines too short for the n-gram check were checked only at file level."
+
+## 2026-11-07 (follow-up to the short-line entry): 8,431 of 14,585 humdrum lines are dropped because no leak check can judge them
+- Limit: lines shorter than 17 notes (8,431 of 14,585, 58%) cannot be checked against the eval sets with certainty (v1b null test: shorter stretches flag inverted and reversed lines as often as originals), so they are dropped, not trained on. Kept: 5,835 humdrum lines (v1 316 + v1b 3 + 8,431 unjudgeable dropped). Evidence: D-2026-11-07-j, data/logs/leak_v1b_hd.log.
+- Why accepted: the Manager's ruling 11-07 (keep and check; lines it cannot judge are dropped and counted). Paper wording: "Training lines shorter than 17 notes were discarded because no leakage check could separate a copy from common melodic figures."
