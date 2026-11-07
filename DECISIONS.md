@@ -369,3 +369,9 @@ Via the manager, Ruggero 2026-10-30: "yeah do that, leverage all of the cluster 
 - Alternatives: wait for the table (11-17); a bigger mix (no basis for the ratio yet).
 - Why: Manager 2026-11-07: "11-17 is late for the first run with a real source ... put a small run on a real source ahead of the table". Decided by: the session on that request. Change if: the builder slips past 11-09 (then the date moves with it, stated in the STATE ETA line).
 - Evidence: STATE.md top block. Moves a reported number: no (a smoke-scale run, not a table cell).
+
+## D-2026-11-07-g: converted-source lines are single-staff (1 spine) as well as piano (2 spines); first source abc.sourceforge, kern target, 3 seeds
+- Chosen: train/build_source_lines.py (worker, commit 48d1ba9e) reads the existing kern_mp conversions (plain musicxml2hum segfaults on abc files) and keeps 1- and 2-spine scores (--spines 1,2); most of the 26 cleared sources have no 2-spine output. First run (train/prereg/stage2_source_smoke.json): 8,000 OLiMPiC + 2,000 abc.sourceforge lines, kern target, 3 seeds, 40,000 steps, compared with format2.olimpic8k.kern (0.4425, n=3, sd 0.0152) as a no-harm check; not a table cell.
+- Alternatives: --spines 2 only (leaves almost no source usable); LMX target (the source dataset carries no lmx field yet; kern keeps the baseline paired); one seed (n=1 says nothing).
+- Why: builder tests 4 passed, shown failing first (3 failed on the unfixed copy); smoke 94 rows from 20 scores, 5 images read. Decided by: the session 2026-11-07. Change if: the kern/ekern of 1-staff lines hurts dev NED (then --spines 2 or a staff-count token).
+- Evidence: tests/test_build_source_lines.py, data/datasets/src-abc.sourceforge.net-b3af50ff/build_report.json. Moves a reported number: no.
