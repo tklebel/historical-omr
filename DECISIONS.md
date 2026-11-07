@@ -363,3 +363,9 @@ Via the manager, Ruggero 2026-10-30: "yeah do that, leverage all of the cluster 
 - Decided by: the session, on the Manager relay of the audit. Change if: Ruggero wants jianpu or guqin in scope; the scans step needs more sources than the 240k pool.
 - Evidence: docs/NO_CONVERTER.tsv, docs/SCANS_LATER_DECISIONS.tsv, tmp/funnel.tsv.acquire.before_scanslater_1107.tsv, data/pool_history.jsonl.
 - Moves a reported number: no.
+
+## D-2026-11-07-f: first run on a converted source moves from the 11-17 table to a small run submitted 2026-11-10
+- Chosen: once train/build_source_lines.py works (target 2026-11-09), one small run: 8,000 OLiMPiC synthetic lines + 2,000 lines of one leak-cleared source, LMX target, seed 0, 40,000 steps (about 1 GPU-h, Linz), submitted 11-10 after a prereg amendment on issue 34 and a fresh A07 stamp. The start-point table (A1-A5) stays 11-17.
+- Alternatives: wait for the table (11-17); a bigger mix (no basis for the ratio yet).
+- Why: Manager 2026-11-07: "11-17 is late for the first run with a real source ... put a small run on a real source ahead of the table". Decided by: the session on that request. Change if: the builder slips past 11-09 (then the date moves with it, stated in the STATE ETA line).
+- Evidence: STATE.md top block. Moves a reported number: no (a smoke-scale run, not a table cell).
