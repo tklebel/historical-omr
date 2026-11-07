@@ -7,3 +7,4 @@ github.com-0dafadb2	not_symbolic	2224	0	jianpu-omr-datasets: 2,011 png and 213 p
 github.com-f3dc02de	no_converter	1053	0	lute manuscripts: 1,053 abctab csv (lute tablature); no tablature target format	2026-11-07
 izvormusic.com-1d5348f1	scans_only	39	0	39 PDFs of score images; belongs to the scans route, not the symbolic converter	2026-11-07
 singpraises.net-61a4c081	too_small	8558	130	Tongan hymnal: 204 hymns as html with ABC inside (about 130 pages); an extractor plus abc2xml costs more than 0.4% of the pool	2026-11-07
+zenodo.org-f5fd4fea	no_converter	3000	0	"SymbTr v3 xml_v3.zip: 3,000 MusicXML files, music21 reads none (979 slash-flat, rest microtonal accidentals); the converted SymbTr (github.com-91a782ab) has the same problem, 431 of 2,197 files have LMX"	2026-11-07

@@ -109,6 +109,8 @@ def update() -> dict:
     for src, v in cm["per_source"].items():
         files, tok = lmx_tokens(src)
         per[src] = {"pages": v["pages_per_score"], "files": v["files"], "lmx_files": files, "lmx_tokens": tok}
+    for v in per.values():   # pages whose file has an LMX transcription (pro rata by files: SymbTr 2,197 files, 431 with LMX; microtonal accidentals)
+        v["pages_lmx"] = round(v["pages"] * v["lmx_files"] / v["files"]) if v["files"] else 0
     states, counts, up = funnel()
     pot = size["potential_found"]
     up["found_not_downloaded_est_pages"] = pot["pages"]
@@ -126,6 +128,8 @@ def update() -> dict:
         f.write(json.dumps(point) + "\n")
     # SIZE.json is the one counts file (Ruggero 2026-11-07, DATASET_COUNTS_RULE.md): the board reads these keys, nobody retypes a number
     size["pool"] = {k: point[k] for k in ("at", "lmx_tokens", "funnel", "upstream", "training", "converted_source_pages_in_training")}
+    size["pool"]["pages_with_lmx_estimate"] = sum(v["pages_lmx"] for v in per.values())
+    size["pool"]["files_with_lmx"] = sum(v["lmx_files"] for v in per.values())
     size["pool"]["candidates"] = sum(point["funnel"].values())
     tmp = ROOT / "SIZE.json.new"
     tmp.write_text(json.dumps(size, indent=1) + "\n")
@@ -159,6 +163,7 @@ def show(key: str) -> None:
     elif key == "files": v = cm["files"]
     elif key == "sources": v = cm["sources"]
     elif key == "lmx_tokens": v = pool["lmx_tokens"]
+    elif key == "pages_lmx": v = pool["pages_with_lmx_estimate"]
     elif key == "in_training": v = pool["converted_source_pages_in_training"]
     elif key == "moved_24h": v = moved_24h(p)
     elif key == "decided_24h":

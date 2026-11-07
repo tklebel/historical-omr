@@ -88,7 +88,10 @@ def _get(client: Polite, url: str, **kw):
 
 
 def _json(client: Polite, url: str) -> dict:
-    r = _get(client, url)
+    # 11-07: api.github.com allows 60 unauthenticated calls an hour and tripped the host breaker after 5 x 403 (45 humdrum repos need ~90 calls);
+    # with GITHUB_TOKEN in the environment (gh auth token, never written to a file) the limit is 5,000 an hour
+    tok = os.environ.get("GITHUB_TOKEN")
+    r = _get(client, url, headers={"Authorization": f"Bearer {tok}"}) if tok and url.startswith(GITHUB_API) else _get(client, url)
     r.raise_for_status()
     return r.json()
 
