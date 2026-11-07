@@ -8,7 +8,7 @@ Written 2026-10-26. PLAN_v2.md is Ruggero's file and is not edited; this file ho
  "train_smt.py": {"HEIGHT": 256, "MAX_W": 4096, "MAX_LEN": 1512, "batch_default": 16, "lr_default": 0.0001},
  "model": {"d_model": 256, "dim_ff": 256, "num_dec_layers": 8, "attn_heads": 4, "use_flash_attn": true},
  "predict_smt.py": {"BATCH": 48},
- "stage2": {"lines": 8000, "steps": 40000, "batch": 16, "dev_set": "olimpic-scanned", "tuning_tier": "tuning", "metric": "omr_ned", "seeds": [0, 1, 2], "switch_frac": "2/3", "vocab_sizes": {"bekern": 219, "lmx": 184, "both": 400}, "max_len": 1512, "lines_dropped_of_8000": {"kern": 14, "lmx": 0, "kern_lmx": 14, "both": 37}},
+ "stage2": {"lines": 8000, "steps": 40000, "batch": 16, "dev_set": "olimpic-scanned", "tuning_tier": "tuning", "metric": "omr_ned", "seeds": [0, 1, 2], "switch_frac": "2/3", "vocab_sizes": {"bekern": 226, "lmx": 184, "both": 407}, "max_len": 1512, "lines_dropped_of_8000": {"kern": 14, "lmx": 0, "kern_lmx": 14, "both": 37}},
  "stage1b": {"recipe": "pdmx-piano-norm:1", "sizes": [8000, 16000, 32000], "seeds": [0, 1, 2], "steps": 40000, "batch": 16, "lr": 0.0001, "dev_set": "olimpic-scanned", "tuning_tier": "tuning", "metric": "omr_ned", "smt_commit": "20d8240"},
  "harness": {"SCORER_COMMIT": "646bef943f58aba093d467900908a3a455e1beed", "TIERS": ["tuning", "confirm", "test"]},
  "pdmx_staff_pad": {"STAFF_PAD": {"pdmx-piano-norm": 1.4}},
