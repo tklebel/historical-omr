@@ -5,6 +5,8 @@ accepted only if it is non-empty and starts with "<" or an XML byte-order mark. 
 import json
 import os
 import queue
+import re
+import urllib.robotparser
 import subprocess
 import sys
 import threading
@@ -13,6 +15,27 @@ from pathlib import Path
 
 PACE, BACKOFF, MAX_TRIES = 8, 150, 12
 lst, out, routes = json.load(open(sys.argv[1])), Path(sys.argv[2]), sys.argv[3:]
+if len(routes) != 1:   # 11-08 Manager ruling: after a refusal we back off, we do not add machines (that dodges the rate limit)
+    sys.exit("ONE route only: spreading requests over hosts to get past refusals is not allowed (D-2026-11-08-f)")
+_robots = {}
+
+
+def origin_allows(url: str) -> bool:
+    """A Wayback URL web.archive.org/web/<ts>id_/<origin url> is the owner's page: the ORIGIN robots.txt binds (a reachable disallow is always respected;
+    unreachable or 4xx = proceed). Any other URL is checked against its own host."""
+    m = re.match(r"https?://web\.archive\.org/web/\d+[a-z_]*/(https?://.+)", url)
+    target = m.group(1) if m else url
+    host = re.match(r"(https?://[^/]+)", target).group(1)
+    if host not in _robots:
+        rp = urllib.robotparser.RobotFileParser(host + "/robots.txt")
+        rp.read()   # urllib: 401/403 -> disallow all; this site answers 200 or 404 (checked 11-08); other errors count as allow-all
+        _robots[host] = rp
+    return _robots[host].can_fetch("*", target)
+
+
+refused = [e["name"] for e in lst if not origin_allows(e["url"])]
+if refused:
+    sys.exit(f"REFUSED: the origin robots.txt disallows {len(refused)} of {len(lst)} URLs (first: {refused[0]}); nothing fetched")
 out.mkdir(parents=True, exist_ok=True)
 log, lock = open(out / "routes.tsv", "a"), threading.Lock()
 todo = queue.Queue()
