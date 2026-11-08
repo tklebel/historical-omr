@@ -1,0 +1,22 @@
+{
+ "stage": "stage2-vlm-seeds",
+ "issue": 34,
+ "metric": "omr_ned",
+ "dev_set": "olimpic-scanned",
+ "tier": "tuning",
+ "sizes": [
+  8000
+ ],
+ "arms": {
+  "A3-lmx-seeds": {
+   "diff": "--seed 1,2 of vlm.a3.lmx",
+   "budget_flops": 3e+17
+  }
+ },
+ "seeds": "1,2 (2 runs)",
+ "steps": 2000,
+ "batch": 16,
+ "hypothesis": "the Qwen2.5-VL-7B LMX row stays below the from-scratch SMT LMX row (0.3376, n=5) when the mean is taken over 3 seeds",
+ "written": "2026-11-08T07:26:13Z",
+ "prereg_md": "train/prereg/stage2_vlm_seeds.md"
+}
