@@ -1,10 +1,10 @@
 {
  "project": "historical-omr",
- "at": "2026-11-08T12:54:23Z",
+ "at": "2026-11-08T16:56:09Z",
  "ledger": {
   "path": "data/sweep/funnel.tsv",
   "rows": 394,
-  "sha256": "d5b892574b821f79331d44748103a9ad4442d0eda09c7a79650a4db06aee1d81",
+  "sha256": "28918eb069fd4fe790c1d3855d06acc0612cb09d45eeaa38e72b67909a27d73b",
   "writers": [
    "data/sweep/build_funnel.py",
    "acquire.py apply",
@@ -25,10 +25,10 @@
   "where": null
  },
  "built": {
-  "value": 174633,
+  "value": 182882,
   "unit": "lines",
-  "rows": 9,
-  "usable_after_leak_check_v1": 86024,
+  "rows": 12,
+  "usable_after_leak_check_v1": 88195,
   "note": "lines in data/datasets/src-<id>/train.jsonl; train_smt drops the leak_check.json exclusions at train time"
  },
  "converted": {
@@ -40,14 +40,14 @@
  },
  "dropped": {
   "unit": "chunks",
-  "total": 209128,
-  "kept": 174633,
+  "total": 218230,
+  "kept": 182882,
   "by_reason": {
-   "too_wide": 16229,
-   "too_few_notes": 6877,
-   "unknown_token": 1704,
-   "spines": 3236,
-   "unclassified": 6449
+   "too_wide": 16230,
+   "too_few_notes": 7473,
+   "unknown_token": 1872,
+   "spines": 4380,
+   "unclassified": 5393
   },
   "note": "unclassified = chunks - kept - the dropped_* counts of each build report; the report gives no reason for them (not guessed here)",
   "source": "build_report.json of the in_dataset sources"
@@ -60,9 +60,9 @@
  },
  "estimates": {
   "potential": {
-   "value": 10631,
+   "value": 10494,
    "unit": "pages",
-   "rows": 17,
+   "rows": 16,
    "rows_without_estimate": 6,
    "method": "acquire est_items x 0.8 pages/file",
    "note": "the potential number to quote; potential_found is the older, narrower count (see its note)"
@@ -89,11 +89,11 @@
  "by_state": {
   "source": {
    "found": 4,
-   "checked": 83,
+   "checked": 82,
    "downloaded": 0,
-   "converted": 19,
-   "in_dataset": 9,
-   "rejected": 279
+   "converted": 16,
+   "in_dataset": 12,
+   "rejected": 280
   }
  },
  "by_reason": {
@@ -110,19 +110,19 @@
    "unreachable": 1,
    "not_target_kind": 4,
    "low_quality": 4,
-   "synthetic": 6
+   "synthetic": 6,
+   "origin_robots_disallow": 1
   },
   "in_dataset": {
-   "-": 9
+   "-": 12
   },
   "checked": {
    "deferred": 70,
    "needs_access": 3,
-   "to_download": 1,
    "to_verify": 9
   },
   "converted": {
-   "cleared": 17,
+   "cleared": 14,
    "to_check": 2
   },
   "found": {
@@ -230,11 +230,12 @@
    "group": "zenodo.org-27836d9a",
    "name": "Bach Chorales Figured Bass (BCFB) dataset",
    "label": "zenodo.org-27836d9a (Bach Chorales Figured Bass (BCFB) dataset)",
-   "state": "converted",
-   "reason": "cleared",
+   "state": "in_dataset",
+   "reason": "",
    "path": "data/raw/zenodo.org/5084914@r9",
    "bytes": 3529484,
-   "converted": 376
+   "converted": 376,
+   "built": 0
   },
   {
    "group": "zenodo.org-ea238335",
@@ -330,11 +331,12 @@
    "group": "musicatradicional.imf.csic.es-505417d5",
    "name": "Fondo de M\u00fasica Tradicional (FMT)",
    "label": "musicatradicional.imf.csic.es-505417d5 (Fondo de M\u00fasica Tradicional (FMT))",
-   "state": "converted",
-   "reason": "cleared",
+   "state": "in_dataset",
+   "reason": "",
    "path": "data/raw/musicatradicional.imf.csic.es/pieces@645480b96e27",
    "bytes": 2374400419,
-   "converted": 1411
+   "converted": 1411,
+   "built": 8178
   },
   {
    "group": "github.com-147c4360",
@@ -370,11 +372,12 @@
    "group": "raw.githubusercontent.com-2f40d99e",
    "name": "polyrhythm-project/fds-scores",
    "label": "raw.githubusercontent.com-2f40d99e (polyrhythm-project/fds-scores)",
-   "state": "converted",
-   "reason": "cleared",
+   "state": "in_dataset",
+   "reason": "",
    "path": "data/raw/github.com/polyrhythm-project__fds-scores@c3699bcc5150",
    "bytes": 5902074,
-   "converted": 189
+   "converted": 189,
+   "built": 71
   },
   {
    "group": "vgmusic.com-ff09f139",
@@ -485,7 +488,7 @@
   "note": "funnel.tsv state column against this rule; the ledger is not rewritten in step 1"
  },
  "changed_24h": {
-  "rows": 10,
+  "rows": 0,
   "source": "acquire decided_at in the last 24 h"
  },
  "converted_measured": {
@@ -679,14 +682,14 @@
   }
  },
  "pool": {
-  "at": "2026-11-08T12:55:04Z",
+  "at": "2026-11-08T16:56:57Z",
   "lmx_tokens": 33197527,
   "funnel": {
-   "rejected": 274,
+   "rejected": 275,
    "cleared": 25,
    "deferred": 70,
    "duplicate": 5,
-   "checked": 18,
+   "checked": 17,
    "converted": 2
   },
   "upstream": {
@@ -715,8 +718,11 @@
    "src-github.com-0f536695": 21289,
    "src-github.com-7e8f1aeb": 5967,
    "src-humdrum.org-afb95972": 29966,
+   "src-musicatradicional.imf.csic.es-505417d5": 8178,
    "src-norbeck.nu-3ec8c984": 20949,
+   "src-raw.githubusercontent.com-2f40d99e": 71,
    "src-raw.githubusercontent.com-8f033a60": 3210,
+   "src-zenodo.org-27836d9a": 0,
    "src-zenodo.org-c9e653af": 15979,
    "src-zenodo.org-ea238335": 65957
   },
@@ -791,7 +797,7 @@
     "bytes": 0
    },
    "zenodo.org-27836d9a": {
-    "stage": "converted",
+    "stage": "in_dataset",
     "files": 0,
     "bytes": 0
    },
@@ -866,7 +872,7 @@
     "bytes": 323585121
    },
    "musicatradicional.imf.csic.es-505417d5": {
-    "stage": "converted",
+    "stage": "in_dataset",
     "files": 0,
     "bytes": 0
    },
@@ -916,7 +922,7 @@
     "bytes": 102124646
    },
    "raw.githubusercontent.com-2f40d99e": {
-    "stage": "converted",
+    "stage": "in_dataset",
     "files": 0,
     "bytes": 0
    },

@@ -170,12 +170,12 @@ def main():
         n = sum(1 for _ in open(d / "train.jsonl"))
         built_rows += 1
         built_lines += n
-        chunks += rep["chunks"]
-        kept += rep["kept"]
+        chunks += rep.get("chunks", 0)   # a source whose scores are all dropped by spine count writes no chunks key (BCFB, 11-08)
+        kept += rep.get("kept", 0)
         for k, v in rep.items():
             if k.startswith("dropped"):
                 dropped[DROP_KEYS[k.split(":")[0] if k.startswith("dropped_spines") else k]] += v   # a new dropped_* key in a build report must be named here: KeyError is the alarm
-        unclassified += rep["chunks"] - rep["kept"] - sum(v for k, v in rep.items() if k.startswith("dropped"))   # chunks the build report neither kept nor gave a drop reason
+        unclassified += rep.get("chunks", 0) - rep.get("kept", 0) - sum(v for k, v in rep.items() if k.startswith("dropped"))   # chunks the build report neither kept nor gave a drop reason
         lc = d / "leak_check.json"
         usable += n - (json.load(open(lc))["n_excluded"] if lc.exists() else 0)
 
