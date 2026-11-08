@@ -1,0 +1,10 @@
+# Stage 2: OMR-NED by format and training size (SMT from scratch, 40,000 steps x 16, OLiMPiC scanned tuning-dev, 1,396 lines; lower is better; not audited)
+
+| format | 2,000 lines | 4,000 lines | 8,000 lines |
+|---|---|---|---|
+| kern | 0.5817 (n=3, sd 0.0120) | 0.4886 (n=3, sd 0.0097) | 0.4464 (n=3, sd 0.0075) |
+| LMX | 0.5358 (n=3, sd 0.0130) | 0.4039 (n=3, sd 0.0095) | 0.3376 (n=5, sd 0.0123) |
+| kern then LMX | 0.4664 (n=3, sd 0.0167) | 0.3962 (n=3, sd 0.0107) | 0.3615 (n=5, sd 0.0112) |
+| kern+sep+LMX | 0.5205 (n=3, sd 0.0172) | 0.4295 (n=3, sd 0.0177) | 0.3766 (n=3, sd 0.0108) |
+
+8,000-line kern is the 226-token rerun (the reference); the 219-token row was 0.4425 (n=3, sd 0.0152). 2,000 and 4,000: all Linz H100. 8,000 lmx, kern then LMX, kern+sep+LMX: format2 runs (hel Blackwell and Linz H100 mixed, hardware check pending, D-2026-11-07-b); n differs by cell.
