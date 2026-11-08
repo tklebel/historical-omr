@@ -23,3 +23,6 @@ What the paper does not claim: a win on any evaluation set yet; anything about q
 ## Questions reviewers will ask
 - Do converted sources leak into the evaluation sets? Planned: G6 leak check on staged data. Not covered: the imf and singpraises data until it runs.
 - Is the metric fair to formats? Shown: failed conversions score NED 1 and are counted in every mean; conversion floors per format are in the table.
+
+## Converter floor (added 2026-11-08, audit)
+- Predictions are converted to music before scoring; a perfect kern prediction scores 0.0620 and a perfect LMX prediction 0.0266 (conversion floors, results/stage2_format_table.md), so up to about 0.035 of the kern-versus-LMX difference may come from the converter, not the model. State beside every format comparison.
