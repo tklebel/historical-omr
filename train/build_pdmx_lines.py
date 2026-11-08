@@ -42,7 +42,7 @@ MAX_TOKENS, MIN_MEASURES, MAX_MEASURES, MAX_CHUNKS_PER_SCORE, MAX_ASPECT, MIN_NO
 # General MIDI programs 0/1 (acoustic pianos); two piano tracks are the two hands of one piano (kept only if musicxml2hum gives 2 spines)
 PIANO_TRACKS = {("1", "0"), ("1", "1"), ("2", "0-0"), ("2", "0-1"), ("2", "1-0"), ("2", "1-1")}
 FONTS = ["Leipzig", "Bravura", "Leland", "Gootville", "Petaluma"]
-VOCAB = set(json.loads((ROOT / "train/vocab_bekern.json").read_text())["w2i"])
+VOCAB = set(json.loads((ROOT / "train" / os.environ.get("OMR_VOCAB_BEKERN", "vocab_bekern.json")).read_text())["w2i"])   # OMR_VOCAB_BEKERN=vocab_bekern_v2.json: the 227-token vocabulary of the next stage (D-2026-11-08-c)
 csv.field_size_limit(1 << 30)
 
 

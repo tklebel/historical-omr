@@ -1,10 +1,10 @@
 {
  "project": "historical-omr",
- "at": "2026-11-07T21:19:56Z",
+ "at": "2026-11-08T10:56:29Z",
  "ledger": {
   "path": "data/sweep/funnel.tsv",
   "rows": 394,
-  "sha256": "417ac74cff5b6be71c7c4ed413099236080560c38c99c80c06df347afcd65ae3",
+  "sha256": "7488a81d2b7b4962073d10c5a1e76d9ef87d1d981b64bba8db4b088f53fb7370",
   "writers": [
    "data/sweep/build_funnel.py",
    "acquire.py apply",
@@ -25,10 +25,10 @@
   "where": null
  },
  "built": {
-  "value": 27104,
+  "value": 159955,
   "unit": "lines",
-  "rows": 2,
-  "usable_after_leak_check_v1": 16021,
+  "rows": 6,
+  "usable_after_leak_check_v1": 77691,
   "note": "lines in data/datasets/src-<id>/train.jsonl; train_smt drops the leak_check.json exclusions at train time"
  },
  "converted": {
@@ -40,14 +40,14 @@
  },
  "dropped": {
   "unit": "chunks",
-  "total": 36716,
-  "kept": 27104,
+  "total": 180539,
+  "kept": 159955,
   "by_reason": {
-   "too_wide": 2955,
-   "spines": 3164,
-   "too_few_notes": 1613,
-   "unknown_token": 151,
-   "unclassified": 1729
+   "too_wide": 3028,
+   "too_few_notes": 6389,
+   "unknown_token": 1685,
+   "spines": 3233,
+   "unclassified": 6249
   },
   "note": "unclassified = chunks - kept - the dropped_* counts of each build report; the report gives no reason for them (not guessed here)",
   "source": "build_report.json of the in_dataset sources"
@@ -91,8 +91,8 @@
    "found": 4,
    "checked": 83,
    "downloaded": 0,
-   "converted": 26,
-   "in_dataset": 2,
+   "converted": 22,
+   "in_dataset": 6,
    "rejected": 279
   }
  },
@@ -112,9 +112,8 @@
    "low_quality": 4,
    "synthetic": 6
   },
-  "converted": {
-   "cleared": 24,
-   "to_check": 2
+  "in_dataset": {
+   "-": 6
   },
   "checked": {
    "deferred": 70,
@@ -122,11 +121,12 @@
    "to_download": 1,
    "to_verify": 9
   },
+  "converted": {
+   "cleared": 20,
+   "to_check": 2
+  },
   "found": {
    "retry": 4
-  },
-  "in_dataset": {
-   "-": 2
   }
  },
  "by_source": [
@@ -134,11 +134,12 @@
    "group": "humdrum.org-afb95972",
    "name": "Humdrum Databases \u2013 Austrian Folk Songs",
    "label": "humdrum.org-afb95972 (Humdrum Databases \u2013 Austrian Folk Songs)",
-   "state": "converted",
-   "reason": "cleared",
+   "state": "in_dataset",
+   "reason": "",
    "path": "data/raw/github.com/ccarh__essen-folksong-collection@2d0ca75e87dc",
    "bytes": 6000443,
-   "converted": 5248
+   "converted": 5248,
+   "built": 29966
   },
   {
    "group": "github.com-53b7663d",
@@ -205,11 +206,12 @@
    "group": "norbeck.nu-3ec8c984",
    "name": "Henrik Norbeck's ABC Tunes",
    "label": "norbeck.nu-3ec8c984 (Henrik Norbeck's ABC Tunes)",
-   "state": "converted",
-   "reason": "cleared",
+   "state": "in_dataset",
+   "reason": "",
    "path": "data/raw/norbeck.nu/hn202601@4783599d853f",
    "bytes": 639010,
-   "converted": 3512
+   "converted": 3512,
+   "built": 20949
   },
   {
    "group": "raw.githubusercontent.com-8f033a60",
@@ -235,11 +237,12 @@
    "group": "zenodo.org-ea238335",
    "name": "British Folk Database (BFDB)",
    "label": "zenodo.org-ea238335 (British Folk Database (BFDB))",
-   "state": "converted",
-   "reason": "cleared",
+   "state": "in_dataset",
+   "reason": "",
    "path": "data/raw/zenodo.org/14692025@r4",
    "bytes": 29458971,
-   "converted": 10745
+   "converted": 10745,
+   "built": 65957
   },
   {
    "group": "pepi-frommelt-stiftung.li-80913464",
@@ -383,11 +386,12 @@
    "group": "zenodo.org-c9e653af",
    "name": "Folkoteca Galega (MusicXML)",
    "label": "zenodo.org-c9e653af (Folkoteca Galega (MusicXML))",
-   "state": "converted",
-   "reason": "cleared",
+   "state": "in_dataset",
+   "reason": "",
    "path": "data/raw/zenodo.org/15864673@r4",
    "bytes": 1337321460,
-   "converted": 3451
+   "converted": 3451,
+   "built": 15979
   },
   {
    "group": "github.com-0f536695",
@@ -672,7 +676,7 @@
   }
  },
  "pool": {
-  "at": "2026-11-07T20:47:29Z",
+  "at": "2026-11-08T10:57:17Z",
   "lmx_tokens": 33197527,
   "funnel": {
    "rejected": 274,
@@ -704,7 +708,11 @@
    "pdmx-piano-norm": 80002,
    "smoke-grandstaff": 2000,
    "src-abc.sourceforge.net-b3af50ff": 5815,
-   "src-github.com-0f536695": 21289
+   "src-github.com-0f536695": 21289,
+   "src-humdrum.org-afb95972": 29966,
+   "src-norbeck.nu-3ec8c984": 20949,
+   "src-zenodo.org-c9e653af": 15979,
+   "src-zenodo.org-ea238335": 65957
   },
   "converted_source_pages_in_training": 0,
   "pages_with_lmx_estimate": 47387,
@@ -717,7 +725,7 @@
   "bytes": 3100563814,
   "per_source": {
    "humdrum.org-afb95972": {
-    "stage": "converted",
+    "stage": "in_dataset",
     "files": 0,
     "bytes": 0
    },
@@ -757,7 +765,7 @@
     "bytes": 0
    },
    "norbeck.nu-3ec8c984": {
-    "stage": "converted",
+    "stage": "in_dataset",
     "files": 0,
     "bytes": 0
    },
@@ -782,7 +790,7 @@
     "bytes": 0
    },
    "zenodo.org-ea238335": {
-    "stage": "converted",
+    "stage": "in_dataset",
     "files": 0,
     "bytes": 0
    },
@@ -917,7 +925,7 @@
     "bytes": 0
    },
    "zenodo.org-c9e653af": {
-    "stage": "converted",
+    "stage": "in_dataset",
     "files": 0,
     "bytes": 0
    },
