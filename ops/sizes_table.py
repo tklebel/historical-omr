@@ -21,5 +21,5 @@ for f in FORMATS:
     rows.append(f"| {LABEL[f]} | {cell(scores(f'size.2k.{f}.s*'))} | {cell(scores(f'size.4k.{f}.s*'))} | {cell(eight)} |")
 old = scores("format2.olimpic8k.kern.s*")
 text = ("# Stage 2: OMR-NED by format and training size (SMT from scratch, 40,000 steps x 16, OLiMPiC scanned tuning-dev, 1,396 lines; lower is better; not audited)\n\n" + "\n".join(rows) +
-        f"\n\n8,000-line kern is the 226-token rerun (the reference); the 219-token row was {cell(old)}. 2,000 and 4,000: all Linz H100. 8,000 lmx, kern then LMX, kern+sep+LMX: format2 runs (hel Blackwell and Linz H100 mixed, hardware check pending, D-2026-11-07-b); n differs by cell.\n")
+        f"\n\n8,000-line kern is the 226-token rerun (the reference); the 219-token row was {cell(old)}. 2,000 and 4,000: all Linz H100, vocabularies 226 (kern) and 407 (kern then LMX, kern+sep+LMX). 8,000 lines, by row: LMX all H100 (184 tokens); kern+sep+LMX all hel Blackwell, 400-token vocabulary; kern then LMX seeds 0-2 hel Blackwell and seeds 3-4 H100, 400-token vocabulary; Linz H100 reruns of the two hel rows with 407 tokens are queued (D-2026-11-08-a), until they land the 8,000 order is provisional.\n")
 (R / "results/stage2_sizes_table.md").write_text(text); print(text)
