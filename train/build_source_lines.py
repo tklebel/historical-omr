@@ -222,6 +222,9 @@ def render(ekern: str, png: Path, font: str, n: int) -> str:
 
 # ---- per score -----------------------------------------------------------------------------------------------------
 
+ASSUME_CLEF = os.environ.get("OMR_ASSUME_CLEF", "")   # e.g. *clefG2 for a source whose files carry no clef line (D-2026-11-08-d)
+
+
 def process(task: tuple[dict, str]) -> dict:
     score, out = task
     out = Path(out)
@@ -234,6 +237,10 @@ def process(task: tuple[dict, str]) -> dict:
         return res
     ekern = kern.read_text()
     n = len(ekern.split("\n", 1)[0].split("\t"))
+    if ASSUME_CLEF and not re.search(r"^\*clef", ekern, re.M):   # source files without any clef line (Essen): assumed, counted, written to build_report.json
+        first, rest = ekern.split("\n", 1)
+        ekern = first + "\n" + "\t".join([ASSUME_CLEF] * n) + "\n" + rest
+        c["assumed_clef"] += 1
     if n not in score["spines"]:
         c[f"dropped_spines: {n}"] += 1
         return res

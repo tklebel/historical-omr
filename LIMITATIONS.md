@@ -144,3 +144,7 @@
 ## 2026-11-08: decode batch size changes the 7B text but barely the score (measured)
 - Limit: for Qwen2.5-VL-7B LMX seed 0, the first 624 pages decoded at batch 16 and again at batch 4 (Linz 185589, same checkpoint): 400 of 624 predictions are identical text, 224 differ (187 of them in length). Scoring the whole set decoded at batch 4 gives OMR-NED 0.2400 (n=1, 1,396 pages, 16 placeholders) against 0.2385 for the mixed decode (624 at batch 16 + 772 at batch 4): a difference of 0.0015. One model, one seed; the other three 7B rows were decoded the same mixed way and are not rechecked.
 - Why accepted: the effect on the number is far below the seed sd of the SMT rows (about 0.01). Paper wording: "7B predictions were decoded in two batch sizes (16 and 4); re-decoding at one size moved the score of one model by 0.0015."
+
+## 2026-11-08: assumed treble clef for the Essen folk songs
+- Limit: the Essen kern files (humdrum.org-afb95972, 8,468 scores) have no clef line; the builder inserts *clefG2 for all of them. Melodies written in another clef or octave would be drawn in treble with ledger lines but labelled consistently with the picture, so the image and the target still agree; what is assumed is the notation convention, not the pitches. Evidence: raw file europa/deutschl/altdeu2 has no clef; build_report.json counts assumed_clef.
+- Why accepted: Manager ruling 2026-11-08 (D-2026-11-08-d); 20 rendered lines checked by eye before counting. Paper wording: "Essen folk songs carry no clef in their source files; a treble clef was assumed."
