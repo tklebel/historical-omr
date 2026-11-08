@@ -82,8 +82,19 @@ def decode(run: Path, eval_set: str, tier: str):
             print(f"{b + len(chunk)} / {len(rows)}", flush=True)
 
 
+def check_decoded(run: Path, eval_set: str, tier: str, n_pages: int):
+    """Refuse to score a decode that did not finish: the last EXIT_CODE line of decode.log must be 0 and every page must have a prediction row
+    (11-08: four 7B decodes ran out of memory at 624 of 1,396 lines and were scored as if complete; the missing lines counted as NED 1)."""
+    log = run / "decode.log"
+    codes = [l for l in log.read_text(errors="replace").splitlines() if l.startswith("EXIT_CODE")] if log.exists() else []
+    rows = sum(1 for _ in open(run / "pred" / f"{eval_set}.{tier}.jsonl"))
+    if not codes or codes[-1].split()[1] != "0" or rows < n_pages:
+        sys.exit(f"REFUSED to score {run}: last decode.log line {codes[-1] if codes else 'EXIT_CODE missing'!r}, {rows} prediction rows for {n_pages} pages")
+
+
 def score(run: Path, eval_set: str, tier: str, model_name: str, seed: int, stage: str | None = None):
     from eval import harness
+    check_decoded(run, eval_set, tier, len(harness.load_manifest(eval_set, tier)))
     from train.kern_target import ekern_to_musicxml
     from train.lmx_target import lmx_to_musicxml
     target = run_target(run)
