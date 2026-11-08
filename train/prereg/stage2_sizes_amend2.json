@@ -1,0 +1,27 @@
+{
+ "stage": "stage2-sizes-8k-linz-parity",
+ "issue": 34,
+ "metric": "omr_ned",
+ "dev_set": "olimpic-scanned",
+ "tier": "tuning",
+ "sizes": [
+  8000
+ ],
+ "arms": {
+  "S-kernlmx": {
+   "diff": "--recipe olimpic-synthetic-lmx:1 --target kern-lmx",
+   "budget_flops": 3e+17
+  },
+  "S-both": {
+   "diff": "--recipe olimpic-synthetic-lmx:1 --target both",
+   "budget_flops": 3e+17
+  }
+ },
+ "seeds": "0,1,2 per arm (6 runs)",
+ "steps": 40000,
+ "batch": 16,
+ "hypothesis": "the 8,000-line rows of kern-then-LMX and kern+sep+LMX, which ran on hel Blackwell, give the same mean on Linz H100: the Linz mean over seeds 0-2 differs from the hel mean (kern-then-LMX hel seeds 0-2 mean 0.3564 (sd 0.0035), kern+sep+LMX hel seeds 0-2 mean 0.3766 (sd 0.0108)) by less than the larger seed sd",
+ "written": "2026-11-08T02:39:49Z",
+ "prereg_md": "train/prereg/stage2_sizes_amend2.md",
+ "amends": "stage2_sizes_amend.json"
+}
