@@ -1,10 +1,10 @@
 {
  "project": "historical-omr",
- "at": "2026-11-08T16:56:09Z",
+ "at": "2026-11-08T18:51:08Z",
  "ledger": {
   "path": "data/sweep/funnel.tsv",
   "rows": 394,
-  "sha256": "28918eb069fd4fe790c1d3855d06acc0612cb09d45eeaa38e72b67909a27d73b",
+  "sha256": "2a3cae392445ffdcee107055c0828c494103e6824085d465ec2bdd52d8d3494c",
   "writers": [
    "data/sweep/build_funnel.py",
    "acquire.py apply",
@@ -25,10 +25,10 @@
   "where": null
  },
  "built": {
-  "value": 182882,
+  "value": 189629,
   "unit": "lines",
-  "rows": 12,
-  "usable_after_leak_check_v1": 88195,
+  "rows": 21,
+  "usable_after_leak_check_v1": 91253,
   "note": "lines in data/datasets/src-<id>/train.jsonl; train_smt drops the leak_check.json exclusions at train time"
  },
  "converted": {
@@ -40,14 +40,14 @@
  },
  "dropped": {
   "unit": "chunks",
-  "total": 218230,
-  "kept": 182882,
+  "total": 229738,
+  "kept": 189629,
   "by_reason": {
-   "too_wide": 16230,
-   "too_few_notes": 7473,
-   "unknown_token": 1872,
-   "spines": 4380,
-   "unclassified": 5393
+   "too_wide": 16380,
+   "too_few_notes": 7656,
+   "unknown_token": 2279,
+   "spines": 4861,
+   "unclassified": 8933
   },
   "note": "unclassified = chunks - kept - the dropped_* counts of each build report; the report gives no reason for them (not guessed here)",
   "source": "build_report.json of the in_dataset sources"
@@ -91,8 +91,8 @@
    "found": 4,
    "checked": 82,
    "downloaded": 0,
-   "converted": 16,
-   "in_dataset": 12,
+   "converted": 7,
+   "in_dataset": 21,
    "rejected": 280
   }
  },
@@ -114,19 +114,19 @@
    "origin_robots_disallow": 1
   },
   "in_dataset": {
-   "-": 12
+   "-": 21
   },
   "checked": {
    "deferred": 70,
    "needs_access": 3,
    "to_verify": 9
   },
-  "converted": {
-   "cleared": 14,
-   "to_check": 2
-  },
   "found": {
    "retry": 4
+  },
+  "converted": {
+   "cleared": 5,
+   "to_check": 2
   }
  },
  "by_source": [
@@ -145,11 +145,12 @@
    "group": "github.com-53b7663d",
    "name": "ChineseMusicScore",
    "label": "github.com-53b7663d (ChineseMusicScore)",
-   "state": "converted",
-   "reason": "cleared",
+   "state": "in_dataset",
+   "reason": "",
    "path": "data/raw/github.com/ujfjhz__ChineseMusicScore@859d1f9e9b30",
    "bytes": 4044850,
-   "converted": 62
+   "converted": 62,
+   "built": 297
   },
   {
    "group": "abc.sourceforge.net-b3af50ff",
@@ -262,21 +263,23 @@
    "group": "github.com-212e032d",
    "name": "SEILS Mensural OMR",
    "label": "github.com-212e032d (SEILS Mensural OMR)",
-   "state": "converted",
-   "reason": "cleared",
+   "state": "in_dataset",
+   "reason": "",
    "path": "data/raw/github.com/SEILSdataset__SEILSdataset@00d442f460f3",
    "bytes": 169150584,
-   "converted": 695
+   "converted": 695,
+   "built": 11
   },
   {
    "group": "github.com-6c86fc50",
    "name": "Measuring Polyphony",
    "label": "github.com-6c86fc50 (Measuring Polyphony)",
-   "state": "converted",
-   "reason": "cleared",
+   "state": "in_dataset",
+   "reason": "",
    "path": "data/raw/github.com/MeasuringPolyphony__mp-music-files@de9817b3b2fd",
    "bytes": 19946647,
-   "converted": 144
+   "converted": 144,
+   "built": 0
   },
   {
    "group": "github.com-91a782ab",
@@ -292,21 +295,23 @@
    "group": "github.com-afb37bd6",
    "name": "ArmTunes",
    "label": "github.com-afb37bd6 (ArmTunes)",
-   "state": "converted",
-   "reason": "cleared",
+   "state": "in_dataset",
+   "reason": "",
    "path": "data/raw/github.com/topchyan__ArmTunes@88bc7b8ac801",
    "bytes": 41723045,
-   "converted": 120
+   "converted": 120,
+   "built": 584
   },
   {
    "group": "huggingface.co-5ec6145f",
    "name": "jaCappella",
    "label": "huggingface.co-5ec6145f (jaCappella)",
-   "state": "converted",
-   "reason": "cleared",
+   "state": "in_dataset",
+   "reason": "",
    "path": "data/raw/hf/jaCappella__jaCappella@440b8e89428a-4f53cda1",
    "bytes": 4266226724,
-   "converted": 100
+   "converted": 100,
+   "built": 0
   },
   {
    "group": "midis101.com-ae23754c",
@@ -342,31 +347,34 @@
    "group": "github.com-147c4360",
    "name": "SejongMusic (MALerLab)",
    "label": "github.com-147c4360 (SejongMusic (MALerLab))",
-   "state": "converted",
-   "reason": "cleared",
+   "state": "in_dataset",
+   "reason": "",
    "path": "data/raw/github.com/MALerLab__SejongMusic@ffc645d4134f",
    "bytes": 136877682,
-   "converted": 166
+   "converted": 166,
+   "built": 16
   },
   {
    "group": "github.com-562a7839",
    "name": "Ottoman Sarki Project",
    "label": "github.com-562a7839 (Ottoman Sarki Project)",
-   "state": "converted",
-   "reason": "cleared",
+   "state": "in_dataset",
+   "reason": "",
    "path": "data/raw/github.com/dhmit__Ottoman-Sarki@f15225c550e3",
    "bytes": 114311142,
-   "converted": 614
+   "converted": 614,
+   "built": 2377
   },
   {
    "group": "github.com-abbf86d6",
    "name": "Guqin Dataset",
    "label": "github.com-abbf86d6 (Guqin Dataset)",
-   "state": "converted",
-   "reason": "cleared",
+   "state": "in_dataset",
+   "reason": "",
    "path": "data/raw/github.com/lukewys__Guqin-Dataset@e7feb0c2e7e4",
    "bytes": 24822286,
-   "converted": 822
+   "converted": 822,
+   "built": 3045
   },
   {
    "group": "raw.githubusercontent.com-2f40d99e",
@@ -414,11 +422,12 @@
    "group": "github.com-dfdab85d",
    "name": "Debussy OMR Dataset",
    "label": "github.com-dfdab85d (Debussy OMR Dataset)",
-   "state": "converted",
-   "reason": "cleared",
+   "state": "in_dataset",
+   "reason": "",
    "path": "data/raw/github.com/HugoSchtr__debussy-omr-dataset@0a5921061f2e",
    "bytes": 42959277,
-   "converted": 233
+   "converted": 233,
+   "built": 417
   }
  ],
  "shared_folders": [
@@ -682,7 +691,7 @@
   }
  },
  "pool": {
-  "at": "2026-11-08T16:56:57Z",
+  "at": "2026-11-08T18:51:07Z",
   "lmx_tokens": 33197527,
   "funnel": {
    "rejected": 275,
@@ -716,7 +725,16 @@
    "src-abc.sourceforge.net-b3af50ff": 5815,
    "src-austradmusic.au-f791b266": 5501,
    "src-github.com-0f536695": 21289,
+   "src-github.com-147c4360": 16,
+   "src-github.com-212e032d": 11,
+   "src-github.com-53b7663d": 297,
+   "src-github.com-562a7839": 2377,
+   "src-github.com-6c86fc50": 0,
    "src-github.com-7e8f1aeb": 5967,
+   "src-github.com-abbf86d6": 3045,
+   "src-github.com-afb37bd6": 584,
+   "src-github.com-dfdab85d": 417,
+   "src-huggingface.co-5ec6145f": 0,
    "src-humdrum.org-afb95972": 29966,
    "src-musicatradicional.imf.csic.es-505417d5": 8178,
    "src-norbeck.nu-3ec8c984": 20949,
@@ -742,7 +760,7 @@
     "bytes": 0
    },
    "github.com-53b7663d": {
-    "stage": "converted",
+    "stage": "in_dataset",
     "files": 0,
     "bytes": 0
    },
@@ -817,7 +835,7 @@
     "bytes": 0
    },
    "github.com-212e032d": {
-    "stage": "converted",
+    "stage": "in_dataset",
     "files": 0,
     "bytes": 0
    },
@@ -827,7 +845,7 @@
     "bytes": 0
    },
    "github.com-afb37bd6": {
-    "stage": "converted",
+    "stage": "in_dataset",
     "files": 0,
     "bytes": 0
    },
@@ -837,7 +855,7 @@
     "bytes": 31067899
    },
    "github.com-6c86fc50": {
-    "stage": "converted",
+    "stage": "in_dataset",
     "files": 0,
     "bytes": 0
    },
@@ -882,7 +900,7 @@
     "bytes": 0
    },
    "github.com-147c4360": {
-    "stage": "converted",
+    "stage": "in_dataset",
     "files": 0,
     "bytes": 0
    },
@@ -897,7 +915,7 @@
     "bytes": 374988
    },
    "github.com-562a7839": {
-    "stage": "converted",
+    "stage": "in_dataset",
     "files": 0,
     "bytes": 0
    },
@@ -907,12 +925,12 @@
     "bytes": 11382802
    },
    "github.com-abbf86d6": {
-    "stage": "converted",
+    "stage": "in_dataset",
     "files": 0,
     "bytes": 0
    },
    "github.com-dfdab85d": {
-    "stage": "converted",
+    "stage": "in_dataset",
     "files": 0,
     "bytes": 0
    },
@@ -942,7 +960,7 @@
     "bytes": 0
    },
    "huggingface.co-5ec6145f": {
-    "stage": "converted",
+    "stage": "in_dataset",
     "files": 0,
     "bytes": 0
    },
