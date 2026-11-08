@@ -1,10 +1,10 @@
 {
  "project": "historical-omr",
- "at": "2026-11-08T10:56:29Z",
+ "at": "2026-11-08T12:54:23Z",
  "ledger": {
   "path": "data/sweep/funnel.tsv",
   "rows": 394,
-  "sha256": "7488a81d2b7b4962073d10c5a1e76d9ef87d1d981b64bba8db4b088f53fb7370",
+  "sha256": "d5b892574b821f79331d44748103a9ad4442d0eda09c7a79650a4db06aee1d81",
   "writers": [
    "data/sweep/build_funnel.py",
    "acquire.py apply",
@@ -25,10 +25,10 @@
   "where": null
  },
  "built": {
-  "value": 159955,
+  "value": 174633,
   "unit": "lines",
-  "rows": 6,
-  "usable_after_leak_check_v1": 77691,
+  "rows": 9,
+  "usable_after_leak_check_v1": 86024,
   "note": "lines in data/datasets/src-<id>/train.jsonl; train_smt drops the leak_check.json exclusions at train time"
  },
  "converted": {
@@ -40,14 +40,14 @@
  },
  "dropped": {
   "unit": "chunks",
-  "total": 180539,
-  "kept": 159955,
+  "total": 209128,
+  "kept": 174633,
   "by_reason": {
-   "too_wide": 3028,
-   "too_few_notes": 6389,
-   "unknown_token": 1685,
-   "spines": 3233,
-   "unclassified": 6249
+   "too_wide": 16229,
+   "too_few_notes": 6877,
+   "unknown_token": 1704,
+   "spines": 3236,
+   "unclassified": 6449
   },
   "note": "unclassified = chunks - kept - the dropped_* counts of each build report; the report gives no reason for them (not guessed here)",
   "source": "build_report.json of the in_dataset sources"
@@ -91,8 +91,8 @@
    "found": 4,
    "checked": 83,
    "downloaded": 0,
-   "converted": 22,
-   "in_dataset": 6,
+   "converted": 19,
+   "in_dataset": 9,
    "rejected": 279
   }
  },
@@ -113,7 +113,7 @@
    "synthetic": 6
   },
   "in_dataset": {
-   "-": 6
+   "-": 9
   },
   "checked": {
    "deferred": 70,
@@ -122,7 +122,7 @@
    "to_verify": 9
   },
   "converted": {
-   "cleared": 20,
+   "cleared": 17,
    "to_check": 2
   },
   "found": {
@@ -166,11 +166,12 @@
    "group": "austradmusic.au-f791b266",
    "name": "Australian Traditional Music Archive",
    "label": "austradmusic.au-f791b266 (Australian Traditional Music Archive)",
-   "state": "converted",
-   "reason": "cleared",
+   "state": "in_dataset",
+   "reason": "",
    "path": "data/raw/austradmusic.au/allabc@43a90013c119",
    "bytes": 685290,
-   "converted": 931
+   "converted": 931,
+   "built": 5501
   },
   {
    "group": "echoes.fcsh.unl.pt-c47c0f60",
@@ -196,11 +197,12 @@
    "group": "github.com-7e8f1aeb",
    "name": "Brazil Gregorian Chants Project",
    "label": "github.com-7e8f1aeb (Brazil Gregorian Chants Project)",
-   "state": "converted",
-   "reason": "cleared",
+   "state": "in_dataset",
+   "reason": "",
    "path": "data/raw/github.com/ruantos__Brazil-Gregorian-Chants-Project@bb9a408bdb03",
    "bytes": 335783363,
-   "converted": 814
+   "converted": 814,
+   "built": 5967
   },
   {
    "group": "norbeck.nu-3ec8c984",
@@ -217,11 +219,12 @@
    "group": "raw.githubusercontent.com-8f033a60",
    "name": "iFolk",
    "label": "raw.githubusercontent.com-8f033a60 (iFolk)",
-   "state": "converted",
-   "reason": "cleared",
+   "state": "in_dataset",
+   "reason": "",
    "path": "data/raw/github.com/EA-Digifolk__iFolk@9e40fb63c9ef",
    "bytes": 39233462,
-   "converted": 535
+   "converted": 535,
+   "built": 3210
   },
   {
    "group": "zenodo.org-27836d9a",
@@ -676,7 +679,7 @@
   }
  },
  "pool": {
-  "at": "2026-11-08T10:57:17Z",
+  "at": "2026-11-08T12:55:04Z",
   "lmx_tokens": 33197527,
   "funnel": {
    "rejected": 274,
@@ -708,9 +711,12 @@
    "pdmx-piano-norm": 80002,
    "smoke-grandstaff": 2000,
    "src-abc.sourceforge.net-b3af50ff": 5815,
+   "src-austradmusic.au-f791b266": 5501,
    "src-github.com-0f536695": 21289,
+   "src-github.com-7e8f1aeb": 5967,
    "src-humdrum.org-afb95972": 29966,
    "src-norbeck.nu-3ec8c984": 20949,
+   "src-raw.githubusercontent.com-8f033a60": 3210,
    "src-zenodo.org-c9e653af": 15979,
    "src-zenodo.org-ea238335": 65957
   },
@@ -745,7 +751,7 @@
     "bytes": 0
    },
    "austradmusic.au-f791b266": {
-    "stage": "converted",
+    "stage": "in_dataset",
     "files": 0,
     "bytes": 0
    },
@@ -760,7 +766,7 @@
     "bytes": 0
    },
    "github.com-7e8f1aeb": {
-    "stage": "converted",
+    "stage": "in_dataset",
     "files": 0,
     "bytes": 0
    },
@@ -770,7 +776,7 @@
     "bytes": 0
    },
    "raw.githubusercontent.com-8f033a60": {
-    "stage": "converted",
+    "stage": "in_dataset",
     "files": 0,
     "bytes": 0
    },
