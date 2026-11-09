@@ -10,8 +10,10 @@ The ordered 12-interval stretch flags no inverted or reversed line (tests/test_l
 Eval side: the ordered 6-gram sequences in data/firewall/eval_grams_v2.json (part + merged lines of every answer) are turned back into interval
 lists (first gram + last element of each next gram); no eval score is re-parsed.
 Output: data/datasets/<set>/leak_check_v1b.json {n_lines, n_short, n_judged, n_unjudgeable, n_excluded_by_match, excluded{id:[run, answer]|"unjudgeable"|"unparsable"}};
-with --merge the keys are also added to leak_check.json "excluded" (what train_smt.excluded() reads); the v1-only file is kept once as leak_check.v1_only.json.
-usage: python ops/leak_check_lines_v1b.py <set> [workers] [--merge]
+with --merge the keys are also added to leak_check.json "excluded" (what train_smt.excluded() reads); the file before the first merge is kept once as leak_check.v1_only.json.
+The merge adds to the CURRENT leak_check.json (so it keeps what ops/leak_check_lines_v2.py --merge added) and records the run in "versions".
+--out NAME writes the merged result to data/datasets/<set>/NAME and leaves leak_check.json alone (a candidate, for a set a queued run reads).
+usage: python ops/leak_check_lines_v1b.py <set> [workers] [--merge | --out leak_check.v1b_candidate.json]
 """
 import json
 import os
@@ -24,6 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from firewall.keys import MIN_GRAMS, interval_ngrams, melodic_lines  # noqa: E402
+from firewall.leak_record import write_json  # noqa: E402
 
 RUN = int(os.environ.get("V1B_RUN", 16))   # consecutive intervals that must match in order
 MIN_DISTINCT = 4     # distinct interval values inside the stretch; fewer is a scale, a trill or a repeated note
@@ -78,10 +81,9 @@ def check(row: dict):
     return row["id"], *judge(lines)
 
 
-def main(source: str, workers: int, merge: bool):
-    d = ROOT / "data" / "datasets" / source
+def main(source: str, workers: int, merge: bool, out_name: str = "", root: Path = ROOT / "data" / "datasets"):
+    d = root / source
     rows = [json.loads(l) for l in open(d / "train.jsonl")]
-    v1 = json.loads((d / "leak_check.v1_only.json" if (d / "leak_check.v1_only.json").exists() else d / "leak_check.json").read_text())
     with Pool(workers) as p:
         res = p.map(check, rows, chunksize=64)
     exc = {}
@@ -95,24 +97,25 @@ def main(source: str, workers: int, merge: bool):
            "n_unjudgeable": sum(1 for v in exc.values() if v == "unjudgeable"), "n_unparsable": sum(1 for v in exc.values() if v == "unparsable"),
            "n_excluded_by_match": sum(1 for v in exc.values() if isinstance(v, list)),
            "run": RUN, "min_distinct": MIN_DISTINCT, "eval_answers": N_ANSWERS, "excluded": exc}
-    path = d / "leak_check_v1b.json"
-    tmp = path.with_name(".leak_check_v1b.json.tmp")
-    tmp.write_text(json.dumps(out, indent=0))
-    os.replace(tmp, path)
-    if merge:
+    write_json(d / "leak_check_v1b.json", out)
+    if merge or out_name:
+        base = json.loads((d / "leak_check.json").read_text())    # the current file: keeps what v2 --merge added
         keep = d / "leak_check.v1_only.json"
-        if not keep.exists():
+        if not out_name and not keep.exists():
             shutil.copy(d / "leak_check.json", keep)
-        merged = dict(v1)
-        merged["excluded"] = {**v1["excluded"], **{k: (v if isinstance(v, list) else v) for k, v in exc.items() if k not in v1["excluded"]}}
+        merged = dict(base)
+        merged["excluded"] = {**base["excluded"], **{k: v for k, v in exc.items() if k not in base["excluded"]}}
         merged["n_excluded"] = len(merged["excluded"])
         merged["v1b"] = {k: out[k] for k in out if k != "excluded"}
-        t2 = d / ".leak_check.json.tmp"
-        t2.write_text(json.dumps(merged, indent=0))
-        os.replace(t2, d / "leak_check.json")
+        merged["versions"] = {**base.get("versions", {}), "v1b": {"run": RUN, "min_distinct": MIN_DISTINCT, "eval_answers": N_ANSWERS,
+                              "n_unjudgeable": out["n_unjudgeable"], "n_unparsable": out["n_unparsable"], "n_excluded_by_match": out["n_excluded_by_match"],
+                              "n_added": len(merged["excluded"]) - len(base["excluded"])}}
+        write_json(d / (out_name or "leak_check.json"), merged)
     print(json.dumps({k: v for k, v in out.items() if k != "excluded"}))
 
 
 if __name__ == "__main__":
     a = [x for x in sys.argv[1:] if not x.startswith("--")]
-    main(a[0], int(a[1]) if len(a) > 1 else 16, "--merge" in sys.argv)
+    out_name = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else ""
+    a = [x for x in a if x != out_name]
+    main(a[0], int(a[1]) if len(a) > 1 else 16, "--merge" in sys.argv, out_name)
