@@ -157,3 +157,8 @@
 - Limit: 68 MEI files were fetched through Wayback on 11-08 but the origin site's reachable robots.txt disallows /files/ for all agents. They sit in quarantine (data/quarantine/ricercar-croatia-mei@manual1108), unconverted and uncounted, pending Ruggero's ruling. The source contributes 0 pages to SIZE.json and to every run.
 - Size: 68 files, 33,895,058 bytes (68 of the 172 editions the homepage claims). Evidence: routes_final.tsv in the quarantine folder; funnel_stage row rejected:origin_robots_disallow.
 - Why accepted: a reachable disallow is always respected (global rule); Manager ruling 2026-11-08. Paper wording: "Sources whose robots.txt disallowed the download path were excluded, including copies held by a web archive."
+
+## L-2026-11-09: 5,571 of 14,390 OLiMPiC synthetic lines and 43,842 of 80,002 PDMX lines were never leak-checked
+- Size: too short for the interval 6-gram rule (fewer than 20 distinct grams). The v1b run-16 rule judged them on 11-09: olimpic 23 matches among the 8,219 usable lines (0.3%), 3,180 more cannot be judged; pdmx-piano-norm 57 matches, 37,774 cannot be judged.
+- Evidence: leak_check.v1b_candidate.json in each set, data/logs/leak_v1b_candidates_1109.log.
+- Paper sentence: "Short training lines (under 20 distinct interval 6-grams) were checked with a 16-interval run rule after the main experiments; 23 of 8,219 synthetic OLiMPiC lines matched an evaluation answer (0.3%); the reported 8,000-line rows were trained on the unfiltered set."

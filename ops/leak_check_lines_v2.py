@@ -5,7 +5,7 @@ plus the two reverse-direction rules of firewall/leak_v2.verdict_all (file_in_pa
 page; R_rev 16 in v2a, 17 in v2b). No work keys: a line carries no composer or title (train/olimpic_work_exclusion.py and work_exclusion.json cover that, separately).
 Output: data/datasets/<set>/leak_check_v2.json (the v2a file is kept once as leak_check_v2.json.v2a) {n_lines, excluded: {id: [score, eval page, rule] | "unparsable"}, ...}. train/leak_check_lines.py
 and its leak_check.json are untouched.
-usage: python ops/leak_check_lines_v2.py <set> [workers]
+usage: python ops/leak_check_lines_v2.py <set> [workers] [--merge]   (--merge adds the exclusions to leak_check.json and records the run; the chain uses it)
 """
 import json
 import os
@@ -18,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from firewall import leak_v2  # noqa: E402
+from firewall.leak_record import write_json  # noqa: E402
 
 V = leak_v2
 
@@ -65,6 +66,23 @@ def run(source: str, workers: int = 12, root: Path = ROOT / "data" / "datasets")
     return out
 
 
+def merge(source: str, o: dict, root: Path = ROOT / "data" / "datasets") -> int:
+    """Add the v2 exclusions to leak_check.json "excluded" (what train_smt.excluded() reads) and record the v2 run in its "versions"."""
+    leak = root / source / "leak_check.json"
+    d = json.loads(leak.read_text())
+    added = {k: v for k, v in o["excluded"].items() if k not in d["excluded"]}
+    d["excluded"].update(added)
+    d["n_excluded"] = len(d["excluded"])
+    d["v2_added"] = len(added)
+    d["versions"] = {**d.get("versions", {}), "v2": {"rule_version": o["rule_version"], "eval_answers": o["eval_answer_files"], "n_added": len(added),
+                     "n_excluded_by_v2": o["n_excluded"], "collabscore_pages": sum(k.startswith("collabscore") for k in json.loads(V.CACHE.read_text())["pages"])}}
+    write_json(leak, d)
+    return len(added)
+
+
 if __name__ == "__main__":
-    o = run(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 12)
-    print(f"{sys.argv[1]} n_lines={o['n_lines']} n_excluded={o['n_excluded']} by_rule={o['by_rule']}")
+    a = [x for x in sys.argv[1:] if not x.startswith("--")]
+    o = run(a[0], int(a[1]) if len(a) > 1 else 12)
+    if "--merge" in sys.argv:
+        print(f"{a[0]} v2 merged into leak_check.json: {merge(a[0], o)} lines added")
+    print(f"{a[0]} n_lines={o['n_lines']} n_excluded={o['n_excluded']} by_rule={o['by_rule']}")
