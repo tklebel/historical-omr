@@ -233,3 +233,17 @@ Hard failures that need a human (bans, quota, broken access) also email, once ea
 - Reports to the manager after each real step; emails only for milestones/hard failures via
   `~/claude-code-config/bin/notify.sh mail`. Every number with n and window; every status with time.
 - Never edit a running script in place; never `pkill -f`; never delete raw data or others' files.
+
+
+## Part G: Hill-climb protocol (loop contract, added 2026-11-09 from docs/reviews/plan_fable_20261109.md, D-2026-11-09-c)
+Replaces "better than the larger seed sd". Applies to any autonomous climb; every number carries n seeds and the harness hash.
+1. Before any climb: Zeus and SMT fp-grandstaff on tuning-dev under the frozen scorer. The target is to beat Zeus by at least the minimum detectable gap, not to be lower than last tick.
+2. Harness: converters, hum2xml/Delinearizer versions and the decode batch are in harness_hash; confirm allows one look per stage listed in a committed file, not a free string; the sealed test opens only for a checkpoint listed in a committed final-candidates file (at most 2 entries); all CIs resample songs, not lines; every tuning look is appended to a tuning ledger (model, seed, harness hash, time), never overwritten.
+3. A change is a WIN only if: 3 seeds against the incumbent's 3 seeds on the same hardware class and decode batch; the song-level paired bootstrap 95% CI of the gap excludes 0 and the mean gap is at least 0.02 OMR-NED (0.03 once more than 30 candidates were tested); predicted/GT symbol ratio within [0.97, 1.03] (OMR-NED rewards leaving notes out); failed-conversion lines and hit_max_len each at most the incumbent's + 5.
+4. Each candidate is a GitHub issue with hypothesis and budget before launch; seed 0 first; seeds 1-2 only if seed 0 is within 1 sd of the incumbent or better.
+5. At most one third of the remaining GPU-h goes to the climb; a win must cost at most 10 GPU-h per 0.01 NED, or the loop stops and reports.
+6. Confirmation-dev is looked at only after a win on tuning under rule 3 and at least 5 ticks since the last confirm look; the expected gap is written first; a confirm gap under half the tuning gap retracts the win.
+7. Stop: three consecutive candidates failing rule 3, or 20 GPU-h without a win, ends the climb on that axis and writes a dated "ceiling" entry.
+8. Keep a count k of candidates tested; report the expected best-of-k selection gain (sd * sqrt(2 ln k)) beside every claimed gain; a gain below it is not a win.
+9. A sealed set is opened once per set, for one checkpoint, after confirm passed and after an opus-auditor read of the page pipeline on 20 ground-truth pages cut and stitched (floor reported). No model is scored on a sealed set before a page pipeline exists and its floor is known.
+10. Never score on a sealed set to see where we are; the IMSLP leaderboard counts as a sealed look, one per final model.
