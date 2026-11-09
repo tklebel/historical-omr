@@ -101,7 +101,7 @@ def edited_rows() -> list[tuple[str, str]]:
     """Pairs whose published ned or kind was ever different, in any commit or in the working file."""
     seen: dict[tuple[str, str], set] = {}
     for row in [r for _, r in _git_added_rows(COMPETITORS)] + _jsonl(COMPETITORS):
-        seen.setdefault((row["eval_set"], row["competitor"]), set()).add((row["ned"], row["kind"], row.get("tolerance")))
+        seen.setdefault((row["eval_set"], row["competitor"]), set()).add((row.get("ned"), row["kind"], row.get("tolerance"), json.dumps(row.get("paper_metrics"), sort_keys=True)))
     return sorted(k for k, v in seen.items() if len(v) > 1)
 
 
@@ -128,7 +128,7 @@ def verdict_binding_problem(where: str, v: dict, c: dict, ours: dict | None, the
 
 
 def _latest_verdict(c: dict, baselines: list[dict]) -> dict | None:
-    verdicts = [(b, i) for i, b in enumerate(baselines) if b.get("model") == c["competitor"] and b.get("eval_set") == c["eval_set"]
+    verdicts = [(b, i) for i, b in enumerate(baselines) if b.get("model") == c["competitor"] and b.get("eval_set") == c["eval_set"] and "metric" not in b
                 and (b.get("scorer") == "own") == (c["kind"] == "rescored")]
     if c["kind"] == "rescored":
         verdicts = [(b, i) for b, i in verdicts if b.get("tolerance") == c["tolerance"]]
@@ -178,11 +178,46 @@ def content_problem(r: dict, model: str, eval_set: str, tier: str) -> str | None
     return None
 
 
+# Reproduction in the paper's own metric (D-2026-11-09-g): a competitors.jsonl row with "paper_metrics" {metric: published value, in the
+# paper's units, e.g. percent} and "tolerance" (same units) is checked against baselines.jsonl verdicts carrying
+# {model, eval_set, metric, ours, theirs, tolerance, status}. Such rows are not OMR-NED cells: they never enter cells() and cannot win or lose.
+def paper_status(ours: float, theirs: float, tolerance: float) -> str:
+    return "reproduced" if abs(ours - theirs) <= tolerance + 1e-9 else "mismatch"
+
+
+def _latest_paper_verdict(c: dict, metric: str, baselines: list[dict]) -> dict | None:
+    vs = [(b, i) for i, b in enumerate(baselines) if b.get("model") == c["competitor"] and b.get("eval_set") == c["eval_set"]
+          and b.get("metric") == metric and b.get("tolerance") == c["tolerance"]]
+    return max(vs, key=lambda bi: (_when(bi[0]), bi[1]))[0] if vs else None
+
+
+def paper_row_problem(c: dict, baselines: list[dict]) -> str | None:
+    """None if the row's kind agrees with its verdicts. Status is recomputed from ours/theirs/tolerance, never read from the file."""
+    where = f"{c['eval_set']}/{c['competitor']}"
+    if c["kind"] not in ("reproduced", "quoted") or c.get("tolerance") is None:
+        return f"{where}: a paper-metric row must be kind reproduced or quoted and carry a tolerance"
+    statuses = {}
+    for metric, published in c["paper_metrics"].items():
+        v = _latest_paper_verdict(c, metric, baselines)
+        if v is None:
+            statuses[metric] = "no verdict"
+        elif v.get("theirs") != published:
+            statuses[metric] = f"verdict made against paper value {v.get('theirs')}, row says {published}"
+        else:
+            statuses[metric] = paper_status(v["ours"], v["theirs"], v["tolerance"])
+    ok = all(st == "reproduced" for st in statuses.values())
+    if c["kind"] == "reproduced" and not ok:
+        return f"{where}: row says reproduced but verdicts are {statuses}"
+    if c["kind"] == "quoted" and ok:
+        return f"{where}: row says quoted but every metric is reproduced within tolerance"
+    return None
+
+
 def cells(model: str, tier: str) -> list[dict]:
     unusable = valid_unusable()
     baselines = _jsonl(DATA / "eval" / "baselines.jsonl")
     current = harness_hash()
-    competitors = [c for c in _jsonl(COMPETITORS) if c["eval_set"] not in unusable]
+    competitors = [c for c in _jsonl(COMPETITORS) if c["eval_set"] not in unusable and "paper_metrics" not in c]
     listed = {c["eval_set"] for c in competitors}
     out = [dict(eval_set=e["eval_set"], competitor="(none listed)", kind="-", ned=None, source="-",
                 ours=None, verdict="no competitor listed")
@@ -236,6 +271,9 @@ def render(model: str, tier: str) -> str:
     verdicts = [c["verdict"] for c in cs]
     removed, edited = removed_rows(), edited_rows()
     refusals = [c["refusal"] for c in cs if c.get("refusal")]
+    baselines = _jsonl(DATA / "eval" / "baselines.jsonl")
+    paper_rows = [c for c in _jsonl(COMPETITORS) if "paper_metrics" in c]
+    refusals += [pr for c in paper_rows if (pr := paper_row_problem(c, baselines))]
     if edited:
         claim = ("NO CLAIM: published competitor numbers edited (git history or working file): " +
                  ", ".join(f"{e}/{c}" for e, c in edited))
@@ -252,6 +290,11 @@ def render(model: str, tier: str) -> str:
                  f"{verdicts.count('no competitor listed')} no competitor listed, of {len(cs)} cells.")
     claim += f" Tier: {tier}."   # a tuning- or confirm-tier claim must not read as a test-tier one (#16)
     excluded = valid_unusable()
+    if paper_rows:
+        lines += ["", "Reproductions in the paper's own metric (not eval sets of ours; no OMR-NED cell):"] + [
+            f"- {c['eval_set']}/{c['competitor']} ({c['kind']}, tolerance {c['tolerance']}): " + "; ".join(
+                f"{m} paper {pub}, ours {(_latest_paper_verdict(c, m, baselines) or {}).get('ours')}" for m, pub in c["paper_metrics"].items())
+            for c in paper_rows]
     lines += ["", claim, "", "Sets excluded as unusable (committed before the first baseline run): " +
               (", ".join(f"{k} ({v['date']}: {v['reason']})" for k, v in excluded.items()) or "none")]
     return "\n".join(lines) + "\n"
