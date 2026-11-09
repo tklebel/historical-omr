@@ -318,6 +318,9 @@ def train(a):
     track.finish()
 
 
+DECODE_BATCH = 4   # lines per decode batch for every reported VLM row (D-2026-11-09-f); eval/harness.py puts it into harness_hash
+
+
 # ---- decode --------------------------------------------------------------------------------------------------------
 def decode(run: Path, eval_set: str, tier: str, batch: int, max_new: int, limit: int, device: str, model_override: str | None = None):
     """Greedy decoding of every line of an eval tier; writes <run>/pred/<eval_set>.<tier>.jsonl like predict_smt.decode (resumable)."""
@@ -365,7 +368,7 @@ def main():
     if len(sys.argv) > 1 and sys.argv[1] == "decode":
         ap = argparse.ArgumentParser()
         ap.add_argument("cmd"), ap.add_argument("run"), ap.add_argument("eval_set"), ap.add_argument("tier")
-        ap.add_argument("--batch", type=int, default=16)
+        ap.add_argument("--batch", type=int, default=DECODE_BATCH)
         ap.add_argument("--max-new", type=int, default=4096, help="generated tokens (Qwen BPE) per line; a line that does not end by then is written with hit_max_len true")
         ap.add_argument("--limit", type=int, default=0, help="only the first N lines (tests)")
         ap.add_argument("--device", default="cuda")
