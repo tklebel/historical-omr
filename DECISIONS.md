@@ -432,3 +432,10 @@ Chosen: the 68 MEI files fetched on 2026-11-08 from web.archive.org (33,895,058 
 - Alternatives: 146 minus the 13 scans_later rows (b); rejected because a side file costs nothing and the 13 get a second look too.
 - Why: the worker could not pin the 133; the superset is safe because nothing is written to the ledger.
 - Decided by: the session (ordinary choice). Change if: the ledger merge changes the row set.
+
+## D-2026-11-09-b: second dev set is not built from the OpenScore camera pages
+- Chosen: B. openscore-dev2 (802 lines from the camera photos) is not installed and is moved to data/quarantine/openscore-dev2 (kept, not deleted). A spends the LEGATO test sets; C is near-empty (135 Lieder lines from 7 works), still overlaps the camera photos, and gives an advisory number nobody would act on.
+- Next: build dev2 from a source that shares no work and no photo with any test set. Order: (1) scans of works never seen in training or test, from the find-1109 discovery grid once it accepts some; (2) another scanned set with real ground truth, split by work. 1-2 staff material our models read, at least about 300 lines from at least 15 works.
+- Until it exists, issue #35 is decided on tuning-dev (OLiMPiC scanned) alone and says so.
+- Decided by: the Manager, 2026-11-09 ("Ruling: B. Do not install openscore-dev2. The two camera test sets stay sealed."). Change if: a source meeting the size rule cannot be found; then ask again.
+- Evidence: worker report 11-09 (771 lines after leak check, 639 of 802 with 4 staves, same photos as the two camera test sets).
