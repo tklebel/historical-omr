@@ -1,0 +1,3 @@
+smt.matched.lmx.s0 --recipe olimpic-synthetic-lmx:1 --target lmx --lines 8000 --seed 0 --steps 256000 --issue 35 --group stage2-matched --no-wandb
+smt.matched.lmx.s1 --recipe olimpic-synthetic-lmx:1 --target lmx --lines 8000 --seed 1 --steps 256000 --issue 35 --group stage2-matched --no-wandb
+smt.matched.lmx.s2 --recipe olimpic-synthetic-lmx:1 --target lmx --lines 8000 --seed 2 --steps 256000 --issue 35 --group stage2-matched --no-wandb
