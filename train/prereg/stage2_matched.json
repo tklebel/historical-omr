@@ -1,0 +1,15 @@
+{
+ "stage": "stage2-matched",
+ "issue": 35,
+ "metric": "omr_ned",
+ "dev_set": "olimpic-scanned",
+ "tier": "tuning",
+ "sizes": [8000],
+ "arms": {"SMT-lmx-256k": {"diff": "--steps 256000 of olimpic-synthetic-lmx 8k", "budget_flops": 1.5e17}},
+ "seeds": "0,1,2 (3 runs)",
+ "steps": 256000,
+ "batch": 16,
+ "hypothesis": "SMT LMX at 256,000 steps (equal compute to the 7B runs) has mean OMR-NED on tuning-dev at or below 0.2772 (7B, n=3)",
+ "written": "2026-11-09T09:09:21Z",
+ "prereg_md": "train/prereg/stage2_matched.md"
+}
