@@ -247,3 +247,5 @@ Replaces "better than the larger seed sd". Applies to any autonomous climb; ever
 8. Keep a count k of candidates tested; report the expected best-of-k selection gain (sd * sqrt(2 ln k)) beside every claimed gain; a gain below it is not a win.
 9. A sealed set is opened once per set, for one checkpoint, after confirm passed and after an opus-auditor read of the page pipeline on 20 ground-truth pages cut and stitched (floor reported). No model is scored on a sealed set before a page pipeline exists and its floor is known.
 10. Never score on a sealed set to see where we are; the IMSLP leaderboard counts as a sealed look, one per final model.
+
+Conversion rule (2026-11-09, D-2026-11-09-f): LMX to MusicXML uses the authors' default LENIENT Delinearizer so numbers stay comparable with OLiMPiC/Zeus; the rule and the VLM decode batch are part of harness_hash. The confirm tier of olimpic-scanned holds 80 of the 100 Zeus test songs (20 dropped at ingest); every row quoting it says it is not the paper's test set.
