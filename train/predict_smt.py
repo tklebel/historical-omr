@@ -6,7 +6,7 @@ Step 2 (CPU): MusicXML under <run>/pred/<eval_set>.<tier>/<page_id>.musicxml, th
 <stage>.<arm>.n<lines> and seed label s<seed>, so results land in data/eval/results/<model>/ as train/decide.py reads.
 
 For a run whose manifest.json says target lmx, rows carry "lmx" (space-joined LMX tokens) instead of "ekern", and scoring
-converts with train/lmx_target.lmx_to_musicxml(strict=True). A line that fails conversion gets no MusicXML file, so the
+converts with train/lmx_target.lmx_to_musicxml (rule LMX_STRICT, lenient since 2026-11-09). A line that fails conversion gets no MusicXML file, so the
 harness replaces it with its unparseable placeholder and musicdiff scores it NED 1, exactly as for kern lines that
 ekern_to_musicxml cannot convert. The count of such lines is reported in the score summary as "n_failed_lines".
 
@@ -111,7 +111,7 @@ def score(run: Path, eval_set: str, tier: str, model_name: str, seed: int, stage
         elif target == "kern":
             how[p] = ekern_to_musicxml(preds[p]["ekern"], path)
         else:
-            how[p] = lmx_to_musicxml(preds[p]["lmx"], path, strict=True)
+            how[p] = lmx_to_musicxml(preds[p]["lmx"], path)
         files[p] = path if path.exists() and path.stat().st_size else None
     res = harness.score(model_name, eval_set, tier, files, seed_label=f"s{seed}" if seed else "",
                         checkpoint=run / "last.pt" if tier != "tuning" else None, stage=stage)   # seed 0 unlabelled: the file train/decide.py reads

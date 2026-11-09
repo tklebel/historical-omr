@@ -38,7 +38,9 @@ Guards musicdiff does not have:
   legacy_line_level=True, the old line-level resampling, kept only to reproduce old numbers.
 - harness_hash covers the scorer commit, music21, converter21, this file, ir/score_ir.py, the prediction converters
   (train/kern_target.py, train/lmx_target.py, eval/convert_kern.py), the hum2xml binary (version string and sha256),
-  the Delinearizer venv (version, python, source hash) and the decode batch BATCH of train/predict_smt.py.
+  the Delinearizer venv (version, python, source hash), the decode batch BATCH of train/predict_smt.py, the VLM decode batch
+  DECODE_BATCH of train/train_vlm.py and the LMX conversion rule LMX_STRICT of train/lmx_target.py (values read as text, so a change
+  shows even when it is a one-token edit).
 
 A manifest is data/eval/<set>/manifest.jsonl with rows {"page_id", "gt", "archive", "tier"};
 tier is tuning | confirm | test. Ground truths are MusicXML/kern paths.
@@ -113,11 +115,18 @@ def _lmx_version() -> str:
     return out.stdout.strip()
 
 
-def _decode_batch() -> str:
-    m = re.search(r"^BATCH = (\d+)\b", (PROJECT / "train" / "predict_smt.py").read_text(), re.M)
+def _module_constant(rel: str, name: str, pattern: str) -> str:
+    m = re.search(rf"^{name} = ({pattern})\b", (PROJECT / rel).read_text(), re.M)
     if not m:
-        raise HarnessRefused("train/predict_smt.py has no module-level BATCH = <int>")
-    return f"BATCH={m.group(1)}"
+        raise HarnessRefused(f"{rel} has no module-level {name} = <{pattern}>")
+    return f"{name}={m.group(1)}"
+
+
+def _decode_batch() -> str:
+    """Values that change a reported number without changing any hashed file's logic: SMT decode batch, VLM decode batch, LMX conversion rule."""
+    return "\n".join([_module_constant("train/predict_smt.py", "BATCH", r"\d+"),
+                      _module_constant("train/train_vlm.py", "DECODE_BATCH", r"\d+"),
+                      _module_constant("train/lmx_target.py", "LMX_STRICT", "True|False")])
 
 
 def harness_hash() -> str:

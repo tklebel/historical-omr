@@ -314,7 +314,7 @@ def test_headline_is_pooled_and_equals_musicdiffs_own_total_row(h):
     assert abs(per_page_mean - ed / numsyms) > 0.003, "test data must separate pooled from per-page mean"
 
 
-HASHED_FILES = ["ir/score_ir.py", "train/kern_target.py", "train/lmx_target.py", "eval/convert_kern.py", "train/predict_smt.py"]
+HASHED_FILES = ["ir/score_ir.py", "train/kern_target.py", "train/lmx_target.py", "eval/convert_kern.py", "train/predict_smt.py", "train/train_vlm.py"]
 
 
 def _fake_root(h, tmp_path):
@@ -330,6 +330,8 @@ def _fake_root(h, tmp_path):
     ("train/lmx_target.py", lambda b: b + b"\n# repair dangling prefix\n"),
     ("eval/convert_kern.py", lambda b: b + b"\n# changed\n"),
     ("train/predict_smt.py", lambda b: b.replace(b"BATCH = 48", b"BATCH = 1")),
+    ("train/train_vlm.py", lambda b: b.replace(b"DECODE_BATCH = 4 ", b"DECODE_BATCH = 16 ")),
+    ("train/lmx_target.py", lambda b: b.replace(b"LMX_STRICT = False", b"LMX_STRICT = True")),
 ])
 def test_harness_hash_covers_the_prediction_converters_and_the_decode_batch(h, monkeypatch, tmp_path, name, edit):
     monkeypatch.setattr(h, "PROJECT", _fake_root(h, tmp_path))
@@ -866,3 +868,14 @@ def test_a_refused_tuning_score_adds_no_ledger_row(h):
     with pytest.raises(h.HarnessRefused):
         h.score("m", "toy", "tuning", {"nonexistent-page": None})
     assert not (h._tmp / "eval" / "tuning_ledger.jsonl").exists()
+
+
+def test_lmx_conversion_follows_the_module_rule_and_the_default_is_lenient(tmp_path, monkeypatch):
+    """One token the vocabulary does not know: lenient (the authors' default) converts the line, strict makes it a failure."""
+    from train import lmx_target as L
+    line = "measure clef:G2 time 4 4 quarter C4 11th quarter D4 quarter E4 quarter F4"
+    assert L.LMX_STRICT is False
+    assert L.lmx_to_musicxml(line, tmp_path / "a.musicxml") == "ok"
+    monkeypatch.setattr(L, "LMX_STRICT", True)
+    assert L.lmx_to_musicxml(line, tmp_path / "b.musicxml").startswith("delinearize failed: token errors")
+    assert not (tmp_path / "b.musicxml").exists()

@@ -23,6 +23,10 @@ NORM = ROOT / "data/datasets/olimpic-synthetic-norm/train.jsonl"
 OUT_DIR = ROOT / "data/datasets/olimpic-synthetic-lmx"
 VOCAB = ROOT / "train/vocab_lmx.json"
 MAX_LEN = 1512  # train_smt.MAX_LEN
+# D-2026-11-09-f: one conversion rule for every reported LMX row. False = lenient, as the OLiMPiC authors' default Delinearizer
+# (unknown or misplaced tokens are skipped, the line is still scored); True = any token error turns the line into a placeholder.
+# Read by the scoring path (train/predict_smt.py) and by eval/harness.py, which puts its value into harness_hash.
+LMX_STRICT = False
 LMX_PYTHON = os.environ.get("LMX_PYTHON", str(Path(__file__).resolve().parent.parent / "data/tools/lmxenv/bin/python"))
 
 
@@ -30,10 +34,12 @@ def tokens(lmx_text):
     return lmx_text.split()
 
 
-def lmx_to_musicxml(text, out_path, strict=False):
+def lmx_to_musicxml(text, out_path, strict=None):
     """'ok' (file written) or a short failure reason (no file). Never raises on bad model output.
     The Delinearizer skips tokens it does not know, so a lenient run (default) still returns 'ok' for a slightly wrong line;
-    it fails only when the text does not start with 'measure' or yields no note or rest. strict=True also fails on any token error."""
+    it fails only when the text does not start with 'measure' or yields no note or rest. strict=True also fails on any token error.
+    strict=None (the scoring path) means the module rule LMX_STRICT."""
+    strict = LMX_STRICT if strict is None else strict
     out_path = Path(out_path)
     if out_path.exists():
         out_path.unlink()
