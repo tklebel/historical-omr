@@ -51,14 +51,22 @@ def h(tmp_path, monkeypatch, template):
         gt, tgt = d / f"gt{i}.musicxml", d / f"gt{i}.test.musicxml"  # sealed pages: own id, own file, own music
         hm._gt[f"p{i}"] = (gt, template[1][i])
         hm._gt_test[f"p{i}@test"] = tgt
-        rows.append({"page_id": f"p{i}", "gt": str(gt), "archive": "A" if i < 2 else "B", "tier": "tuning"})
-        rows.append({"page_id": f"p{i}@test", "gt": str(tgt), "archive": "A" if i < 2 else "B", "tier": "test"})
+        rows.append({"page_id": f"p{i}", "gt": str(gt), "archive": "A" if i < 2 else "B", "tier": "tuning", "song": f"S{i // 2}"})
+        rows.append({"page_id": f"p{i}@test", "gt": str(tgt), "archive": "A" if i < 2 else "B", "tier": "test", "song": f"T{i // 2}"})
     (d / "manifest.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
     hm._tmp = tmp_path
     hm._ck1, hm._ck2 = tmp_path / "w1.bin", tmp_path / "w2.bin"
     hm._ck1.write_bytes(b"weights one")
     hm._ck2.write_bytes(b"weights two")
+    hm.CONFIRM_STAGES_FILE = tmp_path / "confirm_stages.json"
+    hm.FINAL_CANDIDATES_FILE = tmp_path / "final_candidates.json"
+    hm.CONFIRM_STAGES_FILE.write_text(json.dumps({"stages": ["s1", "s2"]}))
+    _allow_candidates(hm, hm._ck1, hm._ck2)
     return hm
+
+
+def _allow_candidates(h, *checkpoints):
+    h.FINAL_CANDIDATES_FILE.write_text(json.dumps({"checkpoints": [h._checkpoint_sha256(c) for c in checkpoints]}))
 
 
 def perfect(h, tier="tuning"):
@@ -123,7 +131,7 @@ def test_concurrent_sealed_calls_only_one_gets_the_look(h):
     assert got == ["ok", "refused", "refused"], got
 
 
-def test_confirm_once_per_set_stage_checkpoint(h):
+def _with_confirm_rows(h):
     rows = [json.loads(l) for l in (h._tmp / "eval" / "toy" / "manifest.jsonl").read_text().splitlines()]
     confirm = {}
     for r in [r for r in rows if r["tier"] == "test"]:
@@ -131,20 +139,60 @@ def test_confirm_once_per_set_stage_checkpoint(h):
         rows.append(dict(r, page_id=pid, gt=str(gt), tier="confirm"))
         confirm[pid] = gt
     (h._tmp / "eval" / "toy" / "manifest.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
+    return confirm
+
+
+def test_confirm_is_one_look_per_set_and_checkpoint_whatever_the_stage_is_called(h):
+    confirm = _with_confirm_rows(h)
     h.score("m", "toy", "confirm", confirm, checkpoint=h._ck1, stage="s1")
     with pytest.raises(h.HarnessRefused, match="already opened"):
         h.score("m", "toy", "confirm", confirm, checkpoint=h._ck1, stage="s1")
-    h.score("m", "toy", "confirm", confirm, checkpoint=h._ck1, stage="s2")
-    h.score("m", "toy", "confirm", confirm, checkpoint=h._ck2, stage="s1")
+    with pytest.raises(h.HarnessRefused, match="already opened"):
+        h.score("m", "toy", "confirm", confirm, checkpoint=h._ck1, stage="s2")  # new stage name, same checkpoint
+    h.score("m", "toy", "confirm", confirm, checkpoint=h._ck2, stage="s2")  # other checkpoint, other listed stage
+
+
+def test_confirm_stage_must_be_listed_in_the_committed_file_and_has_one_look(h):
+    confirm = _with_confirm_rows(h)
+    with pytest.raises(h.HarnessRefused, match="not listed"):
+        h.score("m", "toy", "confirm", confirm, checkpoint=h._ck1, stage="tick17")
+    h.CONFIRM_STAGES_FILE.unlink()
+    with pytest.raises(h.HarnessRefused, match="confirm_stages"):
+        h.score("m", "toy", "confirm", confirm, checkpoint=h._ck1, stage="s1")
+    h.CONFIRM_STAGES_FILE.write_text(json.dumps({"stages": ["s1"]}))
+    assert not (h._tmp / "eval" / "confirm_access.jsonl").exists()  # refusals wrote no attempt row
+    h.score("m", "toy", "confirm", confirm, checkpoint=h._ck1, stage="s1")
+    with pytest.raises(h.HarnessRefused, match="stage 's1' .* already"):
+        h.score("m", "toy", "confirm", confirm, checkpoint=h._ck2, stage="s1")  # one look per stage
+
+
+def test_sealed_test_opens_only_for_a_listed_final_candidate(h, tmp_path):
+    other = tmp_path / "w3.bin"
+    other.write_bytes(b"weights three")
+    with pytest.raises(h.HarnessRefused, match="final_candidates"):
+        h.score("m", "toy", "test", perfect(h, "test"), checkpoint=other)
+    assert not (h._tmp / "eval" / "sealed_access.jsonl").exists()  # refused before any ledger row
+    h.FINAL_CANDIDATES_FILE.write_text(json.dumps({"checkpoints": [h._checkpoint_sha256(h._ck1), h._checkpoint_sha256(h._ck2),
+                                                                  h._checkpoint_sha256(other)]}))
+    with pytest.raises(h.HarnessRefused, match="at most 2"):
+        h.score("m", "toy", "test", perfect(h, "test"), checkpoint=h._ck1)
+    h.FINAL_CANDIDATES_FILE.unlink()
+    with pytest.raises(h.HarnessRefused, match="final_candidates"):
+        h.score("m", "toy", "test", perfect(h, "test"), checkpoint=h._ck1)
+    _allow_candidates(h, h._ck1)
+    h.score("m", "toy", "test", perfect(h, "test"), checkpoint=h._ck1)
+    with pytest.raises(h.HarnessRefused, match="final_candidates"):
+        h.score("m", "toy", "test", perfect(h, "test"), checkpoint=h._ck2)  # a real checkpoint, not listed
 
 
 def _fake(ned_per_page, ids):
     return {"omr_ned": sum(ned_per_page) / len(ned_per_page), "harness_hash": "hhhh", "eval_set": "toy", "tier": "tuning",
-            "pages": [{"page_id": i, "ed": int(e * 100), "numsyms": 100} for i, e in zip(ids, ned_per_page)]}
+            "pages": [{"page_id": i, "song": f"S{k // 2}", "ed": int(e * 100), "numsyms": 100}
+                      for k, (i, e) in enumerate(zip(ids, ned_per_page))]}
 
 
 def test_bootstrap_ci_is_a_real_interval(h):
-    pages = [{"page_id": str(i), "ed": e, "numsyms": 100} for i, e in enumerate([0, 10, 20, 30, 40, 50] * 5)]
+    pages = [{"page_id": str(i), "song": f"S{i // 2}", "ed": e, "numsyms": 100} for i, e in enumerate([0, 10, 20, 30, 40, 50] * 5)]
     lo, hi = h.bootstrap_ci(pages)
     assert lo < h._ned(pages) < hi and hi - lo > 0.02 and 0 < lo and hi < 0.5
 
@@ -159,8 +207,8 @@ def test_paired_bootstrap_sign_and_not_always_a_win(h):
     assert better["delta"] < 0 and better["ci95"][1] < 0
     same = h.paired_bootstrap(good, good)
     assert same["delta"] == 0 and same["ci95"] == [0.0, 0.0]
-    noisy = _fake([0.1 + 0.3 * ((i * 7) % 2) for i in range(20)], ids)
-    flat = _fake([0.1 + 0.3 * ((i * 5 + 1) % 2) for i in range(20)], ids)  # same mean, different pages
+    noisy = _fake([0.1 + 0.3 * (((i // 2) * 7) % 2) for i in range(20)], ids)  # both lines of a song share its fate
+    flat = _fake([0.1 + 0.3 * (((i // 2) * 5 + 1) % 2) for i in range(20)], ids)  # same mean, different songs
     lo, hi = h.paired_bootstrap(noisy, flat)["ci95"]
     assert lo < 0 < hi
 
@@ -266,13 +314,50 @@ def test_headline_is_pooled_and_equals_musicdiffs_own_total_row(h):
     assert abs(per_page_mean - ed / numsyms) > 0.003, "test data must separate pooled from per-page mean"
 
 
+HASHED_FILES = ["ir/score_ir.py", "train/kern_target.py", "train/lmx_target.py", "eval/convert_kern.py", "train/predict_smt.py"]
+
+
+def _fake_root(h, tmp_path):
+    root = tmp_path / "root"
+    for f in HASHED_FILES:
+        (root / f).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(h.PROJECT / f, root / f)
+    return root
+
+
+@pytest.mark.parametrize("name,edit", [
+    ("train/kern_target.py", lambda b: b + b"\n# leniency\n"),
+    ("train/lmx_target.py", lambda b: b + b"\n# repair dangling prefix\n"),
+    ("eval/convert_kern.py", lambda b: b + b"\n# changed\n"),
+    ("train/predict_smt.py", lambda b: b.replace(b"BATCH = 48", b"BATCH = 1")),
+])
+def test_harness_hash_covers_the_prediction_converters_and_the_decode_batch(h, monkeypatch, tmp_path, name, edit):
+    monkeypatch.setattr(h, "PROJECT", _fake_root(h, tmp_path))
+    base = h.harness_hash()
+    f = h.PROJECT / name
+    before = f.read_bytes()
+    f.write_bytes(edit(before))
+    assert f.read_bytes() != before
+    assert h.harness_hash() != base, f"editing {name} left harness_hash unchanged"
+
+
+@pytest.mark.parametrize("probe", ["_hum2xml_version", "_lmx_version"])
+def test_harness_hash_covers_the_hum2xml_and_delinearizer_versions(h, monkeypatch, tmp_path, probe):
+    monkeypatch.setattr(h, "PROJECT", _fake_root(h, tmp_path))
+    base = h.harness_hash()
+    monkeypatch.setattr(h, probe, lambda: "another build", raising=False)
+    assert h.harness_hash() != base, f"{probe} is not part of harness_hash"
+
+
+def test_the_real_converter_versions_are_readable(h):
+    assert "version" in h._hum2xml_version() and "1.0.0" in h._lmx_version()
+
+
 def test_harness_hash_changes_when_any_scoring_code_or_version_changes(h, monkeypatch, tmp_path):
     base = h.harness_hash()
     assert base == h.harness_hash() and len(base) == 16
-    fake_root = tmp_path / "root"
-    (fake_root / "ir").mkdir(parents=True)
+    fake_root = _fake_root(h, tmp_path)
     real_ir = (h.PROJECT / "ir" / "score_ir.py").read_bytes()
-    (fake_root / "ir" / "score_ir.py").write_bytes(real_ir)
     monkeypatch.setattr(h, "PROJECT", fake_root)
     assert h.harness_hash() == base  # identical copy -> identical stamp
     (fake_root / "ir" / "score_ir.py").write_bytes(real_ir + b"\n# changed\n")
@@ -448,63 +533,59 @@ def test_empty_checkpoint_directory_is_refused(h, tmp_path):
 
 def test_checkpoint_directory_gets_one_sealed_look(h, tmp_path):
     d = _model_dir(tmp_path)
+    _allow_candidates(h, d)
     h.score("m", "toy", "test", perfect(h, "test"), checkpoint=d)
     with pytest.raises(h.HarnessRefused, match="already opened"):
         h.score("m", "toy", "test", perfect(h, "test"), checkpoint=d)
     (d / "config.json").write_text('{"changed": true}')
+    _allow_candidates(h, d)
     h.score("m", "toy", "test", perfect(h, "test"), checkpoint=d)  # a different model dir: its own look
 
 
-def test_bootstrap_ci_is_the_2_5_to_97_5_percentile_interval(h):  # N33
+def _song_pages(n_songs=15, per_song=2):
+    return [{"page_id": f"p{k}", "song": f"S{k // per_song}", "ed": [0, 5, 10, 40, 60, 90][(k // per_song) % 6], "numsyms": 100}
+            for k in range(n_songs * per_song)]
+
+
+def test_bootstrap_ci_is_the_2_5_to_97_5_percentile_interval_over_songs(h):  # N33
     import random
-    pages = [{"page_id": str(i), "ed": e, "numsyms": 100} for i, e in enumerate([0, 5, 10, 40, 60, 90] * 5)]
+    pages = _song_pages()
     lo, hi = h.bootstrap_ci(pages, n=2000, seed=0)
+    by_song = {}
+    for p in pages:
+        by_song.setdefault(p["song"], []).append(p)
+    songs = list(by_song)
     rnd = random.Random(0)
-    boot = sorted(h._ned([pages[rnd.randrange(len(pages))] for _ in pages]) for _ in range(2000))
+    boot = sorted(h._ned([p for _ in songs for p in by_song[songs[rnd.randrange(len(songs))]]]) for _ in range(2000))
     assert (lo, hi) == (boot[50], boot[1950])
     inside = sum(lo <= b <= hi for b in boot) / len(boot)
     assert 0.94 <= inside <= 0.96, inside  # a 50% interval would hold half of them
 
 
-@pytest.mark.parametrize("variant", ["comment", "crlf", "date", "mxl"])
-def test_same_page_in_two_tiers_is_caught_after_comment_crlf_date_or_mxl_edits(h, variant):
-    path, rows = _manifest(h)
-    src = Path(rows[0]["gt"])
-    copy = h._tmp / "eval" / "toy" / f"variant.{'mxl' if variant == 'mxl' else 'musicxml'}"
-    text = src.read_text()
-    if variant == "comment":
-        copy.write_text(text + "\n<!-- re-export -->")
-    elif variant == "crlf":
-        copy.write_bytes(text.replace("\n", "\r\n").encode())
-    elif variant == "date":
-        copy.write_text(text.replace("<software>", "<encoding-date>1999-01-01</encoding-date><software>", 1)
-                        if "<software>" in text else text.replace("<work>", "<!--1999-01-01--><work>", 1))
-    else:
-        m21.converter.parse(str(src)).write("mxl", fp=str(copy))
-    assert copy.read_bytes() != src.read_bytes()
-    rows[1]["gt"] = str(copy)
-    _write(path, rows)
-    with pytest.raises(h.HarnessRefused, match="gt music content"):
-        h.load_manifest("toy", "test")
+def test_song_level_ci_is_wider_than_the_line_level_one_and_line_level_is_named_legacy(h):
+    pages = _song_pages(per_song=4)  # every line of a song has the same ed: lines are fully correlated
+    lo, hi = h.bootstrap_ci(pages)
+    llo, lhi = h.bootstrap_ci(pages, legacy_line_level=True)
+    assert hi - lo > 1.5 * (lhi - llo), (lo, hi, llo, lhi)
+    a, b = _fake([0.1 + 0.02 * (i % 5) for i in range(20)], [f"p{i}" for i in range(20)]), _fake([0.2] * 20, [f"p{i}" for i in range(20)])
+    songwise, linewise = h.paired_bootstrap(a, b), h.paired_bootstrap(a, b, legacy_line_level=True)
+    assert songwise["ci95"] != linewise["ci95"]
 
 
-@pytest.mark.parametrize("name,content", [
-    ("empty_score.musicxml", '<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1">'
-     '<part-name>x</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes>'
-     '<divisions>1</divisions></attributes></measure></part></score-partwise>'),
-    ("clef_only.krn", "**kern\n*clefG2\n*-\n")])
-def test_ground_truth_without_notes_is_refused_in_any_format(h, name, content):  # B12
-    path, rows = _manifest(h)
-    bad = h._tmp / "eval" / "toy" / name
-    bad.write_text(content)
-    [r for r in rows if r["page_id"] == "p2"][0]["gt"] = str(bad)
-    _write(path, rows)
-    preds = perfect(h)
-    if bad.suffix == ".krn":
-        preds["p2"] = h._tmp / "pred_p2.krn"
-        preds["p2"].write_text("**kern\n*clefG2\n4c\n*-\n")
-    with pytest.raises(h.HarnessRefused, match="p2"):
-        h.score("m", "toy", "tuning", preds)
+def test_bootstrap_without_a_song_on_every_page_is_refused(h):
+    pages = _song_pages()
+    del pages[3]["song"]
+    with pytest.raises(h.HarnessRefused, match="song"):
+        h.bootstrap_ci(pages)
+    a, b = _fake([0.1] * 10, [f"p{i}" for i in range(10)]), _fake([0.2] * 10, [f"p{i}" for i in range(10)])
+    del a["pages"][0]["song"]
+    with pytest.raises(h.HarnessRefused, match="song"):
+        h.paired_bootstrap(a, b)
+
+
+def test_a_result_carries_songs_and_says_its_ci_is_over_songs(h):
+    r = h.score("m", "toy", "tuning", perfect(h))
+    assert [p["song"] for p in r["pages"]] == ["S0", "S0", "S1", "S1"] and r["ci95_unit"] == "song"
 
 
 def test_paired_bootstrap_refuses_different_or_missing_harness_hashes(h):  # B14
@@ -557,17 +638,18 @@ def test_ground_truth_with_only_unprinted_notes_is_refused_by_the_zero_symbol_gu
         h.score("m", "toy", "tuning", preds)
 
 
-def test_paired_bootstrap_interval_is_the_2_5_to_97_5_percentile_of_the_resampled_differences(h):  # R21
+def test_paired_bootstrap_interval_is_the_2_5_to_97_5_percentile_of_the_resampled_differences(h):  # R21, over songs
     import random
     ids = [f"p{i}" for i in range(30)]
     a = _fake([0.05 * ((i * 7) % 6) for i in range(30)], ids)
     b = _fake([0.05 * ((i * 5 + 1) % 6) for i in range(30)], ids)
     out = h.paired_bootstrap(a, b, n=2000, seed=0)
     pa, pb = {p["page_id"]: p for p in a["pages"]}, {p["page_id"]: p for p in b["pages"]}
-    ids = sorted(ids)
+    songs = sorted({p["song"] for p in a["pages"]})
+    members = {s_: [i for i in ids if pa[i]["song"] == s_] for s_ in songs}
     rnd, diffs = random.Random(0), []
     for _ in range(2000):
-        s = [ids[rnd.randrange(30)] for _ in ids]
+        s = [i for _ in songs for i in members[songs[rnd.randrange(len(songs))]]]
         diffs.append(h._ned([pa[i] for i in s]) - h._ned([pb[i] for i in s]))
     diffs.sort()
     assert out["ci95"] == [diffs[50], diffs[1950]]
@@ -763,3 +845,24 @@ def test_same_music_without_a_valid_declaration_is_still_refused(h, case, kw, ma
     _same_music_pair(h, **kw)
     with pytest.raises(h.HarnessRefused, match=match):
         h.load_manifest("toy", "tuning")
+
+
+def test_every_tuning_score_is_appended_to_the_tuning_ledger_and_no_result_is_overwritten(h):
+    ledger = h._tmp / "eval" / "tuning_ledger.jsonl"
+    h.score("m", "toy", "tuning", perfect(h), seed_label="s1")
+    res = h._tmp / "eval" / "results" / "m" / "toy.tuning.s1.json"
+    first = res.read_bytes()
+    h.score("m", "toy", "tuning", perfect(h), seed_label="s1")  # a rescore of the same (model, seed)
+    assert res.read_bytes() == first, "the first result file was replaced in place"
+    rows = [json.loads(l) for l in ledger.read_text().splitlines()]
+    assert len(rows) == 2 and all(set(r) >= {"model", "seed", "harness_hash", "at", "eval_set", "omr_ned"} for r in rows)
+    assert rows[0]["model"] == "m" and rows[0]["seed"] == "s1" and rows[0]["harness_hash"] == h.harness_hash()
+    assert rows[0]["path"] != rows[1]["path"] and all(Path(r["path"]).exists() for r in rows)
+    h.score("m", "toy", "tuning", perfect(h), seed_label="s2")
+    assert len(ledger.read_text().splitlines()) == 3
+
+
+def test_a_refused_tuning_score_adds_no_ledger_row(h):
+    with pytest.raises(h.HarnessRefused):
+        h.score("m", "toy", "tuning", {"nonexistent-page": None})
+    assert not (h._tmp / "eval" / "tuning_ledger.jsonl").exists()

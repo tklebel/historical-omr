@@ -8,16 +8,21 @@ Guards musicdiff does not have:
 - the denominator is the manifest. A missing, empty, truncated or crashing prediction is replaced by an
   unparseable placeholder, which musicdiff scores as NED 1 for that page. If the scored row count still
   differs from the manifest count, no number is emitted.
-- the sealed test tier is opened once per (eval set, checkpoint_sha256). The harness hashes the weights file
+- the sealed test tier is opened once per (eval set, checkpoint_sha256), and only for a checkpoint whose hash is
+  listed in the committed file eval/final_candidates.json ({"checkpoints": [sha256, ...]}, at most 2 entries);
+  any other checkpoint is refused before a ledger row is written. The harness hashes the weights file
   itself (`checkpoint=<path>`), so neither renaming a model nor typing a different hash buys a second look.
   `checkpoint` is required for tiers "test" and "confirm".
   The check -> score -> record sequence runs under an exclusive flock on sealed_access.lock, so two
   concurrent calls cannot both pass. Every attempt first writes an "attempted" row (a crash is visible),
   then exactly one "scored" row once a number exists, or a "failed" row on an exception. RULE: only a
   "scored" row consumes the look; an attempt that crashed or was refused inside musicdiff does NOT.
-- the confirm tier is scored once per (eval_set, stage, checkpoint_sha256): `stage` and `checkpoint`
-  are required, and a second confirm scoring of the same triple is refused (same lock/ledger scheme,
-  confirm_access.jsonl). Tuning is unlimited.
+- the confirm tier is scored once per (eval_set, checkpoint_sha256), whatever the stage is called, and once per
+  stage: `stage` must be listed in the committed file eval/confirm_stages.json ({"stages": [...]}), a stage not
+  in it is refused, and a stage whose look on that eval set is used is refused (same lock/ledger scheme,
+  confirm_access.jsonl). Tuning has no cap but every tuning score is appended to data/eval/tuning_ledger.jsonl
+  (model, seed, harness hash, time, set, OMR-NED), and a result file is never replaced: a rescore of the same
+  (model, set, tier, seed) is written beside it as <name>.rescore-<time>-<token>.json.
 - a manifest listing the same page (id, ground-truth path, bytes, image sha, or parsed music content) twice,
   in any tiers, is refused at load; the content key survives comments, CRLF, dates and MusicXML/.mxl re-exports.
   Sole exception: two pages of one score with the same notes (a refrain printed twice), declared with
@@ -27,7 +32,13 @@ Guards musicdiff does not have:
   pages as empty and scored them NED 100).
 - results carry gt_hash (hash of the ground-truth bytes they were scored against); paired_bootstrap refuses two
   results with different gt_hash.
-- results carry per-archive scores (headline = worst archive), n_seeds, and a bootstrap CI over pages.
+- results carry per-archive scores (headline = worst archive), n_seeds, and a bootstrap CI that resamples SONGS
+  (manifest rows carry "song"; lines of one song are correlated). A set whose manifest has no song gets no CI
+  (ci95 None, ci95_unit says so); bootstrap_ci / paired_bootstrap refuse pages without a song unless
+  legacy_line_level=True, the old line-level resampling, kept only to reproduce old numbers.
+- harness_hash covers the scorer commit, music21, converter21, this file, ir/score_ir.py, the prediction converters
+  (train/kern_target.py, train/lmx_target.py, eval/convert_kern.py), the hum2xml binary (version string and sha256),
+  the Delinearizer venv (version, python, source hash) and the decode batch BATCH of train/predict_smt.py.
 
 A manifest is data/eval/<set>/manifest.jsonl with rows {"page_id", "gt", "archive", "tier"};
 tier is tuning | confirm | test. Ground truths are MusicXML/kern paths.
@@ -37,11 +48,13 @@ TODO (pending): TEDn (tree edit distance) is not implemented; only OMR-NED and i
 import csv
 import fcntl
 import hashlib
+import functools
 import importlib.metadata as md
 import inspect
 import json
 import os
 import random
+import re
 import secrets
 import shutil
 import subprocess
@@ -57,6 +70,12 @@ SCORER_COMMIT = "646bef943f58aba093d467900908a3a455e1beed"
 PLACEHOLDER = "<score-partwise version=\"4.0\"><!-- no usable prediction -->"  # deliberately unparseable
 TIERS = ("tuning", "confirm", "test")
 SCORE_TIMEOUT_S = 3600
+CONFIRM_STAGES_FILE = PROJECT / "eval" / "confirm_stages.json"
+FINAL_CANDIDATES_FILE = PROJECT / "eval" / "final_candidates.json"
+MAX_FINAL_CANDIDATES = 2
+HUM2XML = PROJECT / "data/raw/git/humextra/bin/hum2xml"
+LMX_PYTHON = os.environ.get("LMX_PYTHON", str(PROJECT / "data/tools/lmxenv/bin/python"))
+CONVERTER_FILES = ("train/kern_target.py", "train/lmx_target.py", "eval/convert_kern.py")
 
 
 class HarnessRefused(Exception):
@@ -69,11 +88,46 @@ def _installed_scorer_commit() -> str:
     return json.loads(direct)["vcs_info"]["commit_id"] if direct else "not-a-vcs-install"
 
 
+@functools.cache
+def _hum2xml_version() -> str:
+    """Version and compile-date lines of the hum2xml binary plus the sha256 of the binary itself."""
+    out = subprocess.run([str(HUM2XML), "--version"], capture_output=True, text=True, timeout=30)
+    lines = [l.split(", ", 1)[-1] for l in (out.stdout + out.stderr).splitlines() if "version" in l or "compiled" in l]
+    if not lines:
+        raise HarnessRefused(f"cannot read the version of {HUM2XML}: {(out.stdout + out.stderr)[:200]!r}")
+    return "\n".join(lines) + "\nsha256 " + hashlib.sha256(HUM2XML.read_bytes()).hexdigest()
+
+
+_LMX_PROBE = ("import hashlib, importlib.metadata as m, pathlib, sys, lmx; "
+              "root = pathlib.Path(lmx.__file__).parent; h = hashlib.sha256(); "
+              "[h.update(f.relative_to(root).as_posix().encode() + f.read_bytes()) for f in sorted(root.rglob('*.py'))]; "
+              "print('linearized-musicxml', m.version('linearized-musicxml'), 'python', sys.version.split()[0], 'src', h.hexdigest())")
+
+
+@functools.cache
+def _lmx_version() -> str:
+    """Version of the Delinearizer package in its own venv (LMX_PYTHON), the python it runs on and a hash of its sources."""
+    out = subprocess.run([LMX_PYTHON, "-c", _LMX_PROBE], capture_output=True, text=True, timeout=60)
+    if out.returncode != 0:
+        raise HarnessRefused(f"cannot read the Delinearizer version from {LMX_PYTHON}: {out.stderr[-300:]}")
+    return out.stdout.strip()
+
+
+def _decode_batch() -> str:
+    m = re.search(r"^BATCH = (\d+)\b", (PROJECT / "train" / "predict_smt.py").read_text(), re.M)
+    if not m:
+        raise HarnessRefused("train/predict_smt.py has no module-level BATCH = <int>")
+    return f"BATCH={m.group(1)}"
+
+
 def harness_hash() -> str:
     h = hashlib.sha256()
     for part in (_installed_scorer_commit(), md.version("music21"), md.version("converter21"),
-                 Path(__file__).read_bytes(), (PROJECT / "ir" / "score_ir.py").read_bytes()):
+                 Path(__file__).read_bytes(), (PROJECT / "ir" / "score_ir.py").read_bytes(),
+                 *[(PROJECT / f).read_bytes() for f in CONVERTER_FILES],
+                 _hum2xml_version(), _lmx_version(), _decode_batch()):
         h.update(part if isinstance(part, bytes) else part.encode())
+        h.update(b"\0")
     return h.hexdigest()[:16]
 
 
@@ -227,8 +281,19 @@ def _append_ledger(tier: str, row: dict):
         os.fsync(f.fileno())
 
 
-def _look_key(tier: str, eval_set: str, stage: str | None, sha: str) -> dict:
-    return {"eval_set": eval_set, "checkpoint_sha256": sha, **({"stage": stage} if tier == "confirm" else {})}
+def _look_key(eval_set: str, sha: str) -> dict:
+    return {"eval_set": eval_set, "checkpoint_sha256": sha}
+
+
+def _committed_list(path: Path, field: str, what: str) -> tuple[list[str], str]:
+    """(entries, sha256 of the file) of a committed allow-list; refuses when the file is missing or malformed."""
+    if not path.exists():
+        raise HarnessRefused(f"{path.name} is missing ({path}): {what}")
+    raw = path.read_bytes()
+    entries = json.loads(raw).get(field)
+    if not isinstance(entries, list) or not all(isinstance(e, str) for e in entries):
+        raise HarnessRefused(f'{path.name} must be {{"{field}": [strings]}}')
+    return entries, hashlib.sha256(raw).hexdigest()
 
 
 def _checkpoint_sha256(checkpoint) -> str:
@@ -266,21 +331,40 @@ def score(model: str, eval_set: str, tier: str, predictions: dict[str, Path | No
     if tier not in _LEDGER:
         return _score(model, eval_set, tier, predictions, n_seeds, seed_label)
     sha = _checkpoint_sha256(checkpoint)
-    if tier == "confirm" and not stage:
-        raise HarnessRefused("tier confirm needs a stage")
+    extra = {}  # recorded on the ledger rows, not part of the look key
+    if tier == "confirm":
+        if not stage:
+            raise HarnessRefused("tier confirm needs a stage")
+        stages, listing = _committed_list(CONFIRM_STAGES_FILE, "stages", "a confirm look needs a stage listed in it")
+        if stage not in stages:
+            raise HarnessRefused(f"confirm stage {stage!r} is not listed in {CONFIRM_STAGES_FILE.name} ({stages}); "
+                                 "add it in a committed change first")
+        extra = {"stage": stage, "listing_sha256": listing}
+    else:
+        listed, listing = _committed_list(FINAL_CANDIDATES_FILE, "checkpoints", "the sealed test opens only for a listed final candidate")
+        if len(listed) > MAX_FINAL_CANDIDATES:
+            raise HarnessRefused(f"{FINAL_CANDIDATES_FILE.name} lists {len(listed)} checkpoints; at most {MAX_FINAL_CANDIDATES}")
+        if sha not in listed:
+            raise HarnessRefused(f"checkpoint {sha[:12]} is not listed in {FINAL_CANDIDATES_FILE.name}: the sealed test opens only "
+                                 "for a listed final candidate")
+        extra = {"listing_sha256": listing}
     (DATA / "eval").mkdir(parents=True, exist_ok=True)
-    key = _look_key(tier, eval_set, stage, sha)
+    key = _look_key(eval_set, sha)
     with open(DATA / "eval" / f"{_LEDGER[tier].split('.')[0]}.lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)  # held for the whole check -> score -> record sequence
-        if any(r.get("event") == "scored" and {k: r.get(k) for k in key} == key for r in _read_ledger(tier)):
+        scored = [r for r in _read_ledger(tier) if r.get("event") == "scored" and r.get("eval_set") == eval_set]
+        if any(r.get("checkpoint_sha256") == sha for r in scored):
             raise HarnessRefused(f"{tier} {key} already opened (a look was already consumed)")
-        _append_ledger(tier, {"event": "attempted", "model": model, **key})
+        if tier == "confirm" and any(r.get("stage") == stage for r in scored):
+            raise HarnessRefused(f"confirm stage {stage!r} of {eval_set}: its one look is already used "
+                                 f"(by checkpoint {next(r for r in scored if r.get('stage') == stage)['checkpoint_sha256'][:12]})")
+        _append_ledger(tier, {"event": "attempted", "model": model, **key, **extra})
         try:
             result = _score(model, eval_set, tier, predictions, n_seeds, seed_label)
         except BaseException as e:
-            _append_ledger(tier, {"event": "failed", "model": model, **key, "error": repr(e)[:300]})
+            _append_ledger(tier, {"event": "failed", "model": model, **key, **extra, "error": repr(e)[:300]})
             raise
-        _append_ledger(tier, {"event": "scored", "model": model, **key, "omr_ned": result["omr_ned"]})
+        _append_ledger(tier, {"event": "scored", "model": model, **key, **extra, "omr_ned": result["omr_ned"]})
         return result
 
 
@@ -335,22 +419,45 @@ def _score(model: str, eval_set: str, tier: str, predictions: dict[str, Path | N
     pages = []
     for i, r in enumerate(rows):
         p = per_page[i]
-        pages.append({"page_id": r["page_id"], "archive": r["archive"], **p})
+        pages.append({"page_id": r["page_id"], "archive": r["archive"], **({"song": r["song"]} if r.get("song") else {}), **p})
+    songs = all("song" in p for p in pages)
     result = {
         "model": model, "eval_set": eval_set, "tier": tier, "n_pages": len(pages),
         "n_replaced_by_placeholder": replaced, "n_seeds": n_seeds, "seed_label": seed_label,
         "harness_hash": harness_hash(), "gt_hash": _ground_truth_hash(rows), "scored_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "omr_ned": _ned(pages), "ci95": bootstrap_ci(pages),
+        "omr_ned": _ned(pages), "ci95": bootstrap_ci(pages) if songs else None,
+        "ci95_unit": "song" if songs else "none: the manifest rows have no song field, so no song-level CI",
         "per_archive": {a: _ned([p for p in pages if p["archive"] == a]) for a in sorted({p["archive"] for p in pages})},
         "pages": pages,
     }
     result["headline_worst_archive"] = max(result["per_archive"].items(), key=lambda kv: kv[1])
     out = DATA / "eval" / "results" / model / f"{eval_set}.{tier}{('.' + seed_label) if seed_label else ''}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    tmp = out.with_name("." + out.name + ".tmp")
-    tmp.write_text(json.dumps(result, indent=1))
-    os.replace(tmp, out)
+    written = _write_new(out, json.dumps(result, indent=1))
+    if tier == "tuning":
+        with open(DATA / "eval" / "tuning_ledger.jsonl", "a") as f:
+            f.write(json.dumps({"model": model, "seed": seed_label, "harness_hash": result["harness_hash"], "at": time.time(),
+                                "scored_at": result["scored_at"], "eval_set": eval_set, "omr_ned": result["omr_ned"],
+                                "n_pages": len(pages), "gt_hash": result["gt_hash"], "path": str(written)}) + "\n")
+            f.flush()
+            os.fsync(f.fileno())
     return result
+
+
+def _write_new(out: Path, text: str) -> Path:
+    """Write a result file without ever replacing one: if `out` exists the rescore goes to <stem>.rescore-<time>-<token><suffix>.
+    The hard link fails when the target exists, so this is atomic and safe against a concurrent writer."""
+    tmp = out.with_name(f".{out.name}.{os.getpid()}.{secrets.token_hex(4)}.tmp")
+    tmp.write_text(text)
+    target = out
+    while True:
+        try:
+            os.link(tmp, target)
+            break
+        except FileExistsError:
+            target = out.with_name(f"{out.stem}.rescore-{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}-{secrets.token_hex(3)}{out.suffix}")
+    tmp.unlink()
+    return target
 
 
 def _parse_csv(path: Path) -> dict[int, dict]:
@@ -376,17 +483,33 @@ def _ned(pages: list[dict]) -> float:
     return sum(p["ed"] for p in pages) / tot if tot else 0.0
 
 
-def bootstrap_ci(pages: list[dict], n: int = 2000, seed: int = 0) -> list[float]:
-    rnd = random.Random(seed)
-    stats = sorted(_ned([pages[rnd.randrange(len(pages))] for _ in pages]) for _ in range(n))
+def _clusters(pages: list[dict], legacy_line_level: bool) -> list[list[dict]]:
+    """Resampling units: the pages (lines) of one song together; legacy_line_level=True makes every line its own unit
+    (the pre-2026-11-09 behaviour, about half as wide, kept only to reproduce old numbers)."""
+    if legacy_line_level:
+        return [[p] for p in pages]
+    missing = [p.get("page_id") for p in pages if not p.get("song")]
+    if missing:
+        raise HarnessRefused(f"{len(missing)} pages have no song (e.g. {missing[:3]}): a song-level bootstrap needs it "
+                             "(rescore under the current harness, or pass legacy_line_level=True)")
+    by_song: dict[str, list[dict]] = {}
+    for p in pages:
+        by_song.setdefault(p["song"], []).append(p)
+    return list(by_song.values())
+
+
+def bootstrap_ci(pages: list[dict], n: int = 2000, seed: int = 0, legacy_line_level: bool = False) -> list[float]:
+    """95% interval of pooled NED, resampling songs with replacement."""
+    units, rnd = _clusters(pages, legacy_line_level), random.Random(seed)
+    stats = sorted(_ned([p for _ in units for p in units[rnd.randrange(len(units))]]) for _ in range(n))
     return [stats[int(0.025 * n)], stats[int(0.975 * n)]]
 
 
 _FIELD_NAMES = {"eval_set": "eval sets", "tier": "tiers", "gt_hash": "ground truths (gt_hash)"}
 
 
-def paired_bootstrap(a: dict, b: dict, n: int = 2000, seed: int = 0) -> dict:
-    """CI of NED(a) - NED(b) resampling the same pages for both. Negative = a is better."""
+def paired_bootstrap(a: dict, b: dict, n: int = 2000, seed: int = 0, legacy_line_level: bool = False) -> dict:
+    """CI of NED(a) - NED(b) resampling the same songs for both. Negative = a is better."""
     if not a.get("harness_hash") or a.get("harness_hash") != b.get("harness_hash"):
         raise HarnessRefused(f"paired comparison across harness versions: {a.get('model')} scored with "
                              f"{a.get('harness_hash')!r}, {b.get('model')} with {b.get('harness_hash')!r}")
@@ -398,9 +521,19 @@ def paired_bootstrap(a: dict, b: dict, n: int = 2000, seed: int = 0) -> dict:
     if pa.keys() != pb.keys():
         raise HarnessRefused("paired comparison needs the same pages")
     ids, rnd = sorted(pa), random.Random(seed)
+    if legacy_line_level:
+        units = [[i] for i in ids]
+    else:
+        _clusters(a["pages"], False), _clusters(b["pages"], False)  # refuses pages without a song
+        if any(pa[i]["song"] != pb[i]["song"] for i in ids):
+            raise HarnessRefused("paired comparison: the two results assign pages to different songs")
+        songs: dict[str, list[str]] = {}
+        for i in ids:
+            songs.setdefault(pa[i]["song"], []).append(i)
+        units = [songs[k] for k in sorted(songs)]
     diffs = []
     for _ in range(n):
-        s = [ids[rnd.randrange(len(ids))] for _ in ids]
+        s = [i for _ in units for i in units[rnd.randrange(len(units))]]
         diffs.append(_ned([pa[i] for i in s]) - _ned([pb[i] for i in s]))
     diffs.sort()
     return {"delta": a["omr_ned"] - b["omr_ned"], "ci95": [diffs[int(0.025 * n)], diffs[int(0.975 * n)]]}

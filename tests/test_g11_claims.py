@@ -9,7 +9,7 @@ import pytest
 
 
 def page(pid, ed, n=100):
-    return {"page_id": pid, "archive": "A", "ed": ed, "numsyms": n, "errors": {}}
+    return {"page_id": pid, "archive": "A", "song": pid, "ed": ed, "numsyms": n, "errors": {}}
 
 
 def write_manifest(tmp, eval_set, tier="confirm", n=40):
