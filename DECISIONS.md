@@ -454,3 +454,9 @@ Chosen: the 68 MEI files fetched on 2026-11-08 from web.archive.org (33,895,058 
 - Why: only 23 of the 8,219 olimpic lines match an eval answer (0.3%), so the earlier rows are not contaminated in a measurable way; the other 3,180 are "cannot be judged", not "leaked". Switching changes every training set at once and belongs after #35.
 - Decided by: the session, ordinary choice (Manager informed). Change if: the Manager or Ruggero wants the stricter rule applied to all rows; then every size row at 8,000 lines is rerun at k <= 6,209.
 - Evidence: worker report 11-09, data/logs/leak_v1b_candidates_1109.log, tests/test_leak_chain.py (red with BREAK_CHAIN=1, green).
+
+## D-2026-11-09-e: one confirm look spent on a competitor baseline (Zeus, its own test split)
+- Chosen: stage "competitor_baselines" is listed in eval/confirm_stages.json; Zeus (zeus-olimpic-1.0, checkpoint sha256 recorded by the harness) is scored ONCE on the confirm tier of olimpic-scanned (1,076 lines, 80 songs = Zeus's own test split, by score id) so the M5 bar exists. The look is spent on a baseline, not on choosing among our models: this number must not steer any model choice of ours (architecture, data mix, format, seed, step count).
+- Alternatives: leave the Zeus bar on tuning-dev only (dev-split number, no competitor row on confirm for M5).
+- Why: competitor rows on confirm are needed for M5 anyway, and Zeus never trained on or (per the paper) selected on this split.
+- Decided by: the Manager, 2026-11-09 ("Yes, take the look. List a stage \"competitor_baselines\" in eval/confirm_stages.json and score Zeus ONCE on the confirm tier ... the look is spent on a baseline, not on choosing among our models."). Change if: the decode is found incomplete before scoring (then re-decode, still one scoring look).
