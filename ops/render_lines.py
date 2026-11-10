@@ -64,7 +64,8 @@ MSCORE = TOOLS / "musescore-3.6.2/squashfs-root/AppRun"
 XVFB_ROOT = TOOLS / "xvfb/root"
 XKB_LINK = Path("/tmp/hom")   # same length as "/usr/bin": Xvfb.hom is Xvfb.xkbpath with its xkbcomp directory string patched to this (/tmp/xkb is another user's)
 LMX_VOCAB = set(json.loads((ROOT / "train/vocab_lmx.json").read_text())["w2i"])
-MAX_SYSTEMS_PER_SCORE, MAX_EKERN_TOKENS, MAX_LMX_TOKENS, MAX_ASPECT = 8, 1400, 1510, 16
+MAX_EKERN_TOKENS, MAX_LMX_TOKENS, MAX_ASPECT = 1400, 1510, 16
+CAP, NESTED = 8, False   # systems taken per score; set by --cap / --nested (the 128k build: nested, cap from docs/reviews/render_builder_timing_1110.md)
 FONTS = pdmx.FONTS
 csv.field_size_limit(1 << 30)
 
@@ -391,6 +392,16 @@ def label_system(xml: bytes, want_lmx: bool, work: Path):
     return ekern, " ".join((work / "system.lmx").read_text().split()), None
 
 
+def pick_systems(cid: str, n: int, cap: int, nested: bool) -> list:
+    """Indices of the systems of a score that are rendered. Default: `cap` evenly spaced. nested: the `cap` systems with the smallest md5(cid + index),
+    so a larger cap only ADDS systems to the ones already rendered (raising the cap re-renders only scores with more systems than the old cap)."""
+    if n <= cap:
+        return list(range(n))
+    if nested:
+        return sorted(sorted(range(n), key=lambda i: md5int(f"{cid}{i}"))[:cap])
+    return [i * n // cap for i in range(cap)]
+
+
 def process_score(xml: bytes, cid: str, renderer: str, min_notes: int, out: Path, display=None, strict=False):
     """-> (rows, counts, times). A row is {"id","score","image","ekern","lmx","lmx_tokens"}; lmx is None for a system outside LMX (more than one part
     or more than 3 staves). Expected data failures are counted by reason; strict=True lets them raise instead (tests)."""
@@ -462,7 +473,7 @@ def _process(xml, cid, renderer, min_notes, out, display, c, tm, rows):
                     return
                 boxes_by_page[pi] = geometry
         first_in_page = {pi: min(i for i, (p, _) in enumerate(systems) if p == pi) for pi in {p for p, _ in systems}}
-        pick = [i * len(systems) // MAX_SYSTEMS_PER_SCORE for i in range(MAX_SYSTEMS_PER_SCORE)] if len(systems) > MAX_SYSTEMS_PER_SCORE else range(len(systems))
+        pick = pick_systems(cid, len(systems), CAP, NESTED)
         from PIL import Image
         page_img = {}
         for idx in pick:
@@ -582,7 +593,7 @@ def run_job(job):
     for r in renderers:
         rows, counts, times = process_score(xml, cid, r, min_notes, out, _display)
         res[r] = {"rows": rows, "counts": counts, "times": times}
-    return {"score": score["mxl"], "renderer": renderers[0] if len(renderers) == 1 else "both", "license": score["license"], "by": res}
+    return {"score": score["mxl"], "renderer": renderers[0] if len(renderers) == 1 else "both", "license": score["license"], "cap": CAP, "by": res}
 
 
 # ---- driver --------------------------------------------------------------------------------------------------------
@@ -596,8 +607,39 @@ def load_journal(path: Path):
     return done
 
 
+def is_done(entry, cap: int) -> bool:
+    """A journaled score needs no work when it was rendered with a cap >= cap, or has no more systems than the cap it was rendered with."""
+    used = entry.get("cap", 8)
+    return used >= cap or all(v["counts"].get("systems_total", 0) <= used for v in entry["by"].values())
+
+
+def reuse_from(src: Path, out: Path, cap: int) -> int:
+    """Copy the journal entries of the set `src` that are final at `cap` (is_done) into out/journal.jsonl, with their images copied and the image paths rewritten.
+    Content is identical because a system is rendered the same whatever the cap; src is only read. Returns the number of entries added."""
+    old, new = (os.path.relpath(os.path.abspath(p), ROOT) for p in (src, out))
+    have = load_journal(out / "journal.jsonl")
+    added = 0
+    with open(out / "journal.jsonl", "a") as journal:
+        for line in open(src / "journal.jsonl"):
+            e = json.loads(line)
+            if e["score"] in have or not is_done(e, cap):
+                continue
+            for v in e["by"].values():
+                for row in v["rows"]:
+                    if row.get("image"):
+                        assert row["image"].startswith(old + "/"), row["image"]
+                        dst = ROOT / (new + row["image"][len(old):])
+                        dst.parent.mkdir(parents=True, exist_ok=True)
+                        if not dst.exists():
+                            shutil.copy2(ROOT / row["image"], dst)
+                        row["image"] = new + row["image"][len(old):]
+            journal.write(json.dumps(e, ensure_ascii=False) + "\n")
+            added += 1
+    return added
+
+
 def assemble(out: Path, scores, done, lines: int, report: dict):
-    half = lines // 2
+    half = lines // 2 if lines else None
     taken, rows, only, totals = collections.Counter(), [], [], collections.Counter()
     per_renderer = collections.defaultdict(collections.Counter)
     for s in scores:
@@ -610,7 +652,7 @@ def assemble(out: Path, scores, done, lines: int, report: dict):
             for row in v["rows"]:
                 if row["lmx"] is None:
                     only.append({k: row[k] for k in ("id", "score", "image", "ekern", "staves")})
-                elif taken[ren] < half:
+                elif half is None or taken[ren] < half:
                     taken[ren] += 1
                     rows.append({k: row[k] for k in ("id", "score", "image", "ekern", "lmx", "lmx_tokens")})
     write_atomic(out / "train.jsonl", "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
@@ -666,20 +708,31 @@ def main():
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", type=Path, default=OUT)
+    ap.add_argument("--cap", type=int, default=8)
+    ap.add_argument("--nested", action="store_true")
+    ap.add_argument("--reuse-from", type=Path, help="seed the journal of --out from this finished set (read only) before building")
+    ap.add_argument("--subset", type=int, help="write subsets/<n>k_ids.txt from the usable lines of --out (seed --seed) and exit")
     a = ap.parse_args()
+    global CAP, NESTED
+    CAP, NESTED = a.cap, a.nested
     if a.measure_threshold:
         print(json.dumps(measure_threshold(a.out), indent=1))
         return
     if not (a.out / "note_threshold.json").exists():
         sys.exit("run --measure-threshold first")
+    if a.subset:
+        print(json.dumps(write_subset(a.out, a.subset, a.seed)))
+        return
     if a.timing:
         return timing(a.timing, min(a.workers, 8), a.seed)
     if a.workers > 8:
         sys.exit("at most 8 workers (artemis is shared)")
     min_notes = json.loads((a.out / "note_threshold.json").read_text())["min_notes"]
+    if a.reuse_from:
+        print("reused journal entries:", reuse_from(a.reuse_from, a.out, CAP), flush=True)
     scores, report = select_scores(a.seed)
     done = load_journal(a.out / "journal.jsonl")
-    half = a.lines // 2
+    half = a.lines // 2 if a.lines else None   # --lines 0: every score, no quota
     kept = collections.Counter()
     for s in scores:
         if s["mxl"] in done:
@@ -690,11 +743,12 @@ def main():
     try:
         with open(a.out / "journal.jsonl", "a") as journal:
             i = 0
-            while (kept["musescore"] < half or kept["verovio"] < half) and i < len(scores):
+            while (half is None or kept["musescore"] < half or kept["verovio"] < half) and i < len(scores):
                 batch = scores[i:i + 1500]
                 i += 1500
-                extract([s for s in batch if s["mxl"] not in done])
-                todo = [(s, min_notes, a.out, (s["renderer"],)) for s in batch if s["mxl"] not in done]
+                batch = [s for s in batch if s["mxl"] not in done or not is_done(done[s["mxl"]], CAP)]
+                extract(batch)
+                todo = [(s, min_notes, a.out, (s["renderer"],)) for s in batch]
                 gen = run_pool(todo, a.workers, names)
                 for n, res in enumerate(gen, 1):
                     journal.write(json.dumps(res, ensure_ascii=False) + "\n")
@@ -704,7 +758,7 @@ def main():
                         kept[ren] += sum(r["lmx"] is not None for r in v["rows"])
                     if n % 100 == 0:
                         print(f"{time.strftime('%T')} scores {len(done)} kept {dict(kept)}", flush=True)
-                    if kept["musescore"] >= half and kept["verovio"] >= half:
+                    if half is not None and kept["musescore"] >= half and kept["verovio"] >= half:
                         gen.close()
                         break
     finally:
@@ -712,6 +766,30 @@ def main():
             p.terminate()
     rep = assemble(a.out, scores, done, a.lines, report)
     print(json.dumps({k: rep[k] for k in ("scores_processed", "lines_in_train_jsonl", "lines_by_renderer", "ekern_only_rows")}))
+
+
+def write_subset(out: Path, n: int, seed: int) -> dict:
+    """subsets/<n/1000>k_ids.txt: exactly n ids drawn with random.Random(seed) from the usable lines of out/train.jsonl (not in leak_check.json "excluded"),
+    stratified by renderer x staves (1 or 2+) in proportion to the usable lines (largest remainder), so the splits of the full set are kept."""
+    rows = [json.loads(l) for l in open(out / "train.jsonl")]
+    bad = set(json.load(open(out / "leak_check.json"))["excluded"])
+    strata = collections.defaultdict(list)
+    for r in rows:
+        if r["id"] not in bad:
+            strata[(r["id"].split("/")[0], min(2, r["ekern"].split("\n")[0].count("\t") + 1))].append(r["id"])
+    usable = sum(len(v) for v in strata.values())
+    if usable < n:
+        sys.exit(f"{usable} usable lines, {n} asked")
+    quota = {k: n * len(v) / usable for k, v in strata.items()}
+    take = {k: int(q) for k, q in quota.items()}
+    for k in sorted(quota, key=lambda k: (quota[k] - take[k], k), reverse=True)[:n - sum(take.values())]:
+        take[k] += 1
+    ids = []
+    for k in sorted(strata):
+        ids += random.Random(f"{seed}{k}").sample(sorted(strata[k]), take[k])
+    path = out / "subsets" / f"{n // 1000}k_ids.txt"
+    write_atomic(path, "".join(i + "\n" for i in sorted(ids)))
+    return {"path": str(path), "ids": len(ids), "usable": usable, "seed": seed, "by_stratum": {f"{a}/{b}-staff": [take[(a, b)], len(strata[(a, b)])] for a, b in sorted(strata)}}
 
 
 if __name__ == "__main__":

@@ -27,3 +27,31 @@ CPU estimate (mean of the two renderers, 0.435 s per kept line, one CPU, busy ma
 What does not fit: at 2.5 kept lines per score the 42,409 one-track scores give about 106,000 lines before the OLiMPiC-overlap and line leak checks. 128,000 lines needs about 51,000 scores, so it already exceeds the pool; 512,000 needs 205,000. To reach those sizes the filter must open to scores with 2 to 4 PDMX tracks (10,958 / 3,936 / 7,655 deduplicated scores; their lines have no LMX when they have more than one part, so they would count only for kern targets), drop the deduplication (182,845 valid one-track scores instead of 42,409), or raise the 8-systems-per-score cap. That decision is not taken here.
 
 LMX limits found: only one part with up to 3 staves has LMX (the vocabulary has no staff:4 and no part marker); clef tokens such as PERCUSSION2 or TAB5 and time signatures with more than 16 beats are outside vocab_lmx.json and those systems are dropped and counted.
+
+## Cap for the 128k build (ledger T63, D-2026-11-10-e), written 2026-11-10
+
+Source: the journal of the 32k build (data/datasets/rendered-32k-lmx/journal.jsonl): 12,283 of the 42,409 selected scores (29%, taken in the seeded order), each with its number of laid-out systems n and the lines kept at cap 8. Unaudited estimate; the build itself verifies it.
+
+Systems per score (n), 12,283 scores: 0 systems 56; 1-4: 6,538; 5-8: 3,428; 9-12: 848; 13-16: 420; 17-24: 496; 25-32: 219; 33-64: 207; 65 or more: 71. Mean 7.26.
+Kept lines per score at cap 8 (observed): 0 lines 2,697 scores; 1: 1,559; 2: 2,462; 3: 2,101; 4: 1,227; 5: 633; 6: 454; 7: 502; 8: 648.
+Kept share of processed systems rises with score length (kept lines / systems processed): scores with 1-8 systems 0.534 (21,440 / 40,143), 9-16: 0.602, 17-32: 0.663, 33 or more: 0.662. A flat 0.562 would underestimate the gain from a higher cap, so the table uses the per-bin share.
+
+Estimate for all 42,409 scores, usable = 85% of kept lines (the cap-8 32k set had 14.6% excluded):
+
+| cap | kept lines | usable at 85% | scores with more than cap systems (of 42,409) |
+|---|---|---|---|
+| 8 | 114,043 | 96,936 | 7,806 |
+| 12 | 130,435 | 110,870 | 4,879 |
+| 16 | 141,556 | 120,323 | 3,428 |
+| 20 | 149,459 | 127,040 | 2,365 |
+| 22 | 152,479 | 129,607 | 2,034 |
+| 24 | 155,054 | 131,796 | 1,716 |
+| 26 | 157,236 | 133,651 | 1,440 |
+
+Smallest cap with an estimated 128,000 usable lines: 22 (129.6k, 1.3% margin; cap 20 gives 127.0k, short). Chosen: cap 22, systems taken per score = the 22 with the smallest md5(score id + index) (nested: a larger cap only adds systems). If the verified usable count is below 128,000 the cap is raised in steps of 2 and only scores with more than the old cap systems are re-rendered; the final cap is reported.
+
+Reuse: scores with at most 8 systems were rendered in full at cap 8, so their journal entries and images are identical at any cap and are copied from the 32k set (read only) into the 128k set (ops/render_lines.py --reuse-from). Scores with more than 8 systems were rendered with 8 evenly spaced systems, not the nested choice, so they are rendered again.
+
+## Result of the cap-22 build (2026-11-10, run by the project session from data/datasets/rendered-128k-lmx; unaudited)
+
+All 42,409 selected scores processed (cap 22, nested). 145,433 lines kept (musescore 72,109, verovio 73,324), 255,041 of 317,756 systems candidates. After the leak chain (v1, v2, v1b, v1c; v1c ran without the score-level option here): 25,672 lines excluded (v1c alone: 3,915 matches, 10,595 unjudgeable), 119,761 usable. The required 128,000 is NOT reached: short by 8,239 (6.4%). The estimate above gave 129.6k because it assumed 15% exclusion; the measured exclusion is 17.7%. subsets/32k_ids.txt written (32,000 ids, seed 0, stratified renderer x staves: 7,576 / 8,532 / 6,498 / 9,394). To reach 128k from this pool the cap would have to rise well beyond 26 (estimate table: +1.9k per 2 systems of cap), so the dedup pool of 42,409 scores probably cannot give 128k; the no-dedup series (T66) is the other route. Decision for the Manager.
