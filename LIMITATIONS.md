@@ -172,3 +172,8 @@
 - Limit: imslp.org robots.txt disallows /images/, /wiki/Special:, /wiki/File:; the OLiMPiC real-scan training lines (SOTA step 1) can only come from the holding libraries of the same editions, so the number of usable real lines depends on how many of the 419 files resolve there (count pending, T58).
 - Evidence: robots.txt read 2026-11-10 (HTTP 200); D-2026-11-10-a.
 - Paper sentence: "We did not download scans from IMSLP, whose robots.txt disallows it; real scans were taken from the holding libraries where they serve the same edition."
+
+## L-2026-11-10-c: the Part G selection gain over-counts k, and the 7B decode batch of seeds 1 and 2 is not logged
+- Limit 1: the tuning ledger lists the 7B under two names (vlm.a3.lmx.lenient: the three original decodes rescored; vlm.a3.lmx.bs4: batch-4 re-decodes), so k = 5 although there are 4 distinct configurations (Zeus, 7B, SMT-40k, SMT-256k). Selection gain (incumbent seed sd x sqrt(2 ln k)) is 0.0361 at k = 5 and 0.0335 with 4. Over-counting k is the conservative side. Manager ruling 2026-11-10: no second marker value, role lines stay "oracle" only.
+- Limit 2: the decode batch of the original 7B seed 1 and seed 2 runs is not in their logs; their batch-4 re-decodes (Linz 187257/187258) give decode text identical on all 1,396 lines and identical per-line edit distance (0 of 1,396 differ). Seed 0 was spliced (first 624 lines re-decoded at batch 4, 772 from the original run); a whole batch-4 decode (job 188063) replaces it.
+- Paper sentence: "The 7B rows are three training seeds of one configuration decoded at batch 4; the selection correction counts every scored configuration, one of them twice, which makes the correction slightly larger."
