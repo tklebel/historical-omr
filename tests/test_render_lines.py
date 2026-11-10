@@ -115,3 +115,44 @@ def test_reuse_from_copies_entries_and_images_and_rewrites_paths():
         assert img.startswith(rel(out)) and (R.ROOT / img).read_bytes() == b"png"
         assert R.reuse_from(src, out, 22) == 0                                  # idempotent
         assert (src / "images/verovio/ab/Qm_s0.png").exists()                   # source untouched
+
+
+def fake_nested_set(d: Path):
+    """3 scores (n=30, 10, 3); every system of each is a line at 'cap 40'; the line of s0 of the first score is leak-excluded."""
+    import json
+    n_of = {"QmA": 30, "QmB": 10, "QmC": 3}
+    rows = [{"id": f"verovio/{c}/s{i}", "score": c, "image": "x", "ekern": "**ekern_1.0\n", "lmx": "m", "lmx_tokens": 1} for c, n in n_of.items() for i in range(n)]
+    (d / "train.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    (d / "train_ekern_only.jsonl").write_text("")
+    (d / "journal.jsonl").write_text("".join(json.dumps({"score": f"mxl/ab/{c}.mxl", "cap": 40, "by": {"verovio": {"counts": {"systems_total": n}, "rows": []}}}) + "\n" for c, n in n_of.items()))
+    (d / "leak_check.json").write_text(json.dumps({"excluded": {"verovio/QmA/s0": [1.0, "x"]}}))
+    (d / "build_report.json").write_text(json.dumps({"lines_in_train_jsonl": len(rows)}))
+    return n_of
+
+
+def test_usable_table_restricts_to_nested_choice_and_drops_excluded():
+    with tempfile.TemporaryDirectory() as t:
+        d = Path(t)
+        n_of = fake_nested_set(d)
+        tab = R.usable_table(d, [2, 4, 40])
+        for cap in (2, 4, 40):
+            keep = sum(len(R.pick_systems(c, n, cap, True)) for c, n in n_of.items())
+            lost = int(0 in R.pick_systems("QmA", 30, cap, True))
+            assert tab[cap] == keep - lost
+        assert tab[40] == 42
+
+
+def test_restrict_cap_rewrites_one_consistent_dir():
+    import json
+    with tempfile.TemporaryDirectory() as t:
+        d = Path(t)
+        n_of = fake_nested_set(d)
+        R.restrict_cap(d, 4)
+        ids = [json.loads(l)["id"] for l in open(d / "train.jsonl")]
+        want = {f"verovio/{c}/s{i}" for c, n in n_of.items() for i in R.pick_systems(c, n, 4, True)}
+        assert set(ids) == want and len(ids) == len(want)
+        assert set(json.load(open(d / "leak_check.json"))["excluded"]) <= want              # leak_check consistent with train.jsonl
+        assert json.load(open(d / "build_report.json"))["cap_final"] == 4
+        assert (d / "train.capwide_full.jsonl").exists()                                       # the wider file is kept
+        R.restrict_cap(d, 4)                                                                # idempotent
+        assert [json.loads(l)["id"] for l in open(d / "train.jsonl")] == ids
