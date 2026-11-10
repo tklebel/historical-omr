@@ -1,0 +1,8 @@
+{
+ "pdmx_rows": 254077,
+ "tracks_ok": 188113,
+ "excluded_eval_work": 3,
+ "pool_no_dedup_after_wk": 182842,
+ "dedup_flag_true_in_pool": 42409,
+ "dropped_license_or_invalid": 5268
+}
