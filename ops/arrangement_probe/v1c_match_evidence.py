@@ -64,14 +64,14 @@ def work(args):
         for a in al:
             r, i, j = common_run(iv(l), iv(a))
             if r > best_int:
-                best_int, best = r, (iv(l)[i - r:i], l[i - r] - a[j - r])
+                best_int, best = r, (iv(l)[i - r:i], l[i - r] - a[j - r], l[i - r:i - r + 13], a[j - r:j - r + 13])
             best_cov = max(best_cov, r / max(1, len(l) - 1))
             best_abs = max(best_abs, common_run(l, a)[0])
-    run, off = best
+    run, off, lnotes, anotes = best
     n_line = int(sum(len(x) for x in E.score_lines(sc)["merged"]))
     n_ans = int(sum(len(x) for x in E.score_lines(asc)["merged"]))
     amerged = E.score_lines(asc)["merged"]
-    return {"id": rid, "rule": rule, "answer": key, "int_run": best_int, "cov": round(best_cov, 2), "fig": round(figuration(run), 2), "distinct": len(set(run)), "offset": off, "run10": run[:10], "abs_run": best_abs, "n_line": n_line, "n_ans": n_ans,
+    return {"id": rid, "rule": rule, "answer": key, "int_run": best_int, "cov": round(best_cov, 2), "fig": round(figuration(run), 2), "distinct": len(set(run)), "offset": off, "run10": run[:10], "line_notes": " ".join(name(m) for m in lnotes), "ans_notes": " ".join(name(m) for m in anotes), "abs_run": best_abs, "n_line": n_line, "n_ans": n_ans,
             "ans_excerpt": " ".join(name(m) for m in (amerged[0][:14] if amerged else []))}
 
 
@@ -92,7 +92,7 @@ if __name__ == "__main__":
     det = json.load(open(SET / "leak_check_v1c_detail.json"))
     rows = {json.loads(l)["id"]: json.loads(l) for l in open(SET / "train.jsonl")}
     ap = ans_paths()
-    matched = sorted(i for i, (st, r, o) in det.items() if st == "match")
+    matched = sorted(i for i, (st, r, o, *_) in det.items() if st == "match")
     todo = []
     for i in matched:
         rules = det[i][1]
