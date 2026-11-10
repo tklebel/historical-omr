@@ -523,3 +523,4 @@ Chosen: the 68 MEI files fetched on 2026-11-08 from web.archive.org (33,895,058 
 - Decided by: the Manager. Change if: cap 40 is still short.
 - Evidence: data/datasets/rendered-128k-lmx/*.cap22.json, docs/reviews/render_builder_timing_1110.md (last section), commit ef8c24cd.
 - Result (2026-11-10, measured): cap 40 render, usable per even cap 22-40: 119,761 / 121,682 / 123,274 / 124,694 / 125,877 / 126,896 / 127,788 / 128,582 / 129,248 / 129,884. Final cap 36 (128,582 usable; cap 34 is 212 short). L-2026-11-10-f has the concentration.
+- Sensitivity (Manager ruling 2026-11-10: v1c stays in the rule, cap 36 stands, no rerun at 28, because v1c is the T69 fix and removing it after seeing the count would be choosing the chain after the count): without v1c the smallest even cap would be 28 (129,450 usable); v1c excludes 5,498 of the cap-40 set.
