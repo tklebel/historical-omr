@@ -93,9 +93,63 @@ KILLED   expect: identical exits 1
 KILLED   main ignores expect code 
 KILLED   main skips expect 
 KILLED   expect file read from spec argument 
+KILLED   omr_ned recompute removed 
+KILLED   omr_ned tolerance 1e-9 -> 1e-5 
+KILLED   omr_ned recompute drops sign (one-sided) 
+KILLED   DEL one model per side 
+KILLED   one model per side: allows two 
+KILLED   DEL gt_numsyms agreement 
+KILLED   DEL identical ed lists 
+KILLED   identical ed lists: only first two seeds 
+KILLED   identical ed lists: only seeds 1 and 2 
+KILLED   pooling drops the last line 
+KILLED   pooling drops the first line 
+KILLED   pooled numsyms from seed 0 
+KILLED   pooled numsyms from last seed 
+KILLED   pooled ed from last seed 
+KILLED   DEL seed labels equal between sides 
+KILLED   seed labels compared as count only 
+KILLED   both-sides duplicate: candidate seed 0 only 
+KILLED   both-sides duplicate: incumbent seed 0 only 
+KILLED   both-sides duplicate: candidate last seed only 
+KILLED   decode batch: first seed only 
+KILLED   decode batch: last seed only 
+KILLED   expect ignores bool/int type 
+KILLED   progress regex unanchored 
+KILLED   DEL hardware null/empty refusal 
+KILLED   hardware empty string allowed 
+KILLED   hardware null allowed 
+KILLED   role: any role value 
+KILLED   role: any model 
+KILLED   role: no validation 
+KILLED   role: judged model allowed 
+KILLED   role: judged only candidate 
+KILLED   role: judged only incumbent 
+KILLED   role: judged ignored 
+KILLED   role: no score row needed 
+KILLED   role: score row hash not compared 
+KILLED   role: row may be after marker 
+KILLED   role: candidate between allowed 
+KILLED   role: nothing but markers between 
+KILLED   role: anything between 
+KILLED   ledger: eval_set filter dropped 
+KILLED   ledger: eval_set filter inverted 
+KILLED   ledger: tier filter dropped 
+KILLED   ledger: tier default wrong 
+KILLED   ledger: DEL eval_set/hash presence refusal 
+KILLED   ledger: eval_set passed from nowhere 
+KILLED   exempted not reported 
+KILLED   refusal exits 1 
+KILLED   refusal exits 0 
+KILLED   refusal does not catch KeyError 
+KILLED   refusal does not catch FileNotFoundError 
+KILLED   refusal does not catch HarnessRefused 
+KILLED   last line: WIN text 
+KILLED   last line: win flipped 
+KILLED   last line: no clauses 
 KILLED   paired_bootstrap swapped (b,a) 
 KILLED   pooled uses seed0 only 
 KILLED   --expect ignores gap 
 
-survivors 0 of 98
+survivors 0 of 152
 

@@ -22,9 +22,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from eval.harness import DATA, harness_hash, paired_bootstrap  # noqa: E402
+from eval.harness import DATA, HarnessRefused, _ned, harness_hash, paired_bootstrap  # noqa: E402
 
 GAP, GAP_MANY, MANY, RATIO, SLACK = 0.02, 0.03, 30, (0.97, 1.03), 5
+ORACLES = ("oracle.lmx-roundtrip", "oracle.kern-roundtrip")    # the only models a ledger role marker may exempt from k
 
 
 def count(r: dict, key: str) -> int:
@@ -41,15 +42,25 @@ def pooled(rs: list) -> dict:
     for key in ("harness_hash", "gt_hash", "tier", "eval_set"):
         if len({r[key] for r in rs}) != 1:
             raise ValueError(f"seeds differ in {key}")
-    if len({(r["model"], r["seed_label"]) for r in rs}) != len(rs):
-        raise ValueError("duplicate seed on one side (same model and seed label)")
+    if len({r["model"] for r in rs}) != 1:
+        raise ValueError(f"a side must be one model per Part G, got {sorted({r['model'] for r in rs})}")
+    if len({r["seed_label"] for r in rs}) != len(rs):
+        raise ValueError("duplicate seed on one side (same seed label)")
+    for r in rs:
+        if abs(_ned(r["pages"]) - r["omr_ned"]) > 1e-9:
+            raise ValueError(f"omr_ned {r['omr_ned']} of {r['model']} {r['seed_label']!r} does not match its per-line scores ({_ned(r['pages'])})")
     by = [{p["page_id"]: p for p in r["pages"]} for r in rs]
     if any(b.keys() != by[0].keys() for b in by):
         raise ValueError("seeds do not cover the same line ids")
     if any(b[i].get("song") != by[0][i].get("song") for b in by for i in b):
         raise ValueError("seeds assign lines to different songs")
-    pages = [{**by[0][i], "ed": sum(b[i]["ed"] for b in by) / 3, "numsyms": sum(b[i]["numsyms"] for b in by) / 3,
-              "gt_numsyms": sum(b[i]["gt_numsyms"] for b in by) / 3} for i in sorted(by[0])]
+    if any(b[i]["gt_numsyms"] != by[0][i]["gt_numsyms"] for b in by for i in b):
+        raise ValueError("seeds differ in gt_numsyms on some line")
+    if len({tuple(b[i]["ed"] for i in sorted(b)) for b in by}) != len(by):
+        raise ValueError("two seeds have identical per-line ed lists (a relabelled copy)")
+    pages = [{**by[0][i], "ed": sum(b[i]["ed"] for b in by) / 3, "numsyms": sum(b[i]["numsyms"] for b in by) / 3} for i in sorted(by[0])]
+    if len(pages) != len(by[0]):
+        raise ValueError("a line was dropped while pooling")
     return {**rs[0], "pages": pages, "omr_ned": sum(r["omr_ned"] for r in rs) / 3}
 
 
@@ -60,14 +71,16 @@ def seed_key(r: dict) -> tuple:
 def verdict(cand: list, inc: list, k_tested: int, hardware: tuple = ("same", "same"), family: tuple = ("same", "same")) -> dict:
     """cand/inc: 3 result dicts each, with hit_max_len, n_failed_lines, decode_batch (missing = KeyError, never defaulted).
     k_tested has no default: from_spec computes it from the tuning ledger."""
+    a, b = pooled(cand), pooled(inc)
     if {seed_key(r) for r in cand} & {seed_key(r) for r in inc}:
         raise ValueError("the same result is on both sides")
+    if {r["seed_label"] for r in cand} != {r["seed_label"] for r in inc}:
+        raise ValueError(f"seed labels differ between the sides: {sorted(r['seed_label'] for r in cand)} / {sorted(r['seed_label'] for r in inc)}")
     batches = [[r["decode_batch"] for r in cand], [r["decode_batch"] for r in inc]]
     if family[0] == family[1] and (set(batches[0]) != set(batches[1]) or None in batches[0] + batches[1]):
         raise ValueError(f"same model family {family[0]!r} but decode batches differ or are unknown: {batches}")
     if hardware[0] != hardware[1]:
         raise ValueError(f"different hardware class: {hardware}")
-    a, b = pooled(cand), pooled(inc)
     pb = paired_bootstrap(a, b)    # refuses a different harness hash, eval set, tier, ground truth
     gap = round(-pb["delta"], 10)
     need = GAP_MANY if k_tested > MANY else GAP
@@ -115,26 +128,43 @@ def load_side(side: dict) -> list:
 def side_hardware(side: dict) -> list:
     """The manifest "hardware" of each seed's run, in seed order; one value per side (a GPU model, not a lane or site)."""
     hws = [json.loads(Path(s["stdout"]).with_name("manifest.json").read_text())["hardware"] for s in side["seeds"]]
+    if any(not isinstance(h, str) or not h for h in hws):
+        raise ValueError(f"manifest hardware missing or empty: {hws}")
     if len(set(hws)) != 1:
         raise ValueError(f"seeds of one side ran on different hardware: {hws}")
     return hws
 
 
-def ledger_k(ledger: Path, current_hash: str) -> dict:
-    """k = distinct candidate models under current_hash. A candidate is a score row with a model name and no role marker
-    ({"event": "role", "model", "harness_hash", "role"} line, same hash); a row with no model name is refused."""
+def ledger_k(ledger: Path, current_hash: str, eval_set: str, tier: str, judged: set) -> dict:
+    """k = distinct CANDIDATE models of this eval_set and tier under current_hash. A candidate is a score row with a model name and no role marker.
+    A marker line {"event": "role", "model", "harness_hash", "role": "oracle"} is accepted only for a model in ORACLES that is not being judged,
+    only after a score row of that model with the same hash, with nothing but oracle rows and marker lines between them. Anything else is refused."""
     raw = Path(ledger).read_bytes()
     rows = [json.loads(l) for l in raw.decode().splitlines() if l.strip()]
-    roles = {(r["model"], r["harness_hash"]) for r in rows if r.get("event") == "role"}
-    models = set()
-    for r in rows:
+    exempted, cands = [], []
+    for i, r in enumerate(rows):
         if r.get("event") == "role":
+            m = r.get("model")
+            if r.get("role") != "oracle" or m not in ORACLES:
+                raise ValueError(f"role marker is only for role 'oracle' on {ORACLES}: {r}")
+            if m in judged:
+                raise ValueError(f"role marker on a model being judged: {r}")
+            before = [j for j in range(i) if rows[j].get("model") == m and "event" not in rows[j]]
+            if not before or rows[before[-1]]["harness_hash"] != r.get("harness_hash"):
+                raise ValueError(f"role marker has no score row of its model and hash before it: {r}")
+            if any(not (x.get("event") == "role" or x.get("model") in ORACLES) for x in rows[before[-1] + 1:i]):
+                raise ValueError(f"a candidate row sits between the marker and its score row: {r}")
+            exempted.append({"model": m, "harness_hash": r["harness_hash"], "role": "oracle"})
             continue
         if "event" in r or not isinstance(r.get("model"), str) or not r["model"]:
             raise ValueError(f"tuning ledger row has no candidate model name and no role marker: {r}")
-        if r["harness_hash"] == current_hash and (r["model"], r["harness_hash"]) not in roles:
-            models.add(r["model"])
-    return {"rows": len(rows), "sha256": hashlib.sha256(raw).hexdigest(), "k": len(models), "models": sorted(models)}
+        if "eval_set" not in r or "harness_hash" not in r:
+            raise ValueError(f"tuning ledger row has no eval_set or harness_hash: {r}")
+        cands.append(r)
+    marked = {(e["model"], e["harness_hash"]) for e in exempted}
+    models = {r["model"] for r in cands if r["harness_hash"] == current_hash and r["eval_set"] == eval_set and r.get("tier", tier) == tier
+              and (r["model"], r["harness_hash"]) not in marked}
+    return {"rows": len(rows), "sha256": hashlib.sha256(raw).hexdigest(), "k": len(models), "models": sorted(models), "exempted": exempted}
 
 
 def from_spec(spec: dict, ledger: Path = DATA / "eval" / "tuning_ledger.jsonl", current_hash: str = None) -> dict:
@@ -145,10 +175,10 @@ def from_spec(spec: dict, ledger: Path = DATA / "eval" / "tuning_ledger.jsonl", 
     if any(r["harness_hash"] != current_hash for r in cand + inc):
         raise ValueError(f"results are not under the current harness_hash {current_hash}")
     hw = side_hardware(spec["candidate"]), side_hardware(spec["incumbent"])
-    lk = ledger_k(ledger, current_hash)
+    lk = ledger_k(ledger, current_hash, cand[0]["eval_set"], cand[0]["tier"], {r["model"] for r in cand + inc})
     v = verdict(cand, inc, lk["k"], (hw[0][0], hw[1][0]), (spec["candidate"]["family"], spec["incumbent"]["family"]))
     return {**v, "hardware": [hw[0], hw[1]], "hardware_note": "manifest hardware of each seed's training run; lane and site are not verified",
-            "ledger": {k: lk[k] for k in ("rows", "sha256", "k")}}
+            "exempted": lk["exempted"], "ledger": {k: lk[k] for k in ("rows", "sha256", "k")}}
 
 
 def matches(v, exp) -> bool:
@@ -174,13 +204,21 @@ def expect_code(v: dict, exp: dict) -> tuple:
 
 
 def main(argv: list, **kw) -> int:
-    v = from_spec(json.loads(Path(argv[1]).read_text()), **kw)
+    """0 verdict printed (and --expect same); 1 numbers differ from --expect with the same ledger; 2 refused (inputs not acceptable); 3 INCONCLUSIVE (ledger moved).
+    The last printed line is always 'VERDICT: WIN', 'VERDICT: NO WIN <clauses>' or 'VERDICT: REFUSED'."""
+    try:
+        v = from_spec(json.loads(Path(argv[1]).read_text()), **kw)
+    except (ValueError, KeyError, FileNotFoundError, HarnessRefused) as e:
+        print(f"REFUSED: {type(e).__name__}: {e}")
+        print("VERDICT: REFUSED")
+        return 2
     print(json.dumps(v, indent=1))
+    code = 0
     if "--expect" in argv:
         code, msg = expect_code(v, json.loads(Path(argv[argv.index("--expect") + 1]).read_text()))
         print(f"--expect: {msg}")
-        return code
-    return 0
+    print("VERDICT: WIN" if v["win"] else "VERDICT: NO WIN " + ",".join(v["failed_clauses"]))
+    return code
 
 
 if __name__ == "__main__":
