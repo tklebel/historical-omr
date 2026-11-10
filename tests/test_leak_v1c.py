@@ -73,3 +73,29 @@ def test_synthetic_training_lines_mostly_stay():
     n_exc = sum(1 for _, a, _ in res if a == "unjudgeable" or a == "unparsable" or a == 1.0)
     print("excluded", n_exc, "of", len(rows))
     assert n_exc / len(rows) < 0.5
+
+
+# ---- score-level mode: apply_score_level(rows=[(id, score, status)]) -> {id: reason}; status in match | clean | unjudgeable | unparsable ----
+def test_score_level_fragment_dropped_with_matched_sibling():
+    out = v.apply_score_level([("a", "S", "match"), ("b", "S", "clean"), ("c", "T", "clean")])
+    assert set(out) == {"a", "b"} and out["b"] == "score_matched"
+
+
+def test_score_level_unjudgeable_in_matched_score_dropped():
+    out = v.apply_score_level([("a", "S", "match"), ("u", "S", "unjudgeable")])
+    assert set(out) == {"a", "u"}
+
+
+def test_score_level_unjudgeable_in_clean_score_with_judged_lines_kept():
+    out = v.apply_score_level([("k", "S", "clean"), ("u", "S", "unjudgeable")])
+    assert out == {}
+
+
+def test_score_level_score_without_judged_lines_dropped_whole():
+    out = v.apply_score_level([("u1", "S", "unjudgeable"), ("u2", "S", "unjudgeable"), ("k", "T", "clean")])
+    assert set(out) == {"u1", "u2"} and out["u1"] == "score_unjudgeable"
+
+
+def test_earlier_steps_matches_count_as_matched_in_score_level():   # v1/v2/v1b store a match as a list, a non-match drop as a string
+    ex = {"a": [0.4, "p"], "b": "unjudgeable", "c": [1.0, "q", "rule"], "d": "unparsable"}
+    assert v.earlier_matched(ex) == {"a", "c"}
