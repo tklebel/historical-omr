@@ -515,3 +515,10 @@ Chosen: the 68 MEI files fetched on 2026-11-08 from web.archive.org (33,895,058 
 - Decided by: the Manager. Change if: the cold read of T64 finds the count or the false-drop check wrong.
 - Evidence: docs/reviews/arrangement_leak_1110.md (round 2), ops/arrangement_probe/.
 - Update 2026-11-10 (after the whole batch-4 seed-0 score): spec docs/reviews/partG_inputs_1110.json now has one incumbent model, vlm.a3.lmx.bs4 seeds '', s1, s2; verdict json regenerated with the new `--out` option (pure JSON; the tool's last output line is the VERDICT line); numbers unchanged to 1e-9 (gap -0.011243935, ledger now 21 rows, k 5); `--expect` exits 0; 154 mutants, 0 survive.
+
+## D-2026-11-10-g: 128k rendered set: cap raised until usable >= 128,000 (cap 22 gave 119,761)
+- Chosen (Manager ruling 2026-11-10, following docs/CONSTANTS.md written before the build: "If the verified usable count is below 128,000 the cap is raised in steps of 2 and only scores with more than the old cap systems are re-rendered; the final cap is reported"): one nested render at cap 40 reusing the finished cap-22 set, then usable counted per even cap 24-40 from the nested subsets, final cap = smallest even cap with >= 128,000 usable. If cap 40 is still short, stop and report the count per cap. No cold read at 119,761. Final set: same leak-chain options as the 32k build, subsets/32k_ids.txt redrawn from the final usable set (same seed, strata), share of lines from scores with more than 22 systems and from the 71 scores with 65 or more systems goes into LIMITATIONS.
+- Measured at cap 22 (all 42,409 selected scores): 145,433 lines kept, 25,672 excluded by v1/v2/v1b/v1c = 17.65% (assumed 15% in docs/reviews/render_builder_timing_1110.md), 119,761 usable, short by 8,239. The estimate also counted min(n,cap) systems while 3.6% of systems never become candidates.
+- Alternatives: plot the point at its true size (not before cap 40 is tried); cap-34 render first (same set, possible second pass).
+- Decided by: the Manager. Change if: cap 40 is still short.
+- Evidence: data/datasets/rendered-128k-lmx/*.cap22.json, docs/reviews/render_builder_timing_1110.md (last section), commit ef8c24cd.
