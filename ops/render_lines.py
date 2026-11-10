@@ -638,6 +638,50 @@ def reuse_from(src: Path, out: Path, cap: int) -> int:
     return added
 
 
+def journal_systems(out: Path) -> dict:
+    """cid -> number of laid-out systems n, from the journal (the latest entry of a score wins)."""
+    return {Path(e["score"]).stem: max(v["counts"].get("systems_total", 0) for v in e["by"].values()) for e in load_journal(out / "journal.jsonl").values()}
+
+
+def _in_choice(row_id: str, n_of: dict, cap: int) -> bool:
+    _, cid, s = row_id.split("/")
+    return int(s[1:]) in set(pick_systems(cid, n_of[cid], cap, True))
+
+
+def usable_table(out: Path, caps) -> dict:
+    """cap -> number of lines of out/train.jsonl that a nested build at that cap would hold (index in pick_systems) and the leak check does not exclude."""
+    n_of, bad = journal_systems(out), set(json.load(open(out / "leak_check.json"))["excluded"])
+    ids = [json.loads(l)["id"] for l in open(out / "train.jsonl")]
+    return {c: sum(1 for i in ids if i not in bad and _in_choice(i, n_of, c)) for c in caps}
+
+
+def restrict_cap(out: Path, cap: int):
+    """Keep in out/ only the lines of the nested choice at `cap`: train.jsonl, train_ekern_only.jsonl, leak_check.json ("excluded" cut to the kept ids), build_report.json.
+    The wider files are kept as *.cap<old>_full.* once. Idempotent."""
+    n_of = journal_systems(out)
+    rep = json.load(open(out / "build_report.json"))
+    if rep.get("cap_final") == cap:
+        return
+    old = rep.get("cap_final") or "wide"
+    for name in ("train.jsonl", "train_ekern_only.jsonl", "leak_check.json", "build_report.json"):
+        stem, ext = name.rsplit(".", 1)
+        bak = out / f"{stem}.cap{old}_full.{ext}"
+        if not bak.exists():
+            shutil.copy2(out / name, bak)
+    keep = lambda rows: [r for r in rows if _in_choice(r["id"], n_of, cap)]
+    rows = keep([json.loads(l) for l in open(out / "train.jsonl")])
+    only = keep([json.loads(l) for l in open(out / "train_ekern_only.jsonl")])
+    kept_ids = {r["id"] for r in rows}
+    lc = json.load(open(out / "leak_check.json"))
+    lc["excluded"] = {k: v for k, v in lc["excluded"].items() if k in kept_ids}
+    lc["n_lines"], lc["n_excluded"] = len(rows), len(lc["excluded"])
+    write_atomic(out / "train.jsonl", "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
+    write_atomic(out / "train_ekern_only.jsonl", "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in only))
+    write_atomic(out / "leak_check.json", json.dumps(lc))
+    rep.update({"cap_final": cap, "lines_in_train_jsonl": len(rows), "ekern_only_rows": len(only)})
+    write_atomic(out / "build_report.json", json.dumps(rep, indent=1))
+
+
 def assemble(out: Path, scores, done, lines: int, report: dict):
     half = lines // 2 if lines else None
     taken, rows, only, totals = collections.Counter(), [], [], collections.Counter()
@@ -711,6 +755,8 @@ def main():
     ap.add_argument("--cap", type=int, default=8)
     ap.add_argument("--nested", action="store_true")
     ap.add_argument("--reuse-from", type=Path, help="seed the journal of --out from this finished set (read only) before building")
+    ap.add_argument("--usable-table", help="comma-separated caps: print the usable lines of --out restricted to each nested cap and exit")
+    ap.add_argument("--restrict-cap", type=int, help="restrict --out to the nested choice at this cap (keeps the wider files) and exit")
     ap.add_argument("--subset", type=int, help="write subsets/<n>k_ids.txt from the usable lines of --out (seed --seed) and exit")
     a = ap.parse_args()
     global CAP, NESTED
@@ -720,6 +766,11 @@ def main():
         return
     if not (a.out / "note_threshold.json").exists():
         sys.exit("run --measure-threshold first")
+    if a.usable_table:
+        print(json.dumps(usable_table(a.out, [int(c) for c in a.usable_table.split(",")]), indent=1))
+        return
+    if a.restrict_cap:
+        return restrict_cap(a.out, a.restrict_cap)
     if a.subset:
         print(json.dumps(write_subset(a.out, a.subset, a.seed)))
         return
