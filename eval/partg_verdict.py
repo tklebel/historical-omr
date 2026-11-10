@@ -5,7 +5,7 @@ and hit_max_len each <= incumbent + 5 (summed over the three seeds of each side)
 Refused (ValueError): not 3 seeds; seeds of one side differing in harness hash, gt_hash, tier, eval_set, line ids or page->song assignment; a duplicate seed
 (same model + seed label on a side, or the same result on both sides); counts that are not ints >= 0; hardware (manifest "hardware" of each seed's run dir)
 differing; decode batch differing when both sides are the same model family; a spec that pins k; a tuning-ledger row with no model name.
-usage: python eval/partg_verdict.py SPEC.json [--expect EXPECTED.json]
+usage: python eval/partg_verdict.py SPEC.json [--expect EXPECTED.json] [--out VERDICT.json]   (--out writes the verdict as pure JSON, atomically)
 SPEC: {"candidate": {"family": str, "seeds": [{"result": path, "stdout": path}] x3}, "incumbent": {...}}.
 stdout = the score.stdout of the seed (its last line is the JSON of train/predict_smt.py score, which carries hit_max_len and n_failed_lines the harness
 result file lacks); its directory also holds manifest.json (hardware) and decode.log (decode batch).
@@ -213,6 +213,11 @@ def main(argv: list, **kw) -> int:
         print("VERDICT: REFUSED")
         return 2
     print(json.dumps(v, indent=1))
+    if "--out" in argv:
+        out = Path(argv[argv.index("--out") + 1])
+        tmp = out.with_name(out.name + ".tmp")
+        tmp.write_text(json.dumps(v, indent=1) + "\n")
+        tmp.replace(out)
     code = 0
     if "--expect" in argv:
         code, msg = expect_code(v, json.loads(Path(argv[argv.index("--expect") + 1]).read_text()))

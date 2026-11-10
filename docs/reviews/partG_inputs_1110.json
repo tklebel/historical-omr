@@ -20,8 +20,8 @@
   "family": "vlm",
   "seeds": [
    {
-    "result": "data/eval/results/vlm.a3.lmx.lenient/olimpic-scanned.tuning.json",
-    "stdout": "data/runs/lenient/vlm.s0/score.stdout"
+    "result": "data/eval/results/vlm.a3.lmx.bs4/olimpic-scanned.tuning.json",
+    "stdout": "data/runs/lenient/bs4.s0/score.stdout"
    },
    {
     "result": "data/eval/results/vlm.a3.lmx.bs4/olimpic-scanned.tuning.s1.json",
