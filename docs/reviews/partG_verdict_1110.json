@@ -1,0 +1,27 @@
+{
+ "win": false,
+ "failed_clauses": [
+  "gap",
+  "best_of_k",
+  "ci",
+  "symbol_ratio",
+  "hit_max_len"
+ ],
+ "gap": -0.011243935,
+ "needed_gap": 0.02,
+ "selection_gain": 0.0,
+ "k_tested": 1,
+ "ci95_delta": [
+  -0.021508990330396383,
+  0.041567341111161726
+ ],
+ "symbol_ratio": 0.9341089601856644,
+ "failed": [
+  0,
+  0
+ ],
+ "hit_max_len": [
+  10,
+  1
+ ]
+}
