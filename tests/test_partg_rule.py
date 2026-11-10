@@ -15,11 +15,16 @@ from eval.harness import HarnessRefused  # noqa: E402
 H = dict(harness_hash="h", eval_set="e", tier="t", gt_hash="g")
 
 
-def res(ned, ratio=1.0, failed=0, hit=0, ids="p", h="h", noise=0.0, seed="s0", model="m", replaced=0, batch=4, **over):
+def jitter(seed):
+    return (sum(map(ord, seed)) % 7 + 1) * 1e-3
+
+
+def res(ned, ratio=1.0, failed=0, hit=0, ids="p", h="h", noise=0.0, seed="s0", model="m", replaced=0, batch=4, jit=None, **over):
     """ned = OMR-NED of the result (ed = ned * numsyms per line); ratio = predicted/GT symbols (gt 1000 per line, numsyms = both scores).
     noise > 0 alternates the per-song ed up and down by noise so the song-level CI has width."""
     gt, pred = 1000, round(1000 * ratio)
-    pages = [{"page_id": f"{ids}{s}_{k}", "song": f"s{s}", "ed": (ned + (noise if s % 2 else -noise)) * (gt + pred), "numsyms": gt + pred, "gt_numsyms": gt}
+    j = jitter(seed) if jit is None else jit      # seeds differ line by line; the song sums and the NED do not change
+    pages = [{"page_id": f"{ids}{s}_{k}", "song": f"s{s}", "ed": (ned + (noise if s % 2 else -noise) + (j if k == 0 else -j)) * (gt + pred), "numsyms": gt + pred, "gt_numsyms": gt}
              for s in range(40) for k in range(2)]
     return {**H, "harness_hash": h, "model": model, "seed_label": seed, "pages": pages, "omr_ned": ned, "n_failed_lines": failed,
             "n_replaced_by_placeholder": replaced, "hit_max_len": hit, "decode_batch": batch, **over}
@@ -121,16 +126,18 @@ def test_ci_including_zero_blocks():
     assert r["win"] is False and r["failed_clauses"] == ["ci"]
 
 
-def test_pooling_uses_all_three_seeds():
-    r = pv.verdict(side([0.10, 0.30, 0.50]), three(ned=0.30, model="n"), 1)     # mean 0.30 = incumbent; seed 0 alone would be a clear win
-    assert abs(r["gap"]) < 1e-9 and "ci" in r["failed_clauses"] and r["ci95_delta"][1] >= 0      # the CI is built from the pooled lines, not seed 0
+@pytest.mark.parametrize("neds", [(0.10, 0.30, 0.50), (0.50, 0.30, 0.10), (0.30, 0.10, 0.50)])
+def test_pooling_uses_all_three_seeds(neds):
+    r = pv.verdict(side(list(neds)), three(ned=0.30, model="n"), 1)     # mean 0.30 = incumbent; any single seed alone would show a 0.2 gap
+    assert abs(r["gap"]) < 1e-9 and "ci" in r["failed_clauses"]
+    assert all(abs(x) < 1e-6 for x in r["ci95_delta"])                  # the CI is built from the pooled lines: centred on 0, not on one seed
 
 
 def test_refusals():
     with pytest.raises(ValueError):                                  # 2 seeds
-        pv.verdict(three(ned=0.2)[:2], three(ned=0.3), 1)
+        pv.verdict(three(ned=0.2)[:2], three(ned=0.3, model="n")[:2], 1)
     with pytest.raises(ValueError):                                  # more than 3: choose the 3 seeds before looking
-        pv.verdict(three(ned=0.2) + [res(ned=0.2, seed="s3")], three(ned=0.3), 1)
+        pv.verdict(three(ned=0.2) + [res(ned=0.2, seed="s3")], three(ned=0.3, model="n") + [res(ned=0.3, seed="s3", model="n")], 1)
     with pytest.raises(ValueError):                                  # seeds with different hashes
         pv.verdict(side([0.2] * 3, each=[{}, {}, dict(h="x")]), three(ned=0.3), 1)
     with pytest.raises(HarnessRefused):                              # candidate and incumbent under different hashes
@@ -162,8 +169,8 @@ def test_seeds_must_share_the_song_assignment():
 def test_duplicate_seed_on_a_side_refused():
     with pytest.raises(ValueError):                                  # same model + seed label + ed twice
         pv.verdict([res(ned=0.2), res(ned=0.2), res(ned=0.2, seed="s2")], three(ned=0.3), 1)
-    with pytest.raises(ValueError):                                  # same model + seed label, other numbers
-        pv.verdict([res(ned=0.2), res(ned=0.21), res(ned=0.2, seed="s2")], three(ned=0.3), 1)
+    with pytest.raises(ValueError, match="duplicate seed"):          # same seed label, other numbers; the labels match between the sides
+        pv.verdict([res(ned=0.2), res(ned=0.21), res(ned=0.2, seed="s2")], [res(ned=0.3, model="n"), res(ned=0.31, model="n"), res(ned=0.3, seed="s2", model="n")], 1)
 
 
 def test_same_result_on_both_sides_refused():
@@ -222,15 +229,15 @@ def write_side(tmp, name, neds, model="m", hw="NVIDIA H100", log="EXIT_CODE 0 (b
     return {"family": family, "seeds": seeds}
 
 
-def ledger(tmp, models, h="h", extra=()):
-    """score rows for models under hash h, a row of another hash, then any extra lines (dicts)."""
+def ledger(tmp, models, h="h", extra=(), es="e"):
+    """a row of another hash, score rows for models under hash h (eval set es), then any extra lines (dicts)."""
     p = tmp / "ledger.jsonl"
-    rows = [{"model": m, "seed": "", "harness_hash": h} for m in models] + [{"model": "old", "harness_hash": "zzz"}] + list(extra)
+    rows = [{"model": "old", "harness_hash": "zzz", "eval_set": es}] + [{"model": m, "seed": "", "harness_hash": h, "eval_set": es} for m in models] + list(extra)
     p.write_text("".join(json.dumps(r) + "\n" for r in rows))
     return p
 
 
-def role(model, h="h", r="oracle"):
+def role(model, h="h", r="oracle"):   # marker line; the tool only accepts the fixed oracle models
     return {"event": "role", "model": model, "harness_hash": h, "role": r, "at": 1.0}
 
 
@@ -260,30 +267,85 @@ def test_a_spec_cannot_pin_k(specs):
             run({**spec, "k_tested": k}, led)
 
 
+LMX, KERN = "oracle.lmx-roundtrip", "oracle.kern-roundtrip"
+
+
 def test_oracle_rows_with_a_role_marker_are_not_candidates(tmp_path, specs):
     spec, _ = specs
-    led = ledger(tmp_path, ["mc", "mi", "oracle.x", "oracle.y"], extra=[role("oracle.x"), role("oracle.y")])
-    assert run(spec, led)["k_tested"] == 2
+    led = ledger(tmp_path, ["mc", "mi", LMX, KERN], extra=[role(LMX), role(KERN)])      # the shape of the real ledger: rows, rows, marker, marker
+    r = run(spec, led)
+    assert r["k_tested"] == 2 and r["ledger"]["rows"] == len(led.read_text().splitlines())
+    assert r["exempted"] == [{"model": LMX, "harness_hash": "h", "role": "oracle"}, {"model": KERN, "harness_hash": "h", "role": "oracle"}]
 
 
 def test_an_unmarked_oracle_named_row_is_a_candidate(tmp_path, specs):
     spec, _ = specs
     led = ledger(tmp_path, ["mc", "mi", "oracle.x"], extra=[])
     assert run(spec, led)["k_tested"] == 3
-    led = ledger(tmp_path, ["mc", "mi", "oracle.x"], extra=[role("oracle.x", h="other")])   # a marker under another hash does not exempt it
+    led = ledger(tmp_path, ["mc", "mi", LMX], extra=[])                               # even a name on the fixed list counts without its marker
+    assert run(spec, led)["k_tested"] == 3
+
+
+@pytest.mark.parametrize("marker", [role("mc"), role("oracle.x"), role(LMX, r="skip"), {**role(LMX), "role": None}, {k: v for k, v in role(LMX).items() if k != "role"}])
+def test_a_marker_on_a_judged_or_unlisted_model_or_with_another_value_is_refused(tmp_path, specs, marker):
+    spec, _ = specs
+    led = ledger(tmp_path, ["mc", "mi", "oracle.x", LMX], extra=[marker])
+    with pytest.raises(ValueError):
+        run(spec, led)
+
+
+def test_a_marker_exempts_only_rows_of_its_own_hash(tmp_path, specs):
+    spec, _ = specs
+    rows = [{"model": LMX, "harness_hash": "other", "eval_set": "e"}, role(LMX, h="other")] + [{"model": m, "harness_hash": "h", "eval_set": "e"} for m in ("mc", "mi", LMX)]
+    p = tmp_path / "l.jsonl"
+    p.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    assert run(spec, p)["k_tested"] == 3                               # LMX under hash h is a candidate: the marker was for the other hash
+
+
+def test_a_marker_on_the_model_being_judged_is_refused_even_if_listed(tmp_path):
+    spec = {"candidate": write_side(tmp_path, "c", [0.2] * 3, model=LMX), "incumbent": write_side(tmp_path, "i", [0.3] * 3, model="mi")}
+    with pytest.raises(ValueError, match="judged"):
+        run(spec, ledger(tmp_path, [LMX, "mi"], extra=[role(LMX)]))
+
+
+def test_a_marker_must_follow_its_score_row(tmp_path, specs):
+    spec, _ = specs
+    p = ledger(tmp_path, ["mc", "mi"], extra=[role(LMX)])                            # marker with no score row before it
+    with pytest.raises(ValueError):
+        run(spec, p)
+    p.write_text(json.dumps(role(LMX)) + "\n" + p.read_text() + json.dumps({"model": LMX, "harness_hash": "h", "eval_set": "e"}) + "\n")   # marker before the row
+    with pytest.raises(ValueError):
+        run(spec, p)
+    led = ledger(tmp_path, [LMX, "mc", "mi"], extra=[role(LMX)])                      # a candidate row sits between the oracle row and its marker
+    with pytest.raises(ValueError):
+        run(spec, led)
+    led = ledger(tmp_path, [LMX], extra=[{**role(LMX), "harness_hash": "other"}])      # the marker's hash is not the row's
+    with pytest.raises(ValueError):
+        run(spec, led)
+
+
+def test_ledger_rows_of_another_eval_set_or_tier_are_not_counted(tmp_path, specs):
+    spec, _ = specs
+    other = [{"model": "z1", "harness_hash": "h", "eval_set": "other"}, {"model": "z2", "harness_hash": "h", "eval_set": "e", "tier": "confirm"}]
+    led = ledger(tmp_path, ["mc", "mi"], extra=other)
+    assert run(spec, led)["k_tested"] == 2
+    led = ledger(tmp_path, ["mc", "mi"], extra=[{"model": "z3", "harness_hash": "h", "eval_set": "e", "tier": "t"}])
     assert run(spec, led)["k_tested"] == 3
 
 
 def test_a_row_with_no_model_and_no_marker_is_refused(tmp_path, specs):
     spec, _ = specs
-    led = ledger(tmp_path, ["mc", "mi"], extra=[{"harness_hash": "h", "path": "weird/row.json"}])
+    led = ledger(tmp_path, ["mc", "mi"], extra=[{"harness_hash": "h", "eval_set": "e", "path": "weird/row.json"}])
     with pytest.raises(ValueError, match="weird/row.json"):
         run(spec, led)
-    led = ledger(tmp_path, ["mc", "mi"], extra=[{"model": "", "harness_hash": "h", "path": "empty/model.json"}])
+    led = ledger(tmp_path, ["mc", "mi"], extra=[{"model": "", "harness_hash": "h", "eval_set": "e", "path": "empty/model.json"}])
     with pytest.raises(ValueError, match="empty/model.json"):
         run(spec, led)
-    led = ledger(tmp_path, ["mc", "mi"], extra=[{"event": "other", "model": "x", "harness_hash": "h"}])      # unknown event kinds are refused too
+    led = ledger(tmp_path, ["mc", "mi"], extra=[{"event": "other", "model": "x", "harness_hash": "h", "eval_set": "e"}])      # unknown event kinds are refused too
     with pytest.raises(ValueError):
+        run(spec, led)
+    led = ledger(tmp_path, ["mc", "mi"], extra=[{"model": "x", "harness_hash": "h", "path": "no/eval_set.json"}])           # a row that cannot be placed is refused
+    with pytest.raises(ValueError, match="no/eval_set.json"):
         run(spec, led)
 
 
@@ -370,7 +432,7 @@ def test_expect_exit_codes(specs, tmp_path, capsys):
     assert pv.main(argv, **kw) == 1                                                  # a number differs, ledger unchanged
     d["gap"] -= 1e-6
     exp.write_text(json.dumps(d))
-    led.write_text(led.read_text() + json.dumps({"model": "new", "harness_hash": "h"}) + "\n")
+    led.write_text(led.read_text() + json.dumps({"model": "new", "harness_hash": "h", "eval_set": "e"}) + "\n")
     capsys.readouterr()
     assert pv.main(argv, **kw) == 3                                                  # ledger grew: INCONCLUSIVE
     assert "ledger grew from 7 to 8 rows, regenerate" in capsys.readouterr().out
@@ -387,3 +449,149 @@ def test_expect_ledger_with_same_rows_but_other_bytes_is_inconclusive(specs):
 
 def test_docs_never_claim_a_lane_or_site():
     assert "H100 Linz" not in (Path(__file__).resolve().parent.parent / "docs/reviews/partG_verdict_1110.md").read_text()
+
+
+# ---- audit 3
+def test_omr_ned_is_recomputed_from_the_lines():
+    lowered = res(ned=0.30, seed="s1")
+    lowered["omr_ned"] = 0.10                                          # the stored value no longer matches the per-line scores
+    with pytest.raises(ValueError, match="omr_ned"):
+        pv.verdict([res(ned=0.30, seed="s0"), lowered, res(ned=0.30, seed="s2")], three(ned=0.30, model="n"), 1)
+    off = [{**r, "omr_ned": r["omr_ned"] + 1e-6} for r in three(ned=0.30)]       # a tiny difference is refused too
+    with pytest.raises(ValueError, match="omr_ned"):
+        pv.verdict(off, three(ned=0.30, model="n"), 1)
+    lower_cand = [{**r, "omr_ned": 0.10} for r in three(ned=0.30)]    # all three lowered: a false win from the stored numbers
+    with pytest.raises(ValueError, match="omr_ned"):
+        pv.verdict(lower_cand, three(ned=0.30, model="n"), 1)
+
+
+def test_one_model_name_per_side():
+    mixed = [res(ned=0.2, seed="s0", model="a"), res(ned=0.2, seed="s1", model="b"), res(ned=0.2, seed="s2", model="b")]
+    with pytest.raises(ValueError, match="model"):
+        pv.verdict(mixed, three(ned=0.3, model="n"), 1)
+    with pytest.raises(ValueError, match="model"):
+        pv.verdict(three(ned=0.2), [res(ned=0.3, seed="s0", model="a"), res(ned=0.3, seed="s1", model="n"), res(ned=0.3, seed="s2", model="n")], 1)
+
+
+def test_a_relabelled_copy_of_a_seed_is_refused():
+    copy = [res(ned=0.2, seed="s0", jit=0.004), res(ned=0.2, seed="s1", jit=0.004), res(ned=0.2, seed="s2")]       # seed 1 is seed 0 under a new label
+    with pytest.raises(ValueError, match="identical"):
+        pv.verdict(copy, three(ned=0.3, model="n"), 1)
+    with pytest.raises(ValueError, match="identical"):
+        pv.verdict(three(ned=0.2), [res(ned=0.3, seed="s0", model="n", jit=0.002), res(ned=0.3, seed="s1", model="n"), res(ned=0.3, seed="s2", model="n", jit=0.002)], 1)
+
+
+def test_seed_labels_must_match_between_the_sides():
+    inc = [res(ned=0.3, seed=l, model="n") for l in ("s0", "s1", "s9")]
+    with pytest.raises(ValueError, match="label"):
+        pv.verdict(three(ned=0.2), inc, 1)
+
+
+def test_seeds_must_share_the_ground_truth_symbol_counts():
+    other = res(ned=0.2, seed="s2")
+    other["pages"][3]["gt_numsyms"] += 1
+    with pytest.raises(ValueError, match="gt_numsyms"):
+        pv.verdict([res(ned=0.2), res(ned=0.2, seed="s1"), other], three(ned=0.3, model="n"), 1)
+
+
+@pytest.mark.parametrize("ratios", [(0.90, 1.00, 1.10), (1.10, 1.00, 0.90), (1.00, 0.90, 1.10)])
+def test_symbol_ratio_is_over_all_three_seeds(ratios):
+    cand = [res(ned=0.2, seed=f"s{i}", ratio=r) for i, r in enumerate(ratios)]
+    r = pv.verdict(cand, three(ned=0.3, model="n"), 1)
+    assert abs(r["symbol_ratio"] - 1.0) < 1e-9 and "symbol_ratio" not in r["failed_clauses"]
+    low = [res(ned=0.2, seed=f"s{i}", ratio=x) for i, x in enumerate((1.0, 1.0, 0.88))]            # mean 0.96: blocked although seeds 0 and 1 are in the band
+    assert "symbol_ratio" in pv.verdict(low, three(ned=0.3, model="n"), 1)["failed_clauses"]
+
+
+@pytest.mark.parametrize("cb,ib", [((4, 4, 8), (4, 4, 4)), ((4, 4, 4), (4, 4, 8)), ((4, 8, 4), (4, 4, 4))])
+def test_decode_batch_differences_on_any_seed_are_seen(cb, ib):
+    cand = [res(ned=0.2, seed=f"s{i}", batch=b) for i, b in enumerate(cb)]
+    inc = [res(ned=0.3, seed=f"s{i}", batch=b, model="n") for i, b in enumerate(ib)]
+    with pytest.raises(ValueError, match="batch"):
+        pv.verdict(cand, inc, 1, family=("vlm", "vlm"))
+
+
+def test_a_seed_of_the_candidate_equal_to_a_seed_of_the_incumbent_is_refused_whichever_seed():
+    for i in range(3):
+        cand = three(ned=0.2)
+        inc = [res(ned=0.3, seed=f"s{j}") if j != i else cand[i] for j in range(3)]       # same model name on both sides, one shared result
+        with pytest.raises(ValueError):
+            pv.verdict(cand, inc, 1)
+
+
+def test_expect_compares_types():
+    assert pv.matches({"a": 1}, {"a": True}) is False
+    assert pv.matches({"a": True}, {"a": 1}) is False
+    assert pv.matches({"a": 1}, {"a": 1}) is True
+
+
+@pytest.mark.parametrize("log", ["step 12 / 100\n", "Loading 7 / 9 shards\n"])
+def test_progress_fallback_needs_a_whole_line(tmp_path, log):
+    f = tmp_path / "d.log"
+    f.write_text(log)
+    assert pv.decode_batch(f) is None
+
+
+def test_hardware_null_or_empty_is_refused(specs):
+    spec, led = specs
+    for bad in (None, ""):
+        for side in ("candidate", "incumbent"):                          # the same null everywhere must not count as "the same hardware"
+            for sd in spec[side]["seeds"]:
+                Path(sd["stdout"]).with_name("manifest.json").write_text(json.dumps({"hardware": bad}))
+        with pytest.raises(ValueError, match="hardware"):
+            run(spec, led)
+
+
+def test_win_and_no_win_have_a_fixed_last_line_and_exit_0(specs, tmp_path, capsys):
+    spec, led = specs
+    sp = tmp_path / "spec.json"
+    sp.write_text(json.dumps(spec))
+    assert pv.main(["x", str(sp)], ledger=led, current_hash="h") == 0
+    assert capsys.readouterr().out.strip().splitlines()[-1] == "VERDICT: WIN"
+    spec["candidate"] = write_side(tmp_path, "c2", [0.30] * 3, model="mc")
+    sp.write_text(json.dumps(spec))
+    assert pv.main(["x", str(sp)], ledger=led, current_hash="h") == 0
+    last = capsys.readouterr().out.strip().splitlines()[-1]
+    assert last.startswith("VERDICT: NO WIN ") and "gap" in last
+
+
+def test_a_refusal_exits_2_with_its_own_last_line(specs, tmp_path, capsys):
+    spec, led = specs
+    sp = tmp_path / "spec.json"
+    sp.write_text(json.dumps({**spec, "k_tested": 9}))
+    assert pv.main(["x", str(sp)], ledger=led, current_hash="h") == 2
+    out = capsys.readouterr().out.strip().splitlines()
+    assert out[-1].startswith("VERDICT: REFUSED") and "REFUSED" in out[-2] + out[-1]
+    exp = tmp_path / "exp.json"
+    exp.write_text("{}")
+    assert pv.main(["x", str(sp), "--expect", str(exp)], ledger=led, current_hash="h") == 2     # a refusal beats --expect
+    bad = tmp_path / "missing.json"
+    sp.write_text(json.dumps({"candidate": {"family": "x", "seeds": [{"result": str(bad), "stdout": str(bad)}] * 3}, "incumbent": spec["incumbent"]}))
+    assert pv.main(["x", str(sp)], ledger=led, current_hash="h") == 2                              # a missing file is a refusal too
+
+
+def test_the_committed_mixed_spec_is_refused(capsys, monkeypatch):
+    root = Path(__file__).resolve().parent.parent
+    monkeypatch.chdir(root)                                                                        # the spec's paths are relative to the repo root
+    spec = root / "docs/reviews/partG_inputs_1110_mixed.json"
+    assert pv.main(["x", str(spec)]) == 2                                                          # incumbent mixes vlm.a3.lmx.lenient and vlm.a3.lmx.bs4
+    out = capsys.readouterr().out
+    assert "one model" in out and out.strip().splitlines()[-1].startswith("VERDICT: REFUSED")
+
+
+def test_a_marker_on_the_incumbent_model_is_refused_too(tmp_path):
+    spec = {"candidate": write_side(tmp_path, "c", [0.2] * 3, model="mc"), "incumbent": write_side(tmp_path, "i", [0.3] * 3, model=KERN)}
+    with pytest.raises(ValueError, match="judged"):
+        run(spec, ledger(tmp_path, ["mc", KERN], extra=[role(KERN)]))
+
+
+def test_main_turns_each_refusal_kind_into_exit_2(specs, tmp_path, capsys):
+    spec, led = specs
+    sp = tmp_path / "spec.json"
+    other_gt = {**spec, "incumbent": write_side(tmp_path, "i2", [0.3] * 3, model="mi2", each=[{"gt_hash": "x"}] * 3)}       # HarnessRefused from the harness
+    for sp_spec in (other_gt, spec):
+        if sp_spec is spec:
+            Path(spec["candidate"]["seeds"][0]["stdout"]).with_name("manifest.json").write_text("{}")                          # KeyError (no hardware field)
+        sp.write_text(json.dumps(sp_spec))
+        assert pv.main(["x", str(sp)], ledger=led, current_hash="h") == 2
+        assert capsys.readouterr().out.strip().splitlines()[-1] == "VERDICT: REFUSED"
