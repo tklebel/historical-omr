@@ -147,9 +147,11 @@ KILLED   refusal does not catch HarnessRefused
 KILLED   last line: WIN text 
 KILLED   last line: win flipped 
 KILLED   last line: no clauses 
+KILLED   --out not written 
+KILLED   --out writes the spec argument 
 KILLED   paired_bootstrap swapped (b,a) 
 KILLED   pooled uses seed0 only 
 KILLED   --expect ignores gap 
 
-survivors 0 of 152
+survivors 0 of 154
 

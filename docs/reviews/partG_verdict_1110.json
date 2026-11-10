@@ -53,9 +53,21 @@
   ]
  ],
  "hardware_note": "manifest hardware of each seed's training run; lane and site are not verified",
+ "exempted": [
+  {
+   "model": "oracle.lmx-roundtrip",
+   "harness_hash": "47ede4e5f495926e",
+   "role": "oracle"
+  },
+  {
+   "model": "oracle.kern-roundtrip",
+   "harness_hash": "47ede4e5f495926e",
+   "role": "oracle"
+  }
+ ],
  "ledger": {
-  "rows": 20,
-  "sha256": "2deb80e57ae96a8a3705cfcd0949d82a22fb5608fb36a62b86fd37f0a9634e1c",
+  "rows": 21,
+  "sha256": "f2f9e90196acf49b7d8c45b9ffede56641533d8b7111941796d73d9d332211a2",
   "k": 5
  }
 }

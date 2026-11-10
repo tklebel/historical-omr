@@ -595,3 +595,14 @@ def test_main_turns_each_refusal_kind_into_exit_2(specs, tmp_path, capsys):
         sp.write_text(json.dumps(sp_spec))
         assert pv.main(["x", str(sp)], ledger=led, current_hash="h") == 2
         assert capsys.readouterr().out.strip().splitlines()[-1] == "VERDICT: REFUSED"
+
+
+def test_out_writes_the_verdict_json_without_the_last_line(specs, tmp_path):
+    spec, led = specs
+    sp, out = tmp_path / "spec.json", tmp_path / "v.json"
+    sp.write_text(json.dumps(spec))
+    assert pv.main(["x", str(sp), "--out", str(out)], ledger=led, current_hash="h") == 0
+    assert pv.matches(json.loads(out.read_text()), run(spec, led))
+    exp = tmp_path / "exp.json"
+    exp.write_text(out.read_text())
+    assert pv.main(["x", str(sp), "--expect", str(exp)], ledger=led, current_hash="h") == 0           # what --out wrote is what --expect reads

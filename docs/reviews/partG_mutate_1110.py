@@ -152,6 +152,8 @@ M=[
 ('last line: WIN text','"VERDICT: WIN" if v["win"]','"VERDICT: WON" if v["win"]'),
 ('last line: win flipped','"VERDICT: WIN" if v["win"]','"VERDICT: WIN" if not v["win"]'),
 ('last line: no clauses','"VERDICT: NO WIN " + ",".join(v["failed_clauses"])','"VERDICT: NO WIN "'),
+('--out not written','    if "--out" in argv:','    if False:'),
+('--out writes the spec argument','argv[argv.index("--out") + 1]','argv[1]'),
 ('paired_bootstrap swapped (b,a)','pb = paired_bootstrap(a, b)','pb = paired_bootstrap(b, a)'),
 ('pooled uses seed0 only','"ed": sum(b[i]["ed"] for b in by) / 3','"ed": by[0][i]["ed"]'),
 ('--expect ignores gap','all(matches(v[k], exp[k]) for k in v)','all(matches(v[k], exp[k]) for k in v if k != "gap")'),
