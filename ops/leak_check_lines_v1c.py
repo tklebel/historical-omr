@@ -12,7 +12,7 @@ Rule (the v1b run rule, applied to EVERY line whether or not v1 judged it):
   - a line in which no view has such a stretch cannot be judged (o2411: a 20-note line of 3,3,3,-9 repeated has 2 distinct values): excluded, counted as "unjudgeable", never kept as clean.
   - a line music21 or the spine reader cannot parse is excluded, counted "unparsable".
 Output: data/datasets/<set>/leak_check_v1c.json; --merge adds the keys to leak_check.json "excluded" and records "v1c" in versions (like v1b); --out NAME writes the merged result to NAME instead.
-usage: python ops/leak_check_lines_v1c.py <set> [workers] [--merge | --out NAME] [--score-level] [--detail]
+usage: python ops/leak_check_lines_v1c.py <set> [workers] [--merge | --out NAME] [--score-level [--trigger any|nonformula]] [--detail]
 --score-level (default off): a score (row field 'score') with one matched line is dropped whole; an unjudgeable line is kept when its score has judged lines and none matched,
 dropped when it has none (apply_score_level). A line that v1, v2 or v1b already excluded for a match (leak_check.json) counts as matched. --detail writes leak_check_v1c_detail.json (per line: status, rules that fired, best histogram overlap).
 """
@@ -33,7 +33,8 @@ from firewall.leak_record import write_json  # noqa: E402
 from ops import leak_check_lines_v1b as b1b  # noqa: E402  (same eval index, RUN and MIN_DISTINCT; importing builds the index)
 
 RUN, MIN_DISTINCT, INDEX, N_ANSWERS = b1b.RUN, b1b.MIN_DISTINCT, b1b.INDEX, b1b.N_ANSWERS
-PITCHSET_OVERLAP, PITCHSET_MIN = 0.85, 20
+PITCHSET_OVERLAP, PITCHSET_MIN = float(os.environ.get("V1C_HIST", 0.85)), 20   # V1C_HIST overrides the threshold for a measurement only
+FIG_MAX_PERIOD, FIG_SHARE = 12, 0.4   # a matched stretch is a formula (accompaniment figure) when >= FIG_SHARE of its positions repeat with one period of 1..FIG_MAX_PERIOD intervals
 HIST = ROOT / "data" / "firewall" / "eval_pitch_hist_v1c.npz"   # one 128-bin pitch histogram per eval/calibration answer (build: python ops/leak_check_lines_v1c.py --build-hist)
 STEP = {"c": 0, "d": 2, "e": 4, "f": 5, "g": 7, "a": 9, "b": 11}
 PITCH = re.compile(r"([a-gA-G])\1*")
@@ -170,6 +171,46 @@ def hist_best(score):
     return float(ov[i]), str(ANS_KEYS[i])
 
 
+def is_formula(run: list) -> bool:
+    """The stated period rule: the best share over periods p = 1..FIG_MAX_PERIOD of positions with run[i] == run[i+p] is >= FIG_SHARE."""
+    return max((sum(run[i] == run[i + p] for i in range(len(run) - p)) / (len(run) - p) for p in range(1, FIG_MAX_PERIOD + 1) if len(run) > p), default=0.0) >= FIG_SHARE
+
+
+def longest_common_run(a: list, b: list) -> list:
+    best, end, prev = 0, 0, [0] * (len(b) + 1)
+    for i, x in enumerate(a, 1):
+        cur = [0] * (len(b) + 1)
+        for j, y in enumerate(b, 1):
+            if x == y:
+                cur[j] = prev[j - 1] + 1
+                if cur[j] > best:
+                    best, end = cur[j], i
+        prev = cur
+    return a[end - best:end]
+
+
+_SEQS = {}
+
+
+def answer_seqs(key: str) -> list:
+    """Interval lists (part lines and merged line) of one eval answer, rebuilt from the ordered 6-gram sequences of data/firewall/eval_grams_v2.json."""
+    if not _SEQS:
+        for k, f in json.loads((ROOT / "data" / "firewall" / "eval_grams_v2.json").read_text())["files"].items():
+            _SEQS[k] = [list(q[0]) + [g[-1] for g in q[1:]] for q in f["seqs"] if q]
+    return _SEQS[key]
+
+
+def match_formula(all_lines: list, key: str) -> bool:
+    """The longest interval run any view of the line shares with the matched answer is a formula."""
+    best = []
+    for l in all_lines:
+        for a in answer_seqs(key):
+            r = longest_common_run(l, a)
+            if len(r) > len(best):
+                best = r
+    return is_formula(best)
+
+
 def first_hit(lines):
     for iv in lines:
         for g in b1b.stretches(iv):
@@ -186,7 +227,10 @@ def judge_full(lines: list, merged: list, score, n_parts: int) -> dict:
     rules = {"run": first_hit(lines[:n_parts]), "views": first_hit(lines[n_parts:] + merged), "hist": ov_key if ov >= PITCHSET_OVERLAP else None}
     if not judged:
         return {"status": "unjudgeable", "rules": rules, "overlap": ov}
-    return {"status": "match" if any(rules.values()) else "clean", "rules": rules, "overlap": ov}
+    if not any(rules.values()):
+        return {"status": "clean", "rules": rules, "overlap": ov}
+    key = next(rules[r] for r in ("run", "views", "hist") if rules[r])
+    return {"status": "match", "rules": rules, "overlap": ov, "formula": match_formula(lines + merged, key)}
 
 
 def check_full(row: dict) -> dict:
@@ -222,9 +266,9 @@ def earlier_matched(excluded: dict) -> set:
 
 def apply_score_level(items: list) -> dict:
     """items = [(line id, score id, status)], status in match | clean | unjudgeable | unparsable. A score with one matched line is dropped whole ("score_matched" for its other lines);
-    an unjudgeable line is kept when its score has judged lines and none matched, dropped ("score_unjudgeable") when the score has no judged line; an unparsable line is always dropped."""
+    "match_formula" (--trigger nonformula only) is a judged line that does not trigger and is kept; an unjudgeable line is kept when its score has judged lines and none matched, dropped ("score_unjudgeable") when the score has no judged line; an unparsable line is always dropped."""
     matched = {sc for _, sc, st in items if st == "match"}
-    judged = {sc for _, sc, st in items if st in ("match", "clean")}
+    judged = {sc for _, sc, st in items if st in ("match", "match_formula", "clean")}
     out = {}
     for i, sc, st in items:
         if st == "unparsable":
@@ -238,22 +282,28 @@ def apply_score_level(items: list) -> dict:
     return out
 
 
-def main(source: str, workers: int, merge: bool, out_name: str = "", score_level: bool = False, detail: bool = False, root: Path = ROOT / "data" / "datasets"):
+def main(source: str, workers: int, merge: bool, out_name: str = "", score_level: bool = False, detail: bool = False, trigger: str = "any", root: Path = ROOT / "data" / "datasets"):
     d = root / source
     rows = [json.loads(l) for l in open(d / "train.jsonl")]
+    answer_seqs(next(iter(json.loads((ROOT / "data" / "firewall" / "eval_grams_v2.json").read_text())["files"])))   # load before the pool forks
     with Pool(workers) as p:
         res = p.map(check_full, rows, chunksize=64)
     if detail:   # per-line status, rules that fired and best histogram overlap: the null and the per-rule counts
-        write_json(d / "leak_check_v1c_detail.json", {x["id"]: [x["status"], x["rules"], round(x["overlap"], 4)] for x in res})
+        write_json(d / "leak_check_v1c_detail.json", {x["id"]: [x["status"], x["rules"], round(x["overlap"], 4), x.get("formula")] for x in res})
     if score_level:
         before = earlier_matched(json.loads((d / "leak_check.json").read_text())["excluded"]) if (d / "leak_check.json").exists() else set()
-        reason = apply_score_level([(r["id"], r["score"], "match" if x["status"] in ("clean", "unjudgeable") and r["id"] in before else x["status"]) for r, x in zip(rows, res)])
+        def st(r, x):
+            if x["status"] in ("clean", "unjudgeable") and r["id"] in before:
+                return "match"
+            return "match_formula" if trigger == "nonformula" and x["status"] == "match" and x["formula"] else x["status"]
+        reason = apply_score_level([(r["id"], r["score"], st(r, x)) for r, x in zip(rows, res)])
     else:    # id -> "match" | "unjudgeable" | "unparsable"
         reason = {x["id"]: x["status"] for x in res if x["status"] != "clean"}
     answer = {x["id"]: first_rule(x)[1] for x in res}
     exc = {i: ([1.0, answer[i] or "earlier_step"] if why == "match" else why) for i, why in reason.items()}
     by_rule = {r: sum(1 for x in res if x["status"] == "match" and first_rule(x)[0] == r) for r in ("run", "views", "hist")}
-    out = {"n_lines": len(rows), "n_judged": sum(1 for x in res if x["status"] in ("match", "clean")), "score_level": score_level,
+    out = {"n_lines": len(rows), "n_judged": sum(1 for x in res if x["status"] in ("match", "clean")), "score_level": score_level, "trigger": trigger if score_level else None,
+           "n_formula_matches": sum(1 for x in res if x.get("formula")),
            "n_unjudgeable": sum(1 for x in res if x["status"] == "unjudgeable"), "n_unparsable": sum(1 for x in res if x["status"] == "unparsable"),
            "n_matched_lines": sum(1 for x in res if x["status"] == "match"), "n_matched_first_rule": by_rule,
            "n_excluded": len(exc), "n_excluded_by_reason": {k: list(reason.values()).count(k) for k in set(reason.values())},
@@ -282,5 +332,7 @@ if __name__ == "__main__":
     ANS_KEYS, ANS_HIST, ANS_N = load_hist()
     a = [x for x in sys.argv[1:] if not x.startswith("--")]
     out_name = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else ""
-    a = [x for x in a if x != out_name]
-    main(a[0], int(a[1]) if len(a) > 1 else 16, "--merge" in sys.argv, out_name, "--score-level" in sys.argv, "--detail" in sys.argv)
+    trig = sys.argv[sys.argv.index("--trigger") + 1] if "--trigger" in sys.argv else None
+    a = [x for x in a if x not in (out_name, trig)]
+    main(a[0], int(a[1]) if len(a) > 1 else 16, "--merge" in sys.argv, out_name, "--score-level" in sys.argv, "--detail" in sys.argv,
+         sys.argv[sys.argv.index("--trigger") + 1] if "--trigger" in sys.argv else "any")

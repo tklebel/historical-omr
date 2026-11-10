@@ -99,3 +99,33 @@ def test_score_level_score_without_judged_lines_dropped_whole():
 def test_earlier_steps_matches_count_as_matched_in_score_level():   # v1/v2/v1b store a match as a list, a non-match drop as a string
     ex = {"a": [0.4, "p"], "b": "unjudgeable", "c": [1.0, "q", "rule"], "d": "unparsable"}
     assert v.earlier_matched(ex) == {"a", "c"}
+
+
+# ---- round 3: non-formula trigger ----
+def test_formula_constants_named():
+    assert v.FIG_MAX_PERIOD == 12 and v.FIG_SHARE == 0.4
+
+
+def test_arpeggio_run_is_formula_melody_is_not():
+    arp = [12, 4, 3, -19] * 5
+    mel = [4, -6, 4, -5, 12, -9, -5, 3, 11, -16, 16, -12, 0, 5, -7, 3, 0, 6, -7, 5]
+    assert v.is_formula(arp) and not v.is_formula(mel)
+
+
+def test_nonformula_trigger_keeps_score_whose_only_match_is_formula():
+    items = [("a", "S", "match_formula"), ("b", "S", "clean"), ("u", "S", "unjudgeable")]
+    assert v.apply_score_level(items) == {}
+
+
+def test_nonformula_trigger_drops_whole_score_on_a_real_match():
+    out = v.apply_score_level([("a", "S", "match"), ("f", "S", "match_formula"), ("b", "S", "clean")])
+    assert set(out) == {"a", "f", "b"}
+
+
+def test_formula_matched_line_alone_in_unjudged_score_not_counted_as_judged_gap():   # a formula match is a judged line
+    out = v.apply_score_level([("f", "S", "match_formula"), ("u", "S", "unjudgeable")])
+    assert out == {}
+
+
+def test_hist_threshold_is_a_named_constant():
+    assert v.PITCHSET_OVERLAP == float(os.environ.get("V1C_HIST", 0.85))
