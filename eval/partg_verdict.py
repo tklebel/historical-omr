@@ -4,13 +4,16 @@ CI of (candidate - incumbent) lies below 0 (upper end exactly 0 is not a win), c
 and hit_max_len each <= incumbent + 5 (summed over the three seeds of each side), same hardware class. Scores come from the harness; this file only decides.
 Refused (ValueError): not 3 seeds; seeds of one side differing in harness hash, gt_hash, tier, eval_set, line ids or page->song assignment; a duplicate seed
 (same model + seed label on a side, or the same result on both sides); counts that are not ints >= 0; hardware (manifest "hardware" of each seed's run dir)
-differing; decode batch differing when both sides are the same model family; k_tested below the number of distinct models in the tuning ledger.
+differing; decode batch differing when both sides are the same model family; a spec that pins k; a tuning-ledger row with no model name.
 usage: python eval/partg_verdict.py SPEC.json [--expect EXPECTED.json]
-SPEC: {"k_tested": optional int >= ledger count, "candidate": {"family": str, "seeds": [{"result": path, "stdout": path}] x3}, "incumbent": {...}}.
+SPEC: {"candidate": {"family": str, "seeds": [{"result": path, "stdout": path}] x3}, "incumbent": {...}}.
 stdout = the score.stdout of the seed (its last line is the JSON of train/predict_smt.py score, which carries hit_max_len and n_failed_lines the harness
 result file lacks); its directory also holds manifest.json (hardware) and decode.log (decode batch).
-k = number of distinct models scored on tuning-dev under the current harness_hash, read from data/eval/tuning_ledger.jsonl at verdict time.
---expect compares the verdict with a committed one (every key, every list element, numbers to 1e-9) and exits 1 on any difference."""
+k = number of distinct CANDIDATE models scored on tuning-dev under the current harness_hash, read from data/eval/tuning_ledger.jsonl at verdict time;
+rows of non-candidates (oracles, band workers) carry a role marker line {"event": "role", "model", "harness_hash", "role"} and are not counted. The verdict records k, the ledger row count and sha256.
+--expect compares the verdict with a committed one (every key, every list element, numbers to 1e-9): exit 0 same, exit 1 numbers differ with the same ledger,
+exit 3 INCONCLUSIVE when the ledger read now is not the one the expected file was made from (regenerate it)."""
+import hashlib
 import json
 import math
 import re
@@ -109,28 +112,43 @@ def load_side(side: dict) -> list:
     return out
 
 
-def side_hardware(side: dict) -> str:
-    hw = {json.loads(Path(s["stdout"]).with_name("manifest.json").read_text())["hardware"] for s in side["seeds"]}
-    if len(hw) != 1:
-        raise ValueError(f"seeds of one side ran on different hardware: {sorted(hw)}")
-    return sorted(hw)[0]
+def side_hardware(side: dict) -> list:
+    """The manifest "hardware" of each seed's run, in seed order; one value per side (a GPU model, not a lane or site)."""
+    hws = [json.loads(Path(s["stdout"]).with_name("manifest.json").read_text())["hardware"] for s in side["seeds"]]
+    if len(set(hws)) != 1:
+        raise ValueError(f"seeds of one side ran on different hardware: {hws}")
+    return hws
 
 
-def ledger_k(ledger: Path, current_hash: str) -> int:
-    rows = [json.loads(l) for l in Path(ledger).read_text().splitlines() if l.strip()]
-    return len({r["model"] for r in rows if r["harness_hash"] == current_hash})
+def ledger_k(ledger: Path, current_hash: str) -> dict:
+    """k = distinct candidate models under current_hash. A candidate is a score row with a model name and no role marker
+    ({"event": "role", "model", "harness_hash", "role"} line, same hash); a row with no model name is refused."""
+    raw = Path(ledger).read_bytes()
+    rows = [json.loads(l) for l in raw.decode().splitlines() if l.strip()]
+    roles = {(r["model"], r["harness_hash"]) for r in rows if r.get("event") == "role"}
+    models = set()
+    for r in rows:
+        if r.get("event") == "role":
+            continue
+        if "event" in r or not isinstance(r.get("model"), str) or not r["model"]:
+            raise ValueError(f"tuning ledger row has no candidate model name and no role marker: {r}")
+        if r["harness_hash"] == current_hash and (r["model"], r["harness_hash"]) not in roles:
+            models.add(r["model"])
+    return {"rows": len(rows), "sha256": hashlib.sha256(raw).hexdigest(), "k": len(models), "models": sorted(models)}
 
 
 def from_spec(spec: dict, ledger: Path = DATA / "eval" / "tuning_ledger.jsonl", current_hash: str = None) -> dict:
+    if "k_tested" in spec:
+        raise ValueError("k is computed from the tuning ledger, not pinned in the spec")
     current_hash = current_hash or harness_hash()
     cand, inc = load_side(spec["candidate"]), load_side(spec["incumbent"])
     if any(r["harness_hash"] != current_hash for r in cand + inc):
         raise ValueError(f"results are not under the current harness_hash {current_hash}")
-    k = ledger_k(ledger, current_hash)
-    if spec.get("k_tested", k) < k:
-        raise ValueError(f"k_tested {spec['k_tested']} is below the {k} distinct models in the tuning ledger")
-    return verdict(cand, inc, spec.get("k_tested", k), (side_hardware(spec["candidate"]), side_hardware(spec["incumbent"])),
-                   (spec["candidate"]["family"], spec["incumbent"]["family"]))
+    hw = side_hardware(spec["candidate"]), side_hardware(spec["incumbent"])
+    lk = ledger_k(ledger, current_hash)
+    v = verdict(cand, inc, lk["k"], (hw[0][0], hw[1][0]), (spec["candidate"]["family"], spec["incumbent"]["family"]))
+    return {**v, "hardware": [hw[0], hw[1]], "hardware_note": "manifest hardware of each seed's training run; lane and site are not verified",
+            "ledger": {k: lk[k] for k in ("rows", "sha256", "k")}}
 
 
 def matches(v, exp) -> bool:
@@ -144,8 +162,26 @@ def matches(v, exp) -> bool:
     return v == exp and type(v) is type(exp)
 
 
-if __name__ == "__main__":
-    v = from_spec(json.loads(Path(sys.argv[1]).read_text()))
+def expect_code(v: dict, exp: dict) -> tuple:
+    """(0, ok) same; (1, ...) numbers differ with the same ledger; (3, ...) INCONCLUSIVE: the ledger the expected file was made from is not the one read now."""
+    old = exp.get("ledger")
+    if old is None:
+        return 3, "expected file has no ledger record, regenerate"
+    if old != v["ledger"]:
+        return 3, f"ledger grew from {old['rows']} to {v['ledger']['rows']} rows, regenerate" if old["rows"] != v["ledger"]["rows"] else \
+            "ledger changed (same row count, other bytes), regenerate"
+    return (0, "same") if matches(v, exp) else (1, "verdict differs from the expected file")
+
+
+def main(argv: list, **kw) -> int:
+    v = from_spec(json.loads(Path(argv[1]).read_text()), **kw)
     print(json.dumps(v, indent=1))
-    if "--expect" in sys.argv:
-        sys.exit(0 if matches(v, json.loads(Path(sys.argv[sys.argv.index("--expect") + 1]).read_text())) else 1)
+    if "--expect" in argv:
+        code, msg = expect_code(v, json.loads(Path(argv[argv.index("--expect") + 1]).read_text()))
+        print(f"--expect: {msg}")
+        return code
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
