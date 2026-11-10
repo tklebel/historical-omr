@@ -61,23 +61,41 @@ KILLED   family batch compared across families
 KILLED   family batch unknown allowed 
 KILLED   batch regex progress fallback dropped 
 KILLED   DEL current-hash check 
-KILLED   k ledger counts all hashes 
-KILLED   k ledger counts rows not models 
-KILLED   DEL k floor 
-KILLED   k floor off by one 
-KILLED   spec k ignored 
-KILLED   DEL within-side hardware check 
-KILLED   hardware candidate only 
 KILLED   family swapped 
-KILLED   expect ignores list length 
-KILLED   expect ignores key set 
 KILLED   expect tolerance 1e-9 -> 1e-3 
 KILLED   expect ignores type 
 KILLED   load_side batch not recorded 
 KILLED   load_side reads manifest of wrong seed dir 
+KILLED   role marker ignored 
+KILLED   role marker ignores hash 
+KILLED   role lines not skipped 
+KILLED   role marker needs no event key 
+KILLED   DEL ledger row refusal 
+KILLED   ledger refusal ignores unknown events 
+KILLED   ledger refusal ignores empty model 
+KILLED   ledger counts all hashes 
+KILLED   k counts rows not models 
+KILLED   ledger rows count wrong 
+KILLED   ledger sha of nothing 
+KILLED   DEL spec pin refusal 
+KILLED   verdict ignores ledger k 
+KILLED   DEL within-side hardware check (list) 
+KILLED   hardware compares candidate with itself 
+KILLED   hardware note says verified 
+KILLED   hardware not per seed 
+KILLED   expect: no-ledger file not inconclusive 
+KILLED   expect: ledger compare only rows 
+KILLED   expect: grown ledger exits 1 
+KILLED   expect: grown message branch flipped 
+KILLED   expect: differing numbers exit 2 
+KILLED   expect: differing numbers exit 0 
+KILLED   expect: identical exits 1 
+KILLED   main ignores expect code 
+KILLED   main skips expect 
+KILLED   expect file read from spec argument 
 KILLED   paired_bootstrap swapped (b,a) 
 KILLED   pooled uses seed0 only 
 KILLED   --expect ignores gap 
 
-survivors 0 of 80
+survivors 0 of 98
 

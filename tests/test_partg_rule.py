@@ -1,6 +1,7 @@
 """Part G win rule (eval/partg_verdict.py). Every threshold is pinned just inside and just outside; each clause blocks a win on its own;
 the refusals (seed count, hashes, line ids, songs, duplicates, hardware, family batch, k, types) are tested.
 Synthetic results: 80 lines, 40 songs, two lines per song."""
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -221,10 +222,16 @@ def write_side(tmp, name, neds, model="m", hw="NVIDIA H100", log="EXIT_CODE 0 (b
     return {"family": family, "seeds": seeds}
 
 
-def ledger(tmp, models, h="h"):
+def ledger(tmp, models, h="h", extra=()):
+    """score rows for models under hash h, a row of another hash, then any extra lines (dicts)."""
     p = tmp / "ledger.jsonl"
-    p.write_text("".join(json.dumps({"model": m, "harness_hash": h}) + "\n" for m in models) + json.dumps({"model": "old", "harness_hash": "zzz"}) + "\n")
+    rows = [{"model": m, "seed": "", "harness_hash": h} for m in models] + [{"model": "old", "harness_hash": "zzz"}] + list(extra)
+    p.write_text("".join(json.dumps(r) + "\n" for r in rows))
     return p
+
+
+def role(model, h="h", r="oracle"):
+    return {"event": "role", "model": model, "harness_hash": h, "role": r, "at": 1.0}
 
 
 @pytest.fixture
@@ -240,15 +247,44 @@ def run(spec, led, **kw):
 def test_k_is_computed_from_the_tuning_ledger(specs):
     spec, led = specs
     r = run(spec, led)
+    raw = led.read_bytes()
     assert r["k_tested"] == 5 and r["selection_gain"] > 0
-    assert r["hardware"] == ["NVIDIA H100", "NVIDIA H100"]
+    assert r["ledger"] == {"rows": 7, "sha256": hashlib.sha256(raw).hexdigest(), "k": 5}
+    assert r["hardware"] == [["NVIDIA H100"] * 3, ["NVIDIA H100"] * 3] and "not verified" in r["hardware_note"]
 
 
-def test_k_asked_below_the_ledger_count_refused(specs):
+def test_a_spec_cannot_pin_k(specs):
     spec, led = specs
+    for k in (4, 7):
+        with pytest.raises(ValueError):
+            run({**spec, "k_tested": k}, led)
+
+
+def test_oracle_rows_with_a_role_marker_are_not_candidates(tmp_path, specs):
+    spec, _ = specs
+    led = ledger(tmp_path, ["mc", "mi", "oracle.x", "oracle.y"], extra=[role("oracle.x"), role("oracle.y")])
+    assert run(spec, led)["k_tested"] == 2
+
+
+def test_an_unmarked_oracle_named_row_is_a_candidate(tmp_path, specs):
+    spec, _ = specs
+    led = ledger(tmp_path, ["mc", "mi", "oracle.x"], extra=[])
+    assert run(spec, led)["k_tested"] == 3
+    led = ledger(tmp_path, ["mc", "mi", "oracle.x"], extra=[role("oracle.x", h="other")])   # a marker under another hash does not exempt it
+    assert run(spec, led)["k_tested"] == 3
+
+
+def test_a_row_with_no_model_and_no_marker_is_refused(tmp_path, specs):
+    spec, _ = specs
+    led = ledger(tmp_path, ["mc", "mi"], extra=[{"harness_hash": "h", "path": "weird/row.json"}])
+    with pytest.raises(ValueError, match="weird/row.json"):
+        run(spec, led)
+    led = ledger(tmp_path, ["mc", "mi"], extra=[{"model": "", "harness_hash": "h", "path": "empty/model.json"}])
+    with pytest.raises(ValueError, match="empty/model.json"):
+        run(spec, led)
+    led = ledger(tmp_path, ["mc", "mi"], extra=[{"event": "other", "model": "x", "harness_hash": "h"}])      # unknown event kinds are refused too
     with pytest.raises(ValueError):
-        run({**spec, "k_tested": 4}, led)
-    assert run({**spec, "k_tested": 7}, led)["k_tested"] == 7
+        run(spec, led)
 
 
 def test_results_must_be_under_the_current_hash(specs):
@@ -259,7 +295,7 @@ def test_results_must_be_under_the_current_hash(specs):
 
 def test_hardware_is_read_from_manifests(specs, tmp_path):
     spec, led = specs
-    Path(spec["incumbent"]["seeds"][0]["stdout"]).with_name("manifest.json").write_text(json.dumps({"hardware": "NVIDIA L40S"}))
+    Path(spec["incumbent"]["seeds"][2]["stdout"]).with_name("manifest.json").write_text(json.dumps({"hardware": "NVIDIA L40S"}))
     with pytest.raises(ValueError):                                  # differs within a side
         run(spec, led)
     spec2 = {"candidate": spec["candidate"], "incumbent": write_side(tmp_path, "i2", [0.3] * 3, model="mi2", hw="NVIDIA L40S")}
@@ -317,3 +353,37 @@ def test_expect_compares_every_number_and_list_length(specs):
     assert pv.matches(r, {**r, "gap": r["gap"] + 1e-6}) is False                              # changed gap
     assert pv.matches(r, {**r, "win": not r["win"]}) is False
     assert pv.matches(r, {k: x for k, x in r.items() if k != "decode_batch"}) is False        # missing key
+
+
+def test_expect_exit_codes(specs, tmp_path, capsys):
+    spec, led = specs
+    sp = tmp_path / "spec.json"
+    sp.write_text(json.dumps(spec))
+    exp = tmp_path / "exp.json"
+    exp.write_text(json.dumps(run(spec, led)))
+    argv = ["x", str(sp), "--expect", str(exp)]
+    kw = dict(ledger=led, current_hash="h")
+    assert pv.main(argv, **kw) == 0                                                  # identical
+    d = json.loads(exp.read_text())
+    d["gap"] += 1e-6
+    exp.write_text(json.dumps(d))
+    assert pv.main(argv, **kw) == 1                                                  # a number differs, ledger unchanged
+    d["gap"] -= 1e-6
+    exp.write_text(json.dumps(d))
+    led.write_text(led.read_text() + json.dumps({"model": "new", "harness_hash": "h"}) + "\n")
+    capsys.readouterr()
+    assert pv.main(argv, **kw) == 3                                                  # ledger grew: INCONCLUSIVE
+    assert "ledger grew from 7 to 8 rows, regenerate" in capsys.readouterr().out
+    d.pop("ledger")
+    exp.write_text(json.dumps(d))
+    assert pv.main(argv, **kw) == 3                                                  # an expected file with no ledger record is INCONCLUSIVE too
+
+
+def test_expect_ledger_with_same_rows_but_other_bytes_is_inconclusive(specs):
+    spec, led = specs
+    r = run(spec, led)
+    assert pv.expect_code(r, {**r, "ledger": {**r["ledger"], "sha256": "0" * 64}})[0] == 3
+
+
+def test_docs_never_claim_a_lane_or_site():
+    assert "H100 Linz" not in (Path(__file__).resolve().parent.parent / "docs/reviews/partG_verdict_1110.md").read_text()

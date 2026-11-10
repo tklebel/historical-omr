@@ -9,8 +9,8 @@
  ],
  "gap": -0.011243935,
  "needed_gap": 0.02,
- "selection_gain": 0.0397486738764944,
- "k_tested": 7,
+ "selection_gain": 0.03614917299563778,
+ "k_tested": 5,
  "ci95_delta": [
   -0.021508990330396383,
   0.041567341111161726
@@ -25,8 +25,16 @@
   1
  ],
  "hardware": [
-  "NVIDIA H100",
-  "NVIDIA H100"
+  [
+   "NVIDIA H100",
+   "NVIDIA H100",
+   "NVIDIA H100"
+  ],
+  [
+   "NVIDIA H100",
+   "NVIDIA H100",
+   "NVIDIA H100"
+  ]
  ],
  "family": [
   "smt",
@@ -43,5 +51,11 @@
    4,
    4
   ]
- ]
+ ],
+ "hardware_note": "manifest hardware of each seed's training run; lane and site are not verified",
+ "ledger": {
+  "rows": 20,
+  "sha256": "2deb80e57ae96a8a3705cfcd0949d82a22fb5608fb36a62b86fd37f0a9634e1c",
+  "k": 5
+ }
 }
