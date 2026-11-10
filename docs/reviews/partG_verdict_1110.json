@@ -9,8 +9,8 @@
  ],
  "gap": -0.011243935,
  "needed_gap": 0.02,
- "selection_gain": 0.0,
- "k_tested": 1,
+ "selection_gain": 0.0397486738764944,
+ "k_tested": 7,
  "ci95_delta": [
   -0.021508990330396383,
   0.041567341111161726
@@ -23,5 +23,25 @@
  "hit_max_len": [
   10,
   1
+ ],
+ "hardware": [
+  "NVIDIA H100",
+  "NVIDIA H100"
+ ],
+ "family": [
+  "smt",
+  "vlm"
+ ],
+ "decode_batch": [
+  [
+   48,
+   48,
+   48
+  ],
+  [
+   4,
+   4,
+   4
+  ]
  ]
 }
