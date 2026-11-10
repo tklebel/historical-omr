@@ -1,0 +1,17 @@
+work	mxl	title	composer	bars	key_sharps	time	verdict	reason
+brahms_wiegenlied_op49_4	mxl/10/47/QmSUpUn6pUms7Wxegb4vVUDeAbjCzrfraWNf47M5i1Pzdp.mxl	Wiegenlied	Johannes Brahms (Op.49 No.4 18	17	-3	3/4	version	title Wiegenlied, composer Brahms (Op.49 No.4 in composer field), 17 bars, 3/4; key differs by copy
+brahms_wiegenlied_op49_4	mxl/14/25/QmWikheENT9orh2M7RRhv4aMyAQxKcodkqVj2ufsS7bMra.mxl	Wiegenlied	Johannes Brahms (Op.49 No.4 18	17	1	3/4	version	title Wiegenlied, composer Brahms (Op.49 No.4 in composer field), 17 bars, 3/4; key differs by copy
+brahms_wiegenlied_op49_4	mxl/6/32/QmNMvW1d69hn3ErrPZezRFkZKn2EEYks6ZJAm3EdFtBjUK.mxl	Wiegenlied	Johannes Brahms (Op.49 No.4 18	17	1	3/4	version	title Wiegenlied, composer Brahms (Op.49 No.4 in composer field), 17 bars, 3/4; key differs by copy
+brahms_wiegenlied_op49_4	mxl/7/34/QmPNDphJzmNpSi63aWLL71Qu7VerxNCahXwKdb8JPtyPYT.mxl	Wiegenlied	Johannes Brahms (Op.49 No.4 18	17	-3	3/4	version	title Wiegenlied, composer Brahms (Op.49 No.4 in composer field), 17 bars, 3/4; key differs by copy
+brahms_wiegenlied_op49_4	mxl/9/38/QmRq9gnf3wgJYk8L5VuzkXxCD6RGQxJKVDiknjXenZZpD5.mxl	Wiegenlied	Johannes Brahms (Op.49 No.4 18	17	-1	3/4	version	title Wiegenlied, composer Brahms (Op.49 No.4 in composer field), 17 bars, 3/4; key differs by copy
+brahms_wiegenlied_op49_4	mxl/14/36/QmWp8kGykQqu57Vtv4Sx2kk97Faia6w7FDjNhUQeSPWDHE.mxl	Wiegenlied Jig	Johannes Brahms (Op.49 No.4 18	17	1	6/8	version	Wiegenlied Jig: same tune, 6/8 rhythm (rhythm variant)
+brahms_wiegenlied_op49_4	mxl/7/20/QmPFQZeVnLpVk8bmcBaBuM6goEzx9RTSXhHUzbf2oUvzLm.mxl	LULLABY (Brahms) - Johannes Brahms	NA	17	-5	3/4	version	LULLABY (Brahms), 17 bars, 3/4, key Db, 2 parts; PDMX group title 5 Lieder Op.49
+brahms_wiegenlied_op49_4	mxl/9/23/QmRh4PXFCxYFwGwTvVqdarA7bVmZa187znkyiLN1yYm4cp.mxl	Berceuse de Brahms	J. Brahms	19	1	3/4	discard	Berceuse de Brahms: 19 bars, first pitches do not follow the Wiegenlied; already work-key excluded; not counted
+schubert_ave_maria_d839	mxl/10/42/QmSsP2AJGBE7X3RQKPjPEqAQNVMwGWtFCckBUNjjwwRLqd.mxl	Ave Maria	Schubert	28	-2	4/4	version	Ave Maria, Schubert, 28 bars, Bb
+schubert_ave_maria_d839	mxl/14/28/QmWkvjEfXH43QWggnHznD6w7mDmBCuj8FeVmrnujs4Li1m.mxl	Ave Maria	Franz Schubert	26	-2	4/4	version	Ave Maria D.839, Franz Schubert, 26 bars, Bb
+saint_saens_danse_macabre	mxl/12/40/QmUrhREDpE8cGNCdpz6PvKa3cJCgGBrSmDQzE1824fSEPD.mxl	Danse Macabre	Camille Saint-Saëns	113	-2	3/4	version	Danse Macabre, Camille Saint-Saens, 113 bars, 527 notes
+saint_saens_danse_macabre	mxl/12/5/QmU6iGJJMgakeZVwLQh3kGKNAYi5pfR2LFQF5zcUDvGhaL.mxl	La danse macabre - melodía	Transcripción: Dario R. Hernán	113			version	La danse macabre melodia, transcription of the same piece, 113 bars, 531 notes
+saint_saens_danse_macabre	mxl/0/55/QmaY7o4kxdN1TK2Ji8MUukmSRbpGuwcHDDn9oDYfUjg7Xs.mxl	Danse Bacchanale-VC	Saint-Saëns	388	-1	4/4	discard	Danse Bacchanale (Samson et Dalila): other piece
+beach_year_spring	mxl/11/21/QmTgwMqZqSSj2rriTHMxpixw96HjK6yfawq6Y1aVE1Dhng.mxl	Beach Spring	NA	44	2	3/2	discard	Beach Spring: composer NA, eval pages of that file are Op.44 No.3 not the Spring song; cannot confirm
+barnby_beggar_maid	mxl/15/24/QmXHF6YU58kDnZn6oVPRyoDjTncjj5npQ6iyKD6fmYKpec.mxl	Barnby in A minor	J Barnby	14	0	4/4	discard	Barnby in A minor: cannot confirm it is The Beggar Maid
+beethoven_op18_1	mxl/4/34/QmeNbCM8jt7Tt7jVNuyaWcZwZFFwP7uQTP8DFHq3m6VJVn.mxl	Beethoven Rasumovsky Quartet I:iii Adagi	Beethoven	86			discard	Rasumovsky Op.59 No.1 Adagio arr. guitar: other quartet
