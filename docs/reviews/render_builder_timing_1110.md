@@ -64,3 +64,26 @@ Smallest even cap with >= 128,000: 36 (cap 34 is 212 lines short). Final set: 12
 Usable lines per score (10 = 10 or more): 1: 7,051 scores; 2: 8,852; 3: 6,030; 4: 2,628; 5: 1,290; 6: 907; 7: 644; 8: 488; 9: 436; 10+: 2,958.
 Concentration (usable lines of the final set by systems per score, systems_total from the journal): scores with more than 22 systems: 2,038 scores, 1,585 with usable lines, 30,590 lines = 23.8%; more than 36 systems: 807 scores, 12,756 lines = 9.9%; 65 or more systems: 308 scores (the 71 earlier was a count in the 12,283-score sample of the 32k journal), 207 with usable lines, 4,733 lines = 3.7%.
 The 32k build (rendered-32k-lmx, cap 8) was built before v1c existed and has no v1c file; the 32k ids of the 128k set are drawn from the v1c-checked final set.
+
+## Result of the 128k build, 2026-11-10 (ledger T63; numbers pasted from tool output, unaudited)
+
+First attempt, cap 22: 145,433 lines, 25,672 excluded by the leak chain (17.65%), 119,761 usable, short of 128,000. The estimate above (129.6k) was wrong on two counts: it assumed every one of min(n, cap) systems becomes a candidate (the build had 255,041 candidates, 3.6% below that), and it assumed 15% exclusion. Manager ruling: one nested render at cap 40 (157,882 lines, journal and images of the cap-22 run reused, only scores with more than 22 systems got new systems), then the smallest even cap whose usable count is at least 128,000.
+
+Usable lines per even cap (`ops/render_lines.py --usable-table`; lines of the cap-40 set whose system index is in pick_systems at that cap, minus every id in leak_check.json after v1, v2, v1b, v1c):
+
+| cap | 22 | 24 | 26 | 28 | 30 | 32 | 34 | 36 | 38 | 40 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| usable | 119,761 | 121,682 | 123,274 | 124,694 | 125,877 | 126,896 | 127,788 | 128,582 | 129,248 | 129,884 |
+
+Check of the method: the cap-22 row (119,761) equals the usable count of the separate cap-22 build, and all 157,882 lines of the cap-40 set lie inside pick_systems at cap 40.
+
+Final cap 36 (128,582 usable). The set was cut to cap 36 in place (`--restrict-cap 36`): train.jsonl 156,290 lines (musescore 77,284, verovio 79,006), leak_check.json cut to those ids (27,708 excluded), 427 ekern-only rows. The cap-40 files are kept as *.capwide_full.*; the cap-22 files as *.cap22.*.
+
+v1c matters for the cap: v1c added 5,498 exclusions at the cap-40 set (v1 + v2 + v1b alone exclude 22,500, with v1c 27,998). Without v1c the usable counts would be 123,766 / 125,984 / 127,826 / 129,450 at caps 22 / 24 / 26 / 28 (cap 28 would be the smallest even cap). The chain includes v1c, so the table and cap 36 use it. The 32k build (rendered-32k-lmx) has no v1c file and no v1c entry; it was built before that step existed, so its 27,255 usable is not under the same rule. v1c settings in the cap-22 and cap-40 chains are equal: score_level false, trigger null, run 16, min_distinct 4, eval_answers 3,620.
+
+Final set (cap 36): scores selected and processed 42,409; scores with at least one line 32,993 (9,416 have none: every system under 29 notes or failed). Systems laid out 317,756; candidates at cap 40 274,032; dropped below the 29-note threshold 95,655 (cap-40 build, all processed systems). Excluded by the chain, by source of the match (ids in leak_check.json, final set): too short to judge ("n") 11,415; olimpic-scanned-calib 3,245; openscore-quartets-camera 5,756; musicorpus-test 2,682; musicorpus-calib 1,373; polish-scores 496; openscore-lieder-camera 211; collabscore 8; hash matches 2,522. Usable 128,582 (musescore 64,479, verovio 64,103). Images of the final set 4.56 GB (images/ also holds the systems cut away by the restriction: 4.7 GB on disk in all).
+
+Lines per score, final set (scores: lines): 0: 9,416; 1: 5,092; 2: 8,317; 3: 7,263; 4: 4,011; 5: 1,874; 6: 1,068; 7: 737; 8: 569; 9: 417; 10: 367; 11-19: 2,362; 20 or more: 1,326. Usable lines per score: 0: 11,125; 1: 7,051; 2: 8,852; 3: 6,030; 4: 2,628; 5: 1,290; 6: 907; 7: 644; 8: 488; 9: 436; 10: 368; 20 or more: 910.
+Scores with more than 22 systems: 2,038 of 42,409; their share of the final lines 37,441 of 156,290 (23.96%), of the usable lines 30,590 of 128,582 (23.79%). Scores with 65 or more systems: 308 (the 71 quoted earlier came from the 12,283-score sample of the 32k journal); share of final lines 5,639 (3.61%), of usable 4,733 (3.68%).
+
+32k point: `data/datasets/rendered-128k-lmx/subsets/32k_ids.txt`, 32,000 ids, seed 0, drawn from the 128,582 usable lines stratified by renderer x one/two staves (musescore 1-staff 7,290 of 29,292 usable, 2-staff 8,757 of 35,187; verovio 1-staff 6,226 of 25,016, 2-staff 9,727 of 39,087). Checked on the real file: 32,000 distinct ids, all usable. Determinism, size, usable-only and proportionality are in tests/test_render_lines.py. This set is not the cap-8 32k set.
