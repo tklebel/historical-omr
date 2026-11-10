@@ -47,3 +47,5 @@ note: stem/shape/fill/paren/gap/style           0       0    nan      0    nan  
 TOTAL                                        4910    4661  0.949   4644  0.946    4385  0.893
 ```
 Caveats: 20 lines (4,910 GT symbols), one seed per model; direction/pedal are zero for every model including the oracle, so those classes say nothing about reading, only about the format. timesig 12 vs 8 appears in the oracle too (cause not investigated).
+
+Correction by the project session (2026-11-10): the worker's Zeus 0.9157 is the old-hash result (data/eval/results/zeus-olimpic-1.0, harness 6150e6e2, strict, 7 placeholders). Under the current harness 47ede4e5f495926e (data/eval/results/zeus-olimpic-1.0.lenient) the pooled ratio is 0.9208, the number used in the Part G table. Oracle LMX 0.9607 relative to which: Zeus 0.958, SMT-256k pooled 0.934/0.9607 = 0.972, 7B 0.918/0.9607 = 0.956 (ratio of ratios; proposal only, not in the rule).
