@@ -191,3 +191,9 @@
 - Limit: the cap was raised from 22 to 36 to reach 128,000 usable lines (128,582). Scores with more than 22 systems (2,038 of 42,409; 1,585 with usable lines) give 30,590 of the 128,582 usable lines (23.8%); scores with more than 36 systems give 12,756 (9.9%); the 308 scores with 65 or more systems give 4,733 (3.7%). The set is therefore less diverse in scores than in lines: 31,284 distinct scores, up to 36 lines each.
 - Evidence: docs/reviews/render_builder_timing_1110.md (last section), data/datasets/rendered-128k-lmx.
 - Paper sentence: "The 128k-line rendered set uses 31,284 scores; 23.8% of its lines come from the 2,038 longest scores (more than 22 systems each), with at most 36 lines per score."
+
+## L-2026-11-10-g: MuSViT weights: no licence tag on the Hugging Face card, CC BY-NC-SA 4.0 on the project page
+- Limit: `PRAIG/musvit` (85M encoder, gated auto, downloaded 2026-11-10 to data/external/musvit) carries no licence tag on its Hugging Face card (library_name transformers, tags empty). The project page https://grfia.dlsi.ua.es/musvit/ is cited as CC BY-NC-SA 4.0 in docs/sota_data_plan.md (read by the plan worker; I have not re-read the page myself). The two disagree; we take the stricter reading: the model is non-commercial and share-alike for anything we release, and any model initialised from it inherits that licence. Overlap of its 9.7M IMSLP pretraining pages with our tuning-dev and test sets is not known and is a separate limit once the encoder is used.
+- Decided by: the Manager under Ruggero's delegation (D-2026-11-10-h).
+- Evidence: data/external/musvit/README.md (no licence field), docs/sota_data_plan.md.
+- Paper sentence: "MuSViT weights are released without a licence tag; its project page states CC BY-NC-SA 4.0, which we apply: every model initialised from it is non-commercial and share-alike."
