@@ -1,7 +1,6 @@
 {
- "k_tested": 1,
  "candidate": {
-  "hardware": "H100-linz",
+  "family": "smt",
   "seeds": [
    {
     "result": "data/eval/results/smt.matched.lmx.256k/olimpic-scanned.tuning.json",
@@ -18,7 +17,7 @@
   ]
  },
  "incumbent": {
-  "hardware": "H100-linz",
+  "family": "vlm",
   "seeds": [
    {
     "result": "data/eval/results/vlm.a3.lmx.lenient/olimpic-scanned.tuning.json",

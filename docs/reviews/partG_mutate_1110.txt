@@ -1,0 +1,83 @@
+KILLED   GAP 0.02->0.019 
+KILLED   GAP 0.02->0.021 
+KILLED   GAP_MANY 0.03->0.029 
+KILLED   GAP_MANY 0.03->0.031 
+KILLED   MANY 30->29 
+KILLED   MANY 30->31 
+KILLED   RATIO lo 0.97->0.971 
+KILLED   RATIO lo 0.97->0.969 
+KILLED   RATIO hi 1.03->1.029 
+KILLED   RATIO hi 1.03->1.031 
+KILLED   SLACK 5->4 
+KILLED   SLACK 5->6 
+KILLED   gap<need -> <= 
+KILLED   gap<need -> > 
+KILLED   gap<sel -> <= 
+KILLED   ci hi<0 -> <=0 
+KILLED   ci hi -> ci lo 
+KILLED   ratio lo <= -> < 
+KILLED   ratio hi <= -> < 
+KILLED   fail > -> >= 
+KILLED   maxlen > -> >= 
+KILLED   fail ignore incumbent 
+KILLED   maxlen ignore incumbent 
+KILLED   k>MANY -> >= 
+KILLED   sel from cand sd 
+KILLED   sel sqrt(ln k) 
+KILLED   sel sd*1 (sqrt(2 ln k) dropped) 
+KILLED   ratio divides by numsyms (old bug) 
+KILLED   ratio of incumbent 
+KILLED   fail drops placeholder 
+KILLED   fail drops n_failed_lines 
+KILLED   maxlen sum->max 
+KILLED   maxlen uses .get default 0 
+KILLED   gap sign flipped 
+KILLED   DEL seed-count check 
+KILLED   seed count != 3 -> < 2 
+KILLED   DEL hash/gt_hash/tier/eval_set-within-side 
+KILLED   DEL line-id check 
+KILLED   DEL hardware check 
+KILLED   DEL gap clause 
+KILLED   DEL best_of_k clause 
+KILLED   DEL ci clause 
+KILLED   DEL ratio clause 
+KILLED   DEL failed clause 
+KILLED   DEL hit_max_len clause 
+KILLED   DEL stdout-vs-result check (load_side) 
+KILLED   load_side default 0 hit_max_len 
+KILLED   load_side default 0 n_failed 
+KILLED   gt_hash checked only via loop key list (drop gt_hash) 
+KILLED   drop tier from side check 
+KILLED   drop eval_set from side check 
+KILLED   DEL duplicate seed on a side 
+KILLED   DEL song assignment check 
+KILLED   DEL same result both sides 
+KILLED   seed_key ignores ed 
+KILLED   count allows bool 
+KILLED   count allows negative 
+KILLED   count allows -0 boundary (<=0) 
+KILLED   DEL family batch check 
+KILLED   family batch compared across families 
+KILLED   family batch unknown allowed 
+KILLED   batch regex progress fallback dropped 
+KILLED   DEL current-hash check 
+KILLED   k ledger counts all hashes 
+KILLED   k ledger counts rows not models 
+KILLED   DEL k floor 
+KILLED   k floor off by one 
+KILLED   spec k ignored 
+KILLED   DEL within-side hardware check 
+KILLED   hardware candidate only 
+KILLED   family swapped 
+KILLED   expect ignores list length 
+KILLED   expect ignores key set 
+KILLED   expect tolerance 1e-9 -> 1e-3 
+KILLED   expect ignores type 
+KILLED   load_side batch not recorded 
+KILLED   load_side reads manifest of wrong seed dir 
+KILLED   paired_bootstrap swapped (b,a) 
+KILLED   pooled uses seed0 only 
+KILLED   --expect ignores gap 
+
+survivors 0 of 80
+

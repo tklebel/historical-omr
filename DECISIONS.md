@@ -480,3 +480,10 @@ Chosen: the 68 MEI files fetched on 2026-11-08 from web.archive.org (33,895,058 
 - Decided by: the Manager (ordinary decision, 2026-11-10, after this session reported the block).
 - Change if: Ruggero rules a different IMSLP route, or the count shows fewer than about half resolve.
 - Evidence: data/olimpic-imslp/refs.tsv (1,095 scores, 419 files), curl of imslp.org/robots.txt on 2026-11-10.
+
+## D-2026-11-10-b: Part G decode-batch rule read within a model family; k counted from the tuning ledger
+- Chosen: the plan's "same decode batch" is enforced within one model family and only recorded across families (the two accepted in L-2026-11-10 must say the same thing); k_tested = number of distinct models scored on tuning-dev under the current harness_hash in data/eval/tuning_ledger.jsonl, read by the tool, not typed. Dated lines appended to docs/PLAN_v2.md Part G.
+- Alternatives: record the batch in every result file and refuse a mismatch across families (impossible: SMT decodes at 48, the 7B at 4, the same hash).
+- Decided by: this session, between the two options the Manager's second cold read offered (2026-11-10). The symbol-ratio band is NOT changed here: that is a plan change for Ruggero (T60 measures it first).
+- Change if: Ruggero or the Manager rule otherwise.
+- Evidence: docs/reviews/partG_mutate_1110.txt (survivors 0 of 80), tests/test_partg_rule.py (64 cases), commit below.
