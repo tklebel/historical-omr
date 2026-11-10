@@ -162,3 +162,8 @@
 - Size: too short for the interval 6-gram rule (fewer than 20 distinct grams). The v1b run-16 rule judged them on 11-09: olimpic 23 matches among the 8,219 usable lines (0.3%), 3,180 more cannot be judged; pdmx-piano-norm 57 matches, 37,774 cannot be judged.
 - Evidence: leak_check.v1b_candidate.json in each set, data/logs/leak_v1b_candidates_1109.log.
 - Paper sentence: "Short training lines (under 20 distinct interval 6-grams) were checked with a 16-interval run rule after the main experiments; 23 of 8,219 synthetic OLiMPiC lines matched an evaluation answer (0.3%); the reported 8,000-line rows were trained on the unfiltered set."
+
+## L-2026-11-10: hit_max_len and decode batch are not like-for-like across model families
+- Limit: Part G compares hit_max_len (counts of lines that ran to the generation cap) and requires the same decode batch. SMT decodes to a cap of 1,512 LMX tokens (train/train_smt.py MAX_LEN) and the 7B to its own max_new_tokens; their counts measure different caps, and the batch (SMT 64 by predict_smt defaults, 7B 4) differs by family. Within one family both are like for like.
+- Evidence: eval/partg_verdict.py compares the counts as written; SMT-256k 10 against 7B 1 over three seeds (docs/reviews/partG_verdict_1110.md).
+- Why accepted: the clause is a guard against a model that wins by truncating or looping; across families it is read beside the symbol ratio, not alone. Paper sentence: "Generation-cap hits are compared within a model family only; across families the cap differs (1,512 LMX tokens for SMT)."
