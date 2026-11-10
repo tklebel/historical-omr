@@ -1,0 +1,11 @@
+{
+ "pool": 182842,
+ "dedup_pool": 42409,
+ "B1_composer_and_alias_title": 14,
+ "B1_in_dedup": 8,
+ "B2_work_keys_fixed_surname": 1,
+ "B2_in_dedup": 1,
+ "union": 15,
+ "union_in_dedup": 9,
+ "works_with_a_candidate": 7
+}

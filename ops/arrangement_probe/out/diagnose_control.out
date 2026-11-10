@@ -1,0 +1,26 @@
+== o0226 ekern lines 43
+line check v1: ((0.0, None), 25) threshold 0.25, MIN_GRAMS 20
+line: melodic lines [31] grams 25
+gt musicxml: melodic lines [28, 11] grams 27
+eval_grams entry 27 common with line 0 common with gt 27
+v2 None | v1b None
+best other eval answers by shared grams []
+== o2411 ekern lines 42
+line check v1: ((0.0, None), 7) threshold 0.25, MIN_GRAMS 20
+line: melodic lines [20, 9] grams 7
+gt musicxml: melodic lines [20, 15] grams 13
+eval_grams entry 13 common with line 4 common with gt 13
+v2 None | v1b None
+best other eval answers by shared grams [('olimpic-scanned-calib/o2410', 4), ('olimpic-scanned-calib/o2411', 4), ('musicorpus-calib/c078', 3)]
+---- detail
+o0226 line parts 1 gt parts 2
+   line notes 31 intervals [0, 5, 8, -17, 3, 0, 6, -7, 3, 0, 5, -8, 6, 0, 3, -2, 3, -9, 6, 0, 3, -31, 0, 0] stretches(run16,>=4 distinct) 15
+   gt notes 28 intervals [0, 5, 8, 0, -14, 0, 6, 8, -12, 0, 5, -2, 0, 3, 6, -8, 0, 3, -3, 0, 3, -3, 0, 4] stretches(run16,>=4 distinct) 12
+   gt notes 11 intervals [0, 2, 0, 1, 0, -22, 0, 22, -1, -21] stretches(run16,>=4 distinct) 0
+  v1b judge(line) (0.0, None)
+o2411 line parts 2 gt parts 2
+   line notes 20 intervals [3, 3, 3, -9, 3, 3, 3, -9, 3, 3, 3, -9, 3, 3, 3, -9, 3, 3, 3] stretches(run16,>=4 distinct) 0
+   line notes 9 intervals [7, 5, 0, 0, -12, 7, 5, 0] stretches(run16,>=4 distinct) 0
+   gt notes 20 intervals [3, 3, 3, -9, 3, 3, 3, -9, 3, 3, 3, -9, 3, 3, 3, -9, 3, 3, 3] stretches(run16,>=4 distinct) 0
+   gt notes 15 intervals [7, 5, -12, 0, 7, -7, 7, 5, -12, 0, 7, 5, 0, 0] stretches(run16,>=4 distinct) 0
+  v1b judge(line) (0.0, None)

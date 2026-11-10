@@ -508,3 +508,9 @@ Chosen: the 68 MEI files fetched on 2026-11-08 from web.archive.org (33,895,058 
 - Decided by: the Manager's audit-3 list, 2026-11-10 (opus-auditor third cold read, commit 3559e90b).
 - Change if: the Manager or Ruggero rule otherwise. Pending: the spec and docs/reviews/partG_verdict_1110.json/.md are regenerated only after vlm.a3.lmx.bs4 seed 0 (whole batch-4 decode, Linz job 188063) is scored; until then the committed json predates this tool and `--expect` against it exits 3.
 - Evidence: tests/test_partg_rule.py (106 passed with tests/test_g11_paper_metric.py, red first: 19 failed), docs/reviews/partG_mutate_1110.txt (survivors 0 of 152), docs/reviews/partG_inputs_1110_mixed.json.
+
+## D-2026-11-10-f: no-dedup series gets a second barrier: drop pool scores whose composer and title match an eval work
+- Chosen (Manager ruling 2026-11-10, item 4 of the T64 ruling): for the no-dedup series (T66), drop every pool score whose composer and title (with aliases of the eval works' song titles) match an eval work, whatever its content. Count measured by the arrangement-leak worker (unaudited): 15 of 182,842 pool scores (9 of the 42,409 dedup pool); hand-checked all 15: 13 true versions, 2 false drops (a different Beethoven quartet, another Schwanengesang song). It covers 13 of the 36 verified versions.
+- Alternatives: rely on the leak chain alone (it caught 3 of 4 title-found works and none of the 7 Wiegenlied versions, and 44 of 2,422 unchanged eval answers stay in the training set).
+- Decided by: the Manager. Change if: the cold read of T64 finds the count or the false-drop check wrong.
+- Evidence: docs/reviews/arrangement_leak_1110.md (round 2), ops/arrangement_probe/.
