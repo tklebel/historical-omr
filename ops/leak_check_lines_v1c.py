@@ -12,7 +12,9 @@ Rule (the v1b run rule, applied to EVERY line whether or not v1 judged it):
   - a line in which no view has such a stretch cannot be judged (o2411: a 20-note line of 3,3,3,-9 repeated has 2 distinct values): excluded, counted as "unjudgeable", never kept as clean.
   - a line music21 or the spine reader cannot parse is excluded, counted "unparsable".
 Output: data/datasets/<set>/leak_check_v1c.json; --merge adds the keys to leak_check.json "excluded" and records "v1c" in versions (like v1b); --out NAME writes the merged result to NAME instead.
-usage: python ops/leak_check_lines_v1c.py <set> [workers] [--merge | --out NAME]
+usage: python ops/leak_check_lines_v1c.py <set> [workers] [--merge | --out NAME] [--score-level] [--detail]
+--score-level (default off): a score (row field 'score') with one matched line is dropped whole; an unjudgeable line is kept when its score has judged lines and none matched,
+dropped when it has none (apply_score_level). A line that v1, v2 or v1b already excluded for a match (leak_check.json) counts as matched. --detail writes leak_check_v1c_detail.json (per line: status, rules that fired, best histogram overlap).
 """
 import hashlib
 import json
@@ -144,56 +146,117 @@ def spine_lines(ekern: str, continued: bool) -> list:
     return [l for l in lines if len(l) > 1]
 
 
-def views(ekern: str) -> list:
-    """Interval lists of the melodic lines in all three views."""
+def views(ekern: str):
+    """(interval lists of the melodic lines of views a-c, merged line intervals, the music21 score, number of music21 parts)."""
     import music21
     kern = ekern.replace("·", "").replace("**ekern_1.0", "**kern")
     score = music21.converter.parse(kern, format="humdrum")
+    n_parts = len(melodic_lines(score))
     ls = melodic_lines(score) + spine_lines(ekern, False) + spine_lines(ekern, True)
     mg = score_lines(score)["merged"]
-    return [[y - x for x, y in zip(l, l[1:])] for l in ls], [[y - x for x, y in zip(l, l[1:])] for l in mg], score
+    return [[y - x for x, y in zip(l, l[1:])] for l in ls], [[y - x for x, y in zip(l, l[1:])] for l in mg], score, n_parts
 
 
-def judge(lines: list, merged: list = (), score=None):
-    """lines = melodic lines of views a-c (they decide whether the line is judgeable), merged = the merged line (only searched, never makes a line judgeable: a chord stack has many distinct values).
-    ('unjudgeable', None) when no line has a RUN stretch with MIN_DISTINCT values; (1.0, answer) when a stretch matches an eval answer; (0.0, None) otherwise."""
-    judged = False
+def hist_best(score):
+    """(best overlap over all answers, answer key) with no threshold; the same overlap pitchset_match thresholds."""
+    import numpy as np
+    h = pitch_hist(score).astype("int32")
+    n = int(h.sum())
+    if n < PITCHSET_MIN:
+        return 0.0, None
+    ov = np.minimum(h, ANS_HIST).sum(1) / np.maximum(n, ANS_N)
+    ov = np.where(np.minimum(n, ANS_N) / np.maximum(n, ANS_N) >= 0.6, ov, 0.0)
+    i = int(ov.argmax())
+    return float(ov[i]), str(ANS_KEYS[i])
+
+
+def first_hit(lines):
     for iv in lines:
         for g in b1b.stretches(iv):
-            judged = True
             if g in INDEX:
-                return 1.0, sorted(INDEX[g])[0]
+                return sorted(INDEX[g])[0]
+    return None
+
+
+def judge_full(lines: list, merged: list, score, n_parts: int) -> dict:
+    """lines = melodic lines of views a-c (music21 parts first, n_parts of them; they decide whether the line is judgeable), merged = the merged line (searched only: a chord stack has many distinct values).
+    Returns {status: match | clean | unjudgeable, rules: {run, views, hist: answer or None}, overlap: best histogram overlap}. Every rule is evaluated, so rule counts can be taken first-match and alone."""
+    judged = any(b1b.stretches(iv) for iv in lines)
+    ov, ov_key = hist_best(score)
+    rules = {"run": first_hit(lines[:n_parts]), "views": first_hit(lines[n_parts:] + merged), "hist": ov_key if ov >= PITCHSET_OVERLAP else None}
     if not judged:
-        return "unjudgeable", None
-    for iv in merged:
-        for g in b1b.stretches(iv):
-            if g in INDEX:
-                return 1.0, sorted(INDEX[g])[0]
-    pm = pitchset_match(score) if score is not None else None
-    return (1.0, pm[1]) if pm else (0.0, None)
+        return {"status": "unjudgeable", "rules": rules, "overlap": ov}
+    return {"status": "match" if any(rules.values()) else "clean", "rules": rules, "overlap": ov}
+
+
+def check_full(row: dict) -> dict:
+    try:
+        d = judge_full(*views(row["ekern"]))
+    except Exception as e:  # noqa: BLE001  music21's humdrum parser raises many types; counted, as in v1
+        return {"id": row["id"], "status": "unparsable", "error": type(e).__name__, "rules": {}, "overlap": 0.0}
+    d["id"] = row["id"]
+    return d
+
+
+def first_rule(d: dict):
+    """(rule, answer) of the first rule in the order run, views, hist that matched."""
+    for r in ("run", "views", "hist"):
+        if d["rules"].get(r):
+            return r, d["rules"][r]
+    return None, None
 
 
 def check(row: dict):
-    try:
-        return row["id"], *judge(*views(row["ekern"]))
-    except Exception as e:  # noqa: BLE001  music21's humdrum parser raises many types; counted, as in v1
-        return row["id"], "unparsable", type(e).__name__
+    """(id, 1.0 | 0.0 | 'unjudgeable' | 'unparsable', answer or error name). An unjudgeable line is reported as such even when the histogram rule would match."""
+    d = check_full(row)
+    if d["status"] in ("unparsable", "unjudgeable"):
+        return row["id"], d["status"], d.get("error")
+    r, ans = first_rule(d)
+    return row["id"], (1.0 if r else 0.0), ans
 
 
-def main(source: str, workers: int, merge: bool, out_name: str = "", root: Path = ROOT / "data" / "datasets"):
+def earlier_matched(excluded: dict) -> set:
+    """Line ids that v1, v2, v1b (or an earlier v1c run) excluded for a match (a list value; strings are unjudgeable/unparsable drops)."""
+    return {k for k, v in excluded.items() if isinstance(v, list)}
+
+
+def apply_score_level(items: list) -> dict:
+    """items = [(line id, score id, status)], status in match | clean | unjudgeable | unparsable. A score with one matched line is dropped whole ("score_matched" for its other lines);
+    an unjudgeable line is kept when its score has judged lines and none matched, dropped ("score_unjudgeable") when the score has no judged line; an unparsable line is always dropped."""
+    matched = {sc for _, sc, st in items if st == "match"}
+    judged = {sc for _, sc, st in items if st in ("match", "clean")}
+    out = {}
+    for i, sc, st in items:
+        if st == "unparsable":
+            out[i] = "unparsable"
+        elif st == "match":
+            out[i] = "match"
+        elif sc in matched:
+            out[i] = "score_matched"
+        elif st == "unjudgeable" and sc not in judged:
+            out[i] = "score_unjudgeable"
+    return out
+
+
+def main(source: str, workers: int, merge: bool, out_name: str = "", score_level: bool = False, detail: bool = False, root: Path = ROOT / "data" / "datasets"):
     d = root / source
     rows = [json.loads(l) for l in open(d / "train.jsonl")]
     with Pool(workers) as p:
-        res = p.map(check, rows, chunksize=64)
-    exc = {}
-    for i, a, c in res:
-        if a in ("unparsable", "unjudgeable"):
-            exc[i] = a
-        elif a >= 1.0:
-            exc[i] = [a, c]
-    out = {"n_lines": len(rows), "n_judged": sum(1 for r in res if isinstance(r[1], float)),
-           "n_unjudgeable": sum(1 for v in exc.values() if v == "unjudgeable"), "n_unparsable": sum(1 for v in exc.values() if v == "unparsable"),
-           "n_excluded_by_match": sum(1 for v in exc.values() if isinstance(v, list)),
+        res = p.map(check_full, rows, chunksize=64)
+    if detail:   # per-line status, rules that fired and best histogram overlap: the null and the per-rule counts
+        write_json(d / "leak_check_v1c_detail.json", {x["id"]: [x["status"], x["rules"], round(x["overlap"], 4)] for x in res})
+    if score_level:
+        before = earlier_matched(json.loads((d / "leak_check.json").read_text())["excluded"]) if (d / "leak_check.json").exists() else set()
+        reason = apply_score_level([(r["id"], r["score"], "match" if x["status"] in ("clean", "unjudgeable") and r["id"] in before else x["status"]) for r, x in zip(rows, res)])
+    else:    # id -> "match" | "unjudgeable" | "unparsable"
+        reason = {x["id"]: x["status"] for x in res if x["status"] != "clean"}
+    answer = {x["id"]: first_rule(x)[1] for x in res}
+    exc = {i: ([1.0, answer[i] or "earlier_step"] if why == "match" else why) for i, why in reason.items()}
+    by_rule = {r: sum(1 for x in res if x["status"] == "match" and first_rule(x)[0] == r) for r in ("run", "views", "hist")}
+    out = {"n_lines": len(rows), "n_judged": sum(1 for x in res if x["status"] in ("match", "clean")), "score_level": score_level,
+           "n_unjudgeable": sum(1 for x in res if x["status"] == "unjudgeable"), "n_unparsable": sum(1 for x in res if x["status"] == "unparsable"),
+           "n_matched_lines": sum(1 for x in res if x["status"] == "match"), "n_matched_first_rule": by_rule,
+           "n_excluded": len(exc), "n_excluded_by_reason": {k: list(reason.values()).count(k) for k in set(reason.values())},
            "run": RUN, "min_distinct": MIN_DISTINCT, "eval_answers": N_ANSWERS, "excluded": exc}
     write_json(d / "leak_check_v1c.json", out)
     if merge or out_name:
@@ -205,8 +268,8 @@ def main(source: str, workers: int, merge: bool, out_name: str = "", root: Path 
         merged["excluded"] = {**base["excluded"], **{k: v for k, v in exc.items() if k not in base["excluded"]}}
         merged["n_excluded"] = len(merged["excluded"])
         merged["v1c"] = {k: out[k] for k in out if k != "excluded"}
-        merged["versions"] = {**base.get("versions", {}), "v1c": {"run": RUN, "min_distinct": MIN_DISTINCT, "eval_answers": N_ANSWERS,
-                              "n_unjudgeable": out["n_unjudgeable"], "n_unparsable": out["n_unparsable"], "n_excluded_by_match": out["n_excluded_by_match"],
+        merged["versions"] = {**base.get("versions", {}), "v1c": {"run": RUN, "min_distinct": MIN_DISTINCT, "eval_answers": N_ANSWERS, "score_level": score_level,
+                              "n_unjudgeable": out["n_unjudgeable"], "n_unparsable": out["n_unparsable"], "n_matched_lines": out["n_matched_lines"],
                               "n_added": len(merged["excluded"]) - len(base["excluded"])}}
         write_json(d / (out_name or "leak_check.json"), merged)
     print(json.dumps({k: v for k, v in out.items() if k != "excluded"}))
@@ -220,4 +283,4 @@ if __name__ == "__main__":
     a = [x for x in sys.argv[1:] if not x.startswith("--")]
     out_name = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else ""
     a = [x for x in a if x != out_name]
-    main(a[0], int(a[1]) if len(a) > 1 else 16, "--merge" in sys.argv, out_name)
+    main(a[0], int(a[1]) if len(a) > 1 else 16, "--merge" in sys.argv, out_name, "--score-level" in sys.argv, "--detail" in sys.argv)
