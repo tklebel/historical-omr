@@ -167,3 +167,8 @@
 - Limit: Part G compares hit_max_len (counts of lines that ran to the generation cap) and requires the same decode batch. SMT decodes to a cap of 1,512 LMX tokens (train/train_smt.py MAX_LEN) and the 7B to its own max_new_tokens; their counts measure different caps, and the batch (SMT 64 by predict_smt defaults, 7B 4) differs by family. Within one family both are like for like.
 - Evidence: eval/partg_verdict.py compares the counts as written; SMT-256k 10 against 7B 1 over three seeds (docs/reviews/partG_verdict_1110.md).
 - Why accepted: the clause is a guard against a model that wins by truncating or looping; across families it is read beside the symbol ratio, not alone. Paper sentence: "Generation-cap hits are compared within a model family only; across families the cap differs (1,512 LMX tokens for SMT)."
+
+## L-2026-11-10-b: IMSLP scans are not fetched from imslp.org
+- Limit: imslp.org robots.txt disallows /images/, /wiki/Special:, /wiki/File:; the OLiMPiC real-scan training lines (SOTA step 1) can only come from the holding libraries of the same editions, so the number of usable real lines depends on how many of the 419 files resolve there (count pending, T58).
+- Evidence: robots.txt read 2026-11-10 (HTTP 200); D-2026-11-10-a.
+- Paper sentence: "We did not download scans from IMSLP, whose robots.txt disallows it; real scans were taken from the holding libraries where they serve the same edition."
