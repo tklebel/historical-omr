@@ -47,6 +47,22 @@ if cf.exists():
     cat = list(csv.DictReader(open(cf), delimiter="\t"))
     for c in cat:
         assert (root / c["evidence_path"]).exists() or c["status"] == "unreached", c
+def closed(c):
+    """T97: a catalogue is closed when enumerated or counted with its total read from a fetched page (total_source is a URL), refused by robots, unreachable with a retry date in 'retry_after',
+    or searched with no total and a stated reason (no_total_stated with a note in 'how'). Everything else (unreached, partial without a fetched total) is a gap."""
+    st, url = c["status"], c.get("total_source", "")
+    if st == "enumerated":   # listed item by item: share listed against the total the listing itself reported
+        return float(c["share_enumerated"] or 0) >= 0.99
+    if st in ("enumerated", "counted") or (st == "partial" and url.startswith("http") and c["entries_total_known"].isdigit()):
+        return url.startswith("http") and c["entries_total_known"].isdigit()
+    if st == "refused_robots":
+        return True
+    if st == "unreachable":
+        return bool(c.get("retry_after"))
+    return st == "no_total_stated" and len(c.get("how", "")) > 40
+
+
+gaps = [c for c in cat if not closed(c)]
 unreached = [c for c in cat if c["status"] != "enumerated"]
 bad = [c["name"] for c in unreached if not c.get("why_unreached") and not c.get("grid")]
 out = {"at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "candidates": len(cands), "counts_per_state": dict(sorted(counts.items(), key=lambda kv: -kv[1])),
@@ -54,9 +70,10 @@ out = {"at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "candidates": len(cands), "coun
        "catalogs_enumerated": [c for c in cat if c["status"] == "enumerated"],
        "catalogs_n": len(cat), "catalogs_enumerated_n": sum(c["status"] == "enumerated" for c in cat),
        "catalogs_by_status": dict(__import__("collections").Counter(c["status"] for c in cat)),
+       "gaps_open": len(gaps), "gaps_open_by_status": dict(__import__("collections").Counter(c["status"] for c in gaps)), "gap_names": [c["name"] for c in gaps],
        "unreached": unreached, "unreached_without_reason_or_grid": bad}
 tmp = root / "FUNNEL_COMPLETENESS.json.tmp"
 tmp.write_text(json.dumps(out, indent=1))
 tmp.replace(root / "FUNNEL_COMPLETENESS.json")
 print(json.dumps({k: out[k] for k in ("candidates", "counts_per_state", "non_terminal", "catalogs_n", "catalogs_enumerated_n")}))
-sys.exit(0 if not non_terminal and not bad and cat else 1)
+sys.exit(0 if not non_terminal and not bad and cat and not gaps else 1)
