@@ -224,3 +224,7 @@ The 10 rows I read by hand are marked: the 5 non-formula verdicts (rows 13, 28, 
 | 58 | samples/6965894/p2-s3 | views | `8.GGL 2GG 4c] 4cc] / 16EJk . . / 4r . 4B[ 4b[ / 8.FF#L 2FF# 4B] 4b] / 16BBJk . .` | collabscore/p047 | G2 G3 B3 D4 G2 G3 B3 D4 G2 G3 B3 D4 G2 | A#2 A#3 D4 F4 A#2 A#3 D4 F4 A#2 A#3 D4 F4 A#2 | 12 4 3 -19 12 4 3 -19 12 4 (run 21, repeat share 0.71, 8 distinct, offset -3) | common formula |  |
 | 59 | samples/7074684/p3-s3 | views | `4.BB# 8r / . 8G#L 8d# 8f# / . 8G#J 8d# 8f# / 4.C# 8r / . 8G#L 8c# 8e` | collabscore/p048 | G#3 B3 E4 B4 G#3 B3 E4 B4 G#3 B3 E4 B4 G#3 | B3 D4 G4 D5 B3 D4 G4 D5 B3 D4 G4 D5 B3 | 3 5 7 -15 3 5 7 -15 3 5 (run 16, repeat share 0.92, 5 distinct, offset -3) | common formula |  |
 | 60 | samples/7163985/p2-s1 | views | `2EE-] 2E- 8gL 8b- 8ee- / . 8e- 8g 8b- / . 8B- 8e- 8g / . 8B- 8e- 8g / 4EE- 4E- 8` | olimpic-scanned/o1107 | D#3 G3 A#3 D#4 G4 D#3 G3 A#3 D#4 G4 D#3 G3 A#3 | B3 D#4 F#4 B4 D#5 B3 D#4 F#4 B4 D#5 B3 D#4 F#4 | 4 3 5 4 -16 4 3 5 4 -16 (run 22, repeat share 1.0, 4 distinct, offset -8) | common formula |  |
+
+## Line level as shipped in the 128k build (added 2026-11-11 after the cold read)
+
+The 128k build ran v1c with score_level false (leak_check_v1c.json: score_level false, trigger null, run 16, min_distinct 4). At line level, 13 of 2,422 unchanged eval answers stay in the training lines (the 13 leftover pages above); line level, score_level false: 13 of 2,422 stay. Only in score-level mode, which the 128k build did not use, are all 180 works caught (0 stay).
