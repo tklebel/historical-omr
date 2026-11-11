@@ -18,7 +18,7 @@ LIMIT = 9500
 
 def fetch(q: str, page: int, rows: int) -> dict:
     url = ("https://archive.org/advancedsearch.php?q=" + quote(q) + "&fl[]=identifier&fl[]=title&fl[]=creator&fl[]=date&fl[]=mediatype&fl[]=licenseurl"
-           f"&rows={rows}&page={page}&output=json")
+           f"&sort[]=identifier+asc&rows={rows}&page={page}&output=json")
     with tempfile.NamedTemporaryFile(suffix=".json") as t:
         p = subprocess.run([sys.executable, str(root / "ops/probe.py"), url, "--out", t.name], capture_output=True, text=True,
                            env={"GRID_TASK": f"enum.archive_org.{name}", "PATH": "/usr/bin:/bin"})
@@ -54,13 +54,14 @@ whole = fetch(base, 1, 0)["numFound"]
 parts = []
 split(datetime.date(1000, 1, 1), datetime.date(2030, 12, 31), parts)
 parts.append((f"({base}) AND -date:[* TO *]", fetch(f"({base}) AND -date:[* TO *]", 1, 0)["numFound"]))
-rows = {}
+rows, short = {}, []
 for q, n in parts:
     if n:
-        for r in listing(q):
-            rows[r["identifier"]] = r
+        got = {r["identifier"]: r for r in listing(q)}
+        short.append((q, n, len(got)))
+        rows.update(got)
 out = root / f"data/enumerations/archive_org_{name}.jsonl"
 tmp = out.with_suffix(".tmp")
 tmp.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows.values()))
 tmp.replace(out)
-print(json.dumps({"query": base, "numFound": whole, "sum_of_parts": sum(n for _, n in parts), "parts": len(parts), "distinct_listed": len(rows)}))
+print(json.dumps({"query": base, "numFound": whole, "sum_of_parts": sum(n for _, n in parts), "parts": len(parts), "distinct_listed": len(rows), "parts_short": [x for x in short if x[2] < x[1]]}))
