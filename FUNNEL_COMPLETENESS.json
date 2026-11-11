@@ -1,5 +1,5 @@
 {
- "at": "2026-11-11T22:48:04Z",
+ "at": "2026-11-11T22:49:10Z",
  "candidates": 394,
  "counts_per_state": {
   "rejected:off_topic": 147,
@@ -43,7 +43,8 @@
    "status": "enumerated",
    "why_unreached": "",
    "total_source": "internet_archive.yaml count_measured (subject:\"sheet music\", 2026-10-10)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Zenodo PDMX record (15571083)",
@@ -58,7 +59,8 @@
    "status": "enumerated",
    "why_unreached": "",
    "total_source": "DECISIONS.md \"PDMX.csv (Zenodo 15571083, 254,077 rows)\"",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "RISM source records (monthly MARCXML export)",
@@ -73,7 +75,8 @@
    "status": "enumerated",
    "why_unreached": "dump parsed in full: 390,465 records carry an 856 link; 769 linked hosts (data/discovery/rism_dump_hosts.jsonl)",
    "total_source": "STATE_ARCHIVE.md line 103: 1,626,011 source records",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   }
  ],
  "catalogs_n": 377,
@@ -87,6 +90,220 @@
   "no_total_stated": 34,
   "unreachable": 6
  },
+ "gaps_open": 207,
+ "gaps_open_by_status": {
+  "partial": 134,
+  "unreached": 73
+ },
+ "gap_names": [
+  "IMSLP works (metadata)",
+  "IMSLP scans (PDF files)",
+  "BLB Karlsruhe",
+  "Brown University Digital Sheet Music Collections (BDR)",
+  "Wikimedia Commons: Category:Sheet music (+Musical manuscripts, by composer, by country)",
+  "dilibri Rheinland-Pfalz",
+  "e-manuscripta",
+  "e-rara (Swiss prints)",
+  "UB Frankfurt Sammlungen",
+  "Internet Archive sheet music",
+  "Leiden University digital collections (via Europeana + own IIIF)",
+  "ULB Muenster",
+  "Nasjonalbiblioteket (NB) noter",
+  "NDL Digital Collections (Japan) IIIF",
+  "NKP Kramerius (Czech National Library)",
+  "University of Oregon Historic Sheet Music Collection",
+  "SLUB Digital Collections OAI (music sets)",
+  "Hugging Face datasets",
+  "Hugging Face models",
+  "Zenodo (records API)",
+  "RISM linked holder hosts (856 links)",
+  "RISM incipit dataset (rism.digital/tools/data.html)",
+  "OMR dataset lists: competitors grid (57 cells)",
+  "OMR dataset lists: find grids kind omr_datasets (per country)",
+  "OMR dataset list: apacha/OMR-Datasets (GitHub)",
+  "OMR literature: Legato and Legato-2 papers (dataset tables)",
+  "Evaluation landscape: eval papers and leaderboards",
+  "kernScores / Humdrum (kern.humdrum.org, kernscores.stanford.edu, humdrum.org)",
+  "CPDL (cpdl.org ChoralWiki)",
+  "Mutopia Project",
+  "abcsessiontunes / The Session / abc.sourceforge",
+  "MEI Music Encoding Initiative sites (mei-music.org etc.)",
+  "GitHub repositories (search API and repo fetches)",
+  "Funnel candidate hosts (all kinds: folk, chant, machine-readable, big_*)",
+  "Musica Colonial Project (CIRMA / Miami University)",
+  "British Library - Music Manuscripts",
+  "BnF - Partitions (Biblioth\u00e8que nationale de France)",
+  "Biblioteca del Conservatorio di Musica Giuseppe Verdi (DIAMM archive)",
+  "Russian State Library \u2013 Music Scores Collection",
+  "St. Anthony's Greek Orthodox Monastery - Divine Music Project",
+  "e-codices",
+  "CrossAsia Lao Manuscripts (IIIF)",
+  "Open Library data dumps",
+  "Biblioteca Digital del Patrimonio Iberoamericano (BDPI)",
+  "MANUS online (Italian manuscript census)",
+  "Hymnary.org",
+  "Staatsbibliothek zu Berlin digitised music",
+  "DNB SRU (Deutsche Nationalbibliothek)",
+  "Libris / xsearch (KB Sweden)",
+  "DigitalNZ",
+  "NYPL Digital Collections (Music Division sheet music)",
+  "Moravian Library Kramerius",
+  "Deutsche Digitale Bibliothek API",
+  "National Library of Wales viewer",
+  "Biblioteca Estense Digitale",
+  "Sheet Music Consortium (UCLA)",
+  "Plataforma de Informacion Musical (CENIDIM/INBA, Mexico)",
+  "RCIN (Polish research repo)",
+  "Jagiellonian Digital Library",
+  "Silesian Digital Library (SBC)",
+  "Memoria Digital de Catalunya (MDC/CSUC)",
+  "IN Harmony: Sheet Music from Indiana",
+  "University of Oregon Historic Sheet Music Collection",
+  "Maine Music Box (University of Maine DigitalCommons)",
+  "University of Alberta Walder White Sheet Music (Internet Archive)",
+  "Sibley Music Library Digital Scores (Eastman/UR Research)",
+  "Princeton DPUL Music Collections",
+  "Sheet Music From Canada's Past (Library and Archives Canada)",
+  "BAnQ Partitions musicales",
+  "Biblioteca Nacional Mariano Moreno digital objects (Argentina)",
+  "Cantorales (UNAM - Biblioteca Nacional de Mexico choirbooks)",
+  "NLA Sheet Music Collection dataset (data.gov.au)",
+  "Det Kgl. Bibliotek music manuscripts and prints (Denmark)",
+  "CVC-MUSCIMA",
+  "Musica Brasilis",
+  "CRIM - Citations: The Renaissance Imitation Mass (Haverford)",
+  "F-TEMPO (Full-Text searching of Early Music Prints Online)",
+  "PrIMuS (Printed Images of Music Staves)",
+  "HOMUS (Handwritten Online Musical Symbols)",
+  "Capitan collection (early-notation handwritten symbols)",
+  "Universal Music Symbol Collection",
+  "MUSCIMA++",
+  "DeepScores v1",
+  "DeepScores v2",
+  "DoReMi (Steinberg/QMUL)",
+  "SEILS dataset (Il Lauro Secco)",
+  "Organ Tablature OCR dataset (Ammerbach)",
+  "GrandStaff",
+  "GrandStaff-LMX",
+  "GrandStaff multimodal (PRAIG)",
+  "Sheet Music Benchmark (SMB)",
+  "JAZZMUS (jazz lead sheets)",
+  "AMNLT chant datasets (GregoSynth, Salzinnes, Einsiedeln, Solesmes)",
+  "FLSS (full-page grand staff)",
+  "Handwritten Opera OMR (Ricordi)",
+  "MSMD - Multimodal Sheet Music Dataset",
+  "SheetMidiRetrieval",
+  "AudioLabs measure annotations v1/v2",
+  "Muse OMR Benchmark (musegroup)",
+  "Debussy handwritten full-page OMR",
+  "zzsi/openscore (rendered pages + MusicXML)",
+  "btrkeks/polish-scores (Transcoda real-scan benchmark)",
+  "zzsi/deep-scores-v2 (HF mirror)",
+  "jianpu-omr-datasets (m-july)",
+  "DadaGP (GuitarPro tokenized songs)",
+  "CantusCorpus v1.0",
+  "Baro Single Stave dataset",
+  "Josquin Research Project",
+  "Koninklijke Bibliotheek",
+  "Polona",
+  "OSZK",
+  "DigiVatLib",
+  "Herzog August Bibliothek",
+  "Universitaets- und Landesbibliothek Darmstadt",
+  "Trove",
+  "National Library of New Zealand",
+  "National Library of Israel",
+  "British Library",
+  "Cambridge University Library",
+  "Stanford",
+  "Sibley",
+  "Digital Scriptorium",
+  "Royal Danish Library",
+  "Kungliga biblioteket",
+  "National and University Library Zagreb",
+  "epaveldas",
+  "Biblioteca Estense",
+  "Ambrosiana",
+  "Biblioteca Nacional de Colombia",
+  "Bibliotheca Alexandrina",
+  "Humdrum",
+  "CPDL",
+  "ELVIS",
+  "DCML",
+  "Verovio",
+  "MEI-friend",
+  "Mozarteum",
+  "Weber-Gesamtausgabe",
+  "MuseScore dataset",
+  "Meertens",
+  "The Session",
+  "Nottingham",
+  "music21",
+  "Palestrina",
+  "Schubert Winterreise",
+  "ASAP",
+  "ChoCo",
+  "Haydn string quartets",
+  "Bach chorales",
+  "Thesaurus Musicarum Latinarum",
+  "Turkish makam",
+  "IDyOM",
+  "Piano Sonatas",
+  "Chopin Mazurkas",
+  "Folk Song Corpora",
+  "CPDL",
+  "Finnish choir",
+  "IMSLP Petrucci",
+  "Cappella",
+  "Capilla",
+  "DiVA",
+  "EThOS",
+  "Lirias",
+  "ETH Research Collection",
+  "MIT DSpace",
+  "eScholarship",
+  "IUScholarWorks",
+  "Yale EliScholar",
+  "McGill eScholarship",
+  "UBC cIRcle",
+  "TSpace",
+  "HELDA",
+  "DUO",
+  "ANU Open Research",
+  "OATD",
+  "IMSLP-linked library host gallica.bnf.fr",
+  "IMSLP-linked library host digital.blb-karlsruhe.de",
+  "IMSLP-linked library host acervo.casadochoro.com.br",
+  "IMSLP-linked library host digitale-sammlungen.ulb.uni-bonn.de",
+  "IMSLP-linked library host nla.gov.au",
+  "IMSLP-linked library host bnedigital.bne.es",
+  "IMSLP-linked library host archive.org",
+  "IMSLP-linked library host orka.bibliothek.uni-kassel.de",
+  "IMSLP-linked library host content.staatsbibliothek-berlin.de",
+  "IMSLP-linked library host www.bl.uk",
+  "IMSLP-linked library host www.swedishmusicalheritage.com",
+  "IMSLP-linked library host haab-digital.klassik-stiftung.de",
+  "IMSLP-linked library host search.rsl.ru",
+  "IMSLP-linked library host digital.staatsbibliothek-berlin.de",
+  "IMSLP-linked library host www.kb.dk",
+  "IMSLP-linked library host www.mip.berkeley.edu",
+  "IMSLP-linked library host nrs.harvard.edu",
+  "IMSLP-linked library host libx.bsu.edu",
+  "IMSLP-linked library host quod.lib.umich.edu",
+  "IMSLP-linked library host musikverket.se",
+  "IMSLP-linked library host www.sub.uni-hamburg.de",
+  "IMSLP-linked library host msstate.contentdm.oclc.org",
+  "IIIF host iiif.kb.nl",
+  "IIIF host iiif.llgc.org.uk",
+  "IIIF host iiif.llyfrgell.cymru",
+  "IIIF host iiif.lnb.lt",
+  "IIIF host iiif.nb.admin.ch",
+  "IIIF host iiif.rism.digital",
+  "IIIF host iiif.rsl.ru",
+  "IIIF host iiif.sl.nsw.gov.au",
+  "IIIF host iiifserv.ulb.tu-darmstadt.de",
+  "IIIF host www.iiif.digitalna.rs"
+ ],
  "unreached": [
   {
    "name": "IMSLP works (metadata)",
@@ -101,7 +318,8 @@
    "status": "partial",
    "why_unreached": "only the category count and a sample of composer categories were queried; no full listing of Category:Scores members",
    "total_source": "imslp.yaml count_measured (pages in Category:Scores, 2026-10-10)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IMSLP scans (PDF files)",
@@ -116,7 +334,8 @@
    "status": "partial",
    "why_unreached": "robots disallows /images/, /wiki/Special:, /wiki/File:, /wiki/Image:; 4 of 419 files resolved to a holding-library copy, 80 of 108 asked were refused by library robots",
    "total_source": "total number of IMSLP PDF files not recorded in any file",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "BLB Karlsruhe",
@@ -131,7 +350,8 @@
    "status": "partial",
    "why_unreached": "only the hit count was taken (adapter oai_pmh); items not listed",
    "total_source": "blb-karlsruhe.yaml count_measured",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Brown University Digital Sheet Music Collections (BDR)",
@@ -146,7 +366,8 @@
    "status": "partial",
    "why_unreached": "only the hit count was taken (adapter json_api); items not listed",
    "total_source": "brown-bdr-sheetmusic.yaml count_measured",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "BSB / MDZ Munich",
@@ -161,7 +382,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://api.digitale-sammlungen.de/iiif/presentation/v2/collection/top",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Wikimedia Commons: Category:Sheet music (+Musical manuscripts, by composer, by country)",
@@ -176,7 +398,8 @@
    "status": "partial",
    "why_unreached": "only the hit count was taken (adapter mediawiki); items not listed",
    "total_source": "commons-sheet-music.yaml count_measured",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "dilibri Rheinland-Pfalz",
@@ -191,7 +414,8 @@
    "status": "partial",
    "why_unreached": "only the hit count was taken (adapter oai_pmh); items not listed",
    "total_source": "dilibri.yaml count_measured",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "e-manuscripta",
@@ -206,7 +430,8 @@
    "status": "partial",
    "why_unreached": "only the hit count was taken (adapter oai_pmh); items not listed",
    "total_source": "e-manuscripta.yaml count_measured",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "e-rara (Swiss prints)",
@@ -221,7 +446,8 @@
    "status": "partial",
    "why_unreached": "only the hit count was taken (adapter oai_pmh); items not listed",
    "total_source": "e-rara.yaml count_measured",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "UB Frankfurt Sammlungen",
@@ -236,7 +462,8 @@
    "status": "partial",
    "why_unreached": "only the hit count was taken (adapter oai_pmh); items not listed",
    "total_source": "frankfurt.yaml count_measured",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Internet Archive sheet music",
@@ -251,7 +478,8 @@
    "status": "partial",
    "why_unreached": "only the hit count was taken (adapter ia); items not listed",
    "total_source": "internet_archive.yaml count_measured",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Leiden University digital collections (via Europeana + own IIIF)",
@@ -266,7 +494,8 @@
    "status": "partial",
    "why_unreached": "only the hit count was taken (adapter json_api); items not listed",
    "total_source": "leiden-digital-collections.yaml count_measured",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "ULB Muenster",
@@ -281,7 +510,8 @@
    "status": "partial",
    "why_unreached": "only the hit count was taken (adapter oai_pmh); items not listed",
    "total_source": "muenster.yaml count_measured",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Nasjonalbiblioteket (NB) noter",
@@ -296,7 +526,8 @@
    "status": "partial",
    "why_unreached": "only the hit count was taken (adapter json_api); items not listed",
    "total_source": "nb-noter.yaml count_measured",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "NDL Digital Collections (Japan) IIIF",
@@ -311,7 +542,8 @@
    "status": "partial",
    "why_unreached": "only the hit count was taken (adapter iiif); items not listed",
    "total_source": "ndl-dl-iiif.yaml count_measured",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "NKP Kramerius (Czech National Library)",
@@ -326,7 +558,8 @@
    "status": "partial",
    "why_unreached": "only the hit count was taken (adapter json_api); items not listed",
    "total_source": "nkp-kramerius.yaml count_measured",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "University of Oregon Historic Sheet Music Collection",
@@ -341,7 +574,8 @@
    "status": "partial",
    "why_unreached": "only the hit count was taken (adapter oai_pmh); items not listed",
    "total_source": "oregon-digital-sheetmusic.yaml count_measured",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "SLUB Digital Collections OAI (music sets)",
@@ -356,7 +590,8 @@
    "status": "partial",
    "why_unreached": "only the hit count was taken (adapter oai_pmh); items not listed",
    "total_source": "slub-oai.yaml count_measured",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "archive.org IIIF (iiif.archive.org)",
@@ -371,7 +606,8 @@
    "status": "refused_robots",
    "why_unreached": "robots refused both requests; manifests reached through archive.org/metadata instead",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Hugging Face datasets",
@@ -386,7 +622,8 @@
    "status": "partial",
    "why_unreached": "keyword searches (omr, music score, sheet music, kern, mensural, grandstaff, olimpic, PRAIG author...), responses not stored so entries seen are not countable; 10 candidates in funnel (data/sweep/funnel.tsv), total HF music-score datasets unknown",
    "total_source": "HF hub total not recorded",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Hugging Face models",
@@ -401,7 +638,8 @@
    "status": "partial",
    "why_unreached": "models checked one by one (Legato, MuSViT, Zeus etc.), no model search listing logged separately; no total",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Zenodo (records API)",
@@ -416,7 +654,8 @@
    "status": "partial",
    "why_unreached": "zenodo.org/search refused by robots (160 refused) and 247 /api/ requests refused; only record-level queries returned; funnel has 29 zenodo rows; total unknown",
    "total_source": "DECISIONS.md 2026-10-11: Zenodo search disallowed by robots for us",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "RISM linked holder hosts (856 links)",
@@ -431,7 +670,8 @@
    "status": "partial",
    "why_unreached": "460 hosts (149,428 linked sources) not in the registry (data/discovery/rism_new_hosts.json); most are resolvers or catalogues; hosts not yet fetched",
    "total_source": "sum of sources in rism_dump_hosts.jsonl",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "rism.online search and API",
@@ -446,7 +686,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://rism.online/search",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "RISM incipit dataset (rism.digital/tools/data.html)",
@@ -461,7 +702,8 @@
    "status": "partial",
    "why_unreached": "count or claim only, no listing; funnel state rejected:duplicate; not downloaded",
    "total_source": "funnel items=2250000 (rism.digital-5baad44f)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "RISM Switzerland MEI incipits",
@@ -476,7 +718,8 @@
    "status": "refused_robots",
    "why_unreached": "rejected:robots_no",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "OMR dataset lists: competitors grid (57 cells)",
@@ -491,7 +734,8 @@
    "status": "partial",
    "why_unreached": "44 of 57 cells accepted, 13 failed (data/sweep/competitors/status.json)",
    "total_source": "status.json cells 57",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "OMR dataset lists: find grids kind omr_datasets (per country)",
@@ -506,7 +750,8 @@
    "status": "partial",
    "why_unreached": "find-rerun 934 of 1,016 cells accepted, 82 failed; number of omr_datasets cells and entries not separately counted here",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "OMR dataset list: apacha/OMR-Datasets (GitHub)",
@@ -521,7 +766,8 @@
    "status": "partial",
    "why_unreached": "used as a source of est_items numbers for 6 registry rows; the list itself was not enumerated entry by entry",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "OMR literature: Legato and Legato-2 papers (dataset tables)",
@@ -536,7 +782,8 @@
    "status": "partial",
    "why_unreached": "only these two papers read for dataset lists; docs/eval_landscape.md reads further papers (metadata only)",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Evaluation landscape: eval papers and leaderboards",
@@ -551,7 +798,8 @@
    "status": "partial",
    "why_unreached": "one leaderboard found (IMSLP Piano, 32 pages); no per-dataset leaderboard exists",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "kernScores / Humdrum (kern.humdrum.org, kernscores.stanford.edu, humdrum.org)",
@@ -566,7 +814,8 @@
    "status": "partial",
    "why_unreached": "kernscores web catalogue refused/unreachable; corpus taken from GitHub clones, total kern files in kernscores not recorded",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "CPDL (cpdl.org ChoralWiki)",
@@ -581,7 +830,8 @@
    "status": "partial",
    "why_unreached": "only some pages fetched; no full listing. 88 requests, 2 ok, 85 refused by robots. ",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Mutopia Project",
@@ -596,7 +846,8 @@
    "status": "partial",
    "why_unreached": "only some pages fetched; no full listing. 90 requests, 71 ok, 0 refused by robots. ",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "MuseScore.com",
@@ -611,7 +862,8 @@
    "status": "refused_robots",
    "why_unreached": "429 requests, 0 ok, 429 refused by robots. ",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "abcnotation.com",
@@ -626,7 +878,8 @@
    "status": "refused_robots",
    "why_unreached": "96 requests, 0 ok, 96 refused by robots. ",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "abcsessiontunes / The Session / abc.sourceforge",
@@ -641,7 +894,8 @@
    "status": "partial",
    "why_unreached": "only some pages fetched; no full listing. 2 requests, 2 ok, 0 refused by robots. ",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "MEI Music Encoding Initiative sites (mei-music.org etc.)",
@@ -656,7 +910,8 @@
    "status": "partial",
    "why_unreached": "only some pages fetched; no full listing. 1 requests, 1 ok, 0 refused by robots. ",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "openscore.cc / OpenScore (non-GitHub)",
@@ -671,7 +926,8 @@
    "status": "refused_robots",
    "why_unreached": "11 requests, 0 ok, 2 refused by robots. ",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "GitHub repositories (search API and repo fetches)",
@@ -686,7 +942,8 @@
    "status": "partial",
    "why_unreached": "search results not stored; funnel has 41 github.com rows (28 rejected, 10 in_dataset, 2 converted, 1 found)",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Funnel candidate hosts (all kinds: folk, chant, machine-readable, big_*)",
@@ -701,7 +958,8 @@
    "status": "partial",
    "why_unreached": "394 candidate rows: 280 rejected, 82 checked, 21 in_dataset, 7 converted, 4 found; total number of sources that exist is unknown",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Musica Colonial Project (CIRMA / Miami University)",
@@ -716,7 +974,8 @@
    "status": "partial",
    "why_unreached": "funnel state rejected off_topic; probe_log 12 requests (10 ok, 0 refused)",
    "total_source": "funnel items column",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "British Library - Music Manuscripts",
@@ -731,7 +990,8 @@
    "status": "partial",
    "why_unreached": "funnel state checked deferred; probe_log 19 requests (19 ok, 0 refused)",
    "total_source": "funnel items column",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "BnF - Partitions (Biblioth\u00e8que nationale de France)",
@@ -746,7 +1006,8 @@
    "status": "partial",
    "why_unreached": "funnel state checked deferred; probe_log 329 requests (72 ok, 222 refused)",
    "total_source": "funnel items column",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Biblioteca del Conservatorio di Musica Giuseppe Verdi (DIAMM archive)",
@@ -761,7 +1022,8 @@
    "status": "partial",
    "why_unreached": "funnel state checked deferred; probe_log 379 requests (340 ok, 0 refused)",
    "total_source": "funnel items column",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Russian State Library \u2013 Music Scores Collection",
@@ -776,7 +1038,8 @@
    "status": "partial",
    "why_unreached": "funnel state checked deferred; probe_log 208 requests (91 ok, 27 refused)",
    "total_source": "funnel items column",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "St. Anthony's Greek Orthodox Monastery - Divine Music Project",
@@ -791,7 +1054,8 @@
    "status": "partial",
    "why_unreached": "funnel state checked deferred; probe_log 12 requests (12 ok, 0 refused)",
    "total_source": "funnel items column",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "e-codices",
@@ -806,7 +1070,8 @@
    "status": "partial",
    "why_unreached": "funnel state checked deferred; probe_log 83 requests (54 ok, 0 refused)",
    "total_source": "funnel items column",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "CrossAsia Lao Manuscripts (IIIF)",
@@ -821,7 +1086,8 @@
    "status": "partial",
    "why_unreached": "funnel state rejected off_topic; probe_log 80 requests (54 ok, 0 refused)",
    "total_source": "funnel items column",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Archive-It",
@@ -836,7 +1102,8 @@
    "status": "refused_robots",
    "why_unreached": "registry homepage probe only (200); 0 probe_log requests",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Open Library data dumps",
@@ -851,7 +1118,8 @@
    "status": "unreached",
    "why_unreached": "registry homepage probe only (200); 33 probe_log requests",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Finna (National Library of Finland)",
@@ -866,7 +1134,8 @@
    "status": "refused_robots",
    "why_unreached": "robots refused 40 of 40 requests (probe_log); registry probe=walled",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "WorldCat / WorldCat.org",
@@ -881,7 +1150,8 @@
    "status": "no_total_stated",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Library Hub Discover (Jisc)",
@@ -896,7 +1166,8 @@
    "status": "refused_robots",
    "why_unreached": "registry probe walled; 0 probe_log requests",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "BASE (Bielefeld Academic Search)",
@@ -911,7 +1182,8 @@
    "status": "refused_robots",
    "why_unreached": "registry probe walled; 0 probe_log requests",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Federacja Bibliotek Cyfrowych (FBC)",
@@ -926,7 +1198,8 @@
    "status": "refused_robots",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Biblioteca Digital del Patrimonio Iberoamericano (BDPI)",
@@ -941,7 +1214,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_aggregator.jsonl: 39,863 records for musica impresa+manuscrita (BDPI search page)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Wikimedia Commons dumps (image/pdf via dumps.wikimedia.org)",
@@ -956,7 +1230,8 @@
    "status": "refused_robots",
    "why_unreached": "registry homepage probe only (200); 0 probe_log requests",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Mediatheque musicale Mahler / French municipal digital libraries",
@@ -971,7 +1246,8 @@
    "status": "refused_robots",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "MANUS online (Italian manuscript census)",
@@ -986,7 +1262,8 @@
    "status": "unreached",
    "why_unreached": "registry homepage probe only (200); 5 probe_log requests",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Hymnary.org",
@@ -1001,7 +1278,8 @@
    "status": "unreached",
    "why_unreached": "registry probe walled; 62 probe_log requests",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IMSLP (metadata via MediaWiki API; bulk via mirror program)",
@@ -1016,7 +1294,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://imslp.org/",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Polona (National Library of Poland) - Nuty",
@@ -1031,7 +1310,8 @@
    "status": "refused_robots",
    "why_unreached": "robots refused 23 of 24 requests (probe_log); registry probe=",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Library of Congress notated music",
@@ -1046,7 +1326,8 @@
    "status": "refused_robots",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Europeana API music records",
@@ -1061,7 +1342,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://www.europeana.eu/sitemap-record-index.xml",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "RISM Online (digitised source links, harvest index)",
@@ -1076,7 +1358,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://rism.online/search",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Austrian National Library ONB music (IIIF / ONB Labs)",
@@ -1091,7 +1374,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://labs.onb.ac.at/en/datasets-json/musman",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Staatsbibliothek zu Berlin digitised music",
@@ -1106,7 +1390,8 @@
    "status": "unreached",
    "why_unreached": "33 requests (26 ok) but no catalogue listing or count; registry probe=",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Biblioteca Nacional de Espana BDH music",
@@ -1121,7 +1406,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://web.archive.org/web/20260408235235/https://bnedigital.bne.es/bd/es/results",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Czech NKP Kramerius sheetmusic",
@@ -1136,7 +1422,8 @@
    "status": "refused_robots",
    "why_unreached": "robots refused 2 of 2 requests (probe_log); registry probe=",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IIIF Change Discovery Registry",
@@ -1151,7 +1438,8 @@
    "status": "no_total_stated",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Biblissima IIIF Collections portal",
@@ -1166,7 +1454,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://iiif.biblissima.fr/collections/search",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Kalliope-Verbund",
@@ -1181,7 +1470,8 @@
    "status": "refused_robots",
    "why_unreached": "registry homepage probe only (200); 0 probe_log requests",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Google Books (public domain full view)",
@@ -1196,7 +1486,8 @@
    "status": "refused_robots",
    "why_unreached": "registry homepage probe only (200); 0 probe_log requests",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Common Crawl",
@@ -1211,7 +1502,8 @@
    "status": "refused_robots",
    "why_unreached": "robots refused 11 of 11 requests (probe_log); registry probe=200",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "K10plus (BSB+GBV union catalog)",
@@ -1226,7 +1518,8 @@
    "status": "refused_robots",
    "why_unreached": "registry homepage probe only (200); 0 probe_log requests",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "DNB SRU (Deutsche Nationalbibliothek)",
@@ -1241,7 +1534,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_iiif_api.jsonl: 796 records for subject Musikdruck (SRU numberOfRecords, 2026-10-09)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Libris / xsearch (KB Sweden)",
@@ -1256,7 +1550,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_iiif_api.jsonl: 115,720 records matching musiktryck via xsearch (incl. recordings, 2026-10-09)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "DigitalNZ",
@@ -1271,7 +1566,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_iiif_api.jsonl: 80,126 records matching text 'sheet music' (api response result_count, 2026-10-0",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Trove (NLA Australia)",
@@ -1286,7 +1582,8 @@
    "status": "no_total_stated",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Manuscriptorium",
@@ -1301,7 +1598,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://www.manuscriptorium.com/",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Hungaricana",
@@ -1316,7 +1614,8 @@
    "status": "refused_robots",
    "why_unreached": "robots refused 5 of 5 requests (probe_log); registry probe=200",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Pacific Northwest Sheet Music Collection (Univ of Washington)",
@@ -1331,7 +1630,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://digitalcollections.lib.washington.edu/digital/api/search/collection/sm/maxRecords/2",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Harvard Digital Scores and Libretti (Loeb Music Library)",
@@ -1346,7 +1646,8 @@
    "status": "refused_robots",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "NYPL Digital Collections (Music Division sheet music)",
@@ -1361,7 +1662,8 @@
    "status": "unreached",
    "why_unreached": "38 requests (38 ok) but no catalogue listing or count; registry probe=200",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Kyoto University RMDA IIIF",
@@ -1376,7 +1678,8 @@
    "status": "refused_robots",
    "why_unreached": "registry homepage probe only (200); 1 probe_log requests",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Moravian Library Kramerius",
@@ -1391,7 +1694,8 @@
    "status": "unreached",
    "why_unreached": "33 requests (20 ok) but no catalogue listing or count; registry probe=200",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "e-codices",
@@ -1406,7 +1710,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://www.e-codices.unifr.ch/",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Deutsche Digitale Bibliothek API",
@@ -1421,7 +1726,8 @@
    "status": "unreached",
    "why_unreached": "14 requests (8 ok) but no catalogue listing or count; registry probe=200",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "HAB Wolfenbuettel Digitale Bibliothek",
@@ -1436,7 +1742,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "http://diglib.hab.de/?db=mss",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "WLB Stuttgart digital",
@@ -1451,7 +1758,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://digital.wlb-stuttgart.de/suche?tx_dlf%5Bquery%5D=*",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Cambridge Digital Library (CUDL)",
@@ -1466,7 +1774,8 @@
    "status": "refused_robots",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Digital Bodleian",
@@ -1481,7 +1790,8 @@
    "status": "no_total_stated",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "National Library of Wales viewer",
@@ -1496,7 +1806,8 @@
    "status": "partial",
    "why_unreached": "count or claim only, no listing; 16 requests (1 ok) but no catalogue listing or count; registry probe=200",
    "total_source": "worker claim in data/sweep/find-1109/out/N.GB.iiif_National_Library_of_Wales.tsv",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "KBR Belgica / Royal Conservatory Brussels",
@@ -1511,7 +1822,8 @@
    "status": "unreachable",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": "2026-11-14"
   },
   {
    "name": "Utrecht University / Nederlands Muziek Instituut / Delpher",
@@ -1526,7 +1838,8 @@
    "status": "refused_robots",
    "why_unreached": "robots refused 7 of 8 requests (probe_log); registry probe=200",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Trinity College Dublin Digital Collections / NLI",
@@ -1541,7 +1854,8 @@
    "status": "refused_robots",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Biblioteca Estense Digitale",
@@ -1556,7 +1870,8 @@
    "status": "unreached",
    "why_unreached": "5 requests (5 ok) but no catalogue listing or count; registry probe=200",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Alvin portal (Swedish/Uppsala/Lund etc. manuscripts, music)",
@@ -1571,7 +1886,8 @@
    "status": "refused_robots",
    "why_unreached": "robots refused 4 of 4 requests (probe_log); registry probe=200",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Hispana",
@@ -1586,7 +1902,8 @@
    "status": "refused_robots",
    "why_unreached": "robots refused 1 of 1 requests (probe_log); registry probe=200",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "CulturaItalia",
@@ -1601,7 +1918,8 @@
    "status": "refused_robots",
    "why_unreached": "registry homepage probe only (200); 0 probe_log requests",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Sheet Music Consortium (UCLA)",
@@ -1616,7 +1934,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_oai.jsonl: 250,000+ records from 27 providers (eScholarship report); 36 institutions listed",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Plataforma de Informacion Musical (CENIDIM/INBA, Mexico)",
@@ -1631,7 +1950,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_oai.jsonl: thousands; homepage counts: Baqueiro Foster 4,244, Conservatorio catalog 3,567, ",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "RCIN (Polish research repo)",
@@ -1646,7 +1966,8 @@
    "status": "unreached",
    "why_unreached": "1 requests (1 ok) but no catalogue listing or count; registry probe=walled",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Jagiellonian Digital Library",
@@ -1661,7 +1982,8 @@
    "status": "unreached",
    "why_unreached": "7 requests (2 ok) but no catalogue listing or count; registry probe=200",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Silesian Digital Library (SBC)",
@@ -1676,7 +1998,8 @@
    "status": "unreached",
    "why_unreached": "1 requests (1 ok) but no catalogue listing or count; registry probe=URLError",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "ULB Halle Digitale Bibliothek",
@@ -1691,7 +2014,8 @@
    "status": "refused_robots",
    "why_unreached": "registry homepage probe only (200); 0 probe_log requests",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "INHA bibliotheque numerique",
@@ -1706,7 +2030,8 @@
    "status": "refused_robots",
    "why_unreached": "registry homepage probe only (200); 0 probe_log requests",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Calames (ABES manuscript catalogue)",
@@ -1721,7 +2046,8 @@
    "status": "refused_robots",
    "why_unreached": "registry homepage probe only (200); 0 probe_log requests",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Internet Culturale (ICCU)",
@@ -1736,7 +2062,8 @@
    "status": "no_total_stated",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Biblioteca Digital de Castilla y Leon",
@@ -1751,7 +2078,8 @@
    "status": "no_total_stated",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Biblioteca Virtual de Andalucia",
@@ -1766,7 +2094,8 @@
    "status": "refused_robots",
    "why_unreached": "registry homepage probe only (URLError); 1 probe_log requests",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Memoria Digital de Catalunya (MDC/CSUC)",
@@ -1781,7 +2110,8 @@
    "status": "partial",
    "why_unreached": "count or claim only, no listing; 2 requests (1 ok) but no catalogue listing or count; registry probe=200",
    "total_source": "worker claim in data/sweep/find-1109/out/N.CL.iiif_Memoria_Chilena.tsv",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "DSpace University of Tartu OAI",
@@ -1796,7 +2126,8 @@
    "status": "unreachable",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": "2026-11-14"
   },
   {
    "name": "IN Harmony: Sheet Music from Indiana",
@@ -1811,7 +2142,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_other_scans.jsonl: ~10,000 digitized pieces (project overview page)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "UW-Madison UWDC Sheet Music Collections",
@@ -1826,7 +2158,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://search.library.wisc.edu/search/digital.json?filter%5Bfacets%5D%5Bcollections_facet~Americana+Sheet+Music%5D=yes",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "University of Oregon Historic Sheet Music Collection",
@@ -1841,7 +2174,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_other_scans.jsonl: 1,137 items (collection page)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Maine Music Box (University of Maine DigitalCommons)",
@@ -1856,7 +2190,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_other_scans.jsonl: 22,000+ musical works, mostly sheet music (UMaine libguide)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "University of Alberta Walder White Sheet Music (Internet Archive)",
@@ -1871,7 +2206,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_other_scans.jsonl: 1,500 items (archive.org advancedsearch numFound)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Sibley Music Library Digital Scores (Eastman/UR Research)",
@@ -1886,7 +2222,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_other_scans.jsonl: 30,000+ scores and books digitized (library page); 20,000+ scores in UR Research",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Princeton DPUL Music Collections",
@@ -1901,7 +2238,8 @@
    "status": "unreached",
    "why_unreached": "17 requests (5 ok) but no catalogue listing or count; registry probe=200",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Sheet Music From Canada's Past (Library and Archives Canada)",
@@ -1916,7 +2254,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_other_scans.jsonl: 2,000+ digitized pre-1921 pieces (UPEI libguide); 20,000+ total collection (LAC ",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "BAnQ Partitions musicales",
@@ -1931,7 +2270,8 @@
    "status": "unreached",
    "why_unreached": "8 requests (1 ok) but no catalogue listing or count; registry probe=walled",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "University of Toronto Sheet Music Collection",
@@ -1946,7 +2286,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://archive.org/advancedsearch.php?q=collection%3Acanadiansheetmusic&fl%5B%5D=identifier&rows=5&page=1&output=json",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "York University John Arpin Sheet Music Collection (Toronto)",
@@ -1961,7 +2302,8 @@
    "status": "refused_robots",
    "why_unreached": "registry probe walled; 0 probe_log requests",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "BN Digital - Fundacao Biblioteca Nacional (Brazil)",
@@ -1976,7 +2318,8 @@
    "status": "refused_robots",
    "why_unreached": "robots refused 12 of 14 requests (probe_log); registry probe=walled",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Biblioteca Nacional Mariano Moreno digital objects (Argentina)",
@@ -1991,7 +2334,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_other_scans.jsonl: 40,000 digital objects added to BDPI (bn.gov.ar news)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Cantorales (UNAM - Biblioteca Nacional de Mexico choirbooks)",
@@ -2006,7 +2350,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_other_scans.jsonl: 12 digitized choirbooks of 15 held (site)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Memoria Chilena / Biblioteca Nacional Digital de Chile - Partituras",
@@ -2021,7 +2366,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://www.memoriachilena.gob.cl/602/w3-propertyvalue-147578.html",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "NLA Sheet Music Collection dataset (data.gov.au)",
@@ -2036,7 +2382,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_other_scans.jsonl: just over 11,000 items (dataset page)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "National Library of Israel music collection",
@@ -2051,7 +2398,8 @@
    "status": "refused_robots",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "National Library of Korea / National Library of China / NTU Taiwan / National Library of I",
@@ -2066,7 +2414,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://www.nl.go.kr/kolisnet/search/searchResultAllList.do?tab=ALL&keywordType1=total&keyword1=%EC%95%85%BC",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "National Library of Scotland Data Foundry",
@@ -2081,7 +2430,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://data.nls.uk/data/metadata-collections/catalogue-published-material/",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Royal College of Music repository",
@@ -2096,7 +2446,8 @@
    "status": "no_total_stated",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Leiden University digital collections",
@@ -2111,7 +2462,8 @@
    "status": "no_total_stated",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "ITMA (Irish Traditional Music Archive)",
@@ -2126,7 +2478,8 @@
    "status": "refused_robots",
    "why_unreached": "robots refused 11 of 12 requests (probe_log); registry probe=200",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Museo internazionale e biblioteca della musica Bologna (Gaspari / Padre Martini)",
@@ -2141,7 +2494,8 @@
    "status": "refused_robots",
    "why_unreached": "registry homepage probe only (200); 1 probe_log requests",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Braidense / Lombardy digital libraries",
@@ -2156,7 +2510,8 @@
    "status": "refused_robots",
    "why_unreached": "registry homepage probe only (URLError); 4 probe_log requests",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Biblioteca Nacional de Portugal - BND / PURL",
@@ -2171,7 +2526,8 @@
    "status": "refused_robots",
    "why_unreached": "robots refused 6 of 6 requests (probe_log); registry probe=200",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Doria (Finnish university/national repository)",
@@ -2186,7 +2542,8 @@
    "status": "refused_robots",
    "why_unreached": "robots refused 8 of 8 requests (probe_log); registry probe=walled",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Levande musikarv / Musik- och teaterbiblioteket (Statens musikverk)",
@@ -2201,7 +2558,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://levandemusikarv.se/sok-verk/",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Det Kgl. Bibliotek music manuscripts and prints (Denmark)",
@@ -2216,7 +2574,8 @@
    "status": "unreached",
    "why_unreached": "98 requests (52 ok) but no catalogue listing or count; registry probe=walled",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Digar (Estonian National Library)",
@@ -2231,7 +2590,8 @@
    "status": "no_total_stated",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Latvian National Digital Library (dom.lndb.lv)",
@@ -2246,7 +2606,8 @@
    "status": "no_total_stated",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Lithuanian ePaveldas",
@@ -2261,7 +2622,8 @@
    "status": "refused_robots",
    "why_unreached": "robots refused 10 of 11 requests (probe_log); registry probe=200",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Iceland National and University Library (timarit.is / handrit.is)",
@@ -2276,7 +2638,8 @@
    "status": "refused_robots",
    "why_unreached": "registry homepage probe only (200); 2 probe_log requests",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "CVC-MUSCIMA",
@@ -2291,7 +2654,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_other_scans.jsonl: 1,000 handwritten score images + 11,000 distortions (database page)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Beethoven-Haus Bonn Digital Archive",
@@ -2306,7 +2670,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://www.beethoven.de/de/s/archiv-digi",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Musica Brasilis",
@@ -2321,7 +2686,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_paired_repo.jsonl: 6,924 scores (site result counter)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "CRIM - Citations: The Renaissance Imitation Mass (Haverford)",
@@ -2336,7 +2702,8 @@
    "status": "partial",
    "why_unreached": "count or claim only, no listing; robots refused 2 of 2 requests (probe_log); registry probe=200",
    "total_source": "worker claim in data/sweep/find-1109/out/N.FR.kern_CRIM.tsv",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "DIKDA (Dig. Kantorei and Tonkunst, Austria/DE chant)",
@@ -2351,7 +2718,8 @@
    "status": "refused_robots",
    "why_unreached": "registry homepage probe only (URLError); 0 probe_log requests",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "F-TEMPO (Full-Text searching of Early Music Prints Online)",
@@ -2366,7 +2734,8 @@
    "status": "partial",
    "why_unreached": "count or claim only, no listing; registry homepage probe only (200); 0 probe_log requests",
    "total_source": "worker claim in data/sweep/find-1109/out/N.GB.kern_Early_Music_Online.tsv",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Danish Centre for Music Editing (DCM) editions",
@@ -2381,7 +2750,8 @@
    "status": "refused_robots",
    "why_unreached": "registry homepage probe only (URLError); 0 probe_log requests",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "PrIMuS (Printed Images of Music Staves)",
@@ -2396,7 +2766,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_paired_repo.jsonl: 87,678 incipits (dataset page)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "HOMUS (Handwritten Online Musical Symbols)",
@@ -2411,7 +2782,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_paired_repo.jsonl: 15,200 symbol samples, 100 musicians (dataset page)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Capitan collection (early-notation handwritten symbols)",
@@ -2426,7 +2798,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_paired_repo.jsonl: 10,230 symbols, 30 classes (apacha OMR-Datasets list)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Universal Music Symbol Collection",
@@ -2441,7 +2814,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_paired_repo.jsonl: ~90,000 symbols, 79 classes (apacha OMR-Datasets list)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "MUSCIMA++",
@@ -2456,7 +2830,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_paired_repo.jsonl: 140 images, 91,255 annotated symbol instances (apacha list)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "DeepScores v1",
@@ -2471,7 +2846,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_paired_repo.jsonl: 300,000 images, ~100M objects (paper)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "DeepScores v2",
@@ -2486,7 +2862,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_paired_repo.jsonl: 255,385 images, 151M instances, 135 classes (Zenodo record)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "DoReMi (Steinberg/QMUL)",
@@ -2501,7 +2878,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_paired_repo.jsonl: 5,218 page images, ~1M annotated objects, 44 works (GitHub release v1.0)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "SEILS dataset (Il Lauro Secco)",
@@ -2516,7 +2894,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_paired_repo.jsonl: 30 madrigals, 150 facsimile images, 930 symbolic files (GitHub README)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Organ Tablature OCR dataset (Ammerbach)",
@@ -2531,7 +2910,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_paired_repo.jsonl: 2,400 annotated staves + synthetic augmentation (repo/README, TISMIR paper)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "GrandStaff",
@@ -2546,7 +2926,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_paired_repo.jsonl: 53,882 single-system piano images (dataset page)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "GrandStaff-LMX",
@@ -2561,7 +2942,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_paired_repo.jsonl: 53,882 items (LINDAT catalog record)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "GrandStaff multimodal (PRAIG)",
@@ -2576,7 +2958,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_paired_repo.jsonl: 53,882 scores (HF card, 7-item collection)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Sheet Music Benchmark (SMB)",
@@ -2591,7 +2974,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_paired_repo.jsonl: 685 full pages (arXiv 2506.10488 / HF card)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "JAZZMUS (jazz lead sheets)",
@@ -2606,7 +2990,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_paired_repo.jsonl: 293 handwritten lead sheets (ISMIR 2025 paper)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "AMNLT chant datasets (GregoSynth, Salzinnes, Einsiedeln, Solesmes)",
@@ -2621,7 +3006,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_paired_repo.jsonl: 126,579 synthetic + 2,940 + 1,816 + 854 real staffs (arXiv 2606.31454 Table 1)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "FLSS (full-page grand staff)",
@@ -2636,7 +3022,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_paired_repo.jsonl: 45,000 full-page piano score images (Zenodo record description)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Handwritten Opera OMR (Ricordi)",
@@ -2651,7 +3038,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_paired_repo.jsonl: >198,000 small images, 11 classes (Zenodo record)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "MSMD - Multimodal Sheet Music Dataset",
@@ -2666,7 +3054,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_paired_repo.jsonl: 497 pieces, 344,742 aligned notehead pairs (Zenodo record)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "SheetMidiRetrieval",
@@ -2681,7 +3070,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_paired_repo.jsonl: 200 pieces (repo README)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "AudioLabs measure annotations v1/v2",
@@ -2696,7 +3086,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_paired_repo.jsonl: 940 score images; 24,329 (v1) / 85,980 (v2) bounding boxes (apacha list)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Muse OMR Benchmark (musegroup)",
@@ -2711,7 +3102,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_paired_repo.jsonl: 1,077 pairs (HF card)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Debussy handwritten full-page OMR",
@@ -2726,7 +3118,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_paired_repo.jsonl: 101 pages from 37 documents (HF card)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "OpenScore Lieder OMR evaluation (guangyangmusic)",
@@ -2741,7 +3134,8 @@
    "status": "refused_robots",
    "why_unreached": "registry homepage probe only (200); 0 probe_log requests",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "OpenScore StringQuartets OMR evaluation (guangyangmusic)",
@@ -2756,7 +3150,8 @@
    "status": "refused_robots",
    "why_unreached": "registry homepage probe only (200); 0 probe_log requests",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "zzsi/openscore (rendered pages + MusicXML)",
@@ -2771,7 +3166,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_paired_repo.jsonl: 17k page rows (HF viewer)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "btrkeks/polish-scores (Transcoda real-scan benchmark)",
@@ -2786,7 +3182,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_paired_repo.jsonl: 112 historical score scan pages (HF card)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "zzsi/deep-scores-v2 (HF mirror)",
@@ -2801,7 +3198,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_paired_repo.jsonl: 255,385 images (HF card)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "jianpu-omr-datasets (m-july)",
@@ -2816,7 +3214,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_paired_repo.jsonl: 194,052 synthetic line images full set; small subsets 457+548 lines in repo (REA",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "OrpheusNet (jianpu OMR)",
@@ -2831,7 +3230,8 @@
    "status": "refused_robots",
    "why_unreached": "registry homepage probe only (200); 0 probe_log requests",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "DadaGP (GuitarPro tokenized songs)",
@@ -2846,7 +3246,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_paired_repo.jsonl: 26,181 songs, 739 genres, ~116M tokens (README/ISMIR 2021)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "neanes/byzantine-chant-ocr",
@@ -2861,7 +3262,8 @@
    "status": "refused_robots",
    "why_unreached": "registry homepage probe only (200); 0 probe_log requests",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "CantusCorpus v1.0",
@@ -2876,7 +3278,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_paired_repo.jsonl: 888,010 chant records, 2,278 source records (TISMIR paper)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Baro Single Stave dataset",
@@ -2891,7 +3294,8 @@
    "status": "partial",
    "why_unreached": "registry count taken from page/dataset card, entries not listed",
    "total_source": "est_items in group_paired_repo.jsonl: 95 staves (apacha list)",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Byzantine neume classification (olimpiada-ai)",
@@ -2906,7 +3310,8 @@
    "status": "refused_robots",
    "why_unreached": "registry homepage probe only (200); 0 probe_log requests",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "MSMD (Multimodal Sheet Music Dataset)",
@@ -2921,7 +3326,8 @@
    "status": "refused_robots",
    "why_unreached": "registry homepage probe only (200); 0 probe_log requests",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "ASAP dataset",
@@ -2936,7 +3342,8 @@
    "status": "refused_robots",
    "why_unreached": "registry homepage probe only (200); 0 probe_log requests",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Music Encoding Initiative sample-encodings",
@@ -2951,7 +3358,8 @@
    "status": "refused_robots",
    "why_unreached": "registry homepage probe only (200); 0 probe_log requests",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Vaughan Williams Memorial Library (VWML) archive",
@@ -2966,7 +3374,8 @@
    "status": "refused_robots",
    "why_unreached": "robots refused 2 of 2 requests (probe_log); registry probe=200",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "OpenScore Lieder Corpus",
@@ -2981,7 +3390,8 @@
    "status": "refused_robots",
    "why_unreached": "registry homepage probe only (200); 0 probe_log requests",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "OpenScore String Quartets",
@@ -2996,7 +3406,8 @@
    "status": "refused_robots",
    "why_unreached": "registry homepage probe only (200); 0 probe_log requests",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "GregoBase gabc repo",
@@ -3011,7 +3422,8 @@
    "status": "refused_robots",
    "why_unreached": "registry homepage probe only (200); 0 probe_log requests",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Sacred Harp / sacredharp.com",
@@ -3026,7 +3438,8 @@
    "status": "refused_robots",
    "why_unreached": "robots refused 2 of 2 requests (probe_log); registry probe=200",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "The Session tune data",
@@ -3041,7 +3454,8 @@
    "status": "refused_robots",
    "why_unreached": "registry homepage probe only (200); 0 probe_log requests",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "When in Rome",
@@ -3056,7 +3470,8 @@
    "status": "refused_robots",
    "why_unreached": "registry homepage probe only (200); 0 probe_log requests",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Edirom / Detmold-Paderborn projects (Freischuetz Digital, Beethovens Werkstatt, Weber-Gesa",
@@ -3071,7 +3486,8 @@
    "status": "refused_robots",
    "why_unreached": "robots refused 5 of 5 requests (probe_log); registry probe=walled",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Josquin Research Project",
@@ -3086,7 +3502,8 @@
    "status": "partial",
    "why_unreached": "count or claim only, no listing; registry homepage probe only (URLError); 94 probe_log requests",
    "total_source": "worker claim in data/sweep/find-1109/out/N.US.kern_Josquin_Research_Project.tsv",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Zooniverse music projects (e.g. Measuring the ANZACs-style, Transcribe Bentham-like music)",
@@ -3101,7 +3518,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://www.zooniverse.org/projects",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "FromThePage music collections",
@@ -3116,7 +3534,8 @@
    "status": "refused_robots",
    "why_unreached": "registry homepage probe only (200); 0 probe_log requests",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Liber Usualis / Graduale gabc transcriptions (Gregorio, Chants of the Church)",
@@ -3131,7 +3550,8 @@
    "status": "refused_robots",
    "why_unreached": "registry homepage probe only (200); 0 probe_log requests",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Neon / SIMSSA Salzinnes MEI",
@@ -3146,7 +3566,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://cantusdatabase.org/sources/",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Library of Congress",
@@ -3161,7 +3582,8 @@
    "status": "no_total_stated",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Gallica",
@@ -3176,7 +3598,8 @@
    "status": "refused_robots",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Koninklijke Bibliotheek",
@@ -3191,7 +3614,8 @@
    "status": "partial",
    "why_unreached": "cell answered with 1 source row(s); total from worker claim, not verified; no listing",
    "total_source": "worker claim in data/sweep/find-1109/out/N.NL.iiif_Koninklijke_Bibliotheek.tsv",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Biblioteca Nacional de Portugal",
@@ -3206,7 +3630,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://opendata.bnportugal.gov.pt/oai-pmh.htm",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Polona",
@@ -3221,7 +3646,8 @@
    "status": "unreached",
    "why_unreached": "cell answered NONE (no open scans or transcriptions found); catalogue itself not enumerated",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "OSZK",
@@ -3236,7 +3662,8 @@
    "status": "unreached",
    "why_unreached": "cell answered NONE (no open scans or transcriptions found); catalogue itself not enumerated",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "e-rara",
@@ -3251,7 +3678,8 @@
    "status": "refused_robots",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "DigiVatLib",
@@ -3266,7 +3694,8 @@
    "status": "partial",
    "why_unreached": "cell answered with 1 source row(s); total from worker claim, not verified; no listing",
    "total_source": "worker claim in data/sweep/find-1109/out/N.VA.iiif_DigiVatLib.tsv",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Staatsbibliothek zu Berlin",
@@ -3281,7 +3710,8 @@
    "status": "no_total_stated",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Herzog August Bibliothek",
@@ -3296,7 +3726,8 @@
    "status": "partial",
    "why_unreached": "cell answered with 1 source row(s); total from worker claim, not verified; no listing",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Universitaets- und Landesbibliothek Darmstadt",
@@ -3311,7 +3742,8 @@
    "status": "partial",
    "why_unreached": "cell answered with 1 source row(s); total from worker claim, not verified; no listing",
    "total_source": "worker claim in data/sweep/find-1109/out/N.DE.iiif_Universitaets_und_Landesbibl.tsv",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Leipzig",
@@ -3326,7 +3758,8 @@
    "status": "unreachable",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": "2026-11-14"
   },
   {
    "name": "Anna Amalia",
@@ -3341,7 +3774,8 @@
    "status": "refused_robots",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Trove",
@@ -3356,7 +3790,8 @@
    "status": "unreached",
    "why_unreached": "cell answered NONE (no open scans or transcriptions found); catalogue itself not enumerated",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "National Library of New Zealand",
@@ -3371,7 +3806,8 @@
    "status": "unreached",
    "why_unreached": "cell answered NONE (no open scans or transcriptions found); catalogue itself not enumerated",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "National Library of Israel",
@@ -3386,7 +3822,8 @@
    "status": "unreached",
    "why_unreached": "cell answered NONE (no open scans or transcriptions found); catalogue itself not enumerated",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "National Diet Library",
@@ -3401,7 +3838,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://www.ndl.go.jp/en/aboutus/outline/numerically",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "British Library",
@@ -3416,7 +3854,8 @@
    "status": "unreached",
    "why_unreached": "cell N.GB.iiif_British_Library: rejected, no output file written",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Bodleian",
@@ -3431,7 +3870,8 @@
    "status": "no_total_stated",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Cambridge University Library",
@@ -3446,7 +3886,8 @@
    "status": "unreached",
    "why_unreached": "cell N.GB.iiif_Cambridge_University_Library: rejected, no output file written",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "National Library of Scotland",
@@ -3461,7 +3902,8 @@
    "status": "refused_robots",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Trinity College Dublin",
@@ -3476,7 +3918,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://web.archive.org/web/20231228033945/https://digitalcollections.tcd.ie/catalog?locale=en",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Yale",
@@ -3491,7 +3934,8 @@
    "status": "no_total_stated",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Princeton",
@@ -3506,7 +3950,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://digital-collections.princeton.edu/search",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Stanford",
@@ -3521,7 +3966,8 @@
    "status": "partial",
    "why_unreached": "cell answered with 1 source row(s); total from worker claim, not verified; no listing",
    "total_source": "worker claim in data/sweep/find-1109/out/N.US.iiif_Stanford.tsv",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "New York Public Library",
@@ -3536,7 +3982,8 @@
    "status": "no_total_stated",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Newberry",
@@ -3551,7 +3998,8 @@
    "status": "refused_robots",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Sibley",
@@ -3566,7 +4014,8 @@
    "status": "unreached",
    "why_unreached": "cell N.US.iiif_Sibley: rejected, no output file written",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Digital Scriptorium",
@@ -3581,7 +4030,8 @@
    "status": "partial",
    "why_unreached": "cell answered with 1 source row(s); total from worker claim, not verified; no listing",
    "total_source": "worker claim in data/sweep/find-1109/out/N.US.iiif_Digital_Scriptorium.tsv",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "World Digital Library",
@@ -3596,7 +4046,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://web.archive.org/web/20241001104125/https://www.loc.gov/collections/world-digital-library/",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Royal Danish Library",
@@ -3611,7 +4062,8 @@
    "status": "partial",
    "why_unreached": "cell answered with 1 source row(s); total from worker claim, not verified; no listing",
    "total_source": "worker claim in data/sweep/find-1109/out/N.DK.iiif_Royal_Danish_Library.tsv",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Kungliga biblioteket",
@@ -3626,7 +4078,8 @@
    "status": "partial",
    "why_unreached": "cell answered with 2 source row(s); total from worker claim, not verified; no listing",
    "total_source": "worker claim in data/sweep/find-1109/out/N.SE.iiif_Kungliga_biblioteket.tsv",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Slovak",
@@ -3641,7 +4094,8 @@
    "status": "unreachable",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": "2026-11-14"
   },
   {
    "name": "National and University Library Zagreb",
@@ -3656,7 +4110,8 @@
    "status": "partial",
    "why_unreached": "cell answered with 1 source row(s); total from worker claim, not verified; no listing",
    "total_source": "worker claim in data/sweep/find-1109/out/N.HR.iiif_National_and_University_Libr.tsv",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "National Library of Latvia",
@@ -3671,7 +4126,8 @@
    "status": "no_total_stated",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "epaveldas",
@@ -3686,7 +4142,8 @@
    "status": "unreached",
    "why_unreached": "cell N.LT.iiif_epaveldas: rejected, no output file written",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Biblioteca Estense",
@@ -3701,7 +4158,8 @@
    "status": "unreached",
    "why_unreached": "cell N.IT.iiif_Biblioteca_Estense: rejected, no output file written",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Biblioteca Nazionale Marciana",
@@ -3716,7 +4174,8 @@
    "status": "unreachable",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": "2026-11-14"
   },
   {
    "name": "Ambrosiana",
@@ -3731,7 +4190,8 @@
    "status": "partial",
    "why_unreached": "cell answered with 1 source row(s); total from worker claim, not verified; no listing",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Biblioteca Nacional Brasil",
@@ -3746,7 +4206,8 @@
    "status": "refused_robots",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Biblioteca Nacional de Colombia",
@@ -3761,7 +4222,8 @@
    "status": "partial",
    "why_unreached": "cell answered with 2 source row(s); total from worker claim, not verified; no listing",
    "total_source": "worker claim in data/sweep/find-1109/out/N.CO.iiif_Biblioteca_Nacional_de_Colom.tsv",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Library and Archives Canada",
@@ -3776,7 +4238,8 @@
    "status": "no_total_stated",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Bibliotheca Alexandrina",
@@ -3791,7 +4254,8 @@
    "status": "unreached",
    "why_unreached": "cell answered NONE (no open scans or transcriptions found); catalogue itself not enumerated",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Humdrum",
@@ -3806,7 +4270,8 @@
    "status": "partial",
    "why_unreached": "cell answered with 1 source row(s); total from worker claim, not verified; no listing",
    "total_source": "worker claim in data/sweep/find-1109/out/N.US.kern_Humdrum.tsv",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "CPDL",
@@ -3821,7 +4286,8 @@
    "status": "unreached",
    "why_unreached": "cell N.ZZ.kern_CPDL: rejected, no output file written",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "ELVIS",
@@ -3836,7 +4302,8 @@
    "status": "partial",
    "why_unreached": "cell answered with 3 source row(s); total from worker claim, not verified; no listing",
    "total_source": "worker claim in data/sweep/find-1109/out/N.CA.kern_ELVIS.tsv",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "DCML",
@@ -3851,7 +4318,8 @@
    "status": "partial",
    "why_unreached": "cell answered with 5 source row(s); total from worker claim, not verified; no listing",
    "total_source": "worker claim in data/sweep/find-1109/out/N.CH.kern_DCML.tsv",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Tido",
@@ -3866,7 +4334,8 @@
    "status": "no_total_stated",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Verovio",
@@ -3881,7 +4350,8 @@
    "status": "partial",
    "why_unreached": "cell answered with 2 source row(s); total from worker claim, not verified; no listing",
    "total_source": "worker claim in data/sweep/find-1109/out/N.ZZ.kern_Verovio.tsv",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "MEI-friend",
@@ -3896,7 +4366,8 @@
    "status": "partial",
    "why_unreached": "cell answered with 1 source row(s); total from worker claim, not verified; no listing",
    "total_source": "worker claim in data/sweep/find-1109/out/N.ZZ.kern_MEI_friend.tsv",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Mozarteum",
@@ -3911,7 +4382,8 @@
    "status": "partial",
    "why_unreached": "cell answered with 1 source row(s); total from worker claim, not verified; no listing",
    "total_source": "worker claim in data/sweep/find-1109/out/N.AT.kern_Mozarteum.tsv",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Weber-Gesamtausgabe",
@@ -3926,7 +4398,8 @@
    "status": "partial",
    "why_unreached": "cell answered with 2 source row(s); total from worker claim, not verified; no listing",
    "total_source": "worker claim in data/sweep/find-1109/out/N.DE.kern_Weber_Gesamtausgabe.tsv",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "OpenScore",
@@ -3941,7 +4414,8 @@
    "status": "no_total_stated",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "MuseScore dataset",
@@ -3956,7 +4430,8 @@
    "status": "partial",
    "why_unreached": "cell answered with 1 source row(s); total from worker claim, not verified; no listing",
    "total_source": "worker claim in data/sweep/find-1109/out/N.US.kern_MuseScore_dataset.tsv",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Essen Folksong",
@@ -3971,7 +4446,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://raw.githubusercontent.com/ccarh/essen-folksong-collection/main/README.txt",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Meertens",
@@ -3986,7 +4462,8 @@
    "status": "unreached",
    "why_unreached": "cell N.NL.kern_Meertens: rejected, no output file written",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "The Session",
@@ -4001,7 +4478,8 @@
    "status": "partial",
    "why_unreached": "cell answered with 1 source row(s); total from worker claim, not verified; no listing",
    "total_source": "worker claim in data/sweep/find-1109/out/N.IE.kern_The_Session.tsv",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Nottingham",
@@ -4016,7 +4494,8 @@
    "status": "partial",
    "why_unreached": "cell answered with 1 source row(s); total from worker claim, not verified; no listing",
    "total_source": "worker claim in data/sweep/find-1109/out/N.GB.kern_Nottingham.tsv",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "music21",
@@ -4031,7 +4510,8 @@
    "status": "partial",
    "why_unreached": "cell answered with 1 source row(s); total from worker claim, not verified; no listing",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Palestrina",
@@ -4046,7 +4526,8 @@
    "status": "partial",
    "why_unreached": "cell answered with 1 source row(s); total from worker claim, not verified; no listing",
    "total_source": "worker claim in data/sweep/find-1109/out/N.US.kern_Palestrina.tsv",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Du Chemin",
@@ -4061,7 +4542,8 @@
    "status": "no_total_stated",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Schubert Winterreise",
@@ -4076,7 +4558,8 @@
    "status": "partial",
    "why_unreached": "cell answered with 1 source row(s); total from worker claim, not verified; no listing",
    "total_source": "worker claim in data/sweep/find-1109/out/N.DE.kern_Schubert_Winterreise.tsv",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "ASAP",
@@ -4091,7 +4574,8 @@
    "status": "partial",
    "why_unreached": "cell answered with 1 source row(s); total from worker claim, not verified; no listing",
    "total_source": "worker claim in data/sweep/find-1109/out/N.ZZ.kern_ASAP.tsv",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "ChoCo",
@@ -4106,7 +4590,8 @@
    "status": "partial",
    "why_unreached": "cell answered with 1 source row(s); total from worker claim, not verified; no listing",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Haydn string quartets",
@@ -4121,7 +4606,8 @@
    "status": "partial",
    "why_unreached": "cell answered with 1 source row(s); total from worker claim, not verified; no listing",
    "total_source": "worker claim in data/sweep/find-1109/out/N.ZZ.kern_Haydn_string_quartets.tsv",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Bach chorales",
@@ -4136,7 +4622,8 @@
    "status": "unreached",
    "why_unreached": "cell N.ZZ.kern_Bach_chorales: rejected, no output file written",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Thesaurus Musicarum Latinarum",
@@ -4151,7 +4638,8 @@
    "status": "unreached",
    "why_unreached": "official host chmtl.indiana.edu/tml down on 2026-11-11; the cell counted 950 on an unrelated hostingersite.com mirror, not accepted as the catalogue; recheck the official host",
    "total_source": "https://lightseagreen-dog-349934.hostingersite.com/tml/about/content",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "ONB",
@@ -4166,7 +4654,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://iiif.onb.ac.at/api/",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Italian MEI",
@@ -4181,7 +4670,8 @@
    "status": "no_total_stated",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Cantigas",
@@ -4196,7 +4686,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://csm.mml.ox.ac.uk/index.php?p=poem_list",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Cambridge Digital",
@@ -4211,7 +4702,8 @@
    "status": "no_total_stated",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Harvard",
@@ -4226,7 +4718,8 @@
    "status": "no_total_stated",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Japanese MusicXML",
@@ -4241,7 +4734,8 @@
    "status": "no_total_stated",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Chinese MusicXML",
@@ -4256,7 +4750,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://raw.githubusercontent.com/m-july/Anthology-of-Chinese-Folk-Songs/main/README.md",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Hindustani",
@@ -4271,7 +4766,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://zenodo.org/records/7424861",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Turkish makam",
@@ -4286,7 +4782,8 @@
    "status": "partial",
    "why_unreached": "cell answered with 1 source row(s); total from worker claim, not verified; no listing",
    "total_source": "worker claim in data/sweep/find-1109/out/N.TR.kern_Turkish_makam.tsv",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IDyOM",
@@ -4301,7 +4798,8 @@
    "status": "partial",
    "why_unreached": "cell answered with 1 source row(s); total from worker claim, not verified; no listing",
    "total_source": "worker claim in data/sweep/find-1109/out/N.ZZ.kern_IDyOM.tsv",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Lieder Corpus",
@@ -4316,7 +4814,8 @@
    "status": "no_total_stated",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Piano Sonatas",
@@ -4331,7 +4830,8 @@
    "status": "partial",
    "why_unreached": "cell answered with 3 source row(s); total from worker claim, not verified; no listing",
    "total_source": "worker claim in data/sweep/find-1109/out/N.ZZ.kern_Piano_Sonatas.tsv",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Chopin Mazurkas",
@@ -4346,7 +4846,8 @@
    "status": "partial",
    "why_unreached": "cell answered with 2 source row(s); total from worker claim, not verified; no listing",
    "total_source": "worker claim in data/sweep/find-1109/out/N.ZZ.kern_Chopin_Mazurkas.tsv",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Folk Song Corpora",
@@ -4361,7 +4862,8 @@
    "status": "partial",
    "why_unreached": "cell answered with 3 source row(s); total from worker claim, not verified; no listing",
    "total_source": "worker claim in data/sweep/find-1109/out/N.ZZ.kern_Folk_Song_Corpora.tsv",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "CPDL",
@@ -4376,7 +4878,8 @@
    "status": "partial",
    "why_unreached": "cell answered with 1 source row(s); total from worker claim, not verified; no listing",
    "total_source": "worker claim in data/sweep/find-1109/out/N.ZZ.choir_CPDL.tsv",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Marine Band",
@@ -4391,7 +4894,8 @@
    "status": "refused_robots",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Fleischer",
@@ -4406,7 +4910,8 @@
    "status": "refused_robots",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Musopen",
@@ -4421,7 +4926,8 @@
    "status": "refused_robots",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "IBEW",
@@ -4436,7 +4942,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "http://www.ibew.org.uk/dvarchive1.html",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Chorverband",
@@ -4451,7 +4958,8 @@
    "status": "no_total_stated",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Svenska kyrkan",
@@ -4466,7 +4974,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://www.svenskakyrkan.se/psalmboken",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Norsk Salmebok",
@@ -4481,7 +4990,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://api.nb.no/catalog/v1/items?q=title:%22norsk%20salmebok%22",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Finnish choir",
@@ -4496,7 +5006,8 @@
    "status": "unreached",
    "why_unreached": "cell answered NONE (no open scans or transcriptions found); catalogue itself not enumerated",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IMSLP Petrucci",
@@ -4511,7 +5022,8 @@
    "status": "unreached",
    "why_unreached": "cell answered NONE (no open scans or transcriptions found); catalogue itself not enumerated",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Chorverband Oesterreich",
@@ -4526,7 +5038,8 @@
    "status": "no_total_stated",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Chorarchiv",
@@ -4541,7 +5054,8 @@
    "status": "no_total_stated",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Cappella",
@@ -4556,7 +5070,8 @@
    "status": "unreached",
    "why_unreached": "cell answered NONE (no open scans or transcriptions found); catalogue itself not enumerated",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Capilla",
@@ -4571,7 +5086,8 @@
    "status": "unreached",
    "why_unreached": "cell answered NONE (no open scans or transcriptions found); catalogue itself not enumerated",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "DiVA",
@@ -4586,7 +5102,8 @@
    "status": "unreached",
    "why_unreached": "cell answered NONE (no open scans or transcriptions found); catalogue itself not enumerated",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "ORA",
@@ -4601,7 +5118,8 @@
    "status": "no_total_stated",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Apollo",
@@ -4616,7 +5134,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://api.repository.cam.ac.uk/server/api/discover/search/objects?query=*&size=1",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Edinburgh Research Archive",
@@ -4631,7 +5150,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://era.ed.ac.uk/server/api/discover/search/objects?query=*&size=1",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "EThOS",
@@ -4646,7 +5166,8 @@
    "status": "unreached",
    "why_unreached": "cell answered NONE (no open scans or transcriptions found); catalogue itself not enumerated",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "UvA-DARE",
@@ -4661,7 +5182,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://dare.uva.nl/",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Lirias",
@@ -4676,7 +5198,8 @@
    "status": "unreached",
    "why_unreached": "cell answered NONE (no open scans or transcriptions found); catalogue itself not enumerated",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "HAL",
@@ -4691,7 +5214,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://hal.science/",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Docta Complutense",
@@ -4706,7 +5230,8 @@
    "status": "no_total_stated",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "Padua",
@@ -4721,7 +5246,8 @@
    "status": "no_total_stated",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "utheses",
@@ -4736,7 +5262,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://utheses-gateway.univie.ac.at/api/proxy/solrSelect/q=*:*&rows=0&wt=json",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "edoc HU Berlin",
@@ -4751,7 +5278,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://edoc.hu-berlin.de/server/api/discover/search/objects?size=1",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "ETH Research Collection",
@@ -4766,7 +5294,8 @@
    "status": "unreached",
    "why_unreached": "cell N.CH.thesis_ETH_Research_Collection: rejected, no output file written",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "MIT DSpace",
@@ -4781,7 +5310,8 @@
    "status": "partial",
    "why_unreached": "cell answered with 1 source row(s); total from worker claim, not verified; no listing",
    "total_source": "worker claim in data/sweep/find-1109/out/N.US.thesis_MIT_DSpace.tsv",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "eScholarship",
@@ -4796,7 +5326,8 @@
    "status": "unreached",
    "why_unreached": "cell N.US.thesis_eScholarship: rejected, no output file written",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IUScholarWorks",
@@ -4811,7 +5342,8 @@
    "status": "unreached",
    "why_unreached": "cell answered NONE (no open scans or transcriptions found); catalogue itself not enumerated",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "Yale EliScholar",
@@ -4826,7 +5358,8 @@
    "status": "unreached",
    "why_unreached": "cell answered NONE (no open scans or transcriptions found); catalogue itself not enumerated",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "McGill eScholarship",
@@ -4841,7 +5374,8 @@
    "status": "partial",
    "why_unreached": "cell answered with 4 source row(s); total from worker claim, not verified; no listing",
    "total_source": "worker claim in data/sweep/find-1109/out/N.CA.thesis_McGill_eScholarship.tsv",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "UBC cIRcle",
@@ -4856,7 +5390,8 @@
    "status": "unreached",
    "why_unreached": "cell answered NONE (no open scans or transcriptions found); catalogue itself not enumerated",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "TSpace",
@@ -4871,7 +5406,8 @@
    "status": "unreached",
    "why_unreached": "cell answered NONE (no open scans or transcriptions found); catalogue itself not enumerated",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "HELDA",
@@ -4886,7 +5422,8 @@
    "status": "unreached",
    "why_unreached": "cell answered NONE (no open scans or transcriptions found); catalogue itself not enumerated",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "DUO",
@@ -4901,7 +5438,8 @@
    "status": "unreached",
    "why_unreached": "cell answered NONE (no open scans or transcriptions found); catalogue itself not enumerated",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "ANU Open Research",
@@ -4916,7 +5454,8 @@
    "status": "unreached",
    "why_unreached": "cell answered NONE (no open scans or transcriptions found); catalogue itself not enumerated",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "OATD",
@@ -4931,7 +5470,8 @@
    "status": "unreached",
    "why_unreached": "cell answered NONE (no open scans or transcriptions found); catalogue itself not enumerated",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IMSLP-linked library host sibleydigitalscores.lib.rochester.edu",
@@ -4946,7 +5486,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://sibleydigitalscores.lib.rochester.edu/s/sibley-digital-scores/item",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "IMSLP-linked library host gallica.bnf.fr",
@@ -4961,7 +5502,8 @@
    "status": "unreached",
    "why_unreached": "IMSLP files linking here: 45; states {'tripped': 45}; counting only, no scan downloaded",
    "total_source": "library total not recorded; file counts are IMSLP files linking to this host",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IMSLP-linked library host www.digitale-sammlungen.de",
@@ -4976,7 +5518,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://api.digitale-sammlungen.de/iiif/presentation/v2/collection/top",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "IMSLP-linked library host www.digital-collections.de",
@@ -4991,7 +5534,8 @@
    "status": "refused_robots",
    "why_unreached": "IMSLP files linking here: 14; states {'not_asked': 14}; counting only, no scan downloaded",
    "total_source": "library total not recorded; file counts are IMSLP files linking to this host",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IMSLP-linked library host catalog.hathitrust.org",
@@ -5006,7 +5550,8 @@
    "status": "unreachable",
    "why_unreached": "",
    "total_source": "library total not recorded; file counts are IMSLP files linking to this host",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": "2026-11-14"
   },
   {
    "name": "IMSLP-linked library host digital.blb-karlsruhe.de",
@@ -5021,7 +5566,8 @@
    "status": "partial",
    "why_unreached": "IMSLP files linking here: 11; states {'unconfirmed': 11}; counting only, no scan downloaded",
    "total_source": "library total not recorded; file counts are IMSLP files linking to this host",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IMSLP-linked library host acervo.casadochoro.com.br",
@@ -5036,7 +5582,8 @@
    "status": "partial",
    "why_unreached": "IMSLP files linking here: 10; states {'unconfirmed': 2, 'not_asked': 8}; counting only, no scan downloaded",
    "total_source": "library total not recorded; file counts are IMSLP files linking to this host",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IMSLP-linked library host www.loc.gov",
@@ -5051,7 +5598,8 @@
    "status": "no_total_stated",
    "why_unreached": "",
    "total_source": "library total not recorded; file counts are IMSLP files linking to this host",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "IMSLP-linked library host digitale-sammlungen.ulb.uni-bonn.de",
@@ -5066,7 +5614,8 @@
    "status": "partial",
    "why_unreached": "IMSLP files linking here: 6; states {'unconfirmed': 3, 'resolved': 3}; counting only, no scan downloaded",
    "total_source": "library total not recorded; file counts are IMSLP files linking to this host",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IMSLP-linked library host nla.gov.au",
@@ -5081,7 +5630,8 @@
    "status": "unreached",
    "why_unreached": "IMSLP files linking here: 6; states {'not_asked': 6}; counting only, no scan downloaded",
    "total_source": "library total not recorded; file counts are IMSLP files linking to this host",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IMSLP-linked library host bnedigital.bne.es",
@@ -5096,7 +5646,8 @@
    "status": "unreached",
    "why_unreached": "IMSLP files linking here: 6; states {'refused': 6}; counting only, no scan downloaded",
    "total_source": "library total not recorded; file counts are IMSLP files linking to this host",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IMSLP-linked library host archive.org",
@@ -5111,7 +5662,8 @@
    "status": "partial",
    "why_unreached": "IMSLP files linking here: 5; states {'unconfirmed': 4, 'resolved': 1}; counting only, no scan downloaded",
    "total_source": "library total not recorded; file counts are IMSLP files linking to this host",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IMSLP-linked library host orka.bibliothek.uni-kassel.de",
@@ -5126,7 +5678,8 @@
    "status": "partial",
    "why_unreached": "IMSLP files linking here: 4; states {'unconfirmed': 4}; counting only, no scan downloaded",
    "total_source": "library total not recorded; file counts are IMSLP files linking to this host",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IMSLP-linked library host content.staatsbibliothek-berlin.de",
@@ -5141,7 +5694,8 @@
    "status": "unreached",
    "why_unreached": "IMSLP files linking here: 4; states {'refused': 4}; counting only, no scan downloaded",
    "total_source": "library total not recorded; file counts are IMSLP files linking to this host",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IMSLP-linked library host www.bl.uk",
@@ -5156,7 +5710,8 @@
    "status": "unreached",
    "why_unreached": "IMSLP files linking here: 4; states {'not_asked': 4}; counting only, no scan downloaded",
    "total_source": "library total not recorded; file counts are IMSLP files linking to this host",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IMSLP-linked library host www.swedishmusicalheritage.com",
@@ -5171,7 +5726,8 @@
    "status": "unreached",
    "why_unreached": "IMSLP files linking here: 3; states {'not_asked': 3}; counting only, no scan downloaded",
    "total_source": "library total not recorded; file counts are IMSLP files linking to this host",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IMSLP-linked library host www.portaldochoro.com.br",
@@ -5186,7 +5742,8 @@
    "status": "refused_robots",
    "why_unreached": "IMSLP files linking here: 1; states {'not_asked': 1}; counting only, no scan downloaded",
    "total_source": "library total not recorded; file counts are IMSLP files linking to this host",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IMSLP-linked library host haab-digital.klassik-stiftung.de",
@@ -5201,7 +5758,8 @@
    "status": "unreached",
    "why_unreached": "IMSLP files linking here: 1; states {'not_asked': 1}; counting only, no scan downloaded",
    "total_source": "library total not recorded; file counts are IMSLP files linking to this host",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IMSLP-linked library host search.rsl.ru",
@@ -5216,7 +5774,8 @@
    "status": "unreached",
    "why_unreached": "IMSLP files linking here: 1; states {'not_asked': 1}; counting only, no scan downloaded",
    "total_source": "library total not recorded; file counts are IMSLP files linking to this host",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IMSLP-linked library host digital.staatsbibliothek-berlin.de",
@@ -5231,7 +5790,8 @@
    "status": "unreached",
    "why_unreached": "IMSLP files linking here: 1; states {'not_asked': 1}; counting only, no scan downloaded",
    "total_source": "library total not recorded; file counts are IMSLP files linking to this host",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IMSLP-linked library host www.kb.dk",
@@ -5246,7 +5806,8 @@
    "status": "unreached",
    "why_unreached": "IMSLP files linking here: 1; states {'not_asked': 1}; counting only, no scan downloaded",
    "total_source": "library total not recorded; file counts are IMSLP files linking to this host",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IMSLP-linked library host www.library.vanderbilt.edu",
@@ -5261,7 +5822,8 @@
    "status": "refused_robots",
    "why_unreached": "",
    "total_source": "library total not recorded; file counts are IMSLP files linking to this host",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "IMSLP-linked library host www.mip.berkeley.edu",
@@ -5276,7 +5838,8 @@
    "status": "unreached",
    "why_unreached": "IMSLP files linking here: 1; states {'not_asked': 1}; counting only, no scan downloaded",
    "total_source": "library total not recorded; file counts are IMSLP files linking to this host",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IMSLP-linked library host nrs.harvard.edu",
@@ -5291,7 +5854,8 @@
    "status": "unreached",
    "why_unreached": "IMSLP files linking here: 1; states {'refused': 1}; counting only, no scan downloaded",
    "total_source": "library total not recorded; file counts are IMSLP files linking to this host",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IMSLP-linked library host libx.bsu.edu",
@@ -5306,7 +5870,8 @@
    "status": "unreached",
    "why_unreached": "IMSLP files linking here: 1; states {'not_asked': 1}; counting only, no scan downloaded",
    "total_source": "library total not recorded; file counts are IMSLP files linking to this host",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IMSLP-linked library host quod.lib.umich.edu",
@@ -5321,7 +5886,8 @@
    "status": "unreached",
    "why_unreached": "IMSLP files linking here: 1; states {'not_asked': 1}; counting only, no scan downloaded",
    "total_source": "library total not recorded; file counts are IMSLP files linking to this host",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IMSLP-linked library host musikverket.se",
@@ -5336,7 +5902,8 @@
    "status": "unreached",
    "why_unreached": "IMSLP files linking here: 1; states {'not_asked': 1}; counting only, no scan downloaded",
    "total_source": "library total not recorded; file counts are IMSLP files linking to this host",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IMSLP-linked library host www.sub.uni-hamburg.de",
@@ -5351,7 +5918,8 @@
    "status": "unreached",
    "why_unreached": "IMSLP files linking here: 1; states {'not_asked': 1}; counting only, no scan downloaded",
    "total_source": "library total not recorded; file counts are IMSLP files linking to this host",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IMSLP-linked library host acervo.bndigital.bn.br",
@@ -5366,7 +5934,8 @@
    "status": "refused_robots",
    "why_unreached": "IMSLP files linking here: 1; states {'not_asked': 1}; counting only, no scan downloaded",
    "total_source": "library total not recorded; file counts are IMSLP files linking to this host",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IMSLP-linked library host msstate.contentdm.oclc.org",
@@ -5381,7 +5950,8 @@
    "status": "unreached",
    "why_unreached": "IMSLP files linking here: 1; states {'not_asked': 1}; counting only, no scan downloaded",
    "total_source": "library total not recorded; file counts are IMSLP files linking to this host",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IMSLP-linked library host oregondigital.org",
@@ -5396,7 +5966,8 @@
    "status": "refused_robots",
    "why_unreached": "IMSLP files linking here: 1; states {'not_asked': 1}; counting only, no scan downloaded",
    "total_source": "library total not recorded; file counts are IMSLP files linking to this host",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IIIF host arche-iiifmanifest.acdh.oeaw.ac.at",
@@ -5411,7 +5982,8 @@
    "status": "no_total_stated",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "IIIF host iiif.beic.repubblica.it",
@@ -5426,7 +5998,8 @@
    "status": "refused_robots",
    "why_unreached": "no collection listing; 3 request(s), 0 ok",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IIIF host iiif.bl.uk",
@@ -5441,7 +6014,8 @@
    "status": "refused_robots",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "IIIF host iiif.bnp.org.br",
@@ -5456,7 +6030,8 @@
    "status": "refused_robots",
    "why_unreached": "no collection listing; 1 request(s), 0 ok",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IIIF host iiif.britishlibrary.org.uk",
@@ -5471,7 +6046,8 @@
    "status": "refused_robots",
    "why_unreached": "no collection listing; 2 request(s), 0 ok",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IIIF host iiif.crossasia.org",
@@ -5486,7 +6062,8 @@
    "status": "counted",
    "why_unreached": "",
    "total_source": "https://iiif.crossasia.org/s/dllm/madoc/api/collections",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "IIIF host iiif.dl.itc.u-tokyo.ac.jp",
@@ -5501,7 +6078,8 @@
    "status": "refused_robots",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "IIIF host iiif.freepublicibrary.org",
@@ -5516,7 +6094,8 @@
    "status": "refused_robots",
    "why_unreached": "no collection listing; 5 request(s), 0 ok",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IIIF host iiif.kb.nl",
@@ -5531,7 +6110,8 @@
    "status": "unreached",
    "why_unreached": "no collection listing; 46 request(s), 22 ok",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IIIF host iiif.llgc.org.uk",
@@ -5546,7 +6126,8 @@
    "status": "unreached",
    "why_unreached": "no collection listing; 6 request(s), 2 ok",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IIIF host iiif.llyfrgell.cymru",
@@ -5561,7 +6142,8 @@
    "status": "unreached",
    "why_unreached": "no collection listing; 13 request(s), 4 ok",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IIIF host iiif.lnb.lt",
@@ -5576,7 +6158,8 @@
    "status": "unreached",
    "why_unreached": "no collection listing; 20 request(s), 8 ok",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IIIF host iiif.nb.admin.ch",
@@ -5591,7 +6174,8 @@
    "status": "unreached",
    "why_unreached": "no collection listing; 26 request(s), 18 ok",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IIIF host iiif.nii.ac.jp",
@@ -5606,7 +6190,8 @@
    "status": "refused_robots",
    "why_unreached": "no collection listing; 4 request(s), 0 ok",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IIIF host iiif.oszk.hu",
@@ -5621,7 +6206,8 @@
    "status": "no_total_stated",
    "why_unreached": "",
    "total_source": "",
-   "grid": "catalogue-enum-1111"
+   "grid": "catalogue-enum-1111",
+   "retry_after": ""
   },
   {
    "name": "IIIF host iiif.rism.digital",
@@ -5636,7 +6222,8 @@
    "status": "unreached",
    "why_unreached": "no collection listing; 120 request(s), 74 ok",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IIIF host iiif.rsl.ru",
@@ -5651,7 +6238,8 @@
    "status": "unreached",
    "why_unreached": "no collection listing; 208 request(s), 91 ok",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IIIF host iiif.sl.nsw.gov.au",
@@ -5666,7 +6254,8 @@
    "status": "unreached",
    "why_unreached": "no collection listing; 4 request(s), 1 ok",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IIIF host iiifserv.ulb.tu-darmstadt.de",
@@ -5681,7 +6270,8 @@
    "status": "unreached",
    "why_unreached": "no collection listing; 13 request(s), 12 ok",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   },
   {
    "name": "IIIF host www.iiif.digitalna.rs",
@@ -5696,7 +6286,8 @@
    "status": "unreached",
    "why_unreached": "no collection listing; 4 request(s), 2 ok",
    "total_source": "",
-   "grid": ""
+   "grid": "",
+   "retry_after": ""
   }
  ],
  "unreached_without_reason_or_grid": []
