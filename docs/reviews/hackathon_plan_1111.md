@@ -30,6 +30,11 @@ LMX 0.3376 (n=5); kern then LMX 0.3720 (n=5); kern+sep+LMX 0.3989 (n=3); kern 0.
 - Kept: licence table 11-20 (T78), dataset link 11-22 (T79), freeze 11-29 (T80), rehearsed 3-minute run.
 - Unchanged by this: T49/T51/T56 (the M5 path) run on their dates only as far as compute is free; no hackathon-driven compute chases M5.
 
+## What the hackathon table must not hide (Manager 2026-11-11, SOTA re-check; L-2026-11-11-c)
+- We have no OMR-NED number of our own on real historical or photographed pages (sealed tiers): only OLiMPiC scanned tuning-dev. copista-28m (Apache-2.0) scores 0.1844 Lieder, 0.5599 Polish, 0.8679 MusiCorpus-test on our harness (n=1, rescored); its Lieder/quartet numbers are probably not held-out (PDMX overlap, inference). The format question is not a SOTA claim.
+- Historical gap: only Polish has a page-level OMR-NED; mensural and chant sets are SER on staves only; MusiCorpus is SER on one-voice staff lines in its paper.
+- Third-party HF copy jhlusko/ossq-omr-data is a repackaged staff-crop set, not the OSSQ-OMR benchmark split.
+
 ## Compute
 About 7 (F2) + 58 (F3) = about 65 H100-h of the cap of about 520; the cap is not the limit; the limit is the preregistration issue, the lane wait and the cold audit of the table.
 
