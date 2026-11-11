@@ -702,3 +702,6 @@ SELFTEST OK
  }
 }
 ```
+
+## Cause of the MusiCorpus cells (added 2026-11-11 by the session; partly checked, rest open)
+Checked: of the 206 MusiCorpus validation ground-truth files, 172 have one <part>, 34 have 2 to 20 (counts: 2:7, 3:1, 4:1, 5:4, 7:4, 9:2, 10:1, 17:2, 20:12); 181 have one staff, 25 two. ops/band/lin_worker.py linearises ONE part (get_piano_part(), else the first <part>), so every other part of a multi-part page is dropped from the LMX oracle; the kern route takes exactly two spines. Not checked: how much of the LMX loss (0.1249) and of the kern failures (187 of 198) these 34 pages account for (needs the ceiling split by part count: row T86). Until then both MusiCorpus cells read "converter limit, cause unchecked"; the number is unaudited (cold read on sonnet, row T87).

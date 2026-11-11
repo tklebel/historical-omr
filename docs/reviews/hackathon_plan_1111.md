@@ -17,7 +17,7 @@ LMX 0.3376 (n=5); kern then LMX 0.3720 (n=5); kern+sep+LMX 0.3989 (n=3); kern 0.
 |---|---|---|---|
 | OLiMPiC scanned tuning-dev (1,396) | MusicXML (from OpenScore Lieder) | prediction converted to MusicXML, OMR-NED | 0.0318 / 0.1062 (kern: 57 lines fail to convert; 0.0888 on the converted ones) |
 | OLiMPiC scanned calibration (2,529, outside the harness) | MusicXML | same converters | 0.0308 / 0.1087 (109 kern failures) |
-| MusiCorpus validation calibration (198 of 206 scorable) | MusicXML | same converters | 0.1249 / 0.8524 (kern: 187 of 198 pages do not convert: the converter takes exactly two spines) |
+| MusiCorpus validation calibration (198 of 206 scorable) | MusicXML | same converters | 0.1249 / 0.8524: converter limit, cause unchecked (kern: 187 of 198 pages do not convert; LMX loses 0.125); unaudited |
 | MusiCorpus test, CollabScore, OpenScore Lieder camera, Quartets camera | MusicXML or MEI (dataset cards) | prediction converted to MusicXML; ABC competitors via abc2xml | not measured (sealed) |
 | Polish scores | kern (dataset card) | scored in kern for kern competitors; MusicXML sets use hum2xml + converter21 | not measured (sealed) |
 
