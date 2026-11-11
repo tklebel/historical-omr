@@ -13,13 +13,13 @@ Question (Ruggero 2026-11-11, D-2026-11-11-i): which target output format (LMX, 
 LMX 0.3376 (n=5); kern then LMX 0.3720 (n=5); kern+sep+LMX 0.3989 (n=3); kern 0.4464 (n=3, 226-token rerun; the earlier hel row 0.4425). SMT-256k LMX 0.2548 (n=3). Not like-with-like yet: the earlier hel rows (kern then LMX 0.3564, kern+sep+LMX 0.3766) differ by 0.018 and 0.022 from the Linz means; vocabularies differ (kern 219 vs 226; mixed 400 vs 407); n is 3 or 5; 256k exists only for LMX.
 
 ## Eval-set requirement table (to be completed by row F1; known now from eval/AGENTS.md and docs/DATA_WE_HAVE.md)
-| eval set | native format | scored how | lost in conversion |
+| eval set | native format | scored how | format ceiling (oracle OMR-NED, LMX / kern; docs/reviews/format_ceilings_1114.md, worker, unaudited) |
 |---|---|---|---|
-| OLiMPiC scanned (tuning-dev, confirmation, test) | MusicXML (from OpenScore Lieder) | prediction converted to MusicXML, OMR-NED | LMX oracle 0.0318, kern oracle 0.1062, 3.86% inexpressible (measured) |
-| MusiCorpus (test 309 pages) | MusicXML | same | not measured |
-| CollabScore | MEI / MusicXML | same | not measured |
-| OpenScore Lieder camera (64), Quartets camera (252) | MusicXML | same; ABC competitors via abc2xml cost 0.0137 / 0.0126 NED | kern and LMX not measured |
-| Polish scores | kern | scored in kern (kern competitors); MusicXML sets use hum2xml + converter21 | not measured for LMX |
+| OLiMPiC scanned tuning-dev (1,396) | MusicXML (from OpenScore Lieder) | prediction converted to MusicXML, OMR-NED | 0.0318 / 0.1062 (kern: 57 lines fail to convert; 0.0888 on the converted ones) |
+| OLiMPiC scanned calibration (2,529, outside the harness) | MusicXML | same converters | 0.0308 / 0.1087 (109 kern failures) |
+| MusiCorpus validation calibration (198 of 206 scorable) | MusicXML | same converters | 0.1249 / 0.8524 (kern: 187 of 198 pages do not convert: the converter takes exactly two spines) |
+| MusiCorpus test, CollabScore, OpenScore Lieder camera, Quartets camera | MusicXML or MEI (dataset cards) | prediction converted to MusicXML; ABC competitors via abc2xml | not measured (sealed) |
+| Polish scores | kern (dataset card) | scored in kern for kern competitors; MusicXML sets use hum2xml + converter21 | not measured (sealed) |
 
 ## Ledger rows (all before 11-27; GPU rows need a preregistration issue and a fresh A07 stamp and pick-lane first; the T65 input audit before any rendered-line run)
 - F1 11-14: format ceilings per eval set: oracle OMR-NED of kern, LMX (and the extra formats) on every eval set through the frozen harness, CPU; fills the table above.
