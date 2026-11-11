@@ -209,6 +209,7 @@ def main():
     pot_items = sum(e for e in map(est, pot_ids) if e)
     deferred = [i for i in state if reason[i] == "deferred"]
     ext = {p.parent.name: sum(1 for _ in open(p, "rb")) for p in sorted((ROOT / "data/datasets").glob("*/train.jsonl")) if not p.parent.name.startswith("src-")}
+    ext_usable = {n: lines - len(json.load(open(ROOT / "data/datasets" / n / "leak_check.json"))["excluded"]) for n, lines in ext.items() if (ROOT / "data/datasets" / n / "leak_check.json").exists()}   # lines minus the leak-chain exclusions
 
     # ---- per source, orphans, mismatch
     names = {r["id"]: (r["name"] or "").strip() for r in funnel}   # the finder's name of the collection, so the table reads "zenodo.org-ea238335 (Name)"
@@ -242,7 +243,7 @@ def main():
         "estimates": {"potential": {"value": round(pot_items * pages_per_file), "unit": "pages", "rows": len(pot_ids), "rows_without_estimate": sum(1 for i in pot_ids if not est(i)),
                                     "method": f"acquire est_items x {pages_per_file} pages/file"}},
         "other_units": {"scan_items": {"rows": len(deferred), "value": sum(e for e in map(est, deferred) if e), "unit": "items", "rows_without_estimate": sum(1 for i in deferred if not est(i))},
-                        "training_lines_external": ext},
+                        "training_lines_external": ext, "training_lines_external_usable_after_leak_chain": ext_usable},
         "by_state": {"source": {s: by_state.get(s, 0) for s in STATES}},
         "by_reason": {s: dict(c) for s, c in by_reason.items()},
         "by_source": by_source, "shared_folders": shared, "orphans": orphans,
