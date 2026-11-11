@@ -1,0 +1,3 @@
+kern.v226.olimpic8k.s4 --recipe olimpic-synthetic-norm:1 --lines 8000 --seed 4 --steps 40000 --issue 37 --group stage2-f2 --no-wandb
+size.8k.kernlmx.s4 --recipe olimpic-synthetic-lmx:1 --target kern-lmx --lines 8000 --seed 4 --steps 40000 --issue 37 --group stage2-f2 --no-wandb
+size.8k.both.s4 --recipe olimpic-synthetic-lmx:1 --target both --lines 8000 --seed 4 --steps 40000 --issue 37 --group stage2-f2 --no-wandb
