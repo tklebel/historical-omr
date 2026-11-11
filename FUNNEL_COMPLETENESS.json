@@ -1,5 +1,5 @@
 {
- "at": "2026-11-11T18:54:54Z",
+ "at": "2026-11-11T20:47:48Z",
  "candidates": 394,
  "counts_per_state": {
   "rejected:off_topic": 147,
@@ -30,6 +30,21 @@
  "non_terminal": 0,
  "non_terminal_ids": [],
  "catalogs_enumerated": [
+  {
+   "name": "archive.org sheet-music search (advancedsearch)",
+   "family": "archive.org",
+   "how": "API advancedsearch.php, 1,378 distinct queries logged (1,500 HTTP 200), plus 8 scrape-API calls (3 ok), 316 metadata calls; 2026-11-11 full listing of subject:\"sheet music\" by date-range split, stable sort: numFound 35,237, 35,246 distinct identifiers listed (index grew during the run), 8 parts, 0 parts short",
+   "date_first": "2026-10-10",
+   "date_last": "2026-11-11",
+   "entries_seen": "35246",
+   "entries_total_known": "35237",
+   "share_enumerated": "1.0",
+   "evidence_path": "data/enumerations/archive_org_sheet_music.jsonl",
+   "status": "enumerated",
+   "why_unreached": "",
+   "total_source": "internet_archive.yaml count_measured (subject:\"sheet music\", 2026-10-10)",
+   "grid": ""
+  },
   {
    "name": "Zenodo PDMX record (15571083)",
    "family": "Zenodo",
@@ -62,7 +77,7 @@
   }
  ],
  "catalogs_n": 377,
- "catalogs_enumerated_n": 2,
+ "catalogs_enumerated_n": 3,
  "unreached": [
   {
    "name": "IMSLP works (metadata)",
@@ -332,21 +347,6 @@
    "status": "partial",
    "why_unreached": "only the hit count was taken (adapter oai_pmh); items not listed",
    "total_source": "slub-oai.yaml count_measured",
-   "grid": ""
-  },
-  {
-   "name": "archive.org sheet-music search (advancedsearch)",
-   "family": "archive.org",
-   "how": "API advancedsearch.php, 1,378 distinct queries logged (1,500 HTTP 200), plus 8 scrape-API calls (3 ok), 316 metadata calls",
-   "date_first": "2026-10-10",
-   "date_last": "2026-11-11",
-   "entries_seen": "unknown",
-   "entries_total_known": "15446",
-   "share_enumerated": "unknown",
-   "evidence_path": "handoff/registry/sources/internet_archive.yaml",
-   "status": "partial",
-   "why_unreached": "query-by-query probing for countries and topics, not a full listing; subject tagging is noisy; broader count 56,077 (sheet music OR musical scores OR scores, texts)",
-   "total_source": "internet_archive.yaml count_measured (subject:\"sheet music\", 2026-10-10)",
    "grid": ""
   },
   {
