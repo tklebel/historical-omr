@@ -1,0 +1,1 @@
+f3.256k.kernlmx.s1 --recipe olimpic-synthetic-lmx:1 --target kern-lmx --lines 8000 --seed 1 --steps 256000 --issue 38 --group stage2-f3 --no-wandb

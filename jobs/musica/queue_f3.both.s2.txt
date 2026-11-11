@@ -1,0 +1,1 @@
+f3.256k.both.s2 --recipe olimpic-synthetic-lmx:1 --target both --lines 8000 --seed 2 --steps 256000 --issue 38 --group stage2-f3 --no-wandb
