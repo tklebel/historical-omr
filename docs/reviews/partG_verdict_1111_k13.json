@@ -1,0 +1,73 @@
+{
+ "win": false,
+ "failed_clauses": [
+  "gap",
+  "best_of_k",
+  "ci",
+  "symbol_ratio",
+  "hit_max_len"
+ ],
+ "gap": -0.011243935,
+ "needed_gap": 0.02,
+ "selection_gain": 0.04563527267278186,
+ "k_tested": 13,
+ "ci95_delta": [
+  -0.021508990330396383,
+  0.041567341111161726
+ ],
+ "symbol_ratio": 0.9341089601856644,
+ "failed": [
+  0,
+  0
+ ],
+ "hit_max_len": [
+  10,
+  1
+ ],
+ "hardware": [
+  [
+   "NVIDIA H100",
+   "NVIDIA H100",
+   "NVIDIA H100"
+  ],
+  [
+   "NVIDIA H100",
+   "NVIDIA H100",
+   "NVIDIA H100"
+  ]
+ ],
+ "family": [
+  "smt",
+  "vlm"
+ ],
+ "decode_batch": [
+  [
+   48,
+   48,
+   48
+  ],
+  [
+   4,
+   4,
+   4
+  ]
+ ],
+ "hardware_note": "manifest hardware of each seed's training run; lane and site are not verified",
+ "exempted": [
+  {
+   "model": "oracle.lmx-roundtrip",
+   "harness_hash": "47ede4e5f495926e",
+   "role": "oracle"
+  },
+  {
+   "model": "oracle.kern-roundtrip",
+   "harness_hash": "47ede4e5f495926e",
+   "role": "oracle"
+  }
+ ],
+ "ledger": {
+  "rows": 47,
+  "sha256": "9263d23b3112db35bb2788a60cc22f8bd22414c4bf7ff86c9a9040db217e4c3f",
+  "k": 13
+ }
+}
