@@ -1,49 +1,44 @@
-# Hackathon 2026-11-30: plan back from 11-29 (written by hand 2026-11-11 for the Manager; dates are the ledger rows' etas; "guess" marks a number nobody measured)
+# Hackathon CRASH 2026 (Mon 30 Nov 12:00 to Tue 1 Dec 15:00, Graz): plan around ONE question (rewritten 2026-11-11 for D-2026-11-11-i; written by hand; "guess" marks a number nobody measured)
 
-Source of the ask: Ruggero 2026-11-10 23:17Z ("be maximalist we should get in a good state for the hackathon on the 30th"). I do not know what the hackathon asks us to show. My assumption, to be confirmed: a model reading real historical scans, one table with a number, and a short live demo on a few pages.
+Question (Ruggero 2026-11-11, D-2026-11-11-i): which target output format (LMX, kern, kern then LMX, kern+sep+LMX, others run) works best for reading historical score scans, judged on the frozen harness (hash 47ede4e5f495926e) and on what each eval set itself requires as output? Not beating SOTA (M5, 2027-01-15, stays the project goal and is not claimed), not the marking-removal use case.
 
-## What it can show (honest)
-- Cannot claim: a model that beats every reproduced baseline (M5 is 2027-01-15) or any sealed-test number (M6 2027-01-22; the sealed set is opened once).
-- Can show by 11-29: (1) OMR-NED on OLiMPiC scanned tuning-dev (1,396 lines, lower is better) with the bars in one table: Zeus 0.2494, Qwen2.5-VL-7B LoRA 0.2436 (n=3), SMT-40k 0.3396 (n=5), SMT-256k 0.2548 (n=3); (2) the first data-scaling points: the same SMT recipe on 8,000 / 32,000 / 128,000 rendered lines (128k set is built: 128,571 usable lines, leak-checked and audited); (3) the first real-scan lines result if step 1 yields lines; (4) the demo: the best checkpoint of (1)-(3) run on pages from our scan pool, shown with its failures. All on tuning-dev; the numbers carry seeds and the Part G rule decides "win".
+## What we show
+1. A like-with-like table: OMR-NED on OLiMPiC scanned tuning-dev (1,396 lines, lower is better), per format, same steps, same lane, same vocabulary rule, seeds with n, at 8,000 lines and (if the rows are made) at 256,000 steps.
+2. The format ceiling table (Trust check): oracle OMR-NED of each format on the eval sets: LMX 0.0318 vs kern 0.1062 on OLiMPiC tuning-dev, 3.86% of ground-truth symbols (11 classes) inexpressible in LMX; the same measured for every eval set (row F1).
+3. The eval-requirement table, one row per eval set: native format, what the harness converts, what is lost (below).
+4. Failure classes of the best format's model (musicdiff classes; tuplets ratio 0.40-0.47 found).
+5. Demo: the best format's model on real scans from our pool, shown with its failures; a test beside it (tuning-dev line scores); prerecorded outputs as fallback; a rehearsed 3-minute run.
 
-## Plan back from 11-29 (ledger rows)
-- 11-12 T2 tuning table to cold audit; T5 SOTA acquisition list as grid cells (swarm section below).
-- 11-14 T65 input audit of the rendered lines (20 per renderer; needed before any step-2 run); T47 matcher; T76 IMSLP counting round; T77 Part G exit codes.
-- 11-15 T48 real lines with LMX labels (whatever resolves).
-- 11-16 T26 stage-2 format study decided (stays).
-- 11-17 T42 SMB ingest; T73 JAZZMUS approval check.
-- 11-19 T49 step 1e: SMT LMX 256k on 8,000 rendered + real lines, 3 seeds (about 19 H100-h, 3 x 6.4).
-- 11-20 T33 M3 calibration (stays); T74 dev2 (or narrower goal written, with reason); T66 no-dedup set.
-- 11-24 T75 refined leak step; 11-27 T51 step 2b: 32k / 128k, 3 seeds each (about 58 H100-h, plus up to 35% for T67 controls).
-- 11-29 freeze: table, plots, demo; nothing new starts.
-- T56 MuSViT (due 12-01, after the hackathon): weights are downloaded and access is granted; I propose a 1,000-step timing right after T65 (11-14) and, if the timing is under about 10 H100-h per run (guess from the plan), the 3 seeds before 11-27. Needs the T65 audit and a preregistration issue first.
+## What we have now (results/stage2_sizes_table.md, 8,000 lines, 40,000 steps, OLiMPiC tuning-dev, not audited)
+LMX 0.3376 (n=5); kern then LMX 0.3720 (n=5); kern+sep+LMX 0.3989 (n=3); kern 0.4464 (n=3, 226-token rerun; the earlier hel row 0.4425). SMT-256k LMX 0.2548 (n=3). Not like-with-like yet: the earlier hel rows (kern then LMX 0.3564, kern+sep+LMX 0.3766) differ by 0.018 and 0.022 from the Linz means; vocabularies differ (kern 219 vs 226; mixed 400 vs 407); n is 3 or 5; 256k exists only for LMX.
 
-## What the compute buys by then
-Cap about 520 H100-h (ruling 2026-11-10). Spent about 145 on stage 2 (T16 text; the plan T16 is not yet written). Step 1e about 19 + step 2b about 58-78 + MuSViT about 30 (guess) = about 110-130. The cap is not the limit before 11-30; what limits us is the queue wait, a preregistration issue per run, the input audit and the cold audits. Reserve of about 250 H100-h goes to T52/T57 (handwriting) and a second seed set for whatever wins.
+## Eval-set requirement table (to be completed by row F1; known now from eval/AGENTS.md and docs/DATA_WE_HAVE.md)
+| eval set | native format | scored how | lost in conversion |
+|---|---|---|---|
+| OLiMPiC scanned (tuning-dev, confirmation, test) | MusicXML (from OpenScore Lieder) | prediction converted to MusicXML, OMR-NED | LMX oracle 0.0318, kern oracle 0.1062, 3.86% inexpressible (measured) |
+| MusiCorpus (test 309 pages) | MusicXML | same | not measured |
+| CollabScore | MEI / MusicXML | same | not measured |
+| OpenScore Lieder camera (64), Quartets camera (252) | MusicXML | same; ABC competitors via abc2xml cost 0.0137 / 0.0126 NED | kern and LMX not measured |
+| Polish scores | kern | scored in kern (kern competitors); MusicXML sets use hum2xml + converter21 | not measured for LMX |
+
+## Ledger rows (all before 11-27; GPU rows need a preregistration issue and a fresh A07 stamp and pick-lane first; the T65 input audit before any rendered-line run)
+- F1 11-14: format ceilings per eval set: oracle OMR-NED of kern, LMX (and the extra formats) on every eval set through the frozen harness, CPU; fills the table above.
+- F2 11-19: like-with-like at 8,000 lines: all four formats on ONE lane (Linz H100), the same step count, the same vocabulary rule, seeds to n=5 each (adds kern 2, kern then LMX 2 to redo seeds 3-4 on the 407 vocabulary, kern+sep+LMX 2; about 6-8 runs of about 0.9 H100-h, about 7 H100-h, from the stage-2 GPU-h column); one repeat settles hel vs Linz.
+- F3 11-24: the same four formats at 256,000 steps, 3 seeds (kern, kern then LMX, kern+sep+LMX new: 9 runs, about 58 H100-h at 6.4 each, guess from the plan's 6.4 per run); LMX 256k n=3 exists. Needed to say whether the ranking holds at the long recipe; Manager to confirm before submit.
+- F4 11-25: the table generated by train/format_table.py from the score files, plus the hand-written eval-requirement table, Part G rule for "format A beats format B".
+- F5 11-26: demo outputs from the best format on real pool scans, failure classes, prerecorded fallback.
+- Kept: licence table 11-20 (T78), dataset link 11-22 (T79), freeze 11-29 (T80), rehearsed 3-minute run.
+- Unchanged by this: T49/T51/T56 (the M5 path) run on their dates only as far as compute is free; no hackathon-driven compute chases M5.
+
+## Compute
+About 7 (F2) + 58 (F3) = about 65 H100-h of the cap of about 520; the cap is not the limit; the limit is the preregistration issue, the lane wait and the cold audit of the table.
 
 ## Risks
-1. Step 2 may not win: our PDMX piano result (0.8234 at 8,000 lines, n=3) shows more rendered lines can fail to help. The plan then says rendering stops and compute goes to steps 1, 3 and 5; the hackathon table would say so.
-2. Real scanned lines may be few: IMSLP counting resolved 4 of 419 files (lenient reading 10 files / 34 scores, strict 3 files / 14 scores less); 71 askable files / 299 scores still to ask; 772 scores were never asked, which is not a no.
-3. JAZZMUS approval is a person's (PRAIG); MusiCorpus and OSSQ-OMR not yet downloaded or licence-read.
-4. dev2 may not exist by 11-20 (needs a real multi-staff scanned source with a leak-checked transcription).
-5. MuSViT pretraining pages (9.7M IMSLP) may overlap our tuning-dev and test sets: unknown, written in LIMITATIONS; a final model with and without it.
-6. Audit throughput: the last cold read took about 10 h to reach the Manager; every number that ships needs one.
-7. Storage: /data/nfs is at 82% (not our line); our budget 33.5% of 1 TB; Linz /data 864.5G of 1000G (floor 920).
-8. The chain over-excludes about 4,300 lines (L-2026-11-11-a) and transposed copies pass v1c alone 2.4% of the time: the leak side is conservative on lines, not complete on transpositions.
+1. Formats may tie within the seed spread (sd 0.012-0.025): then the honest answer is "no clear winner at 8,000 lines", with n and CIs.
+2. Hardware or vocabulary effects (about 0.02) may be as large as the format gaps; F2 exists to settle that.
+3. Only OLiMPiC has a measured ceiling; other eval sets need F1.
+4. Code and weights shown must be releasable under Apache-2.0 or MIT (T78); MuSViT weights are CC BY-NC-SA 4.0 on the project page, so no MuSViT checkpoint in the demo.
+5. Audit turnaround (the last cold read took about 10 h).
 
-## Swarm work (Ruggero 2026-11-11: engines about 3-5% busy; there is swarmable work)
-Stop 1 (no new symbolic-source searches) stays: sources already found finish the funnel; searching resumes only if the step-2 curve still falls at 512,000 lines. Inside it the swarm may still do everything below. I read searching for real scanned sources with a transcription (dev2, step 1) as outside stop 1 (it is not a symbolic-source search); please confirm.
-A. Swarmable now, each cell with a deterministic check:
- 1. IMSLP library counting of the 71 askable files (check: fetch log row, robots reading per host, resolved yes/no with the library record URL).
- 2. Licence read per source: MusiCorpus, OSSQ-OMR, the 17 registry rows (check: a quoted licence sentence from a fetched 200 page, or "none stated").
- 3. Transcription-to-scan pairing: per candidate pair, systems per page and bars per system equal the transcription (the T47 matcher; check: counts match).
- 4. Leak-chain probe per candidate source: run the chain against the 3,620 eval answers (check: counts per step, the chain's own output).
- 5. Funnel completion for already-found rows (the 70 deferred, 4 found rows to acquire, T6/T7/T8 re-judges): download, convert, round-trip (check: files, counts, sha256).
- 6. Transposed and reversed variants of every eval answer through v1c and the refined step (T75) (check: matched counts per variant).
-B. Research avenues nobody is doing, with the question each answers:
- 1. Where do the 0.25 OMR-NED errors come from? Classify every error of the best model on the 1,396 lines by musicdiff class (tuplets 0.40-0.47 ratio found): which class would a data change fix?
- 2. Does edition mismatch break pairing? For works with two editions, how often do bar counts agree: what share of IMSLP pairs is usable, strict vs lenient reading.
- 3. Is OLiMPiC's own ground truth noisy? Re-read 200 lines against their images (T27 does 20 stitched pages): how much of the score floor is label noise?
- 4. Does a scan-aging effect matter more than repertoire? A rendered-vs-aged render of the same 8,000 lines isolates it.
- 5. Can a checker catch wrong pseudo-labels on the 240,378 unlabelled scans (step 5)? Measure on pages with known labels first.
-C. Blocks: JAZZMUS approval; a fresh A07 stamp and pick-lane before each GPU submit; a preregistration issue per arm and the T65 audit before step 2; robots on IMSLP library hosts; cold-audit turnaround; swarm cells need a deterministic check and a request cap (briefs must write a stub file first); I have not yet put any cells in the grids (T5 open).
+## Swarm (approved lists A, B, C; stop 1 stays; step 1 and dev2 are outside it)
+First grid running: data/sweep/licence-1111 (19 cells: the 17 registry rows plus MusiCorpus and OSSQ-OMR; check re-fetches the quote; shown failing once on a fabricated quote). Next grids: IMSLP counting of the 71 askable files, pairing matcher, leak-chain probe per candidate, funnel completion. List B avenue 1 (error classes by musicdiff) now feeds the Trust check.
