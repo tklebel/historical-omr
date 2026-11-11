@@ -219,3 +219,8 @@
 - Why accepted instead of adding a parse check: the disk evidence is what counts, and a row-count check on the summary line would reject good cells. Measured 2026-11-11 on the 22 accepted part files: 19 agree with report.json (round_tripped), 3 do not: austradmusic.au-f791b266 (part 0, report 930), zenodo.org-f5fd4fea (part 5, report 0, placeholder_zip), github.com-f3dc02de (no_convertible_files, no round_tripped field). The worker's summary lines are therefore not used anywhere; counts come from report.json and SIZE.json.
 - Evidence: data/sweep/convert/grid/check.py, data/sweep/convert/grid/out/*.tsv, data/converted/*/report.json; checked by hand, unaudited.
 - Paper sentence: none (internal data accounting).
+
+## L-2026-11-11-e — Catalogue totals are whole-catalogue counts, not music counts
+- What: ops/catalogues.tsv `entries_total_known` for the 44 'counted' catalogues (catalogue-enum-1111, 2026-11-11) is the number the catalogue states for ALL its records (e.g. Manuscriptorium 414,965 catalogue records, Apollo 350,806 repository items, RISM Online 1,633,849), read from a page the check fetched again; it is not a count of notated music, and the cells did not enumerate the items. archive.org "sheet music" (35,246 listed of 35,237) is the only catalogue listed item by item so far. One cell (Thesaurus Musicarum Latinarum, 950) counted on a look-alike mirror host and was rejected back to unreached.
+- Evidence: data/sweep/catalogue-enum-1111/out/*.tsv, ops/ingest_catalogue_enum.py, spot read of 8 cells 2026-11-11.
+- Paper/report wording: "catalogue sizes are the catalogues' own stated totals over all record types; the share of each catalogue that was listed item by item is reported separately."

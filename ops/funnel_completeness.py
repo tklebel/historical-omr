@@ -53,6 +53,7 @@ out = {"at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "candidates": len(cands), "coun
        "non_terminal": len(non_terminal), "non_terminal_ids": non_terminal,
        "catalogs_enumerated": [c for c in cat if c["status"] == "enumerated"],
        "catalogs_n": len(cat), "catalogs_enumerated_n": sum(c["status"] == "enumerated" for c in cat),
+       "catalogs_by_status": dict(__import__("collections").Counter(c["status"] for c in cat)),
        "unreached": unreached, "unreached_without_reason_or_grid": bad}
 tmp = root / "FUNNEL_COMPLETENESS.json.tmp"
 tmp.write_text(json.dumps(out, indent=1))
