@@ -25,12 +25,5 @@ Per line, ed and numsyms pooled over the 5 seeds of each family; difference of t
 | kern+sep+LMX | kern | 0.3950 | 0.4442 | -0.0492 | -0.0625 to -0.0355 |
 The interval of the middle pair excludes 0 on the song resampling, while the mean-gap rule over training seeds calls it thin; the table words it as thin.
 
-## F3: 256,000 steps (issue #38, 2026-11-11, Linz H100, n=3 each, harness 47ede4e5f495926e, tuning-dev 1,396 lines, unaudited)
-
-Same 8,000 OLiMPiC synthetic lines and recipe as F2; only steps 40,000 to 256,000. OMR-NED (lower is better), mean over seeds 0-2 (sd):
-LMX 0.2548 (0.0147; existing smt.matched.lmx.256k, scored 11-10), kern then LMX 0.2601 (0.0046), kern+sep+LMX 0.2518 (0.0057), kern 0.3462 (0.0188).
-Per seed: kern 0.3277 / 0.3653 / 0.3455; kern then LMX 0.2649 / 0.2557 / 0.2597; kern+sep+LMX 0.2563 / 0.2536 / 0.2454. Failed conversions (3 seeds): kern 3, kern then LMX 0, kern+sep+LMX 5.
-Paired per-line song-level bootstrap (ops/paired_format.py, session tool; 100 songs): LMX minus kern then LMX -0.0051 [-0.0154, +0.0047]; kern then LMX minus kern+sep+LMX +0.0084 [-0.0062, +0.0217]; LMX minus kern+sep+LMX +0.0033 [-0.0109, +0.0170]; kern+sep+LMX minus kern -0.0944 [-0.1122, -0.0751].
-Reading (n=3 seeds each at 256,000 steps; n=5 at 40,000): three LMX-ending formats within noise at 256,000 steps (every interval contains 0; gaps below the larger sd); LMX best at 40,000 steps; kern alone worse at both lengths. Two training lengths are two points, not a trend.
-Compute (belongs in the compute table, not in results). Cost per run (manifests): LMX-ending kern+sep+LMX 6.40-6.43 H100-h, kern then LMX 5.89-5.90, kern 5.83-5.85; nine runs 54.4 H100-h (projection 58-65). Jobs 189161-189169; checkpoints stay on Linz /scratch.
-Part G regenerated once after scoring: partG_verdict_1111_k13.json, k 13, ledger 47 rows (sha256 9263d23b...), SMT-256k vs 7B still NO WIN (selection gain 0.0456); --expect exit 0.
+## F3
+Moved to docs/reviews/format_256k_1124.md (256,000 steps, n=3).
