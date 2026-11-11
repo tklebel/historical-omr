@@ -1,5 +1,5 @@
 {
- "at": "2026-11-11T18:51:28Z",
+ "at": "2026-11-11T18:54:54Z",
  "candidates": 394,
  "counts_per_state": {
   "rejected:off_topic": 147,
@@ -20,18 +20,15 @@
   "checked": 2,
   "rejected:blocked_us": 2,
   "rejected:round_trip": 2,
+  "cleared": 2,
   "rejected:not_staff_notation": 2,
   "rejected:eval_set": 1,
   "rejected:scans_only": 1,
   "rejected:needs_author_email": 1,
-  "cleared": 1,
-  "rejected:origin_robots_disallow": 1,
-  "downloaded": 1
+  "rejected:origin_robots_disallow": 1
  },
- "non_terminal": 1,
- "non_terminal_ids": [
-  "openhymnal.org-b6c61f61"
- ],
+ "non_terminal": 0,
+ "non_terminal_ids": [],
  "catalogs_enumerated": [
   {
    "name": "Zenodo PDMX record (15571083)",

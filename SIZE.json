@@ -1,6 +1,6 @@
 {
  "project": "historical-omr",
- "at": "2026-11-11T00:10:31Z",
+ "at": "2026-11-11T18:54:54Z",
  "ledger": {
   "path": "data/sweep/funnel.tsv",
   "rows": 394,
@@ -32,10 +32,10 @@
   "note": "lines in data/datasets/src-<id>/train.jsonl; train_smt drops the leak_check.json exclusions at train time"
  },
  "converted": {
-  "value": 54011,
+  "value": 54834,
   "unit": "pages",
-  "rows": 26,
-  "files": 67505,
+  "rows": 27,
+  "files": 67796,
   "note": "sources counted in the value; the 2 converted/to_check sources (vgmusic, midis101) fail the round trip and are outside it; pages_with_lmx_estimate in pool"
  },
  "dropped": {
@@ -53,27 +53,27 @@
   "source": "build_report.json of the in_dataset sources"
  },
  "bytes_on_disk": {
-  "value": 10585895273,
+  "value": 10585906381,
   "folders": 28,
   "rejected_bytes": 3610605258,
   "note": "distinct raw folders of rows in downloaded or later (stage paths); files counted by os.walk"
  },
  "estimates": {
   "potential": {
-   "value": 10494,
+   "value": 1907,
    "unit": "pages",
-   "rows": 16,
-   "rows_without_estimate": 6,
-   "method": "acquire est_items x 0.8 pages/file",
+   "rows": 2,
+   "rows_without_estimate": 0,
+   "method": "acquire est_items x 0.81 pages/file",
    "note": "the potential number to quote; potential_found is the older, narrower count (see its note)"
   }
  },
  "other_units": {
   "scan_items": {
-   "rows": 70,
-   "value": 1413763,
+   "rows": 74,
+   "value": 1416285,
    "unit": "items",
-   "rows_without_estimate": 24
+   "rows_without_estimate": 26
   },
   "training_lines_external": {
    "arrangement-leak-probe": 311,
@@ -114,27 +114,27 @@
  },
  "by_state": {
   "source": {
-   "found": 4,
-   "checked": 82,
+   "found": 1,
+   "checked": 75,
    "downloaded": 0,
-   "converted": 7,
+   "converted": 8,
    "in_dataset": 21,
-   "rejected": 280
+   "rejected": 289
   }
  },
  "by_reason": {
   "rejected": {
-   "off_topic": 146,
+   "off_topic": 147,
    "no_author": 8,
-   "licence_not_open": 10,
-   "no_route": 5,
+   "licence_not_open": 11,
+   "no_route": 6,
    "robots_no": 18,
    "duplicate": 34,
-   "too_small": 38,
+   "too_small": 41,
    "eval_set": 1,
    "no_converter": 4,
-   "unreachable": 1,
-   "not_target_kind": 4,
+   "unreachable": 2,
+   "not_target_kind": 6,
    "low_quality": 4,
    "synthetic": 6,
    "origin_robots_disallow": 1
@@ -143,16 +143,15 @@
    "-": 21
   },
   "checked": {
-   "deferred": 70,
-   "needs_access": 3,
-   "to_verify": 9
-  },
-  "found": {
-   "retry": 4
+   "deferred": 74,
+   "needs_access": 1
   },
   "converted": {
-   "cleared": 5,
+   "cleared": 6,
    "to_check": 2
+  },
+  "found": {
+   "retry": 1
   }
  },
  "by_source": [
@@ -376,7 +375,7 @@
    "state": "in_dataset",
    "reason": "",
    "path": "data/raw/github.com/MALerLab__SejongMusic@ffc645d4134f",
-   "bytes": 136877682,
+   "bytes": 136888790,
    "converted": 166,
    "built": 16
   },
@@ -454,6 +453,16 @@
    "bytes": 42959277,
    "converted": 233,
    "built": 417
+  },
+  {
+   "group": "openhymnal.org-b6c61f61",
+   "name": "Open Hymnal Project",
+   "label": "openhymnal.org-b6c61f61 (Open Hymnal Project)",
+   "state": "converted",
+   "reason": "cleared",
+   "path": "data/raw/openhymnal.org/OpenHymnal2014.06.abc",
+   "bytes": 0,
+   "converted": 823
   }
  ],
  "shared_folders": [
@@ -518,19 +527,31 @@
   "rows_without_folder": []
  },
  "writer_mismatch": {
-  "count": 0,
-  "ids": [],
+  "count": 11,
+  "ids": [
+   "hamienet.com-ad047977",
+   "micronesian.school-ec1cb429",
+   "8notes.com-299418b2",
+   "zenodo.org-6ff3b7f5",
+   "github.com-f8541b47",
+   "braillemuse.net-20f02c9e",
+   "ccel.org-53f38fc3",
+   "dancingdots.com-c19933cc",
+   "editor-test-songbook.my.hymnary.org-395316ac",
+   "openhymnal.org-b6c61f61",
+   "huggingface.co-fe090440"
+  ],
   "note": "funnel.tsv state column against this rule; the ledger is not rewritten in step 1"
  },
  "changed_24h": {
-  "rows": 0,
+  "rows": 15,
   "source": "acquire decided_at in the last 24 h"
  },
  "converted_measured": {
-  "pages": 93196,
-  "pages_counting_each_measure_once_per_score": 54011,
-  "files": 67505,
-  "sources": 26,
+  "pages": 94019,
+  "pages_counting_each_measure_once_per_score": 54834,
+  "files": 67796,
+  "sources": 27,
   "per_source": {
    "abc.sourceforge.net-b3af50ff": {
     "files": 1015,
@@ -665,6 +686,13 @@
     "measures_per_score": 84286,
     "pages_per_score": 3512
    },
+   "openhymnal.org-b6c61f61": {
+    "files": 291,
+    "measures": 19762,
+    "pages": 823,
+    "measures_per_score": 19762,
+    "pages_per_score": 823
+   },
    "pepi-frommelt-stiftung.li-80913464": {
     "files": 170,
     "measures": 38825,
@@ -717,14 +745,14 @@
   }
  },
  "pool": {
-  "at": "2026-11-11T16:47:26Z",
-  "lmx_tokens": 33197527,
+  "at": "2026-11-11T18:57:11Z",
+  "lmx_tokens": 33363255,
   "funnel": {
-   "rejected": 275,
+   "rejected": 284,
    "cleared": 25,
-   "deferred": 70,
+   "deferred": 74,
    "duplicate": 5,
-   "checked": 17,
+   "checked": 4,
    "converted": 2
   },
   "upstream": {
@@ -733,8 +761,8 @@
    "downloaded_not_converted_est_pages_staff": 0,
    "humdrum_claimed_files": 26490,
    "humdrum_est_pages": 16424,
-   "deferred_scans_rows": 70,
-   "deferred_scans_est_items": 1413763,
+   "deferred_scans_rows": 74,
+   "deferred_scans_est_items": 1416285,
    "found_not_downloaded_est_pages": 822,
    "found_not_downloaded_sources": 3,
    "unlabelled_scan_pages": 240378
@@ -780,8 +808,8 @@
    "src-zenodo.org-ea238335": 65957
   },
   "converted_source_pages_in_training": 0,
-  "pages_with_lmx_estimate": 47387,
-  "files_with_lmx": 63894,
+  "pages_with_lmx_estimate": 48202,
+  "files_with_lmx": 64182,
   "candidates": 394
  },
  "downloaded_measured": {
