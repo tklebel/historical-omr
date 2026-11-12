@@ -18,11 +18,12 @@ for l in open(G / "ledger.jsonl"):
 acc = {i for i, v in last.items() if str(v).startswith("accept")}
 slug = {}
 for r in csv.DictReader(open(G / "cells.tsv"), delimiter="\t"):
-    slug[r["id"]] = r["name"]
+    slug[r["id"]] = (r["name"], r["family"])
 P = R / "ops/catalogues.tsv"
 rows = list(csv.reader(open(P, newline=""), delimiter="\t", quoting=csv.QUOTE_NONE, quotechar="\x01"))
 ix = {h: i for i, h in enumerate(rows[0])}
-by_name = {r[ix["name"]]: r for r in rows[1:]}
+by_name = {(r[ix["name"]], r[ix["family"]]): r for r in rows[1:]}   # name alone is not unique (Oregon, e-codices, CPDL)
+assert len(by_name) == len(rows) - 1
 STATUS = {"counted": "counted", "none_available": "no_total_stated", "refused": "refused_robots", "unreachable": "unreachable"}
 n = 0
 for cid in sorted(acc):
@@ -41,7 +42,8 @@ for cid in sorted(acc):
     if d["status"] == "counted":
         r[ix["entries_total_known"]] = d["total"]
         r[ix["total_source"]] = d["total_url"]
-    r[ix["how"]] = re.sub(r"\s+", " ", f"{r[ix['how']]}; grid 2026-11-11: base {d['base_url']}, listing route {d['method']} {d['list_url']}. {d['note']}")
+    base = r[ix["how"]].split("; grid 2026-11-1")[0]   # idempotent: drop what an earlier ingest appended
+    r[ix["how"]] = re.sub(r"\s+", " ", f"{base}; grid 2026-11-11: base {d['base_url']}, listing route {d['method']} {d['list_url']}. {d['note']}")
     n += 1
 b = io.StringIO()
 csv.writer(b, delimiter="\t", lineterminator="\n", quoting=csv.QUOTE_NONE, quotechar="\x01").writerows(rows)
