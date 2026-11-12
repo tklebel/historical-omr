@@ -53,13 +53,14 @@ def fold():
             total = int(r[ix["entries_total_known"]].replace(",", ""))
         except ValueError:
             total = d["entries_total_known"]
-        share = min(1.0, d["entries_seen"] / total) if total else 0
+        ratio = d["entries_seen"] / total if total else 0     # above 1.05 the item regex counts things that are not items: not enumerated
+        share = min(1.0, ratio)
         r[ix["entries_seen"]] = str(d["entries_seen"])
         r[ix["share_enumerated"]] = f"{share:.4f}"
-        r[ix["status"]] = "enumerated" if share >= 0.99 else "partial"
+        r[ix["status"]] = "enumerated" if 0.99 <= ratio <= 1.05 else "partial"
         r[ix["evidence_path"]] = f"data/enumerations/{cid}.jsonl"
         base = r[ix["how"]].split(" | listing:")[0]
-        r[ix["how"]] = re.sub(r"\s+", " ", f"{base} | listing: {d['entries_seen']} items on {d['pages']} pages, stopped {d['stopped']}")
+        r[ix["how"]] = re.sub(r"\s+", " ", f"{base} | listing: {d['entries_seen']} items on {d['pages']} pages, stopped {d['stopped']}" + (f"; seen/total {ratio:.2f}: item regex over-counts, share not trusted" if ratio > 1.05 else ""))
         n += 1
     b = io.StringIO()
     csv.writer(b, delimiter="\t", lineterminator="\n", quoting=csv.QUOTE_NONE, quotechar="\x01").writerows(rows)
