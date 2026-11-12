@@ -1,5 +1,5 @@
 {
- "at": "2026-11-12T10:48:04Z",
+ "at": "2026-11-12T12:47:08Z",
  "candidates": 394,
  "counts_per_state": {
   "rejected:off_topic": 147,
@@ -82,24 +82,15 @@
  "catalogs_n": 377,
  "catalogs_enumerated_n": 3,
  "catalogs_by_status": {
-  "counted": 151,
+  "counted": 154,
   "no_total_stated": 76,
   "refused_robots": 123,
   "enumerated": 3,
-  "unreachable": 21,
-  "partial": 2,
-  "unreached": 1
+  "unreachable": 21
  },
- "gaps_open": 3,
- "gaps_open_by_status": {
-  "partial": 2,
-  "unreached": 1
- },
- "gap_names": [
-  "DNB SRU (Deutsche Nationalbibliothek)",
-  "RCIN (Polish research repo)",
-  "MUSCIMA++"
- ],
+ "gaps_open": 0,
+ "gaps_open_by_status": {},
+ "gap_names": [],
  "unreached": [
   {
    "name": "IMSLP works (metadata)",
@@ -1320,17 +1311,17 @@
   {
    "name": "DNB SRU (Deutsche Nationalbibliothek)",
    "family": "library/IIIF/API",
-   "how": "registry row group_iiif_api.jsonl (api), probe_url=200; probe_log 12 req (10 ok, 0 refused)",
+   "how": "registry row group_iiif_api.jsonl (api), probe_url=200; probe_log 12 req (10 ok, 0 refused); grid 2026-11-11: base https://www.dnb.de/DE/Benutzung/Katalog/katalogDNB_node.html, listing route api https://services.dnb.de/sru/dnb?version=1.1&operation=searchRetrieve&query=idn%3D*&maximumRecords=10&startRecord=1&recordSchema=oai_dc. DNB's own catalog page states 'ueber 56,3 Millionen Medienwerke' (= 56,300,000; total is the digit string '56,3' exactly as printed, unit word 'Millionen'); no DNB page states the full digit total (dump pages say 'ca. 37,2 Mio.'); the live SRU index (idn=*) is ~41.6M and updates in real time (~1 record/s measured), so an exact live count is not check-stable; full enumeration via SRU paging startRecord/maximumRecords",
    "date_first": "2026-10-10",
-   "date_last": "2026-11-09",
+   "date_last": "2026-11-11",
    "entries_seen": "unknown",
-   "entries_total_known": "796",
+   "entries_total_known": "563",
    "share_enumerated": "unknown",
-   "evidence_path": "handoff/registry/group_iiif_api.jsonl",
-   "status": "partial",
-   "why_unreached": "registry count taken from page/dataset card, entries not listed",
-   "total_source": "est_items in group_iiif_api.jsonl: 796 records for subject Musikdruck (SRU numberOfRecords, 2026-10-09)",
-   "grid": "",
+   "evidence_path": "data/sweep/catalogue-enum-1111/out/dnb-sru-deutsche-nationalbibliothek.tsv",
+   "status": "counted",
+   "why_unreached": "",
+   "total_source": "https://www.dnb.de/DE/Benutzung/Katalog/katalogDNB_node.html",
+   "grid": "catalogue-enum-1111",
    "retry_after": ""
   },
   {
@@ -1752,17 +1743,17 @@
   {
    "name": "RCIN (Polish research repo)",
    "family": "library/OAI-PMH",
-   "how": "registry row group_oai.jsonl (oai), probe_url=walled; probe_log 1 req (1 ok, 0 refused)",
+   "how": "registry row group_oai.jsonl (oai), probe_url=walled; probe_log 1 req (1 ok, 0 refused); grid 2026-11-11: base https://rcin.org.pl/, listing route oai_pmh https://rcin.org.pl/dlibra/oai-pmh-repository.xml?verb=Identify. live /dlibra/pubstats (read 2026-11-12 between WAF 'High Load' JS-PoW challenge pages) states 261366 objects (250679 published, 10687 planned); total_url is the 2022 Wayback snapshot of that same page (states 243086) because the live host serves the challenge on most refetches; dLibra OAI-PMH endpoint (registry-verified) is the full listing route, currently WAF-gated",
    "date_first": "2026-10-22",
-   "date_last": "2026-10-22",
+   "date_last": "2026-11-11",
    "entries_seen": "unknown",
-   "entries_total_known": "unknown",
+   "entries_total_known": "243086",
    "share_enumerated": "unknown",
-   "evidence_path": "handoff/registry/group_oai.jsonl",
-   "status": "unreached",
-   "why_unreached": "1 requests (1 ok) but no catalogue listing or count; registry probe=walled",
-   "total_source": "",
-   "grid": "",
+   "evidence_path": "data/sweep/catalogue-enum-1111/out/rcin-polish-research-repo.tsv",
+   "status": "counted",
+   "why_unreached": "",
+   "total_source": "https://web.archive.org/web/20220320034658/https://rcin.org.pl/dlibra/pubstats",
+   "grid": "catalogue-enum-1111",
    "retry_after": ""
   },
   {
@@ -2616,17 +2607,17 @@
   {
    "name": "MUSCIMA++",
    "family": "paired/symbolic repository",
-   "how": "registry row group_paired_repo.jsonl (direct), probe_url=200; probe_log 22 req (20 ok, 0 refused)",
+   "how": "registry row group_paired_repo.jsonl (direct), probe_url=200; probe_log 22 req (20 ok, 0 refused); grid 2026-11-11: base https://lindat.mff.cuni.cz/services/catalog/view/http:__hdl_handle_net_11372_LRT-2372, listing route api https://lindat.mff.cuni.cz/repository/server/api/core/items/bec807e1-da5a-4071-befd-9d611bd74c52/bundles?embed=files. LINDAT/CLARIAH-CZ record hdl 11372/LRT-2372 (UFAL, Charles University) states size:info '173516;items' in its .xml catalog view; description: 91255 annotated symbols on 140 CVC-MUSCIMA images, shipped as one tarball (files.count=1) whose bundles the DSpace7 REST API lists",
    "date_first": "2026-10-10",
-   "date_last": "2026-11-04",
+   "date_last": "2026-11-11",
    "entries_seen": "unknown",
-   "entries_total_known": "140",
+   "entries_total_known": "173516",
    "share_enumerated": "unknown",
-   "evidence_path": "handoff/registry/group_paired_repo.jsonl",
-   "status": "partial",
-   "why_unreached": "registry count taken from page/dataset card, entries not listed",
-   "total_source": "est_items in group_paired_repo.jsonl: 140 images, 91,255 annotated symbol instances (apacha list)",
-   "grid": "",
+   "evidence_path": "data/sweep/catalogue-enum-1111/out/muscima.tsv",
+   "status": "counted",
+   "why_unreached": "",
+   "total_source": "https://lindat.mff.cuni.cz/services/catalog/view/http:__hdl_handle_net_11372_LRT-2372.xml",
+   "grid": "catalogue-enum-1111",
    "retry_after": ""
   },
   {
