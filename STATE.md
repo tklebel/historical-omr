@@ -10,9 +10,9 @@ Deliver an OMR model that reads historical score scans and beats every reproduce
 Ends when: M5 (a model beats every reproduced baseline on confirmation-dev) and M6 (sealed test opened once, claim table generated and checked by opus-auditor). Stage 2 cap 320 GPU-h.
 
 SIZE built=189629 unit=lines at=2026-11-08T18:51:08Z
-2026-11-12T20:00Z: the 18 Linz-only last.pt files (2.3 GB) pulled to artemis train/runs/<dir>/last.pt: copied 18, differences 0 (size + sha256 against Linz). Linz copies left in place (fileset 587.3G, no pressure).
+2026-11-12T18:25Z (stamp corrected from a guessed 20:00Z): the 18 Linz-only last.pt files (2.3 GB) pulled to artemis train/runs/<dir>/last.pt: copied 18, differences 0 (size + sha256 against Linz). Linz copies left in place (fileset 587.3G, no pressure).
 moved: pages converted 54,834 (SIZE.json, unchanged) / pages in training 0 converted-source pages
-2026-11-12T19:10Z: Linz run dirs: 52 dirs also on artemis checked file by file (size+sha256): 34 verified and deleted at Linz (4.5 GB); 18 kept because last.pt exists only at Linz (stage1b.pdmx, stage1n-data-recipe.*, rerun kernlmx s4), plus 5 Linz-only dirs. Fileset 587.3G after others' frees too. Not copied: the 18 last.pt files (copy to artemis if Linz space is needed again).
+2026-11-12T18:05Z (stamp corrected from a guessed 19:10Z): Linz run dirs: 52 dirs also on artemis checked file by file (size+sha256): 34 verified and deleted at Linz (4.5 GB); 18 kept because last.pt exists only at Linz (stage1b.pdmx, stage1n-data-recipe.*, rerun kernlmx s4), plus 5 Linz-only dirs. Fileset 587.3G after others' frees too. Not copied: the 18 last.pt files (copy to artemis if Linz space is needed again).
 moved: pages converted 54,834 (SIZE.json, unchanged) / pages in training 0 converted-source pages
 2026-11-12T17:40Z: Manager asked Linz /data (999.2 of 1000 GB) be freed: deleted hf-cache Qwen2.5-VL-7B-Instruct + olmOCR-2-7B-1025 (32 GB, public, re-downloadable; to /scratch if the 7B VLM cells are rerun), fileset now 968.4G; kept venvs/omr-vlm 5.0G, historical-omr/ 11G, pagecls 0.16G. Line in CACHE_COORDINATION.md. No bulk copy to Linz.
 moved: pages converted 54,834 (SIZE.json, unchanged) / pages in training 0 converted-source pages
