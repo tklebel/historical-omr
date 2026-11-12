@@ -1,0 +1,85 @@
+"""List a catalogue item by item from an accepted spec (data/sweep/catalogue-list-1112/out/<id>.json).
+
+usage: .venv/bin/python ops/list_catalogue.py ID [--max-pages N]
+Walks page1_url, page2_url, then the same URL with the one differing number stepped again, through ops/probe.py
+(robots-aware, logged by GRID_TASK=list-<ID>). Stops when a page adds no new id, a page is not a 200, the URL
+pattern cannot be stepped (page 1 and page 2 differ in anything but one number: a token or a cursor), or the
+page cap is reached; the summary says which. Writes data/enumerations/<ID>.jsonl (one {"id","page"} per
+distinct item, atomically) and prints one JSON line: entries_seen, entries_total_known (the spec's hits, a
+whole-catalogue count), pages, stopped, share. Re-running rewrites the file from scratch.
+"""
+import argparse, json, os, re, subprocess, sys, tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SPECS = ROOT / "data/sweep/catalogue-list-1112/out"
+OUT = ROOT / "data/enumerations"
+
+
+def fetch(url, task):
+    with tempfile.NamedTemporaryFile(delete=False) as f:
+        tmp = f.name
+    env = dict(os.environ, GRID_TASK=task)
+    r = subprocess.run([sys.executable, str(ROOT / "ops/probe.py"), url, "--out", tmp], capture_output=True, text=True, timeout=300, env=env)
+    head = json.loads(r.stdout.strip().splitlines()[0]) if r.stdout.strip() else {"status": None}
+    body = Path(tmp).read_bytes().decode("utf-8", "replace") if head.get("status") == 200 else ""
+    os.unlink(tmp)
+    return head.get("status"), body
+
+
+def step_url(u1, u2, k):
+    """URL of page k+1 (k >= 2): the one number that differs between u1 and u2, stepped k times; None if not one number."""
+    n1, n2 = re.split(r"(\d+)", u1), re.split(r"(\d+)", u2)
+    if u2.startswith(u1) and re.fullmatch(r"[^\d]*\d+", u2[len(u1):]):  # page 1 has no number: page 2 adds "&page=2"
+        return re.sub(r"\d+$", str(k + 1), u2)
+    if len(n1) != len(n2):
+        return None
+    diff = [i for i in range(1, len(n1), 2) if n1[i] != n2[i]]
+    if len(diff) != 1 or any(n1[i] != n2[i] for i in range(0, len(n1), 2)):
+        return None
+    i = diff[0]
+    a, b = int(n1[i]), int(n2[i])
+    n = n1[:]
+    n[i] = str(a + (b - a) * k).zfill(len(n1[i]))
+    return "".join(n)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("id")
+    ap.add_argument("--max-pages", type=int, default=0)
+    a = ap.parse_args()
+    spec = json.loads((SPECS / f"{a.id}.json").read_text())
+    if spec["status"] != "spec":
+        sys.exit(f"{a.id}: status {spec['status']}, nothing to list")
+    rx = re.compile(spec["item_regex"])
+    hits, size = int(spec["hits"]), max(1, int(spec.get("page_size") or 1))
+    cap = a.max_pages or min(2000, hits // size + 3)
+    u1, u2 = spec["page1_url"], spec["page2_url"]
+    seen, pages, stopped = {}, 0, "cap"
+    while pages < cap:
+        url = [u1, u2][pages] if pages < 2 else step_url(u1, u2, pages)
+        if not url:
+            stopped = "cannot_step_url"
+            break
+        status, body = fetch(url, f"list-{a.id}")
+        if status != 200:
+            stopped = f"http_{status}"
+            break
+        pages += 1
+        found = [m.group(1) if m.groups() else m.group(0) for m in rx.finditer(body)]
+        new = [x for x in dict.fromkeys(found) if x not in seen]
+        for x in new:
+            seen[x] = pages
+        if not new:
+            stopped = "no_new_ids"
+            break
+    OUT.mkdir(parents=True, exist_ok=True)
+    tmp = OUT / f".{a.id}.jsonl.tmp"
+    tmp.write_text("".join(json.dumps({"id": x, "page": p}) + "\n" for x, p in seen.items()))
+    tmp.replace(OUT / f"{a.id}.jsonl")
+    print(json.dumps({"catalogue": a.id, "entries_seen": len(seen), "entries_total_known": hits, "pages": pages,
+                      "stopped": stopped, "share": round(min(1.0, len(seen) / hits), 4) if hits else None}))
+
+
+main()
