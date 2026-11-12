@@ -56,7 +56,7 @@ def fold():
         ratio = d["entries_seen"] / total if total else 0     # above 1.05 the item regex counts things that are not items: not enumerated
         share = min(1.0, ratio)
         r[ix["entries_seen"]] = str(d["entries_seen"])
-        r[ix["share_enumerated"]] = f"{share:.4f}"
+        r[ix["share_enumerated"]] = f"{share:.4f}" if ratio <= 1.05 else ""
         r[ix["status"]] = "enumerated" if 0.99 <= ratio <= 1.05 else "partial"
         r[ix["evidence_path"]] = f"data/enumerations/{cid}.jsonl"
         base = r[ix["how"]].split(" | listing:")[0]
