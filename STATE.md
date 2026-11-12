@@ -10,6 +10,8 @@ Deliver an OMR model that reads historical score scans and beats every reproduce
 Ends when: M5 (a model beats every reproduced baseline on confirmation-dev) and M6 (sealed test opened once, claim table generated and checked by opus-auditor). Stage 2 cap 320 GPU-h.
 
 SIZE built=189629 unit=lines at=2026-11-08T18:51:08Z
+2026-11-12T05:10Z: F3 audit (T94, PASS WITH FIXES) fixes applied in docs/reviews/format_256k_1124.md: THIN pair named, kern+sep+LMX trained on 7,995 lines (effect unmeasured), sd 0.0056, provenance and outlier-seed caveat.
+moved: pages converted 54,834 (SIZE.json, unchanged) / pages in training 0 converted-source pages
 2026-11-12T04:50Z tick: find-rerun units ended 1014/1016 (BA.chant_liturgical, NU.folk_ethnographic failed); the 2 failed and the 2 placeholder flips (CM, IS machine_readable_scores, outputs moved to data/sweep/find-rerun/rejected_flipped_1112/) are being reworked as omr-findrerun-rework (4 cells). imslp-1111 rework 68/72 (4 failed so far, unit running). Catalogue grid 169/176 folded.
 moved: pages converted 54,834 (SIZE.json, unchanged) / pages in training 0 converted-source pages
 2026-11-12T02:50Z tick: imslp-1111 unit ended 62/72 accepted, 10 failed (engine-side, none a legit reject): rework started as omr-imslp1111-rework (pi-grid --again --only per id). find-rerun 1011/1016 (2 failed, 3 pending). Catalogue grid 146/176 folded: gaps_open 164-ish, see FUNNEL_COMPLETENESS.json (partial 133 are the bulk; the item-by-item listing of counted catalogues is next).
