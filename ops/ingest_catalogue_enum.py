@@ -35,6 +35,8 @@ for cid in sorted(acc):
     r[ix["date_last"]] = "2026-11-11"
     r[ix["evidence_path"]] = f"data/sweep/catalogue-enum-1111/out/{cid}.tsv"
     r[ix["grid"]] = "catalogue-enum-1111"
+    if d["status"] == "unreachable":
+        r[ix["retry_after"]] = "2026-11-15"
     r[ix["why_unreached"]] = ""
     if d["status"] == "counted":
         r[ix["entries_total_known"]] = d["total"]
