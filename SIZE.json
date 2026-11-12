@@ -1,6 +1,6 @@
 {
  "project": "historical-omr",
- "at": "2026-11-11T18:54:54Z",
+ "at": "2026-11-12T00:48:45Z",
  "ledger": {
   "path": "data/sweep/funnel.tsv",
   "rows": 394,
@@ -25,10 +25,10 @@
   "where": null
  },
  "built": {
-  "value": 189629,
+  "value": 192859,
   "unit": "lines",
-  "rows": 21,
-  "usable_after_leak_check_v1": 91253,
+  "rows": 22,
+  "usable_after_leak_check_v1": 92024,
   "note": "lines in data/datasets/src-<id>/train.jsonl; train_smt drops the leak_check.json exclusions at train time"
  },
  "converted": {
@@ -40,14 +40,14 @@
  },
  "dropped": {
   "unit": "chunks",
-  "total": 229738,
-  "kept": 189629,
+  "total": 234719,
+  "kept": 192859,
   "by_reason": {
-   "too_wide": 16380,
-   "too_few_notes": 7656,
-   "unknown_token": 2279,
+   "too_wide": 16384,
+   "too_few_notes": 7711,
+   "unknown_token": 2309,
    "spines": 4861,
-   "unclassified": 8933
+   "unclassified": 10595
   },
   "note": "unclassified = chunks - kept - the dropped_* counts of each build report; the report gives no reason for them (not guessed here)",
   "source": "build_report.json of the in_dataset sources"
@@ -117,8 +117,8 @@
    "found": 1,
    "checked": 75,
    "downloaded": 0,
-   "converted": 8,
-   "in_dataset": 21,
+   "converted": 7,
+   "in_dataset": 22,
    "rejected": 289
   }
  },
@@ -140,14 +140,14 @@
    "origin_robots_disallow": 1
   },
   "in_dataset": {
-   "-": 21
+   "-": 22
   },
   "checked": {
    "deferred": 74,
    "needs_access": 1
   },
   "converted": {
-   "cleared": 6,
+   "cleared": 5,
    "to_check": 2
   },
   "found": {
@@ -458,11 +458,12 @@
    "group": "openhymnal.org-b6c61f61",
    "name": "Open Hymnal Project",
    "label": "openhymnal.org-b6c61f61 (Open Hymnal Project)",
-   "state": "converted",
-   "reason": "cleared",
+   "state": "in_dataset",
+   "reason": "",
    "path": "data/raw/openhymnal.org/OpenHymnal2014.06.abc",
    "bytes": 0,
-   "converted": 823
+   "converted": 823,
+   "built": 3230
   }
  ],
  "shared_folders": [
@@ -745,14 +746,14 @@
   }
  },
  "pool": {
-  "at": "2026-11-11T20:47:39Z",
+  "at": "2026-11-12T00:52:03Z",
   "lmx_tokens": 33363255,
   "funnel": {
    "rejected": 284,
-   "cleared": 25,
+   "cleared": 26,
    "deferred": 74,
    "duplicate": 5,
-   "checked": 4,
+   "checked": 3,
    "converted": 2
   },
   "upstream": {
@@ -801,6 +802,7 @@
    "src-humdrum.org-afb95972": 29966,
    "src-musicatradicional.imf.csic.es-505417d5": 8178,
    "src-norbeck.nu-3ec8c984": 20949,
+   "src-openhymnal.org-b6c61f61": 3230,
    "src-raw.githubusercontent.com-2f40d99e": 71,
    "src-raw.githubusercontent.com-8f033a60": 3210,
    "src-zenodo.org-27836d9a": 0,
