@@ -1,0 +1,140 @@
+host	state	items_left_est	why
+IMSLP-linked library host archive.org	partial	128991945	listing not complete
+National Diet Library	counted	48697924	listing not complete
+DigitalNZ	counted	36969876	listing not complete
+NDL Digital Collections (Japan) IIIF	counted	6749356	listing not complete
+National Library of Scotland Data Foundry	counted	5091427	listing not complete
+Polona	partial	3917916	listing not complete
+BSB / MDZ Munich	counted	3221776	listing not complete
+IMSLP-linked library host www.digitale-sammlungen.de	partial	3187978	listing not complete
+RISM incipit dataset (rism.digital/tools/data.html)	partial	2551878	listing not complete
+British Library - Music Manuscripts	counted	2431178	listing not complete
+British Library	partial	2427178	listing not complete
+IMSLP-linked library host www.bl.uk	partial	2427178	listing not complete
+RISM Online (digitised source links, harvest index)	counted	1633849	listing not complete
+Biblioteca Nacional de Portugal	partial	1397451	listing not complete
+Silesian Digital Library (SBC)	partial	1079001	listing not complete
+Jagiellonian Digital Library	partial	976729	listing not complete
+IMSLP Petrucci	partial	892080	listing not complete
+IMSLP scans (PDF files)	partial	889010	listing not complete
+Biblioteca Digital del Patrimonio Iberoamericano (BDPI)	counted	716702	listing not complete
+Kungliga biblioteket	partial	643158	listing not complete
+IMSLP-linked library host digital.blb-karlsruhe.de	partial	493873	listing not complete
+Manuscriptorium	counted	414965	listing not complete
+ANU Open Research	partial	394532	listing not complete
+Apollo	partial	348809	listing not complete
+WLB Stuttgart digital	counted	315748	listing not complete
+Lirias	partial	283547	listing not complete
+IMSLP (metadata via MediaWiki API; bulk via mirror program)	partial	262599	listing not complete
+IMSLP works (metadata)	partial	262527	listing not complete
+DeepScores v2	counted	255385	listing not complete
+zzsi/deep-scores-v2 (HF mirror)	partial	255365	listing not complete
+OMR literature: Legato and Legato-2 papers (dataset tables)	counted	238384	listing not complete
+IMSLP-linked library host libx.bsu.edu	partial	200935	listing not complete
+MANUS online (Italian manuscript census)	partial	198343	listing not complete
+jianpu-omr-datasets (m-july)	partial	194048	listing not complete
+UB Frankfurt Sammlungen	partial	167828	listing not complete
+Bibliotheca Alexandrina	partial	163427	listing not complete
+Biblioteca Nacional de Colombia	unreached	150000	refusal class tripped: not a reachable robots Disallow; re-search by swarm
+TSpace	partial	127165	listing not complete
+HELDA	counted	101705	listing not complete
+Princeton	partial	91794	listing not complete
+PrIMuS (Printed Images of Music Staves)	counted	87678	listing not complete
+Nasjonalbiblioteket (NB) noter	partial	74089	listing not complete
+GrandStaff-LMX	counted	53882	listing not complete
+GrandStaff	partial	53582	listing not complete
+GrandStaff multimodal (PRAIG)	partial	39308	listing not complete
+zzsi/openscore (rendered pages + MusicXML)	partial	36692	listing not complete
+Edinburgh Research Archive	partial	35545	listing not complete
+ULB Muenster	partial	34343	listing not complete
+DigiVatLib	partial	30986	listing not complete
+Digital Scriptorium	partial	29836	listing not complete
+IMSLP-linked library host sibleydigitalscores.lib.rochester.edu	partial	29811	listing not complete
+Internet Archive sheet music	partial	27671	listing not complete
+Humdrum	partial	25720	listing not complete
+IUScholarWorks	partial	24962	listing not complete
+National Library of Korea / National Library of China / NTU Taiwan / National Library of I	partial	20595	listing not complete
+Universitaets- und Landesbibliothek Darmstadt	partial	20277	listing not complete
+IIIF host iiifserv.ulb.tu-darmstadt.de	partial	20277	listing not complete
+World Digital Library	partial	19385	listing not complete
+SLUB Digital Collections OAI (music sets)	partial	15397	listing not complete
+Trinity College Dublin	partial	14753	listing not complete
+dilibri Rheinland-Pfalz	counted	14684	listing not complete
+CVC-MUSCIMA	counted	12000	listing not complete
+Chinese MusicXML	counted	10479	listing not complete
+IMSLP-linked library host acervo.casadochoro.com.br	partial	9970	listing not complete
+IN Harmony: Sheet Music from Indiana	partial	9800	listing not complete
+Biblioteca Nacional Mariano Moreno digital objects (Argentina)	partial	8594	listing not complete
+Beethoven-Haus Bonn Digital Archive	partial	6881	listing not complete
+Essen Folksong	partial	6124	listing not complete
+St. Anthony's Greek Orthodox Monastery - Divine Music Project	partial	5947	listing not complete
+Austrian National Library ONB music (IIIF / ONB Labs)	counted	5309	listing not complete
+McGill eScholarship	unreached	5077	refusal class html_softnotfound: not a reachable robots Disallow; re-search by s
+UW-Madison UWDC Sheet Music Collections	partial	3995	listing not complete
+Musica Brasilis	partial	2924	listing not complete
+e-codices	partial	2742	listing not complete
+Mutopia Project	partial	2107	listing not complete
+University of Toronto Sheet Music Collection	partial	1444	listing not complete
+Wikimedia Commons: Category:Sheet music (+Musical manuscripts, by composer, by country)	counted	1303	listing not complete
+Josquin Research Project	counted	1300	listing not complete
+GitHub repositories (search API and repo fetches)	partial	1260	listing not complete
+NKP Kramerius (Czech National Library)	unreached	1231	refusal class html_softnotfound: not a reachable robots Disallow; re-search by s
+University of Oregon Historic Sheet Music Collection	partial	1117	listing not complete
+University of Oregon Historic Sheet Music Collection	partial	1115	listing not complete
+Stanford	counted	1100	listing not complete
+National and University Library Zagreb	partial	736	listing not complete
+Svenska kyrkan	counted	700	listing not complete
+Sheet Music Benchmark (SMB)	counted	685	listing not complete
+Mozarteum	counted	626	listing not complete
+DNB SRU (Deutsche Nationalbibliothek)	counted	563	listing not complete
+Haydn string quartets	partial	502	listing not complete
+MSMD - Multimodal Sheet Music Dataset	counted	497	listing not complete
+Bach chorales	counted	371	listing not complete
+btrkeks/polish-scores (Transcoda real-scan benchmark)	counted	112	listing not complete
+Memoria Chilena / Biblioteca Nacional Digital de Chile - Partituras	counted	88	listing not complete
+Debussy handwritten full-page OMR	partial	81	listing not complete
+Norsk Salmebok	partial	75	listing not complete
+ASAP	partial	74	listing not complete
+Piano Sonatas	counted	32	listing not complete
+Cantorales (UNAM - Biblioteca Nacional de Mexico choirbooks)	unreached	12	refusal class html_softnotfound: not a reachable robots Disallow; re-search by s
+Pacific Northwest Sheet Music Collection (Univ of Washington)	partial	4	listing not complete
+abcnotation.com	unreached	0	refusal class no_refusal_logged: not a reachable robots Disallow; re-search by s
+Biblioteca del Conservatorio di Musica Giuseppe Verdi (DIAMM archive)	partial	0	listing not complete
+Archive-It	unreached	0	refusal class no_refusal_logged: not a reachable robots Disallow; re-search by s
+Finna (National Library of Finland)	unreached	0	refusal class no_refusal_logged: not a reachable robots Disallow; re-search by s
+Polona (National Library of Poland) - Nuty	unreached	0	refusal class no_refusal_logged: not a reachable robots Disallow; re-search by s
+Kalliope-Verbund	unreached	0	refusal class no_refusal_logged: not a reachable robots Disallow; re-search by s
+Hungaricana	unreached	0	refusal class no_refusal_logged: not a reachable robots Disallow; re-search by s
+Harvard Digital Scores and Libretti (Loeb Music Library)	unreached	0	refusal class unreadable202_or_redirect: not a reachable robots Disallow; re-sea
+Moravian Library Kramerius	unreached	0	refusal class html_softnotfound: not a reachable robots Disallow; re-search by s
+HAB Wolfenbuettel Digitale Bibliothek	partial	0	listing not complete
+Trinity College Dublin Digital Collections / NLI	unreached	0	refusal class html_softnotfound: not a reachable robots Disallow; re-search by s
+Hispana	unreached	0	refusal class no_refusal_logged: not a reachable robots Disallow; re-search by s
+INHA bibliotheque numerique	unreached	0	refusal class no_refusal_logged: not a reachable robots Disallow; re-search by s
+Biblioteca Virtual de Andalucia	unreached	0	refusal class no_refusal_logged: not a reachable robots Disallow; re-search by s
+York University John Arpin Sheet Music Collection (Toronto)	unreached	0	refusal class no_refusal_logged: not a reachable robots Disallow; re-search by s
+Museo internazionale e biblioteca della musica Bologna (Gaspari / Padre Martini)	unreached	0	refusal class no_refusal_logged: not a reachable robots Disallow; re-search by s
+Braidense / Lombardy digital libraries	unreached	0	refusal class no_refusal_logged: not a reachable robots Disallow; re-search by s
+Doria (Finnish university/national repository)	unreached	0	refusal class no_refusal_logged: not a reachable robots Disallow; re-search by s
+Iceland National and University Library (timarit.is / handrit.is)	unreached	0	refusal class no_refusal_logged: not a reachable robots Disallow; re-search by s
+SEILS dataset (Il Lauro Secco)	partial	0	listing not complete
+neanes/byzantine-chant-ocr	unreached	0	refusal class no_refusal_logged: not a reachable robots Disallow; re-search by s
+Music Encoding Initiative sample-encodings	unreached	0	refusal class no_refusal_logged: not a reachable robots Disallow; re-search by s
+OpenScore Lieder Corpus	unreached	0	refusal class no_refusal_logged: not a reachable robots Disallow; re-search by s
+OpenScore String Quartets	unreached	0	refusal class no_refusal_logged: not a reachable robots Disallow; re-search by s
+GregoBase gabc repo	unreached	0	refusal class no_refusal_logged: not a reachable robots Disallow; re-search by s
+The Session tune data	unreached	0	refusal class no_refusal_logged: not a reachable robots Disallow; re-search by s
+When in Rome	unreached	0	refusal class no_refusal_logged: not a reachable robots Disallow; re-search by s
+FromThePage music collections	unreached	0	refusal class no_refusal_logged: not a reachable robots Disallow; re-search by s
+Liber Usualis / Graduale gabc transcriptions (Gregorio, Chants of the Church)	unreached	0	refusal class no_refusal_logged: not a reachable robots Disallow; re-search by s
+epaveldas	unreached	0	refusal class html_softnotfound: not a reachable robots Disallow; re-search by s
+Ambrosiana	unreached	0	refusal class html_softnotfound: not a reachable robots Disallow; re-search by s
+Cantigas	partial	0	listing not complete
+Marine Band	unreached	0	refusal class tripped: not a reachable robots Disallow; re-search by swarm
+Fleischer	unreached	0	refusal class tripped: not a reachable robots Disallow; re-search by swarm
+IMSLP-linked library host www.digital-collections.de	unreached	0	refusal class no_refusal_logged: not a reachable robots Disallow; re-search by s
+IMSLP-linked library host www.portaldochoro.com.br	unreached	0	refusal class no_refusal_logged: not a reachable robots Disallow; re-search by s
+IMSLP-linked library host quod.lib.umich.edu	unreached	0	refusal class tripped: not a reachable robots Disallow; re-search by swarm
+IMSLP-linked library host oregondigital.org	unreached	0	refusal class no_refusal_logged: not a reachable robots Disallow; re-search by s
+IIIF host iiif.bl.uk	unreached	0	refusal class tripped: not a reachable robots Disallow; re-search by swarm
+IIIF host iiif.britishlibrary.org.uk	unreached	0	refusal class no_refusal_logged: not a reachable robots Disallow; re-search by s
