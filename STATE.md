@@ -167,6 +167,9 @@ Newest records: DECISIONS D-2026-11-03-a..l; LIMITATIONS 2026-11-03 (leak check 
 
 ## Log (newest first; entries before 2026-11-01 are in STATE_ARCHIVE.md)
 
+## 2026-11-13T18:16:31Z plan-coverage audit answered (manager 8 gaps)
+Rows T102-T109 added, 20 weak checks now read a VERDICT/result line, T2/T16/T6/T7/T8/T25 eta moved (note: the eta reasons say 18:3xZ, real time was 18:15Z, a stamp slip), T19 scope blocked on the manager (project 23.0 GB of 1 TB; shared /data/nfs 81%). Part G rules 5-7 in eval/partg_climb.py (4 tests). Budget check in ops/check_plan_constants.py had matched itself: fixed. Details D-2026-11-13-e.
+
 ## 2026-11-02T18:30Z jaCappella and gangqinpu fetched after ACCESS GRANTED rows 
 jaCappella (1,828 files, 4.0 GB) and gangqinpu (61 files, 1.8 GB) fetched after ACCESS GRANTED rows (Ruggero quotes 10-18 and 11-02); omr-conv-1102c converts them, omr-conv-1102b still on vgmusic then fuga. SIZE.json refreshed 18:24Z: 55,226 pages, 59,343 files, 31 sources (script fix: all data/converted/*/xml). micronesian.school: no account made (needs Ruggero's email); default reject login_required. Reboot rule: no multi-hour job exists; cite CURRENT_PROGRAMS 'Reboot rule' (e1992a4) in any future unit file. Check at 20:23Z: conv_1102b.log / conv_1102c.log ALL_DONE, rerun ops/size_json.py.
 

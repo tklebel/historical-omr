@@ -184,7 +184,7 @@ def check_budget(block: dict, mismatches: list):
     # Search for budget settings in ops/
     budget_files = list((ROOT / "ops").glob("*.py"))
     found = False
-    for bf in budget_files:
+    for bf in [f for f in budget_files if f.name != "check_plan_constants.py"]:   # the checker names both constants itself and matched itself
         text = read_file(bf)
         if "project_cap_gb" in text or "pause_fraction" in text:
             found = True
@@ -203,7 +203,18 @@ def check_budget(block: dict, mismatches: list):
             break
 
     if not found:
-        print("SKIP budget: not found in ops/")
+        print("INCONCLUSIVE budget: no code in ops/ reads project_cap_gb or pause_fraction (G2 budget not built), nothing compared")
+
+
+def check_partg_climb(block: dict, mismatches: list):
+    text = read_file(ROOT / "eval" / "partg_climb.py")
+    for key, exp in block["partg_climb"].items():
+        m = find_regex(text, rf"^{key}\s*=\s*(.+)$")
+        if m is None:
+            continue
+        got = eval(m.replace("1 / 3", "(1/3)"), {})
+        if abs(got - exp) > 1e-12:
+            mismatches.append(f"MISMATCH partg_climb {key}: block={exp} code={got}")
 
 
 def check_manifests(block: dict, mismatches: list):
@@ -303,6 +314,7 @@ def main():
     check_select(block, mismatches)
     check_kern_target(block, mismatches)
     check_budget(block, mismatches)
+    check_partg_climb(block, mismatches)
     check_degrade(block, mismatches)
     check_manifests(block, mismatches)
     check_prereg(block, mismatches)
