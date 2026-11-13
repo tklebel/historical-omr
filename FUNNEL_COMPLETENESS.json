@@ -1,5 +1,5 @@
 {
- "at": "2026-11-13T14:48:13Z",
+ "at": "2026-11-13T16:47:40Z",
  "candidates": 394,
  "counts_per_state": {
   "rejected:off_topic": 147,
@@ -287,7 +287,7 @@
    "retry_after": ""
   }
  ],
- "catalogs_n": 377,
+ "catalogs_n": 379,
  "catalogs_enumerated_n": 16,
  "catalogs_by_status": {
   "partial": 112,
@@ -295,7 +295,7 @@
   "counted": 16,
   "refused_robots": 57,
   "no_total_stated": 119,
-  "unreached": 24,
+  "unreached": 26,
   "unreachable": 33
  },
  "walled_needs_ruggero": [
@@ -348,10 +348,10 @@
    "why": "anti-bot wall: probe.py breaker tripped on 5 consecutive HTTP 403 page answers at 2026-11-13T03:43:24Z (gallica.bnf.fr); stays shut, for Ruggero"
   }
  ],
- "gaps_open": 42,
+ "gaps_open": 44,
  "gaps_open_by_status": {
   "partial": 18,
-  "unreached": 24
+  "unreached": 26
  },
  "gap_names": [
   "BLB Karlsruhe",
@@ -395,7 +395,9 @@
   "IMSLP-linked library host quod.lib.umich.edu",
   "IMSLP-linked library host oregondigital.org",
   "IIIF host iiif.bl.uk",
-  "IIIF host iiif.britishlibrary.org.uk"
+  "IIIF host iiif.britishlibrary.org.uk",
+  "Duke University Digital Collections (music scores)",
+  "Biodiversity Heritage Library (music-related items)"
  ],
  "unreached": [
   {
@@ -6172,6 +6174,38 @@
    "why_unreached": "",
    "total_source": "",
    "grid": "catalogue-complete-1113",
+   "retry_after": ""
+  },
+  {
+   "name": "Duke University Digital Collections (music scores)",
+   "family": "university digital collection",
+   "how": "found by propose-axes 2026-11-13 (5 proposers, local engine); url https://repository.duke.edu/",
+   "date_first": "",
+   "date_last": "",
+   "entries_seen": "",
+   "entries_total_known": "",
+   "share_enumerated": "",
+   "evidence_path": "",
+   "status": "unreached",
+   "why_unreached": "no listing spec yet: needs a catalogue-complete cell",
+   "total_source": "",
+   "grid": "",
+   "retry_after": ""
+  },
+  {
+   "name": "Biodiversity Heritage Library (music-related items)",
+   "family": "digital library",
+   "how": "found by propose-axes 2026-11-13 (5 proposers, local engine); url https://www.biodiversitylibrary.org/",
+   "date_first": "",
+   "date_last": "",
+   "entries_seen": "",
+   "entries_total_known": "",
+   "share_enumerated": "",
+   "evidence_path": "",
+   "status": "unreached",
+   "why_unreached": "no listing spec yet: needs a catalogue-complete cell",
+   "total_source": "",
+   "grid": "",
    "retry_after": ""
   }
  ],
