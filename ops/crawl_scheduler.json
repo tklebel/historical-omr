@@ -1,7 +1,25 @@
-{"project": "historical-omr", "queue": "ops/crawl_queue.tsv", "workdir": "/data/nfs/ruggsea/historical-omr",
- "unit_prefix": "omr-crawl-", "state": "tmp/crawl_scheduler_state.json", "status_log": "tmp/crawl_scheduler_status.log",
- "unit_cmd": {"polite": ".venv/bin/python ops/list_catalogue.py {host} --max-pages 400", "default": ".venv/bin/python ops/list_catalogue.py {host} --max-pages 400"},
- "done_file": "data/enumerations/{host}.jsonl", "out_dir": "data/enumerations/.{host}.d", "unit_log": "tmp/crawl_logs/{host}.log",
- "nfs_path": "/data/nfs", "nfs_guard": 0.90, "min_units": 2, "max_units": 6, "step": 2,
- "watch_globs": ["data/enumerations/*.jsonl", "data/polite/probe_log.jsonl"],
- "limiting_note": "historical-omr is bound by pi engines (gpt-oss artemis saturated, 2026-11-12), not fetch rate: grids catalogue-list/find/imslp wait on LLM slots, 256 requests/h, no host near 1 req/s. Report the engine, do not add fetch units."}
+{
+ "project": "historical-omr",
+ "queue": "ops/crawl_queue.tsv",
+ "workdir": "/data/nfs/ruggsea/historical-omr",
+ "unit_prefix": "omr-crawl-",
+ "state": "tmp/crawl_scheduler_state.json",
+ "status_log": "tmp/crawl_scheduler_status.log",
+ "unit_cmd": {
+  "polite": ".venv/bin/python ops/list_catalogue.py {host} --max-pages 2000 > data/enumerations/.{host}.last && touch data/enumerations/.done/{host}",
+  "default": ".venv/bin/python ops/list_catalogue.py {host} --max-pages 2000 > data/enumerations/.{host}.last && touch data/enumerations/.done/{host}"
+ },
+ "done_file": "data/enumerations/.done/{host}",
+ "out_dir": "data/enumerations/.{host}.d",
+ "unit_log": "tmp/crawl_logs/{host}.log",
+ "nfs_path": "/data/nfs",
+ "nfs_guard": 0.9,
+ "min_units": 2,
+ "max_units": 6,
+ "step": 2,
+ "watch_globs": [
+  "data/enumerations/*.jsonl",
+  "data/polite/probe_log.jsonl"
+ ],
+ "limiting_note": "historical-omr is bound by pi engines (gpt-oss artemis saturated, 2026-11-12), not fetch rate: grids catalogue-list/find/imslp wait on LLM slots, 256 requests/h, no host near 1 req/s. Report the engine, do not add fetch units."
+}
