@@ -578,3 +578,9 @@ Chosen: the 68 MEI files fetched on 2026-11-08 from web.archive.org (33,895,058 
 - Added: ops/check_outputs.py + tests/test_check_outputs.py (staged gap fails: image removed from a dataset, item removed from a chunk; complete passes). Run 2026-11-11 over every data/datasets/*/train.jsonl and data/pagecls/chunks/*: missing 0 everywhere (rendered-128k-lmx and -32k-lmx and pdmx-piano list extra images no row names: dropped lines and cap re-renders); pagecls chunks compared with their labels file (local img dirs were deleted after labelling).
 - Change if: a writer is added that numbers files by a count; then it creates with open mode "x" and number = max+1, and goes on this list.
 - Evidence: tmp/check_outputs_1111.txt.
+
+## D-2026-11-13-a: ccel.org-53f38fc3 (CCEH tunes) rejected: no_converter
+- Chosen: funnel row ccel.org-53f38fc3 set to rejected:no_converter (was retry, due 2026-11-13). Alternatives: download the .nwc files (no converter for Noteworthy Composer; writing one is out of scope), use the MIDI (no staff notation, no pairing with a page image), crawl PDFs as scans (scans pool, no symbolic ground truth).
+- Why: the sample tune page (data/sweep/acquire/samples/ccel.org-53f38fc3/sample.html, re-read today) offers only .nwc, .mid and .pdf; robots allows crawling at Crawl-delay 10.
+- Decided by: this session under Ruggero's 2026-11-10 delegation. Change if: a Noteworthy Composer reader or a MusicXML export of the hymnal turns up.
+- Evidence: data/sweep/funnel.tsv.acquire.tsv (backup tmp/funnel.tsv.acquire.before_ccel_1113.tsv); FUNNEL_COMPLETENESS.json non_terminal 0.

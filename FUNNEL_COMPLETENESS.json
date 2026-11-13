@@ -1,5 +1,5 @@
 {
- "at": "2026-11-13T12:32:34Z",
+ "at": "2026-11-13T12:33:27Z",
  "candidates": 394,
  "counts_per_state": {
   "rejected:off_topic": 147,
@@ -14,23 +14,21 @@
   "rejected:paid": 5,
   "rejected:no_route": 5,
   "duplicate": 5,
-  "rejected:no_converter": 4,
+  "rejected:no_converter": 5,
   "rejected:low_quality": 4,
   "rejected:not_symbolic": 3,
-  "checked": 2,
   "rejected:blocked_us": 2,
   "rejected:round_trip": 2,
   "rejected:not_staff_notation": 2,
   "rejected:eval_set": 1,
+  "checked": 1,
   "rejected:scans_only": 1,
   "rejected:needs_author_email": 1,
   "cleared": 1,
   "rejected:origin_robots_disallow": 1
  },
- "non_terminal": 1,
- "non_terminal_ids": [
-  "ccel.org-53f38fc3"
- ],
+ "non_terminal": 0,
+ "non_terminal_ids": [],
  "catalogs_enumerated": [
   {
    "name": "Brown University Digital Sheet Music Collections (BDR)",
