@@ -1,0 +1,14 @@
+# systemd user unit: item-by-item catalogue listing that resumes by itself (no agent tokens).
+# Exit 0 = every catalogue listed; exit 3 = some catalogue errored (timeout, network): Restart=on-failure reruns, done ones are skipped.
+# Never restarts on a robots Disallow or a 403 wall: those are results (status refused_robots), not failures.
+[Unit]
+Description=historical-omr catalogue listing
+StartLimitIntervalSec=21600
+StartLimitBurst=6
+[Service]
+WorkingDirectory=/data/nfs/ruggsea/historical-omr
+ExecStart=/data/nfs/ruggsea/historical-omr/.venv/bin/python ops/list_all.py --workers 6 --max-pages 400
+Restart=on-failure
+RestartSec=300
+[Install]
+WantedBy=default.target

@@ -254,14 +254,14 @@ def test_robots_redirect_is_followed_and_its_rules_apply(polite, server, monkeyp
     assert "/robots-real.txt" in [p for p, _ in HITS] and "/fine" not in [p for p, _ in HITS]
 
 
-def test_robots_redirect_to_a_page_is_unreadable_and_refused(polite, server, monkeypatch):
+def test_robots_redirect_to_a_page_means_no_rules_and_proceeds(polite, server, monkeypatch):
+    # manager ruling 2026-11-08: robots.txt that ends on an HTML page (soft 404) is unavailable = proceed
     monkeypatch.setattr(Handler, "robots_redirect", True, raising=False)
     monkeypatch.setattr(Handler, "robots_redirect_to", "/login.html", raising=False)
     c = polite.Polite(min_interval_s=0)
-    with pytest.raises(polite.Refused, match="cannot read"):
-        c.get(f"http://{server}/fine")
-    assert "/fine" not in [p for p, _ in HITS]
-    assert c.state(server)["robots_path"].startswith("robots unreadable")
+    c.get(f"http://{server}/fine")
+    assert "/fine" in [p for p, _ in HITS]
+    assert c.state(server)["robots_path"].startswith("robots absent")
 
 
 def test_robots_redirect_to_unlisted_host_is_unreadable_and_not_contacted(polite, server, monkeypatch):
@@ -273,10 +273,10 @@ def test_robots_redirect_to_unlisted_host_is_unreadable_and_not_contacted(polite
     assert [p for p, _ in HITS] == ["/robots.txt"]
 
 
-def test_robots_html_page_is_unreadable(polite, server, monkeypatch):
+def test_robots_html_page_means_no_rules_and_proceeds(polite, server, monkeypatch):
     monkeypatch.setattr(Handler, "robots_html", True, raising=False)
-    with pytest.raises(polite.Refused, match="cannot read"):
-        polite.Polite(min_interval_s=0).get(f"http://{server}/fine")
+    polite.Polite(min_interval_s=0).get(f"http://{server}/fine")
+    assert "/fine" in [p for p, _ in HITS]
 
 
 @pytest.mark.parametrize("status", [429])

@@ -91,7 +91,10 @@ if __name__ == "__main__":
     E.mkdir(parents=True, exist_ok=True)
     SUMMARY.touch()
     if not a.fold_only:
-        have = {json.loads(l)["catalogue"]: json.loads(l).get("src") for l in open(SUMMARY) if "error" not in json.loads(l)}
+        have = {}
+        for l in open(SUMMARY):
+            r = json.loads(l)
+            have[r["catalogue"]] = None if "error" in r else r.get("src")   # the latest line wins: an error is retried
         specs = accepted_specs()
         todo = [c for c, g in sorted(specs.items()) if have.get(c) != g]
         print("listing", len(todo), "catalogues", flush=True)
@@ -101,3 +104,8 @@ if __name__ == "__main__":
                     f.write(json.dumps(d) + "\n")
                 print(json.dumps(d), flush=True)
     fold()
+    latest = {}
+    for l in open(SUMMARY):
+        r = json.loads(l); latest[r["catalogue"]] = "error" in r
+    if any(latest.values()):   # a catalogue whose last attempt errored: non-zero so Restart=on-failure resumes (done ones are skipped)
+        sys.exit(3)
