@@ -24,7 +24,7 @@ def fetch(url, task):
     head = json.loads(r.stdout.strip().splitlines()[0]) if r.stdout.strip() else {"status": None}
     body = Path(tmp).read_bytes().decode("utf-8", "replace") if head.get("status") == 200 else ""
     os.unlink(tmp)
-    return head.get("status"), body
+    return ("refused" if r.returncode == 3 else head.get("status")), body
 
 
 def step_url(u1, u2, k):
@@ -80,6 +80,8 @@ def main():
     tmp.replace(OUT / f"{a.id}.jsonl")
     print(json.dumps({"catalogue": a.id, "entries_seen": len(seen), "entries_total_known": hits, "pages": pages,
                       "stopped": stopped, "share": round(min(1.0, len(seen) / hits), 4) if hits else None, "src": src}))
+    if stopped == "http_refused":
+        sys.exit(3)   # robots refusal or tripped host (wall): units carry RestartPreventExitStatus=3; any other stop restarts
 
 
 main()

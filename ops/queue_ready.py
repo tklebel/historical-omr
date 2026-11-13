@@ -7,6 +7,7 @@ import csv, datetime, json, sys
 from pathlib import Path
 R = Path(__file__).resolve().parent.parent
 streams = int(sys.argv[sys.argv.index("--streams") + 1]) if "--streams" in sys.argv else 6
+TOK_PER_ITEM = 300   # assumption, not measured: one listing entry (title, composer, id, link) is about 300 Qwen tokens; used only to rank the refill list
 today = datetime.date.today().isoformat()
 rows = list(csv.DictReader(open(R / "ops/catalogues.tsv"), delimiter="\t", quoting=csv.QUOTE_NONE, quotechar="\x01"))
 out = []
@@ -22,8 +23,8 @@ for r in rows:
         out.append((r["name"], "retry_due", tot, f"retry_after {r['retry_after']}"))
 out.sort(key=lambda x: -x[2])
 with open(R / "ops/queue_ready.tsv", "w") as f:
-    f.write("host\tstate\titems_left_est\twhy\n")
-    for x in out: f.write("\t".join(map(str, x)) + "\n")
+    f.write("host\tstate\titems_left_est\test_tokens\twhy\n")
+    for x in out: f.write("\t".join(map(str, (*x[:3], x[2] * TOK_PER_ITEM, x[3]))) + "\n")
 fc = json.load(open(R / "FUNNEL_COMPLETENESS.json"))
 print(f"ready {len(out)} (need {2 * streams}); denominator: {fc['catalogs_n']} catalogues, {fc['catalogs_enumerated_n']} enumerated, gaps_open {fc['gaps_open']}")
 sys.exit(0 if len(out) >= 2 * streams else 4)

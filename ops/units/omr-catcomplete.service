@@ -8,4 +8,5 @@ StartLimitBurst=6
 WorkingDirectory=/data/nfs/ruggsea/historical-omr
 ExecStart=/usr/bin/python3 /home/ruggsea/claude-code-config/bin/pi-grid.py run data/sweep/catalogue-complete-1113 --parallel auto --again
 Restart=on-failure
+RestartPreventExitStatus=3
 RestartSec=300
