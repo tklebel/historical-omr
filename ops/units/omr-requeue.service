@@ -2,8 +2,9 @@
 Description=historical-omr relist of catalogues that stopped at the page cap or on an http error (cap 2000)
 [Service]
 WorkingDirectory=/data/nfs/ruggsea/historical-omr
-ExecStart=/bin/bash -c 'mkdir -p data/enumerations/.done tmp/crawl_logs; cat tmp/requeue_hosts.txt | xargs -P 3 -I{} bash -c "[ -e data/enumerations/.done/{} ] || (.venv/bin/python ops/list_catalogue.py {} --max-pages 2000 > tmp/crawl_logs/{}.log 2>&1 && touch data/enumerations/.done/{})"; for h in $(cat tmp/requeue_hosts.txt); do [ -e data/enumerations/.done/$h ] || exit 1; done'
+ExecStart=/bin/bash -c 'mkdir -p data/enumerations/.done tmp/crawl_logs; xargs -P 3 -n 1 ops/requeue_one.sh < tmp/requeue_hosts.txt; for h in $(cat tmp/requeue_hosts.txt); do test -e data/enumerations/.done/$h || exit 1; done'
 Restart=on-failure
+RestartPreventExitStatus=3
 RestartSec=300
 StartLimitIntervalSec=21600
 StartLimitBurst=6

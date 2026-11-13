@@ -35,7 +35,7 @@ def accepted_specs():
 
 def run(cid, max_pages):
     p = subprocess.run([sys.executable, str(R / "ops/list_catalogue.py"), cid, "--max-pages", str(max_pages)], capture_output=True, text=True, timeout=6 * 3600)
-    if p.returncode:
+    if p.returncode not in (0, 3):
         return {"catalogue": cid, "error": p.stderr.strip().splitlines()[-1][:200] if p.stderr.strip() else f"rc {p.returncode}"}
     return json.loads(p.stdout.strip().splitlines()[-1])
 
