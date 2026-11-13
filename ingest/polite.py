@@ -4,7 +4,7 @@
 - Per-host minimum interval (default 1 request/s), shared across processes through a lock file.
 - robots.txt: only an ABSENT answer (connection error, timeout, SSL error, 5xx) means proceed (Ruggero,
   2026-09-25). A redirect is followed to the robots.txt it points at; 404/410 = no rules; a 4xx other than
-  404/410 (401/403/429...) or an HTML page instead of rules = cannot read the rules -> refused. Fetched once per
+  404/410 (401/403...) or an HTML page instead of rules = no rules, proceed; 429, 202 or an unusable redirect = cannot read the rules -> refused. Fetched once per
   host per process, refetched after 24 h (rules) or 10 min (unreachable/unreadable). Which path each host took is recorded.
 - 403/429/503: exponential backoff (honouring Retry-After) with a cap. After TRIP_AFTER consecutive
   such answers the host is tripped: no further requests, one outbox note (level 'beat': logged, NOT
@@ -267,7 +267,9 @@ class Polite:
             looks_html = "html" in r.headers.get("Content-Type", "").lower() or body.lstrip().startswith("<")
             if r.status_code == 200 and not looks_html:
                 return Robots(body), "robots fetched", True  # utf-8-sig above: a BOM would hide the first line
-            why = "an HTML page" if r.status_code == 200 else f"status {r.status_code}"
+            if r.status_code == 200:  # HTML instead of rules (soft 404): unavailable file = proceed (manager ruling 2026-11-08, CLAUDE.md Web access)
+                return Robots(""), "robots absent (an HTML page, no rules)", True
+            why = f"status {r.status_code}"
             return None, f"robots unreadable ({why}), refused", False
         return None, f"robots unreadable (more than {MAX_HOPS} redirects), refused", False
 
