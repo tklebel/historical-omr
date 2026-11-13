@@ -15,13 +15,22 @@ E = R / "data/enumerations"
 SUMMARY = E / "summary.jsonl"
 
 
+G2 = R / "data/sweep/catalogue-complete-1113"
+
+
 def accepted_specs():
-    last = {}
-    for l in open(G / "ledger.jsonl"):
-        r = json.loads(l)
-        last[r["id"]] = r.get("verdict", "")
-    ids = [i for i, v in last.items() if str(v).startswith("accept") and (G / "out" / f"{i}.json").exists()]
-    return [i for i in sorted(ids) if json.loads((G / "out" / f"{i}.json").read_text())["status"] == "spec"]
+    """{id: grid dir name} of every accepted spec or spec_no_total; the newer grid (1113) wins over 1112."""
+    got = {}
+    for g in (G, G2):
+        last = {}
+        for l in open(g / "ledger.jsonl"):
+            r = json.loads(l)
+            last[r["id"]] = r.get("verdict", "")
+        for i, v in last.items():
+            f = g / "out" / f"{i}.json"
+            if str(v).startswith("accept") and f.exists() and json.loads(f.read_text()).get("status") in ("spec", "spec_no_total"):
+                got[i] = g.name
+    return got
 
 
 def run(cid, max_pages):
@@ -36,10 +45,11 @@ def fold():
     for l in open(SUMMARY):
         r = json.loads(l)
         if "error" not in r:
-            done[r["catalogue"]] = r
+            done[r["catalogue"]] = r      # later lines win
     slug = {}
-    for r in csv.DictReader(open(R / "data/sweep/catalogue-enum-1111/cells.tsv"), delimiter="\t"):
-        slug[r["id"]] = (r["name"], r["family"])
+    for cells in ("catalogue-enum-1111", "catalogue-complete-1113"):
+        for r in csv.DictReader(open(R / "data/sweep" / cells / "cells.tsv"), delimiter="\t"):
+            slug[r["id"]] = (r["name"], r["family"])
     P = R / "ops/catalogues.tsv"
     rows = list(csv.reader(open(P, newline=""), delimiter="\t", quoting=csv.QUOTE_NONE, quotechar="\x01"))
     ix = {h: i for i, h in enumerate(rows[0])}
@@ -58,6 +68,8 @@ def fold():
         r[ix["entries_seen"]] = str(d["entries_seen"])
         r[ix["share_enumerated"]] = f"{share:.4f}" if ratio <= 1.05 else ""
         r[ix["status"]] = "enumerated" if 0.99 <= ratio <= 1.05 else "partial"
+        if not total:   # no total stated anywhere: the listing is what exists; closed by the note, share unknown
+            r[ix["status"]], r[ix["share_enumerated"]] = "no_total_stated", ""
         r[ix["evidence_path"]] = f"data/enumerations/{cid}.jsonl"
         base = r[ix["how"]].split(" | listing:")[0]
         r[ix["how"]] = re.sub(r"\s+", " ", f"{base} | listing: {d['entries_seen']} items on {d['pages']} pages, stopped {d['stopped']}" + (f"; seen/total {ratio:.2f}: item regex over-counts, share not trusted" if ratio > 1.05 else ""))
@@ -79,8 +91,9 @@ if __name__ == "__main__":
     E.mkdir(parents=True, exist_ok=True)
     SUMMARY.touch()
     if not a.fold_only:
-        have = {json.loads(l)["catalogue"] for l in open(SUMMARY) if "error" not in json.loads(l)}
-        todo = [c for c in accepted_specs() if c not in have]
+        have = {json.loads(l)["catalogue"]: json.loads(l).get("src") for l in open(SUMMARY) if "error" not in json.loads(l)}
+        specs = accepted_specs()
+        todo = [c for c, g in sorted(specs.items()) if have.get(c) != g]
         print("listing", len(todo), "catalogues", flush=True)
         with ThreadPoolExecutor(a.workers) as ex:
             for d in ex.map(lambda c: run(c, a.max_pages), todo):

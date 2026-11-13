@@ -12,7 +12,7 @@ import argparse, json, os, re, subprocess, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SPECS = ROOT / "data/sweep/catalogue-list-1112/out"
+SPECS = [ROOT / "data/sweep/catalogue-complete-1113/out", ROOT / "data/sweep/catalogue-list-1112/out"]   # newest grid first
 OUT = ROOT / "data/enumerations"
 
 
@@ -49,11 +49,11 @@ def main():
     ap.add_argument("id")
     ap.add_argument("--max-pages", type=int, default=0)
     a = ap.parse_args()
-    spec = json.loads((SPECS / f"{a.id}.json").read_text())
-    if spec["status"] != "spec":
+    src, spec = next((d.parent.name, sp) for d in SPECS if (d / f"{a.id}.json").exists() for sp in [json.loads((d / f"{a.id}.json").read_text())] if sp.get("status") in ("spec", "spec_no_total"))
+    if spec["status"] not in ("spec", "spec_no_total"):
         sys.exit(f"{a.id}: status {spec['status']}, nothing to list")
     rx = re.compile(spec["item_regex"])
-    hits, size = int(spec["hits"]), max(1, int(spec.get("page_size") or 1))
+    hits, size = int(spec.get("hits") or 0), max(1, int(spec.get("page_size") or 1))   # hits 0 = no total stated
     cap = a.max_pages or min(2000, hits // size + 3)
     u1, u2 = spec["page1_url"], spec["page2_url"]
     seen, pages, stopped = {}, 0, "cap"
@@ -79,7 +79,7 @@ def main():
     tmp.write_text("".join(json.dumps({"id": x, "page": p}) + "\n" for x, p in seen.items()))
     tmp.replace(OUT / f"{a.id}.jsonl")
     print(json.dumps({"catalogue": a.id, "entries_seen": len(seen), "entries_total_known": hits, "pages": pages,
-                      "stopped": stopped, "share": round(min(1.0, len(seen) / hits), 4) if hits else None}))
+                      "stopped": stopped, "share": round(min(1.0, len(seen) / hits), 4) if hits else None, "src": src}))
 
 
 main()
