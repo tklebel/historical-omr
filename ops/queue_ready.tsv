@@ -151,3 +151,5 @@ IMSLP-linked library host quod.lib.umich.edu	unreached	0	0	refusal class tripped
 IMSLP-linked library host oregondigital.org	unreached	0	0	refusal class no_refusal_logged: not a reachable robots Disallow; re-search by s
 IIIF host iiif.bl.uk	partial	0	0	listing not complete
 IIIF host iiif.britishlibrary.org.uk	partial	0	0	listing not complete
+Duke University Digital Collections (music scores)	unreached	0	0	no listing spec yet: needs a catalogue-complete cell
+Biodiversity Heritage Library (music-related items)	unreached	0	0	no listing spec yet: needs a catalogue-complete cell

@@ -584,3 +584,9 @@ Chosen: the 68 MEI files fetched on 2026-11-08 from web.archive.org (33,895,058 
 - Why: the sample tune page (data/sweep/acquire/samples/ccel.org-53f38fc3/sample.html, re-read today) offers only .nwc, .mid and .pdf; robots allows crawling at Crawl-delay 10.
 - Decided by: this session under Ruggero's 2026-11-10 delegation. Change if: a Noteworthy Composer reader or a MusicXML export of the hymnal turns up.
 - Evidence: data/sweep/funnel.tsv.acquire.tsv (backup tmp/funnel.tsv.acquire.before_ccel_1113.tsv); FUNNEL_COMPLETENESS.json non_terminal 0.
+
+## D-2026-11-13-d Discovery swarm (propose-axes) result: 2 new catalogues of ~140 proposed values
+- Context: Manager 11-13 asked for a discovery swarm for more crawlable catalogues. propose-axes ran on catalogue-enum-1111, 5 proposers on gpt-oss (local), angles included activities and siblings; 5 of 5 answered (2026-11-13T16:47Z read).
+- Chosen: add only values that are real and not already among the 377 catalogues: Duke Digital Collections, Biodiversity Heritage Library, as status unreached. Rejected: Europeana, Polona, HathiTrust, DDB, Gallica, British Library, Mutopia, LoC, Trove (already catalogue rows); European Music Archive (ema.europa.eu is the medicines agency), Music Genome Project, "Sorbonne music archive", the example Zenodo DOI (invented by the proposer); Digital Concert Hall (concert video, no scores); JSTOR (subscription).
+- Decided by: session. Change if: a stronger engine proposes more; the 377-row base already covers the obvious portals, so a second round should use a bigger engine.
+- Evidence: data/sweep/catalogue-enum-1111/axes/proposals.md.
