@@ -1,70 +1,26 @@
 host	est_items	netloc	kind	transfer	name
-rism-incipit-dataset-rism-digital-tools-data-html	1633936	rism.online	RISM	polite	RISM incipit dataset (rism.digital/tools/data.html)
-silesian-digital-library-sbc	1067576	sbc.org.pl	library/OAI-PMH	polite	Silesian Digital Library (SBC)
-anu-open-research	396544	openresearch-repository.anu.edu.au	thesis repositories (named cell)	polite	ANU Open Research
-apollo	350841	api.repository.cam.ac.uk	thesis repositories (named cell)	polite	Apollo
-imslp-metadata-via-mediawiki-api-bulk-via-mirror-p	263591	imslp.org	library/IIIF/OAI	polite	IMSLP (metadata via MediaWiki API; bulk via mirror program)
-imslp-petrucci	263591	imslp.org	choir archive (named cell)	polite	IMSLP Petrucci
-imslp-scans-pdf-files	263583	imslp.org	IMSLP	polite	IMSLP scans (PDF files)
-imslp-works-metadata	263583	imslp.org	IMSLP	polite	IMSLP works (metadata)
-zzsi-deep-scores-v2-hf-mirror	255385	huggingface.co	paired/symbolic repository	polite	zzsi/deep-scores-v2 (HF mirror)
+dnb-sru-deutsche-nationalbibliothek	41579174	services.dnb.de	library/IIIF/API	polite	DNB SRU (Deutsche Nationalbibliothek)
+deepscores-v2	204308	datasets-server.huggingface.co	paired/symbolic repository	polite	DeepScores v2
 manus-online-italian-manuscript-census	199972	manus.iccu.sbn.it	aggregator/union catalogue	polite	MANUS online (Italian manuscript census)
-jianpu-omr-datasets-m-july	194052	raw.githubusercontent.com	paired/symbolic repository	polite	jianpu-omr-datasets (m-july)
-national-library-of-korea-national-library-of-chin	188605	www.nl.go.kr	library/other scans	polite	National Library of Korea / National Library of China / NTU Taiwan / National Library of I
-bibliotheca-alexandrina	168225	dar.bibalex.org	library/IIIF (named cell)	polite	Bibliotheca Alexandrina
-princeton	94646	digital-collections.princeton.edu	library/IIIF (named cell)	polite	Princeton
-biblioteca-nacional-de-portugal	92855	oai.bnportugal.gov.pt	library/IIIF (named cell)	polite	Biblioteca Nacional de Portugal
-bsb-mdz-munich	80856	www.digitale-sammlungen.de	library/IIIF/OAI	polite	BSB / MDZ Munich
+national-library-of-korea-national-library-of-chin	188634	www.nl.go.kr	library/other scans	polite	National Library of Korea / National Library of China / NTU Taiwan / National Library of I
+princeton	94647	digital-collections.princeton.edu	library/IIIF (named cell)	polite	Princeton
 nasjonalbiblioteket-nb-noter	76639	api.nb.no	library/IIIF/OAI	polite	Nasjonalbiblioteket (NB) noter
-grandstaff	53882	huggingface.co	paired/symbolic repository	polite	GrandStaff
-polona	47652	polona2.pl	library/IIIF (named cell)	polite	Polona
-imslp-linked-library-host-www-digitale-sammlungen-	45054	www.digitale-sammlungen.de	library (via IMSLP link)	polite	IMSLP-linked library host www.digitale-sammlungen.de
-edinburgh-research-archive	43546	era.ed.ac.uk	thesis repositories (named cell)	polite	Edinburgh Research Archive
-internet-archive-sheet-music	35150	archive.org	archive.org	polite	Internet Archive sheet music
-jagiellonian-digital-library	31377	jbc.bj.uj.edu.pl	library/OAI-PMH	polite	Jagiellonian Digital Library
-imslp-linked-library-host-archive-org	27526	archive.org	library (via IMSLP link)	polite	IMSLP-linked library host archive.org
-humdrum	26490	raw.githubusercontent.com	machine-readable corpora (named cell)	polite	Humdrum
+biblioteca-digital-del-patrimonio-iberoamericano-b	43983	www.iberoamericadigital.net	aggregator/union catalogue	polite	Biblioteca Digital del Patrimonio Iberoamericano (BDPI)
+grandstaff	41598	datasets-server.huggingface.co	paired/symbolic repository	polite	GrandStaff
+imslp-linked-library-host-sibleydigitalscores-lib-	39814	sibleydigitalscores.lib.rochester.edu	library (via IMSLP link)	polite	IMSLP-linked library host sibleydigitalscores.lib.rochester.edu
+internet-archive-sheet-music	36092	archive.org	archive.org	polite	Internet Archive sheet music
 grandstaff-multimodal-praig	25691	datasets-server.huggingface.co	paired/symbolic repository	polite	GrandStaff multimodal (PRAIG)
-imslp-linked-library-host-sibleydigitalscores-lib-	21773	sibleydigitalscores.lib.rochester.edu	library (via IMSLP link)	polite	IMSLP-linked library host sibleydigitalscores.lib.rochester.edu
 british-library	21718	searcharchives.bl.uk	library/IIIF (named cell)	polite	British Library
+british-library-music-manuscripts	21718	searcharchives.bl.uk	IIIF/library (funnel)	polite	British Library - Music Manuscripts
+iiif-host-iiif-bl-uk	21718	searcharchives.bl.uk	IIIF endpoint	polite	IIIF host iiif.bl.uk
+iiif-host-iiif-britishlibrary-org-uk	21718	searcharchives.bl.uk	IIIF endpoint	polite	IIIF host iiif.britishlibrary.org.uk
 imslp-linked-library-host-www-bl-uk	21718	searcharchives.bl.uk	library (via IMSLP link)	polite	IMSLP-linked library host www.bl.uk
-ub-frankfurt-sammlungen	19235	sammlungen.ub.uni-frankfurt.de	library/IIIF/OAI	polite	UB Frankfurt Sammlungen
-slub-digital-collections-oai-music-sets	17857	sachsen.digital	library/IIIF/OAI	polite	SLUB Digital Collections OAI (music sets)
 zzsi-openscore-rendered-pages-musicxml	16165	datasets-server.huggingface.co	paired/symbolic repository	polite	zzsi/openscore (rendered pages + MusicXML)
-imslp-linked-library-host-digital-blb-karlsruhe-de	13557	digital.blb-karlsruhe.de	library (via IMSLP link)	polite	IMSLP-linked library host digital.blb-karlsruhe.de
+anu-open-research	10856	openresearch-repository.anu.edu.au	thesis repositories (named cell)	polite	ANU Open Research
 uw-madison-uwdc-sheet-music-collections	7995	search.library.wisc.edu	library/other scans	polite	UW-Madison UWDC Sheet Music Collections
 musica-brasilis	6924	musicabrasilis.org.br	paired/symbolic repository	polite	Musica Brasilis
-essen-folksong	6249	raw.githubusercontent.com	machine-readable corpora (named cell)	polite	Essen Folksong
-beethoven-haus-bonn-digital-archive	3143	www.beethoven.de	library/other scans	polite	Beethoven-Haus Bonn Digital Archive
-iiif-host-iiifserv-ulb-tu-darmstadt-de	2997	tudigit.ulb.tu-darmstadt.de	IIIF endpoint	polite	IIIF host iiifserv.ulb.tu-darmstadt.de
-universitaets-und-landesbibliothek-darmstadt	2997	tudigit.ulb.tu-darmstadt.de	library/IIIF (named cell)	polite	Universitaets- und Landesbibliothek Darmstadt
-university-of-toronto-sheet-music-collection	2370	archive.org	library/other scans	polite	University of Toronto Sheet Music Collection
-mutopia-project	2124	www.mutopiaproject.org	machine-readable repo (LilyPond/MIDI/PDF)	polite	Mutopia Project
-imslp-linked-library-host-libx-bsu-edu	1595	dmr.bsu.edu	library (via IMSLP link)	polite	IMSLP-linked library host libx.bsu.edu
-in-harmony-sheet-music-from-indiana	1503	webapp1.dlib.indiana.edu	library/other scans	polite	IN Harmony: Sheet Music from Indiana
-ulb-muenster	1377	sammlungen.ulb.uni-muenster.de	library/IIIF/OAI	polite	ULB Muenster
-national-and-university-library-zagreb	1289	digitalna.nsk.hr	library/IIIF (named cell)	polite	National and University Library Zagreb
-university-of-oregon-historic-sheet-music-collecti	1135	web.archive.org	library/IIIF/OAI	polite	University of Oregon Historic Sheet Music Collection
-university-of-oregon-historic-sheet-music-collectix	1135	web.archive.org	library/other scans	polite	University of Oregon Historic Sheet Music Collection
-digital-scriptorium	717	search.digital-scriptorium.org	library/IIIF (named cell)	polite	Digital Scriptorium
-imslp-linked-library-host-acervo-casadochoro-com-b	710	acervo.casadochoro.com.br	library (via IMSLP link)	polite	IMSLP-linked library host acervo.casadochoro.com.br
-haydn-string-quartets	698	raw.githubusercontent.com	machine-readable corpora (named cell)	polite	Haydn string quartets
-st-anthony-s-greek-orthodox-monastery-divine-music	678	stanthonysmonastery.org	IIIF/library (funnel)	polite	St. Anthony's Greek Orthodox Monastery - Divine Music Project
-cantigas	420	csm.mml.ox.ac.uk	machine-readable corpora (named cell)	polite	Cantigas
-hab-wolfenbuettel-digitale-bibliothek	383	diglib.hab.de	library/IIIF/API	polite	HAB Wolfenbuettel Digitale Bibliothek
-e-codicesx	370	www.e-codices.unifr.ch	IIIF/library (funnel)	polite	e-codices
-asap	236	raw.githubusercontent.com	machine-readable corpora (named cell)	polite	ASAP
-digivatlib	160	digi.vatlib.it	library/IIIF (named cell)	polite	DigiVatLib
-pacific-northwest-sheet-music-collection-univ-of-w	127	digitalcollections.lib.washington.edu	library/IIIF/API	polite	Pacific Northwest Sheet Music Collection (Univ of Washington)
-trinity-college-dublin	105	web.archive.org	library/IIIF (named cell)	polite	Trinity College Dublin
-debussy-handwritten-full-page-omr	101	huggingface.co	paired/symbolic repository	polite	Debussy handwritten full-page OMR
-biblioteca-nacional-mariano-moreno-digital-objects	72	www.iberoamericadigital.net	library/other scans	polite	Biblioteca Nacional Mariano Moreno digital objects (Argentina)
-norsk-salmebok	46	api.nb.no	choir archive (named cell)	polite	Norsk Salmebok
-lirias	45	lirias.kuleuven.be	thesis repositories (named cell)	polite	Lirias
-github-repositories-search-api-and-repo-fetches	37	api.github.com	machine-readable repo (kern/MEI/MusicXML/ABC)	polite	GitHub repositories (search API and repo fetches)
-seils-dataset-il-lauro-secco	30	github.com	paired/symbolic repository	polite	SEILS dataset (Il Lauro Secco)
-kungliga-biblioteket	24	digitalt.kb.se	library/IIIF (named cell)	polite	Kungliga biblioteket
-tspace	16	utoronto.scholaris.ca	thesis repositories (named cell)	polite	TSpace
-iuscholarworks	15	scholarworks.iu.edu	thesis repositories (named cell)	polite	IUScholarWorks
-biblioteca-del-conservatorio-di-musica-giuseppe-ve	14	www.diamm.ac.uk	IIIF/library (funnel)	polite	Biblioteca del Conservatorio di Musica Giuseppe Verdi (DIAMM archive)
-world-digital-library	11	web.archive.org	library/IIIF (named cell)	polite	World Digital Library
+cvc-muscima	3140	datasets-server.huggingface.co	library/other scans	polite	CVC-MUSCIMA
+github-repositories-search-api-and-repo-fetches	1260	api.github.com	machine-readable repo (kern/MEI/MusicXML/ABC)	polite	GitHub repositories (search API and repo fetches)
+epaveldas	1216	www.epaveldas.lt	library/IIIF (named cell)	polite	epaveldas
+grandstaff-lmx	1000	datasets-server.huggingface.co	paired/symbolic repository	polite	GrandStaff-LMX
+btrkeks-polish-scores-transcoda-real-scan-benchmar	112	datasets-server.huggingface.co	paired/symbolic repository	polite	btrkeks/polish-scores (Transcoda real-scan benchmark)
