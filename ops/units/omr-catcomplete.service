@@ -1,0 +1,11 @@
+# systemd user unit: the catalogue-complete-1113 swarm grid, restarted by systemd when pi-grid exits non-zero (failed cells, crash, engine gap).
+# pi-grid resumes from its ledger (--again retries failed cells with the escalation ladder); StartLimit caps a loop at 6 restarts per 6 h, then the unit stays failed and the ledger row shows it.
+[Unit]
+Description=historical-omr catalogue-complete grid
+StartLimitIntervalSec=21600
+StartLimitBurst=6
+[Service]
+WorkingDirectory=/data/nfs/ruggsea/historical-omr
+ExecStart=/usr/bin/python3 /home/ruggsea/claude-code-config/bin/pi-grid.py run data/sweep/catalogue-complete-1113 --parallel auto --again
+Restart=on-failure
+RestartSec=300
