@@ -1,5 +1,5 @@
 {
- "at": "2026-11-13T12:30:32Z",
+ "at": "2026-11-13T12:32:34Z",
  "candidates": 394,
  "counts_per_state": {
   "rejected:off_topic": 147,
@@ -284,6 +284,56 @@
   "unreached": 40,
   "unreachable": 33
  },
+ "walled_needs_ruggero": [
+  {
+   "name": "CPDL (cpdl.org ChoralWiki)",
+   "why": "anti-bot wall: probe.py breaker tripped on 5 consecutive HTTP 403 page answers at 2026-11-11T22:48:50Z (www.cpdl.org); stays shut, for Ruggero"
+  },
+  {
+   "name": "Mediatheque musicale Mahler / French municipal digital libraries",
+   "why": "anti-bot wall: probe.py breaker tripped on 5 consecutive HTTP 403 page answers at 2026-11-13T03:43:24Z (gallica.bnf.fr); stays shut, for Ruggero"
+  },
+  {
+   "name": "Hymnary.org",
+   "why": "anti-bot wall: probe.py breaker tripped on 5 consecutive HTTP 403 page answers at 2026-11-11T21:49:35Z (www.hymnary.org); stays shut, for Ruggero"
+  },
+  {
+   "name": "Cambridge Digital Library (CUDL)",
+   "why": "anti-bot wall: probe.py breaker tripped on 5 consecutive HTTP 403 page answers at 2026-11-13T01:39:07Z (cudl.lib.cam.ac.uk); stays shut, for Ruggero"
+  },
+  {
+   "name": "National Library of Israel music collection",
+   "why": "anti-bot wall: probe.py breaker tripped on 5 consecutive HTTP 403 page answers at 2026-11-11T21:31:30Z (www.nli.org.il); stays shut, for Ruggero"
+  },
+  {
+   "name": "Gallica",
+   "why": "anti-bot wall: probe.py breaker tripped on 5 consecutive HTTP 403 page answers at 2026-11-13T03:43:24Z (gallica.bnf.fr); stays shut, for Ruggero"
+  },
+  {
+   "name": "National Library of Israel",
+   "why": "anti-bot wall: probe.py breaker tripped on 5 consecutive HTTP 403 page answers at 2026-11-11T21:31:30Z (www.nli.org.il); stays shut, for Ruggero"
+  },
+  {
+   "name": "Biblioteca Nacional Brasil",
+   "why": "anti-bot wall: probe.py breaker tripped on 5 consecutive HTTP 403 page answers at 2026-11-12T23:27:39Z (bndigital.bn.gov.br); stays shut, for Ruggero"
+  },
+  {
+   "name": "CPDL",
+   "why": "anti-bot wall: probe.py breaker tripped on 5 consecutive HTTP 403 page answers at 2026-11-11T22:48:50Z (www.cpdl.org); stays shut, for Ruggero"
+  },
+  {
+   "name": "CPDL",
+   "why": "anti-bot wall: probe.py breaker tripped on 5 consecutive HTTP 403 page answers at 2026-11-11T22:48:50Z (www.cpdl.org); stays shut, for Ruggero"
+  },
+  {
+   "name": "Musopen",
+   "why": "anti-bot wall: probe.py breaker tripped on 5 consecutive HTTP 403 page answers at 2026-11-11T21:16:34Z (musopen.org); stays shut, for Ruggero"
+  },
+  {
+   "name": "IMSLP-linked library host gallica.bnf.fr",
+   "why": "anti-bot wall: probe.py breaker tripped on 5 consecutive HTTP 403 page answers at 2026-11-13T03:43:24Z (gallica.bnf.fr); stays shut, for Ruggero"
+  }
+ ],
  "gaps_open": 40,
  "gaps_open_by_status": {
   "unreached": 40
@@ -838,7 +888,7 @@
    "share_enumerated": "unknown",
    "evidence_path": "data/sweep/catalogue-enum-1111/out/cpdl-cpdl-org-choralwiki.tsv",
    "status": "refused_robots",
-   "why_unreached": "refusal class unreadable403: probe.py logged it on www.cpdl.org",
+   "why_unreached": "anti-bot wall: probe.py breaker tripped on 5 consecutive HTTP 403 page answers at 2026-11-11T22:48:50Z (www.cpdl.org); stays shut, for Ruggero",
    "total_source": "",
    "grid": "catalogue-enum-1111",
    "retry_after": ""
@@ -1254,7 +1304,7 @@
    "share_enumerated": "unknown",
    "evidence_path": "data/sweep/catalogue-enum-1111/out/mediatheque-musicale-mahler-french-municipal-digit.tsv",
    "status": "refused_robots",
-   "why_unreached": "refusal class unreadable403: probe.py logged it on gallica.bnf.fr",
+   "why_unreached": "anti-bot wall: probe.py breaker tripped on 5 consecutive HTTP 403 page answers at 2026-11-13T03:43:24Z (gallica.bnf.fr); stays shut, for Ruggero",
    "total_source": "",
    "grid": "catalogue-enum-1111",
    "retry_after": ""
@@ -1286,7 +1336,7 @@
    "share_enumerated": "unknown",
    "evidence_path": "data/sweep/catalogue-enum-1111/out/hymnary-org.tsv",
    "status": "refused_robots",
-   "why_unreached": "refusal class unreadable403: probe.py logged it on www.hymnary.org",
+   "why_unreached": "anti-bot wall: probe.py breaker tripped on 5 consecutive HTTP 403 page answers at 2026-11-11T21:49:35Z (www.hymnary.org); stays shut, for Ruggero",
    "total_source": "",
    "grid": "catalogue-enum-1111",
    "retry_after": ""
@@ -1782,7 +1832,7 @@
    "share_enumerated": "unknown",
    "evidence_path": "data/sweep/catalogue-enum-1111/out/cambridge-digital-library-cudl.tsv",
    "status": "refused_robots",
-   "why_unreached": "refusal class unreadable403: probe.py logged it on cudl.lib.cam.ac.uk",
+   "why_unreached": "anti-bot wall: probe.py breaker tripped on 5 consecutive HTTP 403 page answers at 2026-11-13T01:39:07Z (cudl.lib.cam.ac.uk); stays shut, for Ruggero",
    "total_source": "",
    "grid": "catalogue-enum-1111",
    "retry_after": ""
@@ -2390,7 +2440,7 @@
    "share_enumerated": "unknown",
    "evidence_path": "data/sweep/catalogue-enum-1111/out/national-library-of-israel-music-collection.tsv",
    "status": "refused_robots",
-   "why_unreached": "refusal class unreadable403: probe.py logged it on www.nli.org.il",
+   "why_unreached": "anti-bot wall: probe.py breaker tripped on 5 consecutive HTTP 403 page answers at 2026-11-11T21:31:30Z (www.nli.org.il); stays shut, for Ruggero",
    "total_source": "",
    "grid": "catalogue-enum-1111",
    "retry_after": ""
@@ -3526,7 +3576,7 @@
    "share_enumerated": "unknown",
    "evidence_path": "data/sweep/catalogue-enum-1111/out/gallica.tsv",
    "status": "refused_robots",
-   "why_unreached": "refusal class unreadable403: probe.py logged it on gallica.bnf.fr",
+   "why_unreached": "anti-bot wall: probe.py breaker tripped on 5 consecutive HTTP 403 page answers at 2026-11-13T03:43:24Z (gallica.bnf.fr); stays shut, for Ruggero",
    "total_source": "",
    "grid": "catalogue-enum-1111",
    "retry_after": ""
@@ -3750,7 +3800,7 @@
    "share_enumerated": "unknown",
    "evidence_path": "data/sweep/catalogue-enum-1111/out/national-library-of-israel.tsv",
    "status": "refused_robots",
-   "why_unreached": "refusal class unreadable403: probe.py logged it on www.nli.org.il",
+   "why_unreached": "anti-bot wall: probe.py breaker tripped on 5 consecutive HTTP 403 page answers at 2026-11-11T21:31:30Z (www.nli.org.il); stays shut, for Ruggero",
    "total_source": "",
    "grid": "catalogue-enum-1111",
    "retry_after": ""
@@ -4134,7 +4184,7 @@
    "share_enumerated": "unknown",
    "evidence_path": "data/sweep/catalogue-enum-1111/out/biblioteca-nacional-brasil.tsv",
    "status": "refused_robots",
-   "why_unreached": "refusal class unreadable403: probe.py logged it on bndigital.bn.gov.br",
+   "why_unreached": "anti-bot wall: probe.py breaker tripped on 5 consecutive HTTP 403 page answers at 2026-11-12T23:27:39Z (bndigital.bn.gov.br); stays shut, for Ruggero",
    "total_source": "",
    "grid": "catalogue-enum-1111",
    "retry_after": ""
@@ -4214,7 +4264,7 @@
    "share_enumerated": "unknown",
    "evidence_path": "data/sweep/catalogue-enum-1111/out/cpdl.tsv",
    "status": "refused_robots",
-   "why_unreached": "refusal class unreadable403: probe.py logged it on www.cpdl.org",
+   "why_unreached": "anti-bot wall: probe.py breaker tripped on 5 consecutive HTTP 403 page answers at 2026-11-11T22:48:50Z (www.cpdl.org); stays shut, for Ruggero",
    "total_source": "",
    "grid": "catalogue-enum-1111",
    "retry_after": ""
@@ -4774,7 +4824,7 @@
    "share_enumerated": "unknown",
    "evidence_path": "data/sweep/catalogue-enum-1111/out/cpdl.tsv",
    "status": "refused_robots",
-   "why_unreached": "refusal class unreadable403: probe.py logged it on www.cpdl.org",
+   "why_unreached": "anti-bot wall: probe.py breaker tripped on 5 consecutive HTTP 403 page answers at 2026-11-11T22:48:50Z (www.cpdl.org); stays shut, for Ruggero",
    "total_source": "worker claim in data/sweep/find-1109/out/N.ZZ.choir_CPDL.tsv",
    "grid": "catalogue-enum-1111",
    "retry_after": ""
@@ -4822,7 +4872,7 @@
    "share_enumerated": "unknown",
    "evidence_path": "data/sweep/catalogue-enum-1111/out/musopen.tsv",
    "status": "refused_robots",
-   "why_unreached": "refusal class unreadable403: probe.py logged it on musopen.org",
+   "why_unreached": "anti-bot wall: probe.py breaker tripped on 5 consecutive HTTP 403 page answers at 2026-11-11T21:16:34Z (musopen.org); stays shut, for Ruggero",
    "total_source": "",
    "grid": "catalogue-enum-1111",
    "retry_after": ""
@@ -5350,7 +5400,7 @@
    "share_enumerated": "unknown",
    "evidence_path": "data/sweep/catalogue-enum-1111/out/imslp-linked-library-host-gallica-bnf-fr.tsv",
    "status": "refused_robots",
-   "why_unreached": "refusal class unreadable403: probe.py logged it on gallica.bnf.fr",
+   "why_unreached": "anti-bot wall: probe.py breaker tripped on 5 consecutive HTTP 403 page answers at 2026-11-13T03:43:24Z (gallica.bnf.fr); stays shut, for Ruggero",
    "total_source": "library total not recorded; file counts are IMSLP files linking to this host",
    "grid": "catalogue-enum-1111",
    "retry_after": ""
