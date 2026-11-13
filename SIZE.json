@@ -746,14 +746,14 @@
   }
  },
  "pool": {
-  "at": "2026-11-13T12:31:37Z",
+  "at": "2026-11-13T14:48:03Z",
   "lmx_tokens": 33363255,
   "funnel": {
-   "rejected": 284,
+   "rejected": 285,
    "cleared": 26,
    "deferred": 74,
    "duplicate": 5,
-   "checked": 3,
+   "checked": 2,
    "converted": 2
   },
   "upstream": {
