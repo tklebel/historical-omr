@@ -344,3 +344,12 @@ def test_a_server_that_ignores_the_range_request_fails_instead_of_appending(env)
     with pytest.raises(RuntimeError, match="a.bin failed: resume at byte 30000 refused: HTTP 200"):
         env.am.fetch("zenodo", "7", client=env.client)
     assert raw_entries(env) == [] and calls == [None, "bytes=30000-"]
+
+
+def test_finished_download_logs_bytes_per_second_to_the_probe_log(env):   # T126 (F5)
+    zenodo_record(env, FILES)
+    env.am.fetch("zenodo", "7", client=env.client)
+    rows = [json.loads(l) for l in open(env.data / "polite" / "probe_log.jsonl")]
+    d = [r for r in rows if r.get("kind") == "download"]
+    assert len(d) == 1 and d[0]["host"] == env.host and d[0]["bytes"] == sum(len(b) for b in FILES.values())
+    assert d[0]["seconds"] > 0 and d[0]["bytes_per_s"] > 0
