@@ -556,4 +556,5 @@ def test_429_halves_a_rate_below_one_down_to_the_floor_and_never_raises_it(polit
     for _ in range(5):
         c._adapt_rate(server, 429, 0.1)
         seen.append(c.state(server)["rate"])
+        st = c.state(server); st["rate_changed_at"] -= 60; c._save_state(server, st)   # a new burst, not requests in flight
     assert seen == [0.25, 0.125, 0.1, 0.1, 0.1]

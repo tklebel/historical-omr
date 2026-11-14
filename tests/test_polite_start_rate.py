@@ -30,3 +30,11 @@ def test_injected_503_halves_holds_then_ramps(big, server):
 def test_ramp_reaches_the_cap_of_eight(big, server):
     _feed(big, server, 20 + 10)
     assert big.state(server)["rate"] == 8
+
+
+def test_host_cap_from_the_fleet_budget_holds(big, server, polite, monkeypatch, tmp_path):   # Manager 2026-11-14: archive.org 3 req/s for this project
+    f = tmp_path / "caps.tsv"; f.write_text(f"{server}\t3   # shared budget\n")
+    monkeypatch.setattr(polite, "HOST_CAPS", f)
+    assert big._rate(server, big.state(server)) == 3.0           # start = min(5, cap)
+    _feed(big, server, 40)
+    assert big.state(server).get("rate", 3.0) == 3.0              # never ramps past the cap
