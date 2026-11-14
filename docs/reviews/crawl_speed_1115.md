@@ -1,4 +1,4 @@
-# Crawl speed review (D-2026-11-14-p, T121), draft 2026-11-14T19:19:02Z, session-written, unaudited
+# Crawl speed review (D-2026-11-14-p, T121), final table 2026-11-14T22:55Z (draft 19:19Z), session-written, unaudited
 Delivered rate = requests in data/polite/probe_log.jsonl in the last 24 h (every fetch of ops/probe.py, so listing, acquire and sweep probes) divided by 86,400 s, and over the busy span. 433 hosts, 34,527 requests in 24 h. Configured = data/polite/<host>.json rate; default 1 req/s (ingest/polite.py). Not yet measured: bytes/s of acquire downloads (jobs/fetch_*.sh do not write to probe_log), Common Crawl (0 requests: T101 gated on Ruggero).
 
 | host | allowed (source) | configured now | delivered 24 h (busy span) | limiter | fix | expected speed-up |
@@ -21,4 +21,15 @@ data/sweep/funnel.tsv was last written 2026-11-10T04:07Z, funnel_stage.tsv 2026-
 - F3 big-host start: registry/big_hosts.txt gets national-library IIIF hosts after their limits are read (docs/published_limits_1113.md); start rate 5 req/s per the fleet rule; date 2026-11-17.
 - F4 funnel refresh unit, date 2026-11-16.
 - F5 ops/host_rates.py: the table above generated from probe_log.jsonl, daily, so the next review reads numbers not a hand count; date 2026-11-16.
-VERDICT: DRAFT
+
+## Final measurements, 2026-11-14T22:55Z (after F1, F2, F3 fixes; counts from data/polite/probe_log.jsonl)
+| host | allowed (source) | cap now | delivered since the fix unit start (n requests, span) | % of allowed | note |
+|---|---|---|---|---|---|
+| archive.org | fleet 8 req/s total: dynaword-it 3, historical-omr 3, imitation-game 2 (Manager 11-14) | 3 | 0.76 req/s (n=622, 19:26:25Z to 19:40:06Z, 4 listing workers; 618 x 200, 4 x 507) | 25 | before the fixes 0.009 req/s over 24 h (n=772) and 0.1 configured; the unit ended after 14 min because the listing was done, so this is a short span; rate itself climbed 0.1 to 3.2 in 5 min after F1 |
+| rism.online | robots Crawl-delay 5 s = 0.2 req/s | 1 (robots delay wins) | 0.162 req/s (n=995, 19:28:30Z to 21:10:48Z, all 200) | 81 | before 0.03 over 24 h (n=2,872); 5x gain; at the robots limit |
+| data.commoncrawl.org | fleet from artemis IP: total 5 req/s, dynaword-it 4, historical-omr 1 (Manager 11-14) | 1 (was 2) | 5,907 range reads, 24.2 GB, 3.0 MB/s mean, about 0.66 req/s (19:38Z to 22:07:46Z) | 66 of 1 | 503 at 19:44:48Z and 21:14:11Z (each: halved to 0.5, held 30 min); T101 finished all 300 parts |
+| searcharchives.bl.uk | 1 req/s | 1 | 0.13 req/s over 24 h (11-14, before F2) | 13 | one listing thread; F2 applies to later listings; not remeasured |
+| thesession.org | 1 req/s (small site) | 1 | 0.05 req/s over 24 h, units still running | 5 | one worker by design on small hosts |
+
+Hosts under 50% of allowed: archive.org (25%: span only 14 min, nothing left to list; the limit is not the host), searcharchives.bl.uk (13%: single thread before F2), thesession.org (5%: single thread, small site, running), the 10 finished university hosts (idle, not limited). Shared with another project (same host, same IP): archive.org (dynaword-it, imitation-game), data.commoncrawl.org (dynaword-it). F2 gain: archive.org 0.009 (24 h, n=772) before, 0.76 (n=622, 14 min) after, measured with 4 workers; the single-thread ceiling was about 1.1. Open: F4 (T125) funnel refresh unit, F6 (T127) list_fetch bytes.
+VERDICT: FINAL
