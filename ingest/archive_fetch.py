@@ -200,6 +200,7 @@ class Overrun(RuntimeError):
     pass
 
 
+_T0 = time.time()   # one fetch per process (jobs/fetch_*.sh call it once per source): wall clock of the download for the bytes/s row
 CHUNK = 1 << 20    # bytes per read; bytes of a chunk cut off by a broken connection are fetched again on resume
 MAX_RESUMES = 20   # a dropped connection is picked up with a Range request from the byte reached (Zenodo dropped PDMX twice)
 
@@ -254,6 +255,10 @@ def _finish(plan: Plan, tmp: Path, dest: Path, counts: dict, client: Polite, fil
         "kind": plan.kind, "id": plan.ident, "rev": plan.rev, "files": files, "bytes": nbytes, "ledger": counts,
         "meta": plan.meta, "robots": client.state(plan.host).get("robots_path")}))
     os.rename(tmp, dest)   # fails if dest appeared meanwhile: never overwrites
+    secs = max(time.time() - _T0, 1e-3)
+    with open(store.ROOT / "polite" / "probe_log.jsonl", "a") as f:   # same log as ops/probe.py: the speed table reads one file
+        f.write(json.dumps({"t": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "kind": "download", "host": plan.host, "url": f"{plan.kind}:{plan.ident}",
+                            "bytes": nbytes, "seconds": round(secs, 2), "bytes_per_s": round(nbytes / secs), "task": os.environ.get("GRID_TASK")}) + "\n")
 
 
 def _dest_and_tmp(plan: Plan) -> tuple[Path, Path]:
