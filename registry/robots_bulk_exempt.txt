@@ -1,1 +1,2 @@
 data.commoncrawl.org   # documented bulk-data endpoint; its robots.txt says the Disallow is for crawlers and that downloading via https is welcome (D-2026-11-14-q)
+index.commoncrawl.org   # CDX API, counting captures of the 7 walled hosts only (Ruggero 2026-11-14 "For index of cc, option a"; manager D-2026-11-14-t cdx-api-ruling; 1 request per 2 s, no page fetched)

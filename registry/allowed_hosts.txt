@@ -90,3 +90,4 @@ digitale-sammlungen.ulb.uni-bonn.de  # imslp-library-count T71 (T58b): ULB Bonn 
 orka.bibliothek.uni-kassel.de  # imslp-library-count T71 (T58b): Universitaetsbibliothek Kassel (Goobi viewer) item manifests for IMSLP scans, robots fetched 200, group * disallows /viewer/search/ /viewer/rest/pdf/ /viewer/api/v1/records/*/pdf/ etc but not the IIIF manifest path, 2026-11-10; counting only, no pdf/image requests
 acervo.casadochoro.com.br  # imslp-library-count T71 (T58b): Casa do Choro score archive work pages linked from IMSLP, robots fetched 200 (default text, only Disallow: /profiles/) = allowed, 2026-11-10; counting only, no score_*.pdf requests
 data.commoncrawl.org   # T101 2026-11-14 columnar index, documented bulk route (D-2026-11-14-q)
+index.commoncrawl.org   # Ruggero 2026-11-14 cdx-api-ruling
