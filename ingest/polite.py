@@ -42,8 +42,10 @@ USER_AGENT = ("historical-omr/0.1 (academic research crawler, IDea_Lab, Universi
 BLOCKING = {403, 429, 503}
 TRIP_AFTER = 5
 MIN_RATE = 0.1  # a 429 halves the rate, never below this (above 1 req/s never below 1)
+HOST_CAPS = Path(os.environ.get("OMR_HOST_CAPS", PROJECT / "registry" / "host_caps.tsv"))   # host<TAB>req/s: this project's share of a host the fleet shares
 BIG_HOSTS = Path(os.environ.get("OMR_BIG_HOSTS", PROJECT / "registry" / "big_hosts.txt"))
 RAMP_EVERY_S, HOLD_S, MAX_RATE, LATENCY_WINDOW = 300, 1800, 8, 20
+SAME_BURST_S = 10  # a 429/503 within 10 s of the last halving belongs to the same burst and does not halve again
 START_RATE = 5.0  # fleet rule (2026-11-14): big infrastructure starts at 5 req/s, +1 per 5 min, cap 8
 RECOVER_EVERY_S = 60  # a halved rate (below 1 req/s) doubles every minute of clean answers once its 30 min hold is over
 BACKOFF_BASE_S = float(os.environ.get("OMR_BACKOFF_BASE_S", 2.0))
@@ -198,8 +200,15 @@ class Polite:
         lines = (l.split("#")[0].strip() for l in BIG_HOSTS.read_text().splitlines()) if BIG_HOSTS.exists() else ()
         return host in set(lines)
 
+    def _cap(self, host: str) -> float:
+        caps = dict((l.split("#")[0].split()[0], float(l.split("#")[0].split()[1])) for l in HOST_CAPS.read_text().splitlines() if l.split("#")[0].strip()) if HOST_CAPS.exists() else {}
+        return caps.get(host, MAX_RATE)
+
+    def _start(self, host: str) -> float:
+        return min(START_RATE, self._cap(host)) if self._is_big(host) else 1.0
+
     def _rate(self, host: str, st: dict) -> float:
-        return st.get("rate", START_RATE if self._is_big(host) else 1.0)
+        return st.get("rate", self._start(host))
 
     def _set_rate(self, host: str, st: dict, rate: float, why: str, hold: bool = False):
         now = time.time()
@@ -215,10 +224,12 @@ class Polite:
             lat = st["lat"] = lat[-LATENCY_WINDOW:]
             rate, now = self._rate(host, st), time.time()
             median = sorted(lat)[len(lat) // 2]
-            if status in BLOCKING:
+            if status in BLOCKING and st.get("hold_until", 0) > now and now - st.get("rate_changed_at", 0) < SAME_BURST_S:
+                pass   # answers of requests already in flight when the rate was halved (several workers): one halving per burst
+            elif status in BLOCKING:
                 self._set_rate(host, st, max(1.0 if rate > 1 else MIN_RATE, rate / 2), f"answer {status}, halved, held 30 min", hold=True)
-            elif rate < (START_RATE if self._is_big(host) else 1.0) and now >= st.get("hold_until", 0) and now - st.get("rate_changed_at", 0) >= RECOVER_EVERY_S:
-                self._set_rate(host, st, min(START_RATE if self._is_big(host) else 1.0, rate * 2), "hold over, clean answer: rate doubled toward 1 (a robots Crawl-delay still wins)")
+            elif rate < self._start(host) and now >= st.get("hold_until", 0) and now - st.get("rate_changed_at", 0) >= RECOVER_EVERY_S:
+                self._set_rate(host, st, min(self._start(host), rate * 2), "hold over, clean answer: rate doubled toward 1 (a robots Crawl-delay still wins)")
             elif len(lat) >= LATENCY_WINDOW and self._is_big(host):
                 if "base_latency" not in st:
                     st["base_latency"] = median
@@ -227,9 +238,9 @@ class Polite:
                 base = st.get("base_latency", median)
                 if rate > 1 and median >= 2 * base:
                     self._set_rate(host, st, max(1.0, rate / 2), f"median latency {median:.2f}s is 2x the start {base:.2f}s, halved, held 30 min", hold=True)
-                elif (rate < MAX_RATE and median < 1.5 * base and now >= st.get("hold_until", 0)
+                elif (rate < self._cap(host) and median < 1.5 * base and now >= st.get("hold_until", 0)
                       and now - st.get("rate_changed_at", 0) >= RAMP_EVERY_S):
-                    self._set_rate(host, st, rate + 1, f"median latency {median:.2f}s vs start {base:.2f}s, no 429/503")
+                    self._set_rate(host, st, min(rate + 1, self._cap(host)), f"median latency {median:.2f}s vs start {base:.2f}s, no 429/503")
             self._save_state(host, st)
 
     # -- rate limit across processes ---------------------------------------------------------------

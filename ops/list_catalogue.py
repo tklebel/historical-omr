@@ -10,6 +10,7 @@ whole-catalogue count), pages, stopped, share. Re-running rewrites the file from
 """
 import argparse, json, os, re, subprocess, sys, tempfile
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 SPECS = [ROOT / "data/sweep/catalogue-complete-1113/out", ROOT / "data/sweep/catalogue-list-1112/out"]   # newest grid first
@@ -44,10 +45,49 @@ def step_url(u1, u2, k):
     return "".join(n)
 
 
+def list_pages(u1, u2, rx, cap, task, workers=1, fetch=fetch):
+    """Walk the pages in order with `workers` fetching ahead; returns (seen {id: page}, pages, stopped). The answer is the one a single
+    worker gives: the first page that is not a 200, adds no new id or cannot be stepped ends the walk, later pages of the batch are dropped.
+    The per-host rate is held by ingest/polite.py (one lock per host across all workers), so more workers never raise it past the cap."""
+    from concurrent.futures import ThreadPoolExecutor
+    seen, pages, stopped = {}, 0, "cap"
+    with ThreadPoolExecutor(workers) as ex:
+        while pages < cap:
+            urls = []
+            for i in range(pages, min(pages + workers, cap)):
+                u = [u1, u2][i] if i < 2 else step_url(u1, u2, i)
+                if not u:
+                    break
+                urls.append(u)
+            if not urls:
+                return seen, pages, "cannot_step_url"
+            for status, body in list(ex.map(lambda u: fetch(u, task), urls)):
+                if status != 200:
+                    return seen, pages, f"http_{status}"
+                pages += 1
+                new = [x for x in dict.fromkeys(m.group(1) if m.groups() else m.group(0) for m in rx.finditer(body)) if x not in seen]
+                for x in new:
+                    seen[x] = pages
+                if not new:
+                    return seen, pages, "no_new_ids"
+            if len(urls) < workers and pages < cap:
+                return seen, pages, "cannot_step_url"
+    return seen, pages, stopped
+
+
+def workers_for(url, requested):
+    """Several workers only on big infrastructure (registry/big_hosts.txt) with no robots delay: elsewhere one (a 5 s delay makes more useless)."""
+    if requested:
+        return requested
+    big = {l.split("#")[0].strip() for l in (ROOT / "registry/big_hosts.txt").read_text().splitlines()}
+    return 4 if urlsplit(url).netloc in big else 1
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("id")
     ap.add_argument("--max-pages", type=int, default=0)
+    ap.add_argument("--workers", type=int, default=0, help="default: 4 on hosts in registry/big_hosts.txt, else 1 (workers_per_host)")
     a = ap.parse_args()
     src, spec = next((d.parent.name, sp) for d in SPECS if (d / f"{a.id}.json").exists() for sp in [json.loads((d / f"{a.id}.json").read_text())] if sp.get("status") in ("spec", "spec_no_total"))
     if spec["status"] not in ("spec", "spec_no_total"):
@@ -56,24 +96,7 @@ def main():
     hits, size = int(spec.get("hits") or 0), max(1, int(spec.get("page_size") or 1))   # hits 0 = no total stated
     cap = a.max_pages or min(2000, hits // size + 3)
     u1, u2 = spec["page1_url"], spec["page2_url"]
-    seen, pages, stopped = {}, 0, "cap"
-    while pages < cap:
-        url = [u1, u2][pages] if pages < 2 else step_url(u1, u2, pages)
-        if not url:
-            stopped = "cannot_step_url"
-            break
-        status, body = fetch(url, f"list-{a.id}")
-        if status != 200:
-            stopped = f"http_{status}"
-            break
-        pages += 1
-        found = [m.group(1) if m.groups() else m.group(0) for m in rx.finditer(body)]
-        new = [x for x in dict.fromkeys(found) if x not in seen]
-        for x in new:
-            seen[x] = pages
-        if not new:
-            stopped = "no_new_ids"
-            break
+    seen, pages, stopped = list_pages(u1, u2, rx, cap, f"list-{a.id}", workers_for(u1, a.workers))
     OUT.mkdir(parents=True, exist_ok=True)
     tmp = OUT / f".{a.id}.jsonl.tmp"
     tmp.write_text("".join(json.dumps({"id": x, "page": p}) + "\n" for x, p in seen.items()))
@@ -84,4 +107,5 @@ def main():
         sys.exit(3)   # robots refusal or tripped host (wall): units carry RestartPreventExitStatus=3; any other stop restarts
 
 
-main()
+if __name__ == "__main__":
+    main()
