@@ -44,6 +44,7 @@ TRIP_AFTER = 5
 MIN_RATE = 0.1  # a 429 halves the rate, never below this (above 1 req/s never below 1)
 BIG_HOSTS = Path(os.environ.get("OMR_BIG_HOSTS", PROJECT / "registry" / "big_hosts.txt"))
 RAMP_EVERY_S, HOLD_S, MAX_RATE, LATENCY_WINDOW = 300, 1800, 8, 20
+RECOVER_EVERY_S = 60  # a halved rate (below 1 req/s) doubles every minute of clean answers once its 30 min hold is over
 BACKOFF_BASE_S = float(os.environ.get("OMR_BACKOFF_BASE_S", 2.0))
 BACKOFF_CAP_S = 300.0
 MAX_HOPS = 5
@@ -204,15 +205,16 @@ class Polite:
             f.write(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} rate {rate} req/s: {why}\n")
 
     def _adapt_rate(self, host: str, status: int, seconds: float):
-        lat = self.latencies.setdefault(host, [])
-        lat.append(seconds)
-        del lat[:-LATENCY_WINDOW]
         with self._host_lock(host):
             st = self.state(host)
+            lat = st.get("lat", []) + [seconds]   # kept in the state file: probe.py processes are too short to fill a window in memory
+            lat = st["lat"] = lat[-LATENCY_WINDOW:]
             rate, now = st.get("rate", 1.0), time.time()
             median = sorted(lat)[len(lat) // 2]
             if status in BLOCKING:
                 self._set_rate(host, st, max(1.0 if rate > 1 else MIN_RATE, rate / 2), f"answer {status}, halved, held 30 min", hold=True)
+            elif rate < 1 and now >= st.get("hold_until", 0) and now - st.get("rate_changed_at", 0) >= RECOVER_EVERY_S:
+                self._set_rate(host, st, min(1.0, rate * 2), "hold over, clean answer: rate doubled toward 1 (a robots Crawl-delay still wins)")
             elif len(lat) >= LATENCY_WINDOW and self._is_big(host):
                 if "base_latency" not in st and rate == 1:
                     st["base_latency"] = median
