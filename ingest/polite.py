@@ -144,6 +144,28 @@ def allowed_hosts() -> set[str]:
     return _Hosts(l.split("#")[0].strip() for l in ALLOWLIST.read_text().splitlines() if l.split("#")[0].strip())
 
 
+ORG_BUDGETS = ("archive.org",)   # one rate budget per organisation: ia800123.us.archive.org and archive.org are one server farm (Manager 2026-11-14, Fable lever 5)
+
+
+def budget_host(host: str) -> str:
+    return next((o for o in ORG_BUDGETS if host == o or host.endswith("." + o)), host)
+
+
+def suggested_workers(host: str, state_dir: Path = None, cap_workers: int = 8) -> int:
+    """Threads that fill the allowed rate: ceil(allowed req/s x median latency), at least 1. Allowed = the host's rate in its state file
+    (cap or start if none), held to 1/Crawl-delay when robots states one. One thread delivers at most 1/latency."""
+    import math
+    p = Polite(); host = budget_host(host)
+    st = p.state(host)
+    allowed = st.get("rate", p._start(host)) if st.get("rate") else p._start(host)
+    allowed = min(max(allowed, p._start(host)), p._cap(host)) if p._is_big(host) else max(allowed, 1.0)
+    if st.get("crawl_delay"):
+        allowed = min(allowed, 1.0 / st["crawl_delay"])
+    lat = sorted(st.get("lat", []))
+    latency = lat[len(lat) // 2] if lat else st.get("base_latency", 1.0)
+    return max(1, min(cap_workers, math.ceil(allowed * latency)))
+
+
 class Polite:
     def __init__(self, min_interval_s: float = 1.0, timeout_s: float = 60.0):
         self.min_interval_s, self.timeout_s = min_interval_s, timeout_s
@@ -309,7 +331,7 @@ class Polite:
                 _ROBOTS[host] = (rp, delay, path, readable, time.time() + ttl)
                 with self._host_lock(host):
                     st = self.state(host)
-                    st["robots_path"] = path
+                    st["robots_path"], st["crawl_delay"] = path, delay
                     self._save_state(host, st)
         rp, delay, path, readable, _ = _ROBOTS[host]
         self.crawl_delay[host] = delay
@@ -330,14 +352,15 @@ class Polite:
 
     def _get_one(self, url: str, **kw) -> requests.Response:
         parts = urlsplit(url)
-        host = parts.netloc
+        real_host = parts.netloc
+        host = budget_host(real_host)   # rate, hold and trip are kept per organisation (all *.archive.org nodes share one); robots stays per real host
         if parts.scheme not in ("http", "https"):
             raise Refused(f"scheme not allowed: {url}")
-        if host not in allowed_hosts():
-            raise Refused(f"host not on allowlist: {host}")
+        if real_host not in allowed_hosts() and host not in allowed_hosts():
+            raise Refused(f"host not on allowlist: {real_host}")
         if self.state(host)["tripped"]:
             raise HostTripped(f"{host} is tripped; reset {self._state_path(host)} by hand")
-        if not self._robots_allows(url, host, parts.scheme):
+        if not self._robots_allows(url, real_host, parts.scheme):
             raise Refused(f"robots.txt disallows {url}")
         while True:
             self._wait_turn(host)
