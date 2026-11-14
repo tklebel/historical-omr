@@ -615,3 +615,9 @@ Decided by: historical-omr session, on the manager's audit request. Change if: R
 - Alternatives: the options the Manager sent to Ruggero (wait for his answer); the Manager decided them as ordinary choices among ways to reach the goal.
 - Change if: Ruggero answers otherwise; the T111 set is trained (then listing resumes).
 - Moves a reported number: no (a tuning-set label on the hackathon numbers, no final claim).
+
+## D-2026-11-14-s: Common Crawl CDX API stays unused; per-host all-crawl count by the columnar index on a sample of crawls (stamped 2026-11-14T22:48:36Z)
+- Fork: Manager asked (11-14, after T101) for per-host capture counts across all crawls through index.commoncrawl.org (CDX API, 1 req per 2 s).
+- Chosen: not done. probe.py refused 7 requests to that API on 2026-11-13T12:34Z because its robots.txt Disallows it (probe_log task walled-cc), and again refused index.commoncrawl.org/robots.txt itself on 2026-11-14T22:48:36Z. Written rule (CLAUDE.md Web access): a reachable Disallow is always respected; Ruggero's 2026-11-09 exception covers documented bulk-data endpoints (data.commoncrawl.org WARC/index downloads), and his 2026-11-10 ruling covers reuse of documents already in CC, not our live queries to the API. The Manager's own 11-13 ruling was no CDX API. A peer message cannot widen Ruggero's rule.
+- Alternative offered: same columnar index (allowed route) on a spread sample of crawls, about 2.5 h each at 1 req/s; or Ruggero rules that index.commoncrawl.org counts as the bulk endpoint.
+- Change if: Ruggero answers that the CDX API is allowed.
