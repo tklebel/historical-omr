@@ -43,6 +43,7 @@ BLOCKING = {403, 429, 503}
 TRIP_AFTER = 5
 MIN_RATE = 0.1  # a 429 halves the rate, never below this (above 1 req/s never below 1)
 HOST_CAPS = Path(os.environ.get("OMR_HOST_CAPS", PROJECT / "registry" / "host_caps.tsv"))   # host<TAB>req/s: this project's share of a host the fleet shares
+BULK_EXEMPT = Path(os.environ.get("OMR_BULK_EXEMPT", PROJECT / "registry" / "robots_bulk_exempt.txt"))   # documented bulk-data hosts whose Disallow targets crawlers (Ruggero 2026-11-09)
 BIG_HOSTS = Path(os.environ.get("OMR_BIG_HOSTS", PROJECT / "registry" / "big_hosts.txt"))
 RAMP_EVERY_S, HOLD_S, MAX_RATE, LATENCY_WINDOW = 300, 1800, 8, 20
 SAME_BURST_S = 10  # a 429/503 within 10 s of the last halving belongs to the same burst and does not halve again
@@ -291,6 +292,12 @@ class Polite:
         return None, f"robots unreadable (more than {MAX_HOPS} redirects), refused", False
 
     def _robots_allows(self, url: str, host: str, scheme: str) -> bool:
+        if host in {l.split("#")[0].strip() for l in BULK_EXEMPT.read_text().splitlines()} if BULK_EXEMPT.exists() else False:
+            with self._host_lock(host):
+                st = self.state(host)
+                st["robots_path"] = "bulk-data endpoint, robots Disallow targets crawlers (exemption, Ruggero 2026-11-09)"
+                self._save_state(host, st)
+            return True
         with _robots_host_lock(host):  # one fetch per host per process, shared by all threads and Polite instances
             if host not in _ROBOTS or _ROBOTS[host][4] <= time.time():
                 rp, path, readable = self._fetch_robots(host, scheme)

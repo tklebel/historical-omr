@@ -1,0 +1,1 @@
+data.commoncrawl.org   # documented bulk-data endpoint; its robots.txt says the Disallow is for crawlers and that downloading via https is welcome (D-2026-11-14-q)
