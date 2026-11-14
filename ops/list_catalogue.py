@@ -76,11 +76,12 @@ def list_pages(u1, u2, rx, cap, task, workers=1, fetch=fetch):
 
 
 def workers_for(url, requested):
-    """Several workers only on big infrastructure (registry/big_hosts.txt) with no robots delay: elsewhere one (a 5 s delay makes more useless)."""
+    """Threads = allowed rate x latency (ingest.polite.suggested_workers): one thread delivers at most 1/latency, the per-host lock keeps the rate."""
     if requested:
         return requested
-    big = {l.split("#")[0].strip() for l in (ROOT / "registry/big_hosts.txt").read_text().splitlines()}
-    return 4 if urlsplit(url).netloc in big else 1
+    sys.path.insert(0, str(ROOT))
+    from ingest.polite import suggested_workers
+    return suggested_workers(urlsplit(url).netloc)
 
 
 def main():
