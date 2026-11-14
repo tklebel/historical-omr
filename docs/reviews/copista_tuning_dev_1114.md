@@ -1,4 +1,4 @@
-# copista on OLiMPiC scanned tuning-dev (T93, D-2026-11-11-k), 2026-11-11; worker-free, session-run, unaudited
+# copista on OLiMPiC scanned tuning-dev (T93, D-2026-11-11-k), 2026-11-11; worker-free, session-run, unaudited (scores computed 2026-11-11T15:0xZ per data/eval/tuning_ledger.jsonl; this file revised 2026-11-14T18:09:20Z after the cold audit)
 
 copista-28m and copista-2m, kobimusic/copisteria v1.3.4 unmodified (eval/run_copista.py, CPU, data/tools/copisteria-venv; 28m and 2m weights as pinned in STATE 2026-10-11). Same 1,396 tuning-dev lines (images from data/eval/olimpic-scanned/manifest.jsonl, tier tuning), own MusicXML outputs scored by the frozen harness (hash 47ede4e5f495926e) with ops/score_tuning_musicxml.py. Sealed tiers not touched. n=1 per model: the pipeline is deterministic (detector, rules, evidence model, Viterbi writer, no sampling), so a repeat gives the same output; stated, not tested here.
 
@@ -14,3 +14,8 @@ copista's card says its evidence model was trained on 28,000 PDMX scores. 727 of
 
 ## Effect on Part G (D-2026-11-11-k)
 Both models are candidates in the tuning ledger, so k went from 5 to 7. The Part G verdict regenerated with the same inputs (docs/reviews/partG_inputs_1110.json): docs/reviews/partG_verdict_1111_k7.json, last line `VERDICT: NO WIN gap,best_of_k,ci,symbol_ratio,hit_max_len` (same as before). Changed fields: k 5 to 7, selection gain 0.03615 to 0.03975, ledger 21 to 23 rows (sha256 cfadf6b95fe6...). Until the signed rows T28, T59, T62 are re-read against the new json, their `--expect docs/reviews/partG_verdict_1110.json` command exits 3 (the ledger grew); use `--expect docs/reviews/partG_verdict_1111_k7.json`. The signed tool is unchanged.
+
+## Audit fixes (2026-11-14T18:09:20Z)
+- Dates: the scores date from 2026-11-11 (tuning ledger `scored_at`); the file name carries the T93 due date 11-14.
+- Seeds: n=1 per model; the ledger seed field is empty; determinism was not re-run (CPU decode assumed deterministic, not shown).
+- ci95: recomputed from the result pages with eval.harness.bootstrap_ci (song-level, 2,000 resamples, seed 0) on 2026-11-14T18:09:20Z: equal to the stored values for both models (28m 0.2412 to 0.3251, 2m 0.2669 to 0.3543).
