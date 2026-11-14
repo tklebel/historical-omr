@@ -247,6 +247,8 @@ def cells(model: str, tier: str) -> list[dict]:
         elif ours and theirs and c["kind"] == "reproduced" and (refusal := verdict_binding_problem(
                 f"{c['eval_set']}/{c['competitor']}", _latest_verdict(c, baselines), c, ours, theirs)):
             cell.update(verdict="refused", refusal=refusal)
+        elif ours and ours.get("ci95") is None:   # sealed manifest without a song column: no interval, no verdict
+            cell.update(verdict="refused", refusal=f"{c['eval_set']}/{c['competitor']}: our result has no ci95 (manifest without a song column)")
         elif ours:
             if theirs:
                 pb = paired_bootstrap(ours, theirs)
