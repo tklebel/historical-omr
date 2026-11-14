@@ -1,5 +1,5 @@
 {
- "at": "2026-11-13T18:47:07Z",
+ "at": "2026-11-14T06:47:37Z",
  "candidates": 394,
  "counts_per_state": {
   "rejected:off_topic": 147,
@@ -386,13 +386,13 @@
  "catalogs_n": 379,
  "catalogs_enumerated_n": 22,
  "catalogs_by_status": {
-  "partial": 140,
+  "partial": 143,
   "enumerated": 22,
   "counted": 6,
   "refused_robots": 57,
   "no_total_stated": 112,
   "unreachable": 33,
-  "unreached": 9
+  "unreached": 6
  },
  "walled_needs_ruggero": [
   {
@@ -446,8 +446,8 @@
  ],
  "gaps_open": 46,
  "gaps_open_by_status": {
-  "partial": 37,
-  "unreached": 9
+  "partial": 40,
+  "unreached": 6
  },
  "gap_names": [
   "BLB Karlsruhe",
@@ -2037,14 +2037,14 @@
   {
    "name": "Hispana",
    "family": "library/OAI-PMH",
-   "how": "registry row group_oai.jsonl (oai), probe_url=200; probe_log 1 req (0 ok, 1 refused); also registry group_oai.jsonl (probe_url 200)",
+   "how": "registry row group_oai.jsonl (oai), probe_url=200; probe_log 1 req (0 ok, 1 refused); also registry group_oai.jsonl (probe_url 200) | listing: 40 items on 2 pages, stopped cannot_step_url",
    "date_first": "2026-10-10",
    "date_last": "2026-10-10",
-   "entries_seen": "unknown",
+   "entries_seen": "40",
    "entries_total_known": "unknown",
-   "share_enumerated": "unknown",
-   "evidence_path": "handoff/registry/group_oai.jsonl",
-   "status": "unreached",
+   "share_enumerated": "0.0267",
+   "evidence_path": "data/enumerations/hispana.jsonl",
+   "status": "partial",
    "why_unreached": "refusal class no_refusal_logged: not a reachable robots Disallow; re-search by swarm",
    "total_source": "",
    "grid": "",
@@ -2213,14 +2213,14 @@
   {
    "name": "Biblioteca Virtual de Andalucia",
    "family": "library/OAI-PMH",
-   "how": "registry row group_oai.jsonl (oai), probe_url=URLError; probe_log 1 req (0 ok, 0 refused)",
+   "how": "registry row group_oai.jsonl (oai), probe_url=URLError; probe_log 1 req (0 ok, 0 refused) | listing: 21 items on 2 pages, stopped cannot_step_url",
    "date_first": "2026-11-09",
    "date_last": "2026-11-09",
-   "entries_seen": "unknown",
+   "entries_seen": "21",
    "entries_total_known": "unknown",
-   "share_enumerated": "unknown",
-   "evidence_path": "handoff/registry/group_oai.jsonl",
-   "status": "unreached",
+   "share_enumerated": "0.0894",
+   "evidence_path": "data/enumerations/biblioteca-virtual-de-andalucia.jsonl",
+   "status": "partial",
    "why_unreached": "refusal class no_refusal_logged: not a reachable robots Disallow; re-search by swarm",
    "total_source": "",
    "grid": "",
@@ -4213,14 +4213,14 @@
   {
    "name": "Biblioteca Nacional de Colombia",
    "family": "library/IIIF (named cell)",
-   "how": "grid cell N.CO.iiif_Biblioteca_Nacional_de_Colom (liquid engines); grid 2026-11-11: base https://catalogoenlinea.bibliotecanacional.gov.co/, listing route none . BNC catalogue (Ex Libris OPAC, /client/es_ES/bd/search) 403s every request incl robots.txt, tripped 2026-11-09 after 5x403, instant refusal re-logged 2026-11-12; BNDC digital site bibliotecanacionaldigital.gov.co fetched 200 (partituras page, /encuentra/resultados/todos?q=partitura, /sitemap.xml) but all item counts render client-side (spinner shell), no total in HTML, no IIIF/OAI/item sitemap",
+   "how": "grid cell N.CO.iiif_Biblioteca_Nacional_de_Colom (liquid engines); grid 2026-11-11: base https://catalogoenlinea.bibliotecanacional.gov.co/, listing route none . BNC catalogue (Ex Libris OPAC, /client/es_ES/bd/search) 403s every request incl robots.txt, tripped 2026-11-09 after 5x403, instant refusal re-logged 2026-11-12; BNDC digital site bibliotecanacionaldigital.gov.co fetched 200 (partituras page, /encuentra/resultados/todos?q=partitura, /sitemap.xml) but all item counts render client-side (spinner shell), no total in HTML, no IIIF/OAI/item sitemap | listing: 48 items on 5 pages, stopped no_new_ids",
    "date_first": "2026-11-09",
    "date_last": "2026-11-11",
-   "entries_seen": "unknown",
+   "entries_seen": "48",
    "entries_total_known": "150000",
-   "share_enumerated": "unknown",
-   "evidence_path": "data/sweep/catalogue-enum-1111/out/biblioteca-nacional-de-colombia.tsv",
-   "status": "unreached",
+   "share_enumerated": "0.0003",
+   "evidence_path": "data/enumerations/biblioteca-nacional-de-colombia.jsonl",
+   "status": "partial",
    "why_unreached": "refusal class tripped: not a reachable robots Disallow; re-search by swarm",
    "total_source": "worker claim in data/sweep/find-1109/out/N.CO.iiif_Biblioteca_Nacional_de_Colom.tsv",
    "grid": "catalogue-enum-1111",

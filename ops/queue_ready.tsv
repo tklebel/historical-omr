@@ -38,7 +38,7 @@ Meertens	partial	179940	53982000	listing not complete
 Bibliotheca Alexandrina	partial	168204	50461200	listing not complete
 UB Frankfurt Sammlungen	partial	167828	50348400	listing not complete
 MIT DSpace	partial	152417	45725100	listing not complete
-Biblioteca Nacional de Colombia	unreached	150000	45000000	refusal class tripped: not a reachable robots Disallow; re-search by swarm
+Biblioteca Nacional de Colombia	partial	149952	44985600	listing not complete
 Biblissima IIIF Collections portal	partial	143160	42948000	listing not complete
 TSpace	partial	127165	38149500	listing not complete
 HELDA	partial	101665	30499500	listing not complete
@@ -115,8 +115,8 @@ Kalliope-Verbund	partial	0	0	listing not complete
 DNB SRU (Deutsche Nationalbibliothek)	partial	0	0	listing not complete
 Harvard Digital Scores and Libretti (Loeb Music Library)	partial	0	0	listing not complete
 Trinity College Dublin Digital Collections / NLI	unreached	0	0	refusal class html_softnotfound: not a reachable robots Disallow; re-search by s
-Hispana	unreached	0	0	refusal class no_refusal_logged: not a reachable robots Disallow; re-search by s
-Biblioteca Virtual de Andalucia	unreached	0	0	refusal class no_refusal_logged: not a reachable robots Disallow; re-search by s
+Hispana	partial	0	0	listing not complete
+Biblioteca Virtual de Andalucia	partial	0	0	listing not complete
 York University John Arpin Sheet Music Collection (Toronto)	unreached	0	0	refusal class no_refusal_logged: not a reachable robots Disallow; re-search by s
 Cantorales (UNAM - Biblioteca Nacional de Mexico choirbooks)	partial	0	0	listing not complete
 Memoria Chilena / Biblioteca Nacional Digital de Chile - Partituras	partial	0	0	listing not complete
