@@ -497,10 +497,10 @@ def _feed(c, host, n, status=200, seconds=0.1):
 
 
 def test_big_host_ramps_one_per_step_up_to_the_cap(big, server):
-    _feed(big, server, 20)  # window full: start latency recorded, rate still 1
-    assert big.state(server).get("rate", 1.0) == 1.0
-    _feed(big, server, 3)
-    assert big.state(server)["rate"] == 4
+    _feed(big, server, 20)  # window full: start latency recorded, rate still the fleet start of 5 (2026-11-14)
+    assert big.state(server).get("rate", 5.0) == 5.0
+    _feed(big, server, 2)
+    assert big.state(server)["rate"] == 7
     _feed(big, server, 30)
     assert big.state(server)["rate"] == 8  # capped
 
@@ -523,28 +523,28 @@ def test_429_halves_and_holds_30_minutes(big, server):
 
 
 def test_latency_doubling_halves(big, server):
-    _feed(big, server, 20 + 3)
-    assert big.state(server)["rate"] == 4
+    _feed(big, server, 20 + 2)
+    assert big.state(server)["rate"] == 7
     _feed(big, server, 20, seconds=0.25)  # median 2.5x the start
-    assert big.state(server)["rate"] < 4
+    assert big.state(server)["rate"] < 7
 
 
 def test_interval_follows_the_rate(big, server, monkeypatch):
-    _feed(big, server, 20 + 3)  # rate 4
+    _feed(big, server, 20 + 3)  # rate 8
     sleeps = []
     import ingest.polite as p
     monkeypatch.setattr(p.time, "sleep", sleeps.append)
     p_ = p.Polite(min_interval_s=1.0)
     p_._wait_turn(server)
     p_._wait_turn(server)
-    assert 0 < sleeps[-1] <= 0.25
+    assert 0 < sleeps[-1] <= 0.125
 
 
 def test_429_at_rate_one_still_holds_the_ramp(big, server):
     _feed(big, server, 20)
     big._adapt_rate(server, 429, 0.1)
     _feed(big, server, 10)
-    assert big.state(server).get("rate", 1.0) == 0.5  # halved from 1 (floor 0.1), and the ramp is held
+    assert big.state(server).get("rate", 5.0) == 2.5  # halved from the start of 5, and the ramp is held
 
 
 def test_429_halves_a_rate_below_one_down_to_the_floor_and_never_raises_it(polite, server):

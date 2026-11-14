@@ -44,6 +44,7 @@ TRIP_AFTER = 5
 MIN_RATE = 0.1  # a 429 halves the rate, never below this (above 1 req/s never below 1)
 BIG_HOSTS = Path(os.environ.get("OMR_BIG_HOSTS", PROJECT / "registry" / "big_hosts.txt"))
 RAMP_EVERY_S, HOLD_S, MAX_RATE, LATENCY_WINDOW = 300, 1800, 8, 20
+START_RATE = 5.0  # fleet rule (2026-11-14): big infrastructure starts at 5 req/s, +1 per 5 min, cap 8
 RECOVER_EVERY_S = 60  # a halved rate (below 1 req/s) doubles every minute of clean answers once its 30 min hold is over
 BACKOFF_BASE_S = float(os.environ.get("OMR_BACKOFF_BASE_S", 2.0))
 BACKOFF_CAP_S = 300.0
@@ -197,6 +198,9 @@ class Polite:
         lines = (l.split("#")[0].strip() for l in BIG_HOSTS.read_text().splitlines()) if BIG_HOSTS.exists() else ()
         return host in set(lines)
 
+    def _rate(self, host: str, st: dict) -> float:
+        return st.get("rate", START_RATE if self._is_big(host) else 1.0)
+
     def _set_rate(self, host: str, st: dict, rate: float, why: str, hold: bool = False):
         now = time.time()
         st["rate"], st["rate_changed_at"] = rate, now
@@ -209,14 +213,14 @@ class Polite:
             st = self.state(host)
             lat = st.get("lat", []) + [seconds]   # kept in the state file: probe.py processes are too short to fill a window in memory
             lat = st["lat"] = lat[-LATENCY_WINDOW:]
-            rate, now = st.get("rate", 1.0), time.time()
+            rate, now = self._rate(host, st), time.time()
             median = sorted(lat)[len(lat) // 2]
             if status in BLOCKING:
                 self._set_rate(host, st, max(1.0 if rate > 1 else MIN_RATE, rate / 2), f"answer {status}, halved, held 30 min", hold=True)
-            elif rate < 1 and now >= st.get("hold_until", 0) and now - st.get("rate_changed_at", 0) >= RECOVER_EVERY_S:
-                self._set_rate(host, st, min(1.0, rate * 2), "hold over, clean answer: rate doubled toward 1 (a robots Crawl-delay still wins)")
+            elif rate < (START_RATE if self._is_big(host) else 1.0) and now >= st.get("hold_until", 0) and now - st.get("rate_changed_at", 0) >= RECOVER_EVERY_S:
+                self._set_rate(host, st, min(START_RATE if self._is_big(host) else 1.0, rate * 2), "hold over, clean answer: rate doubled toward 1 (a robots Crawl-delay still wins)")
             elif len(lat) >= LATENCY_WINDOW and self._is_big(host):
-                if "base_latency" not in st and rate == 1:
+                if "base_latency" not in st:
                     st["base_latency"] = median
                     self._save_state(host, st)
                     return
@@ -234,7 +238,7 @@ class Polite:
             fcntl.flock(f, fcntl.LOCK_EX)  # flock is per open file, so it excludes threads too (lockf is per process)
             f.seek(0)
             last = float(f.read() or 0)
-            rate = self.state(host).get("rate", 1.0)
+            rate = self._rate(host, self.state(host))
             delay = last + max(self.min_interval_s / rate, self.crawl_delay.get(host, 0)) - time.time()
             if delay > 0:
                 time.sleep(delay)
