@@ -225,6 +225,9 @@ class Polite:
             lat = st["lat"] = lat[-LATENCY_WINDOW:]
             rate, now = self._rate(host, st), time.time()
             median = sorted(lat)[len(lat) // 2]
+            if rate > self._cap(host) and self._is_big(host):   # a lowered cap (host_caps.tsv) applies at once
+                self._set_rate(host, st, self._cap(host), f"cap lowered to {self._cap(host)}")
+                rate = self._cap(host)
             if status in BLOCKING and st.get("hold_until", 0) > now and now - st.get("rate_changed_at", 0) < SAME_BURST_S:
                 pass   # answers of requests already in flight when the rate was halved (several workers): one halving per burst
             elif status in BLOCKING:

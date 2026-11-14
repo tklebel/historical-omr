@@ -4,7 +4,7 @@ domain, then only the columns needed. Every request goes through ingest/polite.p
 usage: python ops/cc_walled_hosts.py CRAWL [--parts N]   e.g. CC-MAIN-2026-34
 Output: data/enumerations/cc_walled/<CRAWL>.jsonl (one row per matching capture: url, mime, status, warc file, offset, length) and
 data/enumerations/walled_cc_hosts.json {host: {pages, pdf, html, ...}} (atomic, rewritten from every crawl file there)."""
-import argparse, collections, gzip, io, json, os, sys, tempfile
+import argparse, collections, gzip, io, json, os, sys, tempfile, time
 from pathlib import Path
 import pyarrow as pa, pyarrow.parquet as pq
 
@@ -34,9 +34,14 @@ class RangeFile(io.RawIOBase):
     def _block(self, i):
         if i not in self.blocks:
             lo = i * BLOCK
+            t0 = time.time()
             r = self.c.get(self.url, headers={"Range": f"bytes={lo}-{min(self.size, lo + BLOCK) - 1}"})
             assert r.status_code == 206, r.status_code
             self.blocks[i] = r.content
+            secs = max(time.time() - t0, 1e-3)
+            with open(R / "data/polite/probe_log.jsonl", "a") as f:   # the speed table (ops/host_rates.py) counts these as downloads of data.commoncrawl.org
+                f.write(json.dumps({"t": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "kind": "download", "host": "data.commoncrawl.org", "url": self.url.rsplit("/", 1)[1][:30],
+                                    "bytes": len(r.content), "seconds": round(secs, 2), "bytes_per_s": round(len(r.content) / secs), "task": "cc-walled"}) + "\n")
         return self.blocks[i]
     def read(self, n=-1):
         end = self.size if n < 0 else min(self.size, self.pos + n)
