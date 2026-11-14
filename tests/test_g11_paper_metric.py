@@ -46,3 +46,11 @@ def test_reproduced_without_verdict_is_refused(cl):
     comp.write_text(comp.read_text() + "\n" + json.dumps({"eval_set": "syn", "competitor": "zeus", "kind": "reproduced",
                     "tolerance": 1.0, "paper_metrics": PAPER, "source": "t"}))
     assert "no verdict" in cl.render("ours", "confirm")
+
+
+def test_ci95_none_is_refused_not_a_crash(cl):   # T10: sealed manifest without a song column gives ci95 None
+    from test_g11_claims import write_result, _result_path, _rewrite
+    write_result(cl._tmp, "ours", "setA", [34 if i % 2 else 53 for i in range(40)])
+    _rewrite(_result_path(cl, "ours", "setA"), ci95=None)
+    cell = [c for c in cl.cells("ours", "confirm") if c["eval_set"] == "setA"][0]
+    assert cell["verdict"] == "refused" and "ci95" in cell["refusal"], cell
