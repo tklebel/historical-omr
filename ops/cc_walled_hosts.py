@@ -97,16 +97,21 @@ def main():
         f.flush(); open(done, "a").write(p + "\n")
         print(p.rsplit("/", 1)[1][:10], "groups", ng, "rows", 0 if t is None else t.num_rows, flush=True)
     summary = {h: collections.Counter() for h in WANTED}
-    for jf in out.glob("*.jsonl"):
+    by_crawl = {}
+    for jf in sorted(out.glob("*.jsonl")):
+        by_crawl[jf.stem] = {h: collections.Counter() for h in WANTED}
         for l in open(jf):
             r = json.loads(l)
             h = next(w for w in WANTED if r["url_host_name"] == w or r["url_host_name"].endswith("." + w))
-            summary[h]["pages"] += 1
-            summary[h]["status_200"] += r["fetch_status"] == 200
             mt = (r["content_mime_type"] or "")
-            summary[h]["pdf" if "pdf" in mt else "html" if "html" in mt else "other"] += 1
+            for c in (summary[h], by_crawl[jf.stem][h]):
+                c["pages"] += 1
+                c["status_200"] += r["fetch_status"] == 200
+                c["pdf" if "pdf" in mt else "html" if "html" in mt else "other"] += 1
     tmp = tempfile.mkstemp(dir=R / "data/enumerations")[1]
     Path(tmp).write_text(json.dumps({h: dict(c) for h, c in summary.items()}, indent=1)); os.replace(tmp, R / "data/enumerations/walled_cc_hosts.json")
+    tmp = tempfile.mkstemp(dir=R / "data/enumerations")[1]
+    Path(tmp).write_text(json.dumps({c: {h: dict(v) for h, v in d.items()} for c, d in by_crawl.items()}, indent=1)); os.replace(tmp, R / "data/enumerations/walled_cc_by_crawl.json")
 
 
 if __name__ == "__main__":
