@@ -746,7 +746,7 @@
   }
  },
  "pool": {
-  "at": "2026-11-14T06:47:30Z",
+  "at": "2026-11-14T12:47:31Z",
   "lmx_tokens": 33363255,
   "funnel": {
    "rejected": 285,
@@ -800,6 +800,7 @@
    "src-github.com-dfdab85d": 417,
    "src-huggingface.co-5ec6145f": 0,
    "src-humdrum.org-afb95972": 29966,
+   "src-mix-32k": 32000,
    "src-musicatradicional.imf.csic.es-505417d5": 8178,
    "src-norbeck.nu-3ec8c984": 20949,
    "src-openhymnal.org-b6c61f61": 3230,
