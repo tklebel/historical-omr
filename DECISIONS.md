@@ -604,3 +604,14 @@ Decided by: historical-omr session, on the manager's audit request. Change if: R
 - Change if: Ruggero says otherwise, or data.commoncrawl.org answers 429/503/403 (halve and hold per the fleet rule; a 403 wall is not reset by us).
 - Evidence: row T101 how/check; data/enumerations/walled_cc_hosts.json when written; delivered rate in data/ops/host_rates.tsv.
 - Moves a reported number: no.
+
+## D-2026-11-14-r: six ordinary decisions on the goal-review questions (decided by the Manager under Ruggero's 2026-11-10 delegation, advised by Fable; report supervisor/reviews/fable-decisions-A-20261114.md; relayed 2026-11-14T19:39:42Z)
+- (1) Benchmark meaning for the 30 Nov hackathon: "quel benchmark" = OLiMPiC scanned tuning-dev (1,396 lines), always stated aloud as a tuning set, not a final benchmark.
+- (2) Walled catalogues (cpdl, gallica, hymnary, cudl, nli.org.il, bndigital, musopen): reached through the Common Crawl index parquet (his 2026-11-12 exemption), inside the fleet Common Crawl budget (2 req/s for this project, D-2026-11-14-q); each document's legal-basis column states the applicable law; never an email.
+- (3) Sealed sets: no sealed evaluation set is scored before its single opening in January. Hackathon comparison with copista: both models on tuning-dev and on dev2 (PRAIG/SMB), said aloud as tuning sets.
+- (4) Real scans: matching real scans to OLiMPiC songs stops; training uses the 54,834 converted pages (the T111 set, src-mix-32k); the 71 askable files become a real-scan evaluation slice if that costs under a day.
+- (5) Catalogue listing: no new catalogue listing until the first real-source 32,000-line set is built AND trained; the swarm goes to download and convert; the speed-measurement listing units already running (omr-crawl-archive-org-speed, omr-crawl-rism-speed) may finish; the Common Crawl index read (T101) is not a catalogue listing and continues.
+- (6) "veveyrbase" is read as "every base"; no dataset; nothing to do.
+- Alternatives: the options the Manager sent to Ruggero (wait for his answer); the Manager decided them as ordinary choices among ways to reach the goal.
+- Change if: Ruggero answers otherwise; the T111 set is trained (then listing resumes).
+- Moves a reported number: no (a tuning-set label on the hackathon numbers, no final claim).
