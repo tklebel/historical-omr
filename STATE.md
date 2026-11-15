@@ -183,6 +183,12 @@ Newest records: DECISIONS D-2026-11-03-a..l; LIMITATIONS 2026-11-03 (leak check 
 
 ## Log (newest first; entries before 2026-11-01 are in STATE_ARCHIVE.md)
 
+### 2026-11-15T12:49:33Z CC sample: second 403 burst, cycle 2 of 3
+- data.commoncrawl.org answered 5 x 403 at 2026-11-15T11:08:59Z (after many 503 holds); the breaker tripped and omr-crawl-cc-sample3 restarted every 5 min without fetching (19 restarts, no requests sent). Found at 12:47Z.
+- Per D-2026-11-13-c: reset the breaker by a parser edit of data/polite/data.commoncrawl.org.json, quarter of the last good rate (0.25 -> 0.0625 req/s), cycle 2 of 3. The client doubled to 0.125 at 12:49Z after a clean answer; cap stays 0.25. A third 403 burst means cycle 3, then daily at 1 req/s.
+- Sample: 2025-47 and 2026-34 complete (300/300), 2024-38 at 15/300. CDX count unit (index.commoncrawl.org): 160 requests logged (74 x 200, 60 x 504, 20 x 502, 5 x 404, 1 x 400), 69 count rows written, no 403/429/503 there.
+- moved: pages converted 54,834 (SIZE.json) / pages in training 0 (src-mix-32k built, no run)
+
 ### 2026-11-15T10:50Z CDX counts started (Manager yes)
 The Manager said yes (cross-session message): omr-crawl-cc-cdx3 runs beside sample3, counts only, no page fetched, at most 0.5 req/s, stop on any 403/429/503 burst and tell him; he takes the 0.5 from dynaword (2.75 to 2.25). Started 10:48Z with systemd-run (unit was transient, not a file): MemoryMax 2G, Restart=on-failure, not on exit 3. Requests and rate logged in data/enumerations/cc_cdx/requests.jsonl and data/polite/index.commoncrawl.org.rate.log. First answers: mostly 504 (limit=10001 queries are heavy) and one 502, no 403/429/503 yet. Index-API robots exception goes in the datasheet when the table is written.
 TICK LINE: moved: pages converted 54,834 (SIZE.json) / pages in training 0 (src-mix-32k built, no run)
