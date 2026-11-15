@@ -183,6 +183,12 @@ Newest records: DECISIONS D-2026-11-03-a..l; LIMITATIONS 2026-11-03 (leak check 
 
 ## Log (newest first; entries before 2026-11-01 are in STATE_ARCHIVE.md)
 
+### 2026-11-15T16:55:35Z CDX page counts started (Manager go); lane columns asked
+- showNumPages test: first 3 requests on a domain query answered 504; small queries (example.com, nli.org.il host, cpdl.org, gallica host) answered 200 with {pages, pageSize 5, blocks} and no body. Started omr-crawl-cc-pages1 (ops/cc_cdx_pages.py, 7 hosts x 129 crawls = 903 requests, 0.5 req/s, output data/enumerations/cc_cdx_pages/pages.jsonl). index.commoncrawl.org is now in big_hosts.txt, so a trip restarts itself.
+- Manager asked (D-2026-11-15-g, Ruggero 11-15): cc_lane and live_lane per source, per-lane counts in FUNNEL_COMPLETENESS.json, table to him by 11-17 12Z. Ledger row T138 (due 11-17).
+- Trace of the 22 exits of omr-crawl-cc-cdx3: all status 1 (3 JSON decode, 18 after 4 failed 5xx tries, 1 not identified); the unit never skips, a row is written only after a parse, restart redoes the pair.
+- moved: pages converted 54,834 (SIZE.json) / pages in training 0 (src-mix-32k built, no run)
+
 ### 2026-11-15T16:47:25Z tick: CDX count table written, sample 60/300
 - omr-crawl-cc-cdx3 finished (summary.json 15:01Z): all 7 hosts passed 10,000 captures (floor, not total), 102 (host, crawl) rows. Table by hand in docs/cc_cdx_counts.md. Told the Manager.
 - Sample 2024-38 at 60/300, no 403 since 11:08:59Z. Linz quota 638.4 G of 1000 G (floor 920 G); 4 pilot4k jobs pending on a dependency, not ours to touch this tick.
