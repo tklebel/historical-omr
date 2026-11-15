@@ -558,3 +558,36 @@ def test_429_halves_a_rate_below_one_down_to_the_floor_and_never_raises_it(polit
         seen.append(c.state(server)["rate"])
         st = c.state(server); st["rate_changed_at"] -= 60; c._save_state(server, st)   # a new burst, not requests in flight
     assert seen == [0.25, 0.125, 0.1, 0.1, 0.1]
+
+
+def test_big_host_restarts_itself_after_cooloff_small_host_does_not(polite, server, monkeypatch, tmp_path):
+    big = tmp_path / "big.txt"
+    big.write_text(server + "\n")
+    caps = tmp_path / "caps.tsv"
+    caps.write_text(f"{server}\t0.4\n")
+    monkeypatch.setenv("OMR_BIG_HOSTS", str(big))
+    monkeypatch.setenv("OMR_HOST_CAPS", str(caps))
+    monkeypatch.setenv("OMR_COOLOFF_S", "1")
+    import importlib
+    polite = importlib.reload(importlib.import_module("ingest.polite"))
+    c = polite.Polite(min_interval_s=0)
+    with pytest.raises(polite.HostTripped):                  # staged 403s: tripped
+        c.get(f"http://{server}/forbidden")
+    st = c.state(server)
+    assert st["tripped"] and st["cycle"] == 1
+    n = len(HITS)
+    with pytest.raises(polite.HostTripped):                  # inside the cool-off: still stopped, nothing sent
+        polite.Polite(min_interval_s=0).get(f"http://{server}/fine")
+    assert len(HITS) == n
+    time.sleep(1.1)
+    assert polite.Polite(min_interval_s=0).get(f"http://{server}/fine").text == "ok"   # cool-off over: resumes with no hand reset
+    st = c.state(server)
+    assert not st["tripped"] and st["rate"] == pytest.approx(0.1)   # a quarter of the 0.4 cap
+    assert "auto-restart after cool-off, cycle 1" in (tmp_path / "polite" / f"{server.replace(':', '_')}.rate.log").read_text()
+    # small host (not in big_hosts): stays tripped
+    big.write_text("")
+    with pytest.raises(polite.HostTripped):
+        c.get(f"http://{server}/forbidden")
+    time.sleep(1.1)
+    with pytest.raises(polite.HostTripped):
+        polite.Polite(min_interval_s=0).get(f"http://{server}/fine")
