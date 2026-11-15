@@ -183,6 +183,10 @@ Newest records: DECISIONS D-2026-11-03-a..l; LIMITATIONS 2026-11-03 (leak check 
 
 ## Log (newest first; entries before 2026-11-01 are in STATE_ARCHIVE.md)
 
+### 2026-11-15T22:47:11Z tick: CDX pages 257/903, sample 154/300
+- Both CC units active. Third 403 burst on data.commoncrawl.org: 5 x 403 at 21:09:55-21:10:42Z, breaker tripped, and the new auto-restart (D-2026-11-15-a) resumed it at 21:40:44Z, cycle 1 of 3, at 0.0625 req/s with no session (first real use; the tick before this one wrote it wrongly as no trip, corrected). CDX pages at CC-MAIN-2023-06 (+131 rows in 2 h); sample 2024-38 at 154/300 (+22). Linz quota 638.4 G of 1000 G.
+- moved: pages converted 54,834 (SIZE.json) / pages in training 0 (src-mix-32k built, no run)
+
 ### 2026-11-15T20:47:11Z tick: CDX pages 126/903, sample 132/300
 - Both CC units active, no new 403 (10 in the log). CDX pages at CC-MAIN-2025-21 (64 rows in 2 h); sample 2024-38 at 132/300 (57 parts in 2 h). /data/nfs 81% shared.
 - moved: pages converted 54,834 (SIZE.json) / pages in training 0 (src-mix-32k built, no run)
