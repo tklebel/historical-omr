@@ -183,6 +183,10 @@ Newest records: DECISIONS D-2026-11-03-a..l; LIMITATIONS 2026-11-03 (leak check 
 
 ## Log (newest first; entries before 2026-11-01 are in STATE_ARCHIVE.md)
 
+### 2026-11-15T10:50Z CDX counts started (Manager yes)
+The Manager said yes (cross-session message): omr-crawl-cc-cdx3 runs beside sample3, counts only, no page fetched, at most 0.5 req/s, stop on any 403/429/503 burst and tell him; he takes the 0.5 from dynaword (2.75 to 2.25). Started 10:48Z with systemd-run (unit was transient, not a file): MemoryMax 2G, Restart=on-failure, not on exit 3. Requests and rate logged in data/enumerations/cc_cdx/requests.jsonl and data/polite/index.commoncrawl.org.rate.log. First answers: mostly 504 (limit=10001 queries are heavy) and one 502, no 403/429/503 yet. Index-API robots exception goes in the datasheet when the table is written.
+TICK LINE: moved: pages converted 54,834 (SIZE.json) / pages in training 0 (src-mix-32k built, no run)
+
 ### 2026-11-15T10:50Z CDX API answers again; sample on its third crawl
 CDX test query via ops/probe.py at 10:47Z: 200, 5 rows (504 since 11-14 23:28Z). Counting unit omr-crawl-cc-cdx3 NOT started: the artemis CC budget is full at 3, so I asked the Manager. Columnar sample: CC-MAIN-2026-34 and 2025-47 done (300 parts each), 2024-38 at 11 of 300. 503s at 10:34 and 10:38Z handled by halve-and-hold. Linz not re-read (587.3 G at 06:47Z).
 TICK LINE: moved: pages converted 54,834 (SIZE.json) / pages in training 0 (src-mix-32k built, no run)
