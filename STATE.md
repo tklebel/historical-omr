@@ -183,6 +183,10 @@ Newest records: DECISIONS D-2026-11-03-a..l; LIMITATIONS 2026-11-03 (leak check 
 
 ## Log (newest first; entries before 2026-11-01 are in STATE_ARCHIVE.md)
 
+## 2026-11-15T02:55Z Columnar-index price written (T137)
+docs/reviews/cc_columnar_price_1115.md: one crawl about 5,000 requests / 20 GB / 5.5 h at 0.25 req/s; 6 yearly crawls about 34 h; all crawls about 23 days. The sample unit already runs this route (option B, agreed 11-14); Manager's 11-15 message asks to wait for agreement before starting a scan.
+TICK LINE: moved: pages converted 54,834 (SIZE.json) / pages in training 0 (src-mix-32k built, no run)
+
 ## 2026-11-15T02:50Z CC bulk sample running; CDX still 504
 Sample3 active since 00:15Z at 0.25 req/s: 0 x 403; 503s at 02:01Z and 02:31Z halved to 0.125 and held 30 min (standing 429/503 rule, unchanged). Crawl CC-MAIN-2026-34 part scan finished (done file). CDX 5-line query still 504 at 02:47Z via polite client (3 h 19 min since 23:28Z): Manager told, counts wait for 11-17. Linz 587.3 G of 1000 G; /data/nfs 81% shared (we wrote nothing large).
 TICK LINE: moved: pages converted 54,834 (SIZE.json) / pages in training 0 (src-mix-32k built, no run)
