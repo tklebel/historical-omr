@@ -635,3 +635,11 @@ Decided by: historical-omr session, on the manager's audit request. Change if: R
 - Reset time and rate written below by the reset script.
 
 Reset done (filled 2026-11-15T00:47Z from date -u): breaker reset 2026-11-15T00:15:10Z at 0.25 req/s, omr-crawl-cc-sample3 started then; 0 x 403 since (checked 00:47Z). No ramp before 30 min with 0 x 403 and the Manager asked.
+
+## D-2026-11-15-a: tripped big hosts restart by themselves (2026-11-15T12:53:11Z)
+- Chosen: ingest/polite.py restarts a tripped host listed in registry/big_hosts.txt after the cool-off, with no session: 30 min for cycles 1-3 (rate = a quarter of the host cap), then one try per 24 h at min(cap, 1 req/s). A host not in big_hosts.txt stays tripped until reset by hand. Test: tests/test_g4_polite.py::test_big_host_restarts_itself_after_cooloff_small_host_does_not (staged 403s, stop inside the cool-off, resume after it, small host stays stopped); shown failing once with the resume call removed, then passing; full file 79 passed.
+- Alternatives: keep the by-hand reset (cost: sample stopped 1 h 38 min, 11:08Z to 12:47Z, because the unit only restarted and failed).
+- Why: CRAWL_RESILIENCE_SPEC section 2 and D-2026-11-13-c; The Manager asked 2026-11-15.
+- Decided by: this session under the Manager's request and the 2026-11-13 rule.
+- Change if: Ruggero rules differently via T170.
+- Note: index.commoncrawl.org is not in big_hosts.txt, so the CDX count unit still stops on a trip; not changed, since adding it also changes its start rate.

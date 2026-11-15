@@ -51,6 +51,9 @@ START_RATE = 5.0  # fleet rule (2026-11-14): big infrastructure starts at 5 req/
 RECOVER_EVERY_S = 60  # a halved rate (below 1 req/s) doubles every minute of clean answers once its 30 min hold is over
 BACKOFF_BASE_S = float(os.environ.get("OMR_BACKOFF_BASE_S", 2.0))
 BACKOFF_CAP_S = 300.0
+COOLOFF_S = float(os.environ.get("OMR_COOLOFF_S", 1800))   # big infrastructure: a tripped host restarts by itself after this (CRAWL_RESILIENCE_SPEC section 2)
+MAX_CYCLES = 3                                             # cool-off cycles at a quarter of the cap; after that one retry per DAILY_S at min(cap, 1 req/s)
+DAILY_S = float(os.environ.get("OMR_DAILY_S", 86400))
 MAX_HOPS = 5
 ROBOTS_TTL_S = 24 * 3600         # rules read (or 404/410): refetch after a day
 ROBOTS_RETRY_S = 600             # unreachable (assumed open) or unreadable (refused): retry after 10 min
@@ -209,8 +212,28 @@ class Polite:
             if st["consecutive_blocks"] >= TRIP_AFTER:
                 st["tripped"] = True
                 st["tripped_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+                now = time.time()
+                st["cycle"] = 1 if now - st.get("tripped_epoch", 0) > 2 * DAILY_S else st.get("cycle", 0) + 1
+                st["tripped_epoch"] = now
             self._save_state(host, st)
             return st
+
+    def _maybe_resume(self, host: str):
+        """Big infrastructure only: a trip is a rate limit, not a wall. After the cool-off (30 min for cycles 1-3, then 24 h) the host restarts
+        by itself at a quarter of its cap (cycles 1-3) or min(cap, 1 req/s) (daily tries). Small hosts stay tripped until reset by hand."""
+        if not self._is_big(host):
+            return
+        with self._host_lock(host):
+            st = self.state(host)
+            if not st["tripped"]:
+                return
+            wait = COOLOFF_S if st.get("cycle", 1) <= MAX_CYCLES else DAILY_S
+            if time.time() < st.get("tripped_epoch", 0) + wait:
+                return
+            st.update(tripped=False, consecutive_blocks=0, hold_until=0)
+            rate = self._cap(host) / 4 if st.get("cycle", 1) <= MAX_CYCLES else min(self._cap(host), 1.0)
+            self._set_rate(host, st, rate, f"auto-restart after cool-off, cycle {st.get('cycle', 1)} of {MAX_CYCLES} (tripped {st.get('tripped_at')})")
+            self._save_state(host, st)
 
     def _count_ok(self, host: str):
         with self._host_lock(host):
@@ -358,6 +381,7 @@ class Polite:
             raise Refused(f"scheme not allowed: {url}")
         if real_host not in allowed_hosts() and host not in allowed_hosts():
             raise Refused(f"host not on allowlist: {real_host}")
+        self._maybe_resume(host)
         if self.state(host)["tripped"]:
             raise HostTripped(f"{host} is tripped; reset {self._state_path(host)} by hand")
         if not self._robots_allows(url, real_host, parts.scheme):
