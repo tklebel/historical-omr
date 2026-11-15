@@ -183,6 +183,11 @@ Newest records: DECISIONS D-2026-11-03-a..l; LIMITATIONS 2026-11-03 (leak check 
 
 ## Log (newest first; entries before 2026-11-01 are in STATE_ARCHIVE.md)
 
+### 2026-11-15T16:47:25Z tick: CDX count table written, sample 60/300
+- omr-crawl-cc-cdx3 finished (summary.json 15:01Z): all 7 hosts passed 10,000 captures (floor, not total), 102 (host, crawl) rows. Table by hand in docs/cc_cdx_counts.md. Told the Manager.
+- Sample 2024-38 at 60/300, no 403 since 11:08:59Z. Linz quota 638.4 G of 1000 G (floor 920 G); 4 pilot4k jobs pending on a dependency, not ours to touch this tick.
+- moved: pages converted 54,834 (SIZE.json) / pages in training 0 (src-mix-32k built, no run)
+
 ### 2026-11-15T14:47:11Z tick: CC sample 2024-38 at 26/300, CDX 98 count rows
 - Breaker auto-restart (D-2026-11-15-a) and index.commoncrawl.org in big_hosts.txt are in; both units active, no 403 since 11:08:59Z, 503 holds continue (rate 0.1 req/s at 14:45Z), so the sample moved 11 parts in 2 h. CDX: 279 requests, 98 count rows (bndigital at 2024-26). /data/nfs 81% shared, we wrote nothing large.
 - moved: pages converted 54,834 (SIZE.json) / pages in training 0 (src-mix-32k built, no run)
