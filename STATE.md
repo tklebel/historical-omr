@@ -183,6 +183,10 @@ Newest records: DECISIONS D-2026-11-03-a..l; LIMITATIONS 2026-11-03 (leak check 
 
 ## Log (newest first; entries before 2026-11-01 are in STATE_ARCHIVE.md)
 
+## 2026-11-15T00:50Z CC resume after 403 cool-off (cycle 1 of 3)
+Breaker reset 00:15:10Z at 0.25 req/s; omr-crawl-cc-sample3 active; 0 x 403 since (probe_log, checked 00:47Z). No ramp until 30 min with 0 x 403 plus Manager OK. CDX 5-line query still 504 at 00:47Z (first try after 23:28Z; one request made with bare curl by mistake, 1 request, counts-only; later tries go through the polite client). CDX unit stays stopped.
+TICK LINE: moved: pages converted 54,834 (SIZE.json) / pages in training 0 (src-mix-32k built, no run)
+
 ## 2026-11-13T18:16:31Z plan-coverage audit answered (manager 8 gaps)
 Rows T102-T109 added, 20 weak checks now read a VERDICT/result line, T2/T16/T6/T7/T8/T25 eta moved (note: the eta reasons say 18:3xZ, real time was 18:15Z, a stamp slip), T19 scope blocked on the manager (project 23.0 GB of 1 TB; shared /data/nfs 81%). Part G rules 5-7 in eval/partg_climb.py (4 tests). Budget check in ops/check_plan_constants.py had matched itself: fixed. Details D-2026-11-13-e.
 
