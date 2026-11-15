@@ -183,6 +183,10 @@ Newest records: DECISIONS D-2026-11-03-a..l; LIMITATIONS 2026-11-03 (leak check 
 
 ## Log (newest first; entries before 2026-11-01 are in STATE_ARCHIVE.md)
 
+### 2026-11-15T10:50Z CDX API answers again; sample on its third crawl
+CDX test query via ops/probe.py at 10:47Z: 200, 5 rows (504 since 11-14 23:28Z). Counting unit omr-crawl-cc-cdx3 NOT started: the artemis CC budget is full at 3, so I asked the Manager. Columnar sample: CC-MAIN-2026-34 and 2025-47 done (300 parts each), 2024-38 at 11 of 300. 503s at 10:34 and 10:38Z handled by halve-and-hold. Linz not re-read (587.3 G at 06:47Z).
+TICK LINE: moved: pages converted 54,834 (SIZE.json) / pages in training 0 (src-mix-32k built, no run)
+
 ### 2026-11-15T06:50Z CC sample at 184 of 300 parts (2025-47); CDX still 504
 CC-MAIN-2026-34 done (300), CC-MAIN-2025-47 at 184 of 300. Three 503s at 06:07, 06:08 and 06:23Z: rate halved to 0.1 req/s and held 30 min by the standing rule (no 403 since the 00:15Z reset). CDX counts query via ops/probe.py at 06:47Z: 504 again. Linz quota 587.3 G of 1000 G. Only omr-crawl-cc-sample3 is running. No Manager message needed.
 TICK LINE: moved: pages converted 54,834 (SIZE.json) / pages in training 0 (src-mix-32k built, no run)
