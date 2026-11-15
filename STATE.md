@@ -183,6 +183,10 @@ Newest records: DECISIONS D-2026-11-03-a..l; LIMITATIONS 2026-11-03 (leak check 
 
 ## Log (newest first; entries before 2026-11-01 are in STATE_ARCHIVE.md)
 
+### 2026-11-15T20:47:11Z tick: CDX pages 126/903, sample 132/300
+- Both CC units active, no new 403 (10 in the log). CDX pages at CC-MAIN-2025-21 (64 rows in 2 h); sample 2024-38 at 132/300 (57 parts in 2 h). /data/nfs 81% shared.
+- moved: pages converted 54,834 (SIZE.json) / pages in training 0 (src-mix-32k built, no run)
+
 ### 2026-11-15T18:47:20Z tick: CDX pages 62/903, sample 75/300
 - omr-crawl-cc-pages1: 62 of 903 rows after 1 h 50 min (125 requests: 70 x 200, 42 x 504, 11 x 502, 2 x 400 = a dropped connection, retried and answered), at CC-MAIN-2026-08; about 25 h more at this pace. Sample 2024-38 at 75/300 (503 holds, 0.1 req/s), no 403 since 11:08:59Z (10 in the log, the 5 + 5 of the two bursts).
 - moved: pages converted 54,834 (SIZE.json) / pages in training 0 (src-mix-32k built, no run)
