@@ -183,6 +183,10 @@ Newest records: DECISIONS D-2026-11-03-a..l; LIMITATIONS 2026-11-03 (leak check 
 
 ## Log (newest first; entries before 2026-11-01 are in STATE_ARCHIVE.md)
 
+## 2026-11-15T02:50Z CC bulk sample running; CDX still 504
+Sample3 active since 00:15Z at 0.25 req/s: 0 x 403; 503s at 02:01Z and 02:31Z halved to 0.125 and held 30 min (standing 429/503 rule, unchanged). Crawl CC-MAIN-2026-34 part scan finished (done file). CDX 5-line query still 504 at 02:47Z via polite client (3 h 19 min since 23:28Z): Manager told, counts wait for 11-17. Linz 587.3 G of 1000 G; /data/nfs 81% shared (we wrote nothing large).
+TICK LINE: moved: pages converted 54,834 (SIZE.json) / pages in training 0 (src-mix-32k built, no run)
+
 ## 2026-11-15T00:50Z CC resume after 403 cool-off (cycle 1 of 3)
 Breaker reset 00:15:10Z at 0.25 req/s; omr-crawl-cc-sample3 active; 0 x 403 since (probe_log, checked 00:47Z). No ramp until 30 min with 0 x 403 plus Manager OK. CDX 5-line query still 504 at 00:47Z (first try after 23:28Z; one request made with bare curl by mistake, 1 request, counts-only; later tries go through the polite client). CDX unit stays stopped.
 TICK LINE: moved: pages converted 54,834 (SIZE.json) / pages in training 0 (src-mix-32k built, no run)
