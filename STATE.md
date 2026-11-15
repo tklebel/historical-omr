@@ -183,6 +183,10 @@ Newest records: DECISIONS D-2026-11-03-a..l; LIMITATIONS 2026-11-03 (leak check 
 
 ## Log (newest first; entries before 2026-11-01 are in STATE_ARCHIVE.md)
 
+### 2026-11-15T18:47:20Z tick: CDX pages 62/903, sample 75/300
+- omr-crawl-cc-pages1: 62 of 903 rows after 1 h 50 min (125 requests: 70 x 200, 42 x 504, 11 x 502, 2 x 400 = a dropped connection, retried and answered), at CC-MAIN-2026-08; about 25 h more at this pace. Sample 2024-38 at 75/300 (503 holds, 0.1 req/s), no 403 since 11:08:59Z (10 in the log, the 5 + 5 of the two bursts).
+- moved: pages converted 54,834 (SIZE.json) / pages in training 0 (src-mix-32k built, no run)
+
 ### 2026-11-15T16:55:35Z CDX page counts started (Manager go); lane columns asked
 - showNumPages test: first 3 requests on a domain query answered 504; small queries (example.com, nli.org.il host, cpdl.org, gallica host) answered 200 with {pages, pageSize 5, blocks} and no body. Started omr-crawl-cc-pages1 (ops/cc_cdx_pages.py, 7 hosts x 129 crawls = 903 requests, 0.5 req/s, output data/enumerations/cc_cdx_pages/pages.jsonl). index.commoncrawl.org is now in big_hosts.txt, so a trip restarts itself.
 - Manager asked (D-2026-11-15-g, Ruggero 11-15): cc_lane and live_lane per source, per-lane counts in FUNNEL_COMPLETENESS.json, table to him by 11-17 12Z. Ledger row T138 (due 11-17).
