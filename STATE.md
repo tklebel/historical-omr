@@ -183,6 +183,10 @@ Newest records: DECISIONS D-2026-11-03-a..l; LIMITATIONS 2026-11-03 (leak check 
 
 ## Log (newest first; entries before 2026-11-01 are in STATE_ARCHIVE.md)
 
+### 2026-11-15T14:47:11Z tick: CC sample 2024-38 at 26/300, CDX 98 count rows
+- Breaker auto-restart (D-2026-11-15-a) and index.commoncrawl.org in big_hosts.txt are in; both units active, no 403 since 11:08:59Z, 503 holds continue (rate 0.1 req/s at 14:45Z), so the sample moved 11 parts in 2 h. CDX: 279 requests, 98 count rows (bndigital at 2024-26). /data/nfs 81% shared, we wrote nothing large.
+- moved: pages converted 54,834 (SIZE.json) / pages in training 0 (src-mix-32k built, no run)
+
 ### 2026-11-15T12:49:33Z CC sample: second 403 burst, cycle 2 of 3
 - data.commoncrawl.org answered 5 x 403 at 2026-11-15T11:08:59Z (after many 503 holds); the breaker tripped and omr-crawl-cc-sample3 restarted every 5 min without fetching (19 restarts, no requests sent). Found at 12:47Z.
 - Per D-2026-11-13-c: reset the breaker by a parser edit of data/polite/data.commoncrawl.org.json, quarter of the last good rate (0.25 -> 0.0625 req/s), cycle 2 of 3. The client doubled to 0.125 at 12:49Z after a clean answer; cap stays 0.25. A third 403 burst means cycle 3, then daily at 1 req/s.
