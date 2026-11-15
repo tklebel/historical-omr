@@ -3,3 +3,4 @@ archive.org   # blog.archive.org 2023-05-29: bulk users should start slowly and 
 # api.digitale-sammlungen.de left off: it already answered 429/503 at 1 req/s on 2026-10-19 22:10Z (3 in a row during the pilot fetch)
 searcharchives.bl.uk   # national library catalogue; published limits (docs/published_limits_1113.md) state none; 11,283 requests at 1 req/s with no 429 on 2026-11-13/14; halving rule still applies
 data.commoncrawl.org   # fleet budget 8 req/s: dynaword-it 4, ccscan 2, others 2 (this project: T101)
+index.commoncrawl.org   # CDX counts only, cap 0.5 req/s (host_caps.tsv); Manager 2026-11-15
