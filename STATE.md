@@ -183,6 +183,12 @@ Newest records: DECISIONS D-2026-11-03-a..l; LIMITATIONS 2026-11-03 (leak check 
 
 ## Log (newest first; entries before 2026-11-01 are in STATE_ARCHIVE.md)
 
+### 2026-11-16 02:55Z 503 SlowDown no longer trips on data.commoncrawl.org; hel relaunched (Manager, D-2026-11-15-k)
+- ingest/polite.py: on data.commoncrawl.org only (SLOWDOWN_HOSTS), a 503 retries after 20, 60, 180 s (four tries), is written to blocks.jsonl, and does not count toward the trip or change the rate. After four 503s it raises SlowDown (not a trip). 403 trips as before. The 25%-of-20-answers rate rule is not built: at 0.1 req/s it cannot be reached.
+- Test test_503_slowdown_on_a_backpressure_host_...: shown red first (no SLOWDOWN_HOSTS), then green; whole file 81 passed.
+- Hel: killed my own two pids (script, python; cwd checked), reset hel breaker state by parser edit (tripped false, consecutive 0), relaunched ops/hel_sample.sh 02:54Z, cutoff 06:50Z. Hel idle 01:19-02:47Z was my miss.
+
+
 ### 2026-11-16 02:52Z tick: hel sample hit S3 SlowDown, not a 403; restarted
 - Hel ran 00:50-01:19Z: 1 part (2024-38 .done 182 -> 183), then 503 on part 184 at 1 MiB blocks. Saved answers (data/polite_hel/polite/data.commoncrawl.org.blocks.jsonl, 16 lines): Server AmazonS3, X-Cache "Error from cloudfront", body `<Code>SlowDown</Code> Please reduce your request rate`, pop VIE50-P1. This is S3 backpressure at 0.1 req/s, so the 403 cause is a different thing. polite.py counted 5 in a row as a trip (01:18:39Z); my script then ran phase 2 into HostTripped and ended, so hel idled 01:19-02:47Z (my miss: no tick between).
 - Restarted ops/hel_sample.sh at 02:48Z (cutoff 06:50Z). Auto-restart after the 30 min cool-off applied (cycle 1). Hel gets SlowDown again at 02:49-02:50Z on the same part. The 20-part 1 MiB measure is not done: 1 part so far.

@@ -601,3 +601,20 @@ def test_every_block_answer_is_saved_in_full(polite, server):
     lines = [json.loads(l) for l in (c.dir / f"{server.replace(':', '_')}.blocks.jsonl").read_text().splitlines()]
     assert len(lines) == polite.TRIP_AFTER and lines[0]["status"] == 403 and lines[0]["body300"] == "no" and lines[0]["range"] == "bytes=0-9"
     assert "Server" in lines[0]["headers"]
+
+
+def test_503_slowdown_on_a_backpressure_host_retries_without_tripping_and_403_still_trips(polite, server, monkeypatch):
+    monkeypatch.setattr(polite, "SLOWDOWN_HOSTS", {server})   # data.commoncrawl.org in production (Manager 2026-11-16, D-2026-11-15-k)
+    sleeps = []
+    monkeypatch.setattr(polite.time, "sleep", sleeps.append)
+    c = polite.Polite(min_interval_s=0)
+    for _ in range(2):   # 2 x 4 tries = 8 x 503 in a row: no trip, rate untouched
+        with pytest.raises(polite.SlowDown):
+            c.get(f"http://{server}/unavailable")
+    st = c.state(server)
+    assert not st["tripped"] and st["consecutive_blocks"] == 0 and "hold_until" not in st or st.get("hold_until", 0) == 0
+    assert [s for s in sleeps if s >= 20] == [20, 60, 180] * 2
+    assert len([1 for p, _ in HITS if p == "/unavailable"]) == 8
+    assert len((c.dir / f"{server.replace(':', '_')}.blocks.jsonl").read_text().splitlines()) == 8   # every 503 logged
+    with pytest.raises(polite.HostTripped):   # 403 trips as before
+        c.get(f"http://{server}/forbidden")
