@@ -183,6 +183,11 @@ Newest records: DECISIONS D-2026-11-03-a..l; LIMITATIONS 2026-11-03 (leak check 
 
 ## Log (newest first; entries before 2026-11-01 are in STATE_ARCHIVE.md)
 
+### 2026-11-16T00:47:22Z tick: fourth trip, cycle 2 of 3 pending; CDX pages 376/903, sample 182/300
+- data.commoncrawl.org tripped again at 2026-11-16T00:20:45Z (cycle 2 of 3 in the new counter; the cycle-1 trip was 21:10:42Z, 3 h earlier). omr-crawl-cc-sample3 restarts every 5 min and exits on the trip; auto-restart is due at 00:50:45Z (30 min). If a third trip comes, the rule (D-2026-11-13-c, CRAWL_RESILIENCE_SPEC section 2) turns to one try per 24 h at 1 req/s, which would stall the sample for a day each time. Told the Manager.
+- CDX pages 376/903 (CC-MAIN-2020-45, no trip); sample 2024-38 at 182/300 (+28 in 2 h). Linz quota 638.4 G; /data/nfs 81%.
+- moved: pages converted 54,834 (SIZE.json) / pages in training 0 (src-mix-32k built, no run)
+
 ### 2026-11-15T22:47:11Z tick: CDX pages 257/903, sample 154/300
 - Both CC units active. Third 403 burst on data.commoncrawl.org: 5 x 403 at 21:09:55-21:10:42Z, breaker tripped, and the new auto-restart (D-2026-11-15-a) resumed it at 21:40:44Z, cycle 1 of 3, at 0.0625 req/s with no session (first real use; the tick before this one wrote it wrongly as no trip, corrected). CDX pages at CC-MAIN-2023-06 (+131 rows in 2 h); sample 2024-38 at 154/300 (+22). Linz quota 638.4 G of 1000 G.
 - moved: pages converted 54,834 (SIZE.json) / pages in training 0 (src-mix-32k built, no run)
