@@ -13,15 +13,18 @@ ekern_to_musicxml cannot convert. The count of such lines is reported in the sco
 usage: python train/predict_smt.py decode <run_dir> <eval_set> <tier>
        python train/predict_smt.py score  <run_dir> <eval_set> <tier> <model_name> <seed>
 """
+import hashlib
 import json
 import os
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 BATCH = 48
+WORKERS = 8   # processes for the line -> MusicXML conversion in score()
 
 
 def run_target(run: Path) -> str:
@@ -35,8 +38,24 @@ def split_both(toks: list[str]) -> tuple[list[str], list[str]]:
     return toks[:k], toks[k + 1:]
 
 
+def decode_slow(model, enc, w2i, max_len):
+    """The original greedy loop: the whole prefix goes through the decoder at every step. Kept as the reference for tests/test_decode_kv.py."""
+    import torch
+    seq = torch.full((enc.shape[0], 1), w2i["<bos>"], device=enc.device)
+    finished = torch.zeros(enc.shape[0], dtype=torch.bool, device=enc.device)
+    for _ in range(max_len - 1):
+        nxt = model.forward_decoder(enc, seq).logits[:, -1].argmax(-1)
+        nxt = torch.where(finished, torch.full_like(nxt, w2i["<pad>"]), nxt)
+        seq = torch.cat([seq, nxt[:, None]], 1)
+        finished |= nxt == w2i["<eos>"]
+        if finished.all():
+            break
+    return seq, finished
+
+
 def decode(run: Path, eval_set: str, tier: str):
     import torch
+    from train.fast_decode import greedy
     from train.train_smt import HEIGHT, MAX_LEN, detokenize, load_image, model_for
     target = run_target(run)
 
@@ -60,15 +79,7 @@ def decode(run: Path, eval_set: str, tier: str):
                 im = torch.from_numpy(imgs[r["page_id"]] / 255.0).float()
                 x[i, 0, :, : im.shape[1]] = im
             enc = model.forward_encoder(x.cuda())
-            seq = torch.full((len(chunk), 1), w2i["<bos>"], device="cuda")
-            finished = torch.zeros(len(chunk), dtype=torch.bool, device="cuda")
-            for _ in range(MAX_LEN - 1):
-                nxt = model.forward_decoder(enc, seq).logits[:, -1].argmax(-1)
-                nxt = torch.where(finished, torch.full_like(nxt, w2i["<pad>"]), nxt)
-                seq = torch.cat([seq, nxt[:, None]], 1)
-                finished |= nxt == w2i["<eos>"]
-                if finished.all():
-                    break
+            seq, finished = greedy(model, enc, w2i, MAX_LEN)
             for r, s, fin in zip(chunk, seq.tolist(), finished.tolist()):
                 toks = [i2w[t] for t in s[1:]]
                 toks = toks[: toks.index("<eos>")] if "<eos>" in toks else toks
@@ -92,27 +103,70 @@ def check_decoded(run: Path, eval_set: str, tier: str, n_pages: int):
         sys.exit(f"REFUSED to score {run}: last decode.log line {codes[-1] if codes else 'EXIT_CODE missing'!r}, {rows} prediction rows for {n_pages} pages")
 
 
+def _convert_one(job):
+    target, text, path = job
+    from train.kern_target import ekern_to_musicxml
+    from train.lmx_target import lmx_to_musicxml
+    return (ekern_to_musicxml if target == "kern" else lmx_to_musicxml)(text, path)
+
+
+def _converter_hash(target: str) -> str:
+    """Changes when the converter code changes (a rule change such as LMX_STRICT must reconvert); the external hum2xml binary is not hashed."""
+    files = ["train/kern_target.py", "eval/convert_kern.py"] if target == "kern" else ["train/lmx_target.py"]
+    return hashlib.sha256(b"".join((ROOT / f).read_bytes() for f in files)).hexdigest()[:16]
+
+
+def convert_lines(target: str, texts: dict, xml_dir: Path, workers: int = WORKERS) -> dict:
+    """texts {page_id: pred text} -> {page_id: converter result}; writes xml_dir/<page_id>.musicxml. A line whose sidecar xml_dir/.src/<page_id>.json
+    holds the same hash of (converter code, text) and whose file state matches is not converted again. Misses are converted over `workers`
+    processes and merged in the order of `texts`."""
+    src = xml_dir / ".src"
+    src.mkdir(parents=True, exist_ok=True)
+    conv = _converter_hash(target)
+    hashes = {p: hashlib.sha256(f"{target}\n{conv}\n{t}".encode()).hexdigest() for p, t in texts.items()}
+    how, todo = {}, []
+    for p in texts:
+        side = src / f"{p}.json"
+        old = json.loads(side.read_text()) if side.exists() else None
+        if old and old["hash"] == hashes[p] and (xml_dir / f"{p}.musicxml").exists() == old["file"]:
+            how[p] = old["how"]
+        else:
+            (xml_dir / f"{p}.musicxml").unlink(missing_ok=True)
+            todo.append(p)
+    jobs = [(target, texts[p], str(xml_dir / f"{p}.musicxml")) for p in todo]
+    if workers <= 1:
+        results = map(_convert_one, jobs)
+    else:
+        pool = ProcessPoolExecutor(workers)
+        results = pool.map(_convert_one, jobs, chunksize=4)
+    for p, h in zip(todo, results):
+        how[p] = h
+        path = xml_dir / f"{p}.musicxml"
+        side = src / f"{p}.json"
+        tmp = side.with_name(f".{p}.tmp")
+        tmp.write_text(json.dumps({"hash": hashes[p], "how": h, "file": path.exists()}))
+        os.replace(tmp, side)
+    return {p: how[p] for p in texts}
+
+
 def score(run: Path, eval_set: str, tier: str, model_name: str, seed: int, stage: str | None = None):
     from eval import harness
     check_decoded(run, eval_set, tier, len(harness.load_manifest(eval_set, tier)))
-    from train.kern_target import ekern_to_musicxml
-    from train.lmx_target import lmx_to_musicxml
     target = run_target(run)
 
     preds = {json.loads(l)["page_id"]: json.loads(l) for l in (run / "pred" / f"{eval_set}.{tier}.jsonl").read_text().splitlines()}
     xml_dir = run / "pred" / f"{eval_set}.{tier}"
     xml_dir.mkdir(exist_ok=True)
-    files, how = {}, {}
-    for r in harness.load_manifest(eval_set, tier):
+    rows = harness.load_manifest(eval_set, tier)
+    key = "ekern" if target == "kern" else "lmx"
+    how = convert_lines(target, {r["page_id"]: preds[r["page_id"]][key] for r in rows if r["page_id"] in preds}, xml_dir)
+    files = {}
+    for r in rows:
         p = r["page_id"]
+        how.setdefault(p, "no prediction")
         path = xml_dir / f"{p}.musicxml"
-        if p not in preds:
-            how[p] = "no prediction"
-        elif target == "kern":
-            how[p] = ekern_to_musicxml(preds[p]["ekern"], path)
-        else:
-            how[p] = lmx_to_musicxml(preds[p]["lmx"], path)
         files[p] = path if path.exists() and path.stat().st_size else None
+    how = {r["page_id"]: how[r["page_id"]] for r in rows}
     res = harness.score(model_name, eval_set, tier, files, seed_label=f"s{seed}" if seed else "",
                         checkpoint=run / "last.pt" if tier != "tuning" else None, stage=stage)   # seed 0 unlabelled: the file train/decide.py reads
     conv = {}
