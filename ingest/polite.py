@@ -391,6 +391,11 @@ class Polite:
             t0 = time.time()
             r = self.session.get(url, timeout=self.timeout_s, allow_redirects=False, **kw)
             self._adapt_rate(host, r.status_code, time.time() - t0)
+            if r.status_code in BLOCKING:   # the full answer of every block, for telling a WAF from the origin (Manager 2026-11-16, dynaword T191)
+                keep = ("Server", "X-Cache", "Via", "X-Amz-Cf-Id", "X-Amz-Cf-Pop", "Retry-After", "Content-Type", "Date")
+                with open(self.dir / f"{host.replace(':', '_')}.blocks.jsonl", "a") as f:
+                    f.write(json.dumps({"t": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "url": url, "status": r.status_code, "reason": r.reason,
+                                        "headers": {k: r.headers.get(k) for k in keep}, "range": kw.get("headers", {}).get("Range"), "body300": r.text[:300]}) + "\n")
             if r.status_code not in BLOCKING:
                 self._count_ok(host)
                 return r
