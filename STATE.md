@@ -183,6 +183,12 @@ Newest records: DECISIONS D-2026-11-03-a..l; LIMITATIONS 2026-11-03 (leak check 
 
 ## Log (newest first; entries before 2026-11-01 are in STATE_ARCHIVE.md)
 
+### 2026-11-16T00:52:20Z CC sample moved to hel (Manager D-2026-11-15-k)
+- Cap data.commoncrawl.org 0.25 -> 0.1; polite.py saves every 403/429/503 answer to data/polite/<host>.blocks.jsonl (send to the Manager at the next 403); OMR_CC_BLOCK sets the range size (default 4 MiB). D-2026-11-16-a.
+- omr-crawl-cc-sample3 stopped on artemis (no process in flight, 2024-38 at 182/300). ops/hel_sample.sh runs on hel (own state data/polite_hel, same NFS outputs): phase 1 = 20 parts at 1 MiB blocks, phase 2 = 4 MiB, hard stop 06:50Z (epoch 1794811800). Baseline at 4 MiB on artemis (168 parts since 11-15 12:00Z): mean 26.7 requests and 105 MiB per part, median 5 requests. Phase numbers go to data/enumerations/cc_walled/hel_phases.log; send the two request counts to the Manager before changing OMR_CC_BLOCK for good. After 06:50Z restart omr-crawl-cc-sample3 on artemis at the 0.1 cap. T170 has no row in my ledger (Manager's row; noted here).
+- CDX pages unit still running on artemis (376/903 at 00:47Z).
+- moved: pages converted 54,834 (SIZE.json) / pages in training 0 (src-mix-32k built, no run)
+
 ### 2026-11-16T00:47:22Z tick: fourth trip, cycle 2 of 3 pending; CDX pages 376/903, sample 182/300
 - data.commoncrawl.org tripped again at 2026-11-16T00:20:45Z (cycle 2 of 3 in the new counter; the cycle-1 trip was 21:10:42Z, 3 h earlier). omr-crawl-cc-sample3 restarts every 5 min and exits on the trip; auto-restart is due at 00:50:45Z (30 min). If a third trip comes, the rule (D-2026-11-13-c, CRAWL_RESILIENCE_SPEC section 2) turns to one try per 24 h at 1 req/s, which would stall the sample for a day each time. Told the Manager.
 - CDX pages 376/903 (CC-MAIN-2020-45, no trip); sample 2024-38 at 182/300 (+28 in 2 h). Linz quota 638.4 G; /data/nfs 81%.
