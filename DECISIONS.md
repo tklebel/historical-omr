@@ -643,3 +643,10 @@ Reset done (filled 2026-11-15T00:47Z from date -u): breaker reset 2026-11-15T00:
 - Decided by: this session under the Manager's request and the 2026-11-13 rule.
 - Change if: Ruggero rules differently via T170.
 - Note: index.commoncrawl.org is not in big_hosts.txt, so the CDX count unit still stops on a trip; not changed, since adding it also changes its start rate.
+
+## D-2026-11-16-a: CC sample cap 0.1, block capture, hel run (2026-11-16T00:49:33Z)
+- Fork: 4 trips of data.commoncrawl.org on artemis in 32 h (11-14 23:41Z, 11-15 11:08Z, 21:10Z, 11-16 00:20Z); Manager (follows D-2026-11-15-k, cycles as D-2026-11-13-c) asked: lower cap, save the 403 answer, run the sample from hel.
+- Chosen: host cap 0.25 -> 0.1 (registry/host_caps.tsv); polite.py saves the full answer of every 403/429/503 to data/polite/<host>.blocks.jsonl; block size now OMR_CC_BLOCK (default 4 MiB, 1 MiB test on hel); sample runs on hel until 06:50Z with OMR_DATA=data/polite_hel, artemis sample unit stopped meanwhile.
+- Alternatives: stay on artemis at 0.25 (4 trips, 24 h stalls after a third in a cycle); change the 24 h rule (Manager: no).
+- Decided by: this session on the Manager's request, lowering a cap is always allowed.
+- Change if: the 403 answers show a WAF on large range bodies (then smaller blocks), or hel also trips.

@@ -1,3 +1,3 @@
 archive.org	3   # Manager 2026-11-14: fleet total 8 req/s = dynaword-it 3, historical-omr 3, imitation-game 2
-data.commoncrawl.org	0.25   # Manager 2026-11-14 addendum: 403 is per-IP on artemis (dynaword-it 22 x 403 23:41-23:44Z); combined 0.5 on artemis, no ramp until 30 min with 0 x 403
+data.commoncrawl.org	0.1   # Manager 2026-11-16 (D-2026-11-15-k item 1): sample cap lowered 0.25 -> 0.1 after 4 trips; was 0.25: Manager 2026-11-14 addendum: 403 is per-IP on artemis (dynaword-it 22 x 403 23:41-23:44Z); combined 0.5 on artemis, no ramp until 30 min with 0 x 403
 index.commoncrawl.org	0.5   # 1 request per 2 s, inside the historical-omr Common Crawl share (Ruggero 2026-11-14)

@@ -1,6 +1,7 @@
 """G4 proofs: 429 backs off then trips and stops; unlisted host refused; robots disallow respected;
 unreachable robots means proceed; the per-host interval holds."""
 import importlib
+import json
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -591,3 +592,12 @@ def test_big_host_restarts_itself_after_cooloff_small_host_does_not(polite, serv
     time.sleep(1.1)
     with pytest.raises(polite.HostTripped):
         polite.Polite(min_interval_s=0).get(f"http://{server}/fine")
+
+
+def test_every_block_answer_is_saved_in_full(polite, server):
+    c = polite.Polite(min_interval_s=0)
+    with pytest.raises(polite.HostTripped):
+        c.get(f"http://{server}/forbidden", headers={"Range": "bytes=0-9"})
+    lines = [json.loads(l) for l in (c.dir / f"{server.replace(':', '_')}.blocks.jsonl").read_text().splitlines()]
+    assert len(lines) == polite.TRIP_AFTER and lines[0]["status"] == 403 and lines[0]["body300"] == "no" and lines[0]["range"] == "bytes=0-9"
+    assert "Server" in lines[0]["headers"]
