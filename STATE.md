@@ -183,6 +183,12 @@ Newest records: DECISIONS D-2026-11-03-a..l; LIMITATIONS 2026-11-03 (leak check 
 
 ## Log (newest first; entries before 2026-11-01 are in STATE_ARCHIVE.md)
 
+### 2026-11-16 06:50Z tick: hel stopped; CC sample back on artemis
+- Hel 04:48-05:05Z did 0 parts: part 187 of 2024-38 answered 503 SlowDown four times in a row (20/60/180 s waits) and raised SlowDown, which ends cc_sample_crawls; the new rule works as written (no trip, rate 0.1). The 1 MiB vs 4 MiB request count was never measured (8 parts earlier were mixed with the orphan). Hel has no process (daytime rule from 06:50Z).
+- Artemis omr-crawl-cc-sample3 restarted 06:48Z (unit had been stopped), 2024-38 at 187/300 unique parts; its breaker auto-resumed at 0.025 req/s (cycle 2 of 3, quarter of the 0.1 cap). Restart=on-failure 5 min covers a SlowDown exit. If part 187 keeps returning 503, the next step is to skip it and come back (not done yet).
+- CDX pages 572/903. Registry sources 17 files, unchanged. /data/nfs 81%, we write nothing large.
+
+
 ### 2026-11-16 04:50Z tick: the "unexplained" 503 trips on hel were my orphan; hel relaunched
 - Cause: when I stopped hel at 02:54Z I killed ops/cc_sample_crawls.py (parent) but its child ops/cc_walled_hosts.py (old polite.py, no SlowDown rule) lived on, beside the new run. Two writers on one part: the 10 s spacing of blocks.jsonl, the old-rule "halved" lines and the trip at 03:30:59Z (5 in a row) are the old child. Lesson: a ps grep on the parent name does not show the child; list both names before calling a stop done.
 - Cost: .done of 2024-38 has parts 183-186 twice (191 lines, 187 unique); CC-MAIN-2024-38.jsonl has no duplicate lines (checked). Count the part total with sort -u.
