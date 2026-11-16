@@ -183,6 +183,11 @@ Newest records: DECISIONS D-2026-11-03-a..l; LIMITATIONS 2026-11-03 (leak check 
 
 ## Log (newest first; entries before 2026-11-01 are in STATE_ARCHIVE.md)
 
+### 2026-11-16 10:55Z tick: sample3 was OOM-killed, not 503
+- The unit sat in auto-restart again 08:52-10:47Z: journal shows "killed by the OOM killer" at the 2 GiB MemoryMax (restart counter 8), not SlowDown; no .skipped file written, 2024-38 still 187 unique parts. My 08:55Z note blamed 503 only; the OOM is the reason it never got past the next part (a part whose row groups are read whole).
+- Restarted 10:49Z with MemoryMax=8G (host has 113 GB free). Next tick: check the part count moved, MemoryCurrent peak, and that the skip path still works. CDX pages 661/903.
+
+
 ### 2026-11-16 08:55Z tick: sample stuck on part 187 for 2 h; stuck parts are now skipped
 - Artemis sample3 sat in auto-restart 06:48-08:47Z: part 187 of 2024-38 keeps answering 503 SlowDown (4 tries, then SlowDown exit, 5 min restart, 39 failed starts). The unique part count stayed 187/300. No trip, rate 0.1 (rule works).
 - ops/cc_walled_hosts.py now catches SlowDown per part, writes the part to CC-MAIN-<crawl>.skipped and goes on; a skipped part is not in .done, so the next process start retries it. Restarted the unit 08:52Z (own unit stopped by systemctl).
