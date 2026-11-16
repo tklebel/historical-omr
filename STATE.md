@@ -183,6 +183,13 @@ Newest records: DECISIONS D-2026-11-03-a..l; LIMITATIONS 2026-11-03 (leak check 
 
 ## Log (newest first; entries before 2026-11-01 are in STATE_ARCHIVE.md)
 
+### 2026-11-16 04:50Z tick: the "unexplained" 503 trips on hel were my orphan; hel relaunched
+- Cause: when I stopped hel at 02:54Z I killed ops/cc_sample_crawls.py (parent) but its child ops/cc_walled_hosts.py (old polite.py, no SlowDown rule) lived on, beside the new run. Two writers on one part: the 10 s spacing of blocks.jsonl, the old-rule "halved" lines and the trip at 03:30:59Z (5 in a row) are the old child. Lesson: a ps grep on the parent name does not show the child; list both names before calling a stop done.
+- Cost: .done of 2024-38 has parts 183-186 twice (191 lines, 187 unique); CC-MAIN-2024-38.jsonl has no duplicate lines (checked). Count the part total with sort -u.
+- Hel phase 1 (1 MiB) ran 02:54-03:34Z: 8 parts counted (4 of them double); request count per part not clean, so the 20-part measure restarts. Relaunched 04:48Z (breaker reset by parser edit, no orphan on hel: ps lists none). Cutoff 06:50Z.
+- CDX pages 520/903. 17 files in handoff/registry/sources unchanged since last count.
+
+
 ### 2026-11-16 02:55Z 503 SlowDown no longer trips on data.commoncrawl.org; hel relaunched (Manager, D-2026-11-15-k)
 - ingest/polite.py: on data.commoncrawl.org only (SLOWDOWN_HOSTS), a 503 retries after 20, 60, 180 s (four tries), is written to blocks.jsonl, and does not count toward the trip or change the rate. After four 503s it raises SlowDown (not a trip). 403 trips as before. The 25%-of-20-answers rate rule is not built: at 0.1 req/s it cannot be reached.
 - Test test_503_slowdown_on_a_backpressure_host_...: shown red first (no SLOWDOWN_HOSTS), then green; whole file 81 passed.
