@@ -183,6 +183,12 @@ Newest records: DECISIONS D-2026-11-03-a..l; LIMITATIONS 2026-11-03 (leak check 
 
 ## Log (newest first; entries before 2026-11-01 are in STATE_ARCHIVE.md)
 
+### 2026-11-16 02:52Z tick: hel sample hit S3 SlowDown, not a 403; restarted
+- Hel ran 00:50-01:19Z: 1 part (2024-38 .done 182 -> 183), then 503 on part 184 at 1 MiB blocks. Saved answers (data/polite_hel/polite/data.commoncrawl.org.blocks.jsonl, 16 lines): Server AmazonS3, X-Cache "Error from cloudfront", body `<Code>SlowDown</Code> Please reduce your request rate`, pop VIE50-P1. This is S3 backpressure at 0.1 req/s, so the 403 cause is a different thing. polite.py counted 5 in a row as a trip (01:18:39Z); my script then ran phase 2 into HostTripped and ended, so hel idled 01:19-02:47Z (my miss: no tick between).
+- Restarted ops/hel_sample.sh at 02:48Z (cutoff 06:50Z). Auto-restart after the 30 min cool-off applied (cycle 1). Hel gets SlowDown again at 02:49-02:50Z on the same part. The 20-part 1 MiB measure is not done: 1 part so far.
+- CDX pages: 481/903 rows. Artemis sample3 unit stays stopped until hel stops.
+
+
 ### 2026-11-16T00:52:20Z CC sample moved to hel (Manager D-2026-11-15-k)
 - Cap data.commoncrawl.org 0.25 -> 0.1; polite.py saves every 403/429/503 answer to data/polite/<host>.blocks.jsonl (send to the Manager at the next 403); OMR_CC_BLOCK sets the range size (default 4 MiB). D-2026-11-16-a.
 - omr-crawl-cc-sample3 stopped on artemis (no process in flight, 2024-38 at 182/300). ops/hel_sample.sh runs on hel (own state data/polite_hel, same NFS outputs): phase 1 = 20 parts at 1 MiB blocks, phase 2 = 4 MiB, hard stop 06:50Z (epoch 1794811800). Baseline at 4 MiB on artemis (168 parts since 11-15 12:00Z): mean 26.7 requests and 105 MiB per part, median 5 requests. Phase numbers go to data/enumerations/cc_walled/hel_phases.log; send the two request counts to the Manager before changing OMR_CC_BLOCK for good. After 06:50Z restart omr-crawl-cc-sample3 on artemis at the 0.1 cap. T170 has no row in my ledger (Manager's row; noted here).
