@@ -41,6 +41,8 @@ USER_AGENT = ("historical-omr/0.1 (academic research crawler, IDea_Lab, Universi
               "optical music recognition of historical scores; 1 req/s)")
 BLOCKING = {403, 429, 503}
 TRIP_AFTER = 5
+SLOWDOWN_HOSTS = {"data.commoncrawl.org"}   # S3 backpressure: a 503 here succeeds on retry; it never trips and never lowers the rate (Manager 2026-11-16, D-2026-11-15-k). 403 still trips.
+SLOWDOWN_WAITS = (20, 60, 180)              # four tries in all; the 25%-of-20-answers rate rule is not implemented: at 0.1 req/s it cannot be reached
 MIN_RATE = 0.1  # a 429 halves the rate, never below this (above 1 req/s never below 1)
 HOST_CAPS = Path(os.environ.get("OMR_HOST_CAPS", PROJECT / "registry" / "host_caps.tsv"))   # host<TAB>req/s: this project's share of a host the fleet shares
 BULK_EXEMPT = Path(os.environ.get("OMR_BULK_EXEMPT", PROJECT / "registry" / "robots_bulk_exempt.txt"))   # documented bulk-data hosts whose Disallow targets crawlers (Ruggero 2026-11-09)
@@ -132,6 +134,10 @@ class Refused(Exception):
 
 class HostTripped(Refused):
     pass
+
+
+class SlowDown(RuntimeError):
+    """Four 503 SlowDown answers in a row on a backpressure host: not a block, the caller retries later."""
 
 
 class _Hosts(set):
@@ -386,16 +392,25 @@ class Polite:
             raise HostTripped(f"{host} is tripped; reset {self._state_path(host)} by hand")
         if not self._robots_allows(url, real_host, parts.scheme):
             raise Refused(f"robots.txt disallows {url}")
+        slow_tries = 0
         while True:
             self._wait_turn(host)
             t0 = time.time()
             r = self.session.get(url, timeout=self.timeout_s, allow_redirects=False, **kw)
-            self._adapt_rate(host, r.status_code, time.time() - t0)
+            slowdown = r.status_code == 503 and host in SLOWDOWN_HOSTS
+            if not slowdown:
+                self._adapt_rate(host, r.status_code, time.time() - t0)
             if r.status_code in BLOCKING:   # the full answer of every block, for telling a WAF from the origin (Manager 2026-11-16, dynaword T191)
                 keep = ("Server", "X-Cache", "Via", "X-Amz-Cf-Id", "X-Amz-Cf-Pop", "Retry-After", "Content-Type", "Date")
                 with open(self.dir / f"{host.replace(':', '_')}.blocks.jsonl", "a") as f:
                     f.write(json.dumps({"t": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "url": url, "status": r.status_code, "reason": r.reason,
                                         "headers": {k: r.headers.get(k) for k in keep}, "range": kw.get("headers", {}).get("Range"), "body300": r.text[:300]}) + "\n")
+            if slowdown:
+                if slow_tries >= len(SLOWDOWN_WAITS):
+                    raise SlowDown(f"{host} answered 503 SlowDown {slow_tries + 1} times for {url}")
+                time.sleep(SLOWDOWN_WAITS[slow_tries])
+                slow_tries += 1
+                continue
             if r.status_code not in BLOCKING:
                 self._count_ok(host)
                 return r
