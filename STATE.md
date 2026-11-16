@@ -183,6 +183,10 @@ Newest records: DECISIONS D-2026-11-03-a..l; LIMITATIONS 2026-11-03 (leak check 
 
 ## Log (newest first; entries before 2026-11-01 are in STATE_ARCHIVE.md)
 
+### 2026-11-16 18:35Z tick: sample3 252/300, speed review from the Manager
+- 2024-38: 252 of 300 unique parts (218 at 16:47Z), no 403 since 11-16 00:20Z. CDX pages 768/903.
+- Manager asked for a speed note before the next large submit (review: supervisor/reviews/speed-historical-omr-20261116.md). Rows T139 (note, 11-19), T141 (decode with KV cache + dropping finished rows, 11-18), T142 (parallel scoring, 11-19), T140 (seeds sharing a GPU, 11-21). A sonnet worker builds T141/T142 on CPU with red tests first; nothing measured on GPU yet, no speedup claimed.
+
 ### 2026-11-16 12:50Z tick: sample3 moves again, slowly
 - 8 GiB cap fixed the OOM: 2024-38 went 187 -> 194 unique parts in 2 h (106/300 left to 300). One part skipped on SlowDown (11:21Z, in CC-MAIN-2024-38.skipped, retried on restart). Exits since 10:49Z are dropped connections (ChunkedEncodingError IncompleteRead) each restarted after 5 min; no trip, rate 0.1. CDX pages 707/903.
 
