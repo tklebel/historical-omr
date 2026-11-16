@@ -183,6 +183,12 @@ Newest records: DECISIONS D-2026-11-03-a..l; LIMITATIONS 2026-11-03 (leak check 
 
 ## Log (newest first; entries before 2026-11-01 are in STATE_ARCHIVE.md)
 
+### 2026-11-16 08:55Z tick: sample stuck on part 187 for 2 h; stuck parts are now skipped
+- Artemis sample3 sat in auto-restart 06:48-08:47Z: part 187 of 2024-38 keeps answering 503 SlowDown (4 tries, then SlowDown exit, 5 min restart, 39 failed starts). The unique part count stayed 187/300. No trip, rate 0.1 (rule works).
+- ops/cc_walled_hosts.py now catches SlowDown per part, writes the part to CC-MAIN-<crawl>.skipped and goes on; a skipped part is not in .done, so the next process start retries it. Restarted the unit 08:52Z (own unit stopped by systemctl).
+- CDX pages 623/903. /data/nfs 82% (not ours; we write nothing large). Registry sources 17 files, unchanged.
+
+
 ### 2026-11-16 06:50Z tick: hel stopped; CC sample back on artemis
 - Hel 04:48-05:05Z did 0 parts: part 187 of 2024-38 answered 503 SlowDown four times in a row (20/60/180 s waits) and raised SlowDown, which ends cc_sample_crawls; the new rule works as written (no trip, rate 0.1). The 1 MiB vs 4 MiB request count was never measured (8 parts earlier were mixed with the orphan). Hel has no process (daytime rule from 06:50Z).
 - Artemis omr-crawl-cc-sample3 restarted 06:48Z (unit had been stopped), 2024-38 at 187/300 unique parts; its breaker auto-resumed at 0.025 req/s (cycle 2 of 3, quarter of the 0.1 cap). Restart=on-failure 5 min covers a SlowDown exit. If part 187 keeps returning 503, the next step is to skip it and come back (not done yet).

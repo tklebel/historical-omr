@@ -10,7 +10,7 @@ import pyarrow as pa, pyarrow.parquet as pq
 
 R = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(R))
-from ingest.polite import Polite   # noqa: E402
+from ingest.polite import Polite, SlowDown   # noqa: E402
 
 BASE = "https://data.commoncrawl.org/"
 WANTED = {"cpdl.org": "cpdl.org", "gallica.bnf.fr": "bnf.fr", "hymnary.org": "hymnary.org", "cudl.lib.cam.ac.uk": "cam.ac.uk",
@@ -91,7 +91,11 @@ def main():
     for p in parts:
         if p in seen:
             continue
-        t, ng = read_part(client, p, list(WANTED))
+        try:
+            t, ng = read_part(client, p, list(WANTED))
+        except SlowDown as e:   # S3 backpressure on this object after four tries: leave it undone (a restart retries it) and go on
+            print(p.rsplit("/", 1)[1][:10], "skipped, 503 SlowDown", flush=True); open(out / f"{a.crawl}.skipped", "a").write(f"{time.strftime('%FT%TZ', time.gmtime())} {p}\n")
+            continue
         for r in (t.to_pylist() if t is not None else []):
             f.write(json.dumps({k: r[k] for k in COLS if k not in ("url_host_registered_domain",)}) + "\n")
         f.flush(); open(done, "a").write(p + "\n")
