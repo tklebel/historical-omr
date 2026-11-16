@@ -183,6 +183,10 @@ Newest records: DECISIONS D-2026-11-03-a..l; LIMITATIONS 2026-11-03 (leak check 
 
 ## Log (newest first; entries before 2026-11-01 are in STATE_ARCHIVE.md)
 
+### 2026-11-16 12:50Z tick: sample3 moves again, slowly
+- 8 GiB cap fixed the OOM: 2024-38 went 187 -> 194 unique parts in 2 h (106/300 left to 300). One part skipped on SlowDown (11:21Z, in CC-MAIN-2024-38.skipped, retried on restart). Exits since 10:49Z are dropped connections (ChunkedEncodingError IncompleteRead) each restarted after 5 min; no trip, rate 0.1. CDX pages 707/903.
+
+
 ### 2026-11-16 10:55Z tick: sample3 was OOM-killed, not 503
 - The unit sat in auto-restart again 08:52-10:47Z: journal shows "killed by the OOM killer" at the 2 GiB MemoryMax (restart counter 8), not SlowDown; no .skipped file written, 2024-38 still 187 unique parts. My 08:55Z note blamed 503 only; the OOM is the reason it never got past the next part (a part whose row groups are read whole).
 - Restarted 10:49Z with MemoryMax=8G (host has 113 GB free). Next tick: check the part count moved, MemoryCurrent peak, and that the skip path still works. CDX pages 661/903.
