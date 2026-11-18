@@ -71,7 +71,7 @@ def decode(run: Path, eval_set: str, tier: str):
     rows = [r for r in map(json.loads, manifest.read_text().splitlines()) if r["tier"] == tier and r["page_id"] not in done]
     imgs = {r["page_id"]: load_image(r["image"]) for r in rows}
     rows.sort(key=lambda r: imgs[r["page_id"]].shape[1])   # similar widths together: less padding
-    with open(out, "a") as f, torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
+    with open(out, "a") as f, torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16, enabled=bool(os.environ.get("DECODE_BF16"))):
         for b in range(0, len(rows), BATCH):
             chunk = rows[b:b + BATCH]
             x = torch.ones(len(chunk), 1, HEIGHT, max(imgs[r["page_id"]].shape[1] for r in chunk))
