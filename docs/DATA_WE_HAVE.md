@@ -73,3 +73,6 @@ Totals per kind:
 ## Known but not held (needs access)
 
 PRAIG Solesmes_staffLevel (access requested as ruggsea 10-25, pages n.m.); Zenodo 6900390 (needs Ruggero's Zenodo login, n.m.); jaCappella (HF, mostly audio, 50 songs); HamieNET Djibouti (listed to_download, 1 row, n.m.); about 8 further sources estimated at 9,204 items, roughly 7,122 pages (SIZE.json potential_found: an estimate from item counts, not measured). RISM and BNE: not verified.
+
+## Metrics per set (2026-11-18, D-2026-11-18-c)
+Only the Polish set has a page-level OMR-NED. Mensural and chant sets are SER on staves only, so competitor bars exist there only for SER. Competitors trained on PDMX carry the PDMX-clean flag per set.

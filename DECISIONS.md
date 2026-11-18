@@ -662,3 +662,11 @@ Reset done (filled 2026-11-15T00:47Z from date -u): breaker reset 2026-11-15T00:
 - Chosen (Manager rule 11-18 17:1xZ: switch if new fp32 stays inside the sd of old bf16): train/predict_smt.py decodes in fp32 (set DECODE_BF16=1 for the old precision), with the KV-cache code. Evidence: L-2026-11-18-a. Decode of all 1,396 lines: old bf16 595.9 s (8,433 lines/GPU-h), new bf16 146.9 s (34,212), new fp32 119.4 s (42,090); parallel scoring 245 s per run.
 - Alternatives: keep bf16 with the new code (4.1x, 153 lines differ from old); stay on old (no speedup).
 - Change if: a table needs old and new rows in one comparison with a gap near the sd.
+
+## D-2026-11-18-c bar rule for competitors on our sets (2026-11-18T22:47:41Z)
+- Chosen: a competitor is a bar only if we reproduce it on that set with the frozen harness (eval/harness.py, hash a54b911a7e2d358b) and the same OMR-NED; a quoted number from a paper or leaderboard is "unreproduced" and never counts as a bar or a loss. This adds to the rule in docs/PLAN_v2.md (Part C: a baseline must first reproduce its own published number on that paper's set within a stated tolerance, otherwise "unreproduced"): both conditions must hold, the paper reproduction and a run on our set.
+- PDMX overlap (decision 2026-10-11, DECISIONS.md line 67): every competitor trained on PDMX (copista, Legato PDMX-Synth) is reported on the full set and on the PDMX-clean subset, with the flag set per set; our own models likewise.
+- Datasheet and hackathon table: only the Polish set has a page-level OMR-NED; mensural and chant sets are SER on staves only. Competitor bars exist only where the same metric exists.
+- Alternatives: count quoted numbers as provisional bars (rejected: they come from other scorers); drop PDMX-trained competitors (rejected: the flag is enough).
+- Change if: Ruggero or the Manager rule otherwise. Evidence: supervisor/reviews/omr-sota-recheck-20261111.md; the Audiveris 0.605 vs 0.858 gap (T25) is still open and its bar stays withdrawn until explained.
+- Decided by: me under the loop (row T89, 11-18).
