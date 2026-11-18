@@ -183,6 +183,10 @@ Newest records: DECISIONS D-2026-11-03-a..l; LIMITATIONS 2026-11-03 (leak check 
 
 ## Log (newest first; entries before 2026-11-01 are in STATE_ARCHIVE.md)
 
+### 2026-11-18 15:55Z tick: back after a 44 h Claude outage (billing); units kept running
+- CC sample (systemd, no manual step): 2024-38 300/300, 2023-50 299/300, 2022-40 17/300; 1,361 503 SlowDown retried since 11-16 19:00Z, 0 403, no OOM. CDX pages count finished: 903/903 (7 hosts x 129 crawls, 0 duplicates, 0 missing); totals hymnary 410, gallica 376, musopen 311, nli 292, cpdl 275, cudl 174, bndigital 92. Reported to the Manager.
+- Cron re-armed (0048dab5, 47 */2, expires about 11-25). KV decode and parallel scoring pushed (3ee13594), not measured on GPU. T189/T138 funnel lane columns late (due 11-17 12Z): new date 11-19.
+
 ### 2026-11-16 18:35Z tick: sample3 252/300, speed review from the Manager
 - 2024-38: 252 of 300 unique parts (218 at 16:47Z), no 403 since 11-16 00:20Z. CDX pages 768/903.
 - Manager asked for a speed note before the next large submit (review: supervisor/reviews/speed-historical-omr-20261116.md). Rows T139 (note, 11-19), T141 (decode with KV cache + dropping finished rows, 11-18), T142 (parallel scoring, 11-19), T140 (seeds sharing a GPU, 11-21). A sonnet worker builds T141/T142 on CPU with red tests first; nothing measured on GPU yet, no speedup claimed.
