@@ -4,7 +4,7 @@ Question (Ruggero 2026-11-11, D-2026-11-11-i): which target output format (LMX, 
 
 ## What we show
 1. A like-with-like table: OMR-NED on OLiMPiC scanned tuning-dev (1,396 lines, lower is better), per format, same steps, same lane, same vocabulary rule, seeds with n, at 8,000 lines and (if the rows are made) at 256,000 steps.
-2. The format ceiling table (Trust check): oracle OMR-NED of each format on the eval sets: LMX 0.0318 vs kern 0.1062 on OLiMPiC tuning-dev, 3.86% of ground-truth symbols (11 classes) inexpressible in LMX; the same measured for every eval set (row F1).
+2. The format ceiling table (Trust check): oracle OMR-NED of each format on the eval sets: LMX 0.0318 vs kern 0.1062 on OLiMPiC tuning-dev, 3.96% of ground-truth symbols (11 classes) inexpressible in LMX (F1 definition, per class and per line, 1,396 lines; the 11-10 band run gave 3.86% by net class totals over the whole set: same lines, different sum; use 3.96%); the same measured for every eval set (row F1).
 3. The eval-requirement table, one row per eval set: native format, what the harness converts, what is lost (below).
 4. Failure classes of the best format's model (musicdiff classes; tuplets ratio 0.40-0.47 found).
 5. Demo: the best format's model on real scans from our pool, shown with its failures; a test beside it (tuning-dev line scores); prerecorded outputs as fallback; a rehearsed 3-minute run.
@@ -17,7 +17,7 @@ LMX 0.3376 (n=5); kern then LMX 0.3720 (n=5); kern+sep+LMX 0.3989 (n=3); kern 0.
 |---|---|---|---|
 | OLiMPiC scanned tuning-dev (1,396) | MusicXML (from OpenScore Lieder) | prediction converted to MusicXML, OMR-NED | 0.0318 / 0.1062 (kern: 57 lines fail to convert; 0.0888 on the converted ones) |
 | OLiMPiC scanned calibration (2,529, outside the harness) | MusicXML | same converters | 0.0308 / 0.1087 (109 kern failures) |
-| MusiCorpus validation calibration (198 of 206 scorable) | MusicXML | same converters | 0.1249 / 0.8524: converter limit, cause unchecked (kern: 187 of 198 pages do not convert; LMX loses 0.125); unaudited |
+| MusiCorpus validation calibration (198 of 206 scorable) | MusicXML | same converters | 0.1249 / 0.8524: the kern 0.8524 is a converter failure (187 of 198 pages do not convert to kern, each scored as the placeholder), not a limit of the kern format; LMX loses 0.1249; audited on sonnet 11-18 (F1 PASS WITH FIXES) |
 | MusiCorpus test, CollabScore, OpenScore Lieder camera, Quartets camera | MusicXML or MEI (dataset cards) | prediction converted to MusicXML; ABC competitors via abc2xml | not measured (sealed) |
 | Polish scores | kern (dataset card) | scored in kern for kern competitors; MusicXML sets use hum2xml + converter21 | not measured (sealed) |
 

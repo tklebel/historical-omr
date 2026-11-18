@@ -30,6 +30,7 @@ Failure reasons: kern: to-ekern failed: 1 kern spines: 80; kern: to-ekern failed
 |---|---|---|---|---|---|---|
 | LMX | 198 | 0.1249 | 0.1206 | 0.1766 | 0.1840 | 4 |
 | kern (ekern) | 198 | 0.8524 | 0.1458 | 0.0481 | 0.9145 | 187 |
+| note | | | | | | MusiCorpus kern 0.8524 is converter failure (187 of 198 pages do not convert, scored as placeholder), not a format ceiling |
 
 Failure reasons: lmx: to-lmx failed: AttributeError("'NoneType' object has no attribute 'text'"): 4; kern: to-ekern failed: musicxml2hum failed: 168; kern: to-ekern failed: 3 kern spines: 5; kern: to-ekern failed: 0 kern spines: 1; kern: to-ekern failed: 6 kern spines: 3; kern: to-ekern failed: 1 kern spines: 5; kern: to-ekern failed: 20 kern spines: 1; kern: to-ekern failed: 5 kern spines: 1; kern: to-ekern failed: 10 kern spines: 1; kern: to-ekern failed: 17 kern spines: 2
 

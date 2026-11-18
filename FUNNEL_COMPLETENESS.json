@@ -1,5 +1,5 @@
 {
- "at": "2026-11-14T22:40:43Z",
+ "at": "2026-11-18T16:46:59Z",
  "candidates": 394,
  "counts_per_state": {
   "rejected:off_topic": 147,
@@ -27,8 +27,10 @@
   "cleared": 1,
   "rejected:origin_robots_disallow": 1
  },
- "non_terminal": 0,
- "non_terminal_ids": [],
+ "non_terminal": 1,
+ "non_terminal_ids": [
+  "huggingface.co-066c142e"
+ ],
  "catalogs_enumerated": [
   {
    "name": "Brown University Digital Sheet Music Collections (BDR)",
@@ -6218,5 +6220,6 @@
    "retry_after": ""
   }
  ],
- "unreached_without_reason_or_grid": []
+ "unreached_without_reason_or_grid": [],
+ "statement": "23 of 379 catalogues are fully enumerated, 54 gaps are open, 1 non-terminal candidate rows. Not all sources are collected: no claim of completeness is made."
 }
