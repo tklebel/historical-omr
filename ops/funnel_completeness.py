@@ -73,6 +73,8 @@ out = {"at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "candidates": len(cands), "coun
        "walled_needs_ruggero": [{"name": c["name"], "why": c["why_unreached"]} for c in cat if c["status"] == "refused_robots" and c["why_unreached"].startswith("anti-bot wall")],   # terminal: a page 403 wall, stays shut
        "gaps_open": len(gaps), "gaps_open_by_status": dict(__import__("collections").Counter(c["status"] for c in gaps)), "gap_names": [c["name"] for c in gaps],
        "unreached": unreached, "unreached_without_reason_or_grid": bad}
+out["statement"] = (f"{out['catalogs_enumerated_n']} of {out['catalogs_n']} catalogues are fully enumerated, {out['gaps_open']} gaps are open, {out['non_terminal']} non-terminal candidate rows. "
+    + ("Not all sources are collected: no claim of completeness is made." if out["non_terminal"] or out["catalogs_enumerated_n"] < out["catalogs_n"] else "All catalogues enumerated and no non-terminal rows."))
 tmp = root / "FUNNEL_COMPLETENESS.json.tmp"
 tmp.write_text(json.dumps(out, indent=1))
 tmp.replace(root / "FUNNEL_COMPLETENESS.json")
