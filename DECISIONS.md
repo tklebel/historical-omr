@@ -657,3 +657,8 @@ Reset done (filled 2026-11-15T00:47Z from date -u): breaker reset 2026-11-15T00:
 - Alternatives: decode new path in fp32 (88,891 lines/h, exact to the old fp32 but not to old bf16 rows); accept bf16 differences and rescore both on tuning-dev (needs a score comparison, not done).
 - Change if: a score comparison old-bf16 vs new-bf16 on the full 1,396 lines shows a pooled OMR-NED difference inside the seed sd (0.012).
 - Decided by: me under the loop; the Manager asked for the measure (11-18 16:3xZ).
+
+## D-2026-11-18-b scored decodes: new code in fp32 from the next run on
+- Chosen (Manager rule 11-18 17:1xZ: switch if new fp32 stays inside the sd of old bf16): train/predict_smt.py decodes in fp32 (set DECODE_BF16=1 for the old precision), with the KV-cache code. Evidence: L-2026-11-18-a. Decode of all 1,396 lines: old bf16 595.9 s (8,433 lines/GPU-h), new bf16 146.9 s (34,212), new fp32 119.4 s (42,090); parallel scoring 245 s per run.
+- Alternatives: keep bf16 with the new code (4.1x, 153 lines differ from old); stay on old (no speedup).
+- Change if: a table needs old and new rows in one comparison with a gap near the sd.

@@ -231,3 +231,10 @@
 - Fix: catalogue-complete-1113 check.py accepts "refused" only with a refusal_url that has a "robots.txt disallows" line in this cell's probe log, "walled" only with a logged HTTP 403 for wall_url, "unreachable" only with 2+ logged calls without an HTTP answer. Shown failing on a claim with no log line (rc 1) and passing on a staged line (rc 0). ingest/polite.py now treats a robots.txt that answers 200 with an HTML page as no rules (proceed), per the 2026-11-08 ruling; tests/test_polite_robots_html.py fails on the old code and passes on the new.
 - Evidence: tmp/refused_classes.json, ops/reclassify_refused.py, data/sweep/catalogue-complete-1113/check.py. Checked by hand, unaudited.
 - Paper/report wording: none (internal data accounting); the completeness table counts only refusals quoted from a fetch log.
+
+## L-2026-11-18-a scored decodes switch from bf16 to fp32 (new KV-cache code) from the next run on
+- Size: stage1n-asconv.olimpic-syn.n8000 (seed 0), full tuning tier of olimpic-scanned, 1,396 lines, artemis L40S, one decode per mode, so no seed spread of its own: pooled OMR-NED old bf16 0.4521, new bf16 0.4534, new fp32 0.4491; every difference (0.0013, 0.0030) is below the random-start sd of the same format (kern: 0.0152, n=3; LMX 0.0123, n=5). The original decode of this checkpoint gave 0.4491, so re-decoding the same old code already moves the score by 0.003.
+- Token differences (ekern text): old bf16 against new bf16 153 of 1,396 lines, new fp32 against either 300 of 1,396 (21%): greedy ties break differently under rounding; new code in fp32 is exact against old code in fp32 (0 of 480, issue 39).
+- Evidence: docs/bench/decode_three_scores.json, docs/bench/decode_speed*.json, D-2026-11-18-a.
+- Paper sentence: "Rows decoded before 2026-11-18 used bf16 autocast; later rows use fp32 with a key-value cache; re-decoding one model both ways moved pooled OMR-NED by 0.003 (n=1 checkpoint), inside the seed spread."
+- Consequence: a table compares rows of one path where possible; the next run is the first fp32 one.
