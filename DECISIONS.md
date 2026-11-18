@@ -650,3 +650,10 @@ Reset done (filled 2026-11-15T00:47Z from date -u): breaker reset 2026-11-15T00:
 - Alternatives: stay on artemis at 0.25 (4 trips, 24 h stalls after a third in a cycle); change the 24 h rule (Manager: no).
 - Decided by: this session on the Manager's request, lowering a cap is always allowed.
 - Change if: the 403 answers show a WAF on large range bodies (then smaller blocks), or hel also trips.
+
+## D-2026-11-18-a decode speed: KV cache measured, not used for scored runs yet (2026-11-18T15:55:33Z)
+- Chosen: keep train/predict_smt.decode on the new KV-cache path only after the bf16 difference is understood; scored runs that must match old rows keep decode_slow (flag to be added) until then. Issue 39 (prereg train/prereg/decode_speed.md), 480 lines of olimpic-scanned tuning, checkpoint stage1n-asconv.olimpic-syn.n8000, artemis GPU 3 (L40S), batch 48, one run each (n=1 sample, not seeds).
+- Evidence (docs/bench/decode_speed.json, decode_speed_fp32.json): bf16: old 55.3 s, new 22.2 s (31,246 vs 77,884 lines per GPU-h, 2.49x), 38 of 480 lines (7.9%) have different tokens, above the 2% kill criterion in the prereg. fp32: old 144.0 s, new 19.4 s (7.41x), 0 of 480 lines differ. So the new code is exact; the bf16 difference is rounding in different kernel shapes (greedy ties), not a bug.
+- Alternatives: decode new path in fp32 (88,891 lines/h, exact to the old fp32 but not to old bf16 rows); accept bf16 differences and rescore both on tuning-dev (needs a score comparison, not done).
+- Change if: a score comparison old-bf16 vs new-bf16 on the full 1,396 lines shows a pooled OMR-NED difference inside the seed sd (0.012).
+- Decided by: me under the loop; the Manager asked for the measure (11-18 16:3xZ).

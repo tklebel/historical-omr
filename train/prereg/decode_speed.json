@@ -1,0 +1,1 @@
+{"stage":"decode-speed-measure","issue":39,"metric":"lines_per_gpu_hour","sample":"first 480 lines of olimpic-scanned tuning","checkpoint":"train/runs/stage1n-asconv.olimpic-syn.n8000/last.pt","budget_gpu_h":1,"written":"2026-11-18T15:49:44Z","prereg_md":"train/prereg/decode_speed.md"}
