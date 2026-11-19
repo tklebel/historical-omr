@@ -4,3 +4,7 @@ archive.org   # blog.archive.org 2023-05-29: bulk users should start slowly and 
 searcharchives.bl.uk   # national library catalogue; published limits (docs/published_limits_1113.md) state none; 11,283 requests at 1 req/s with no 429 on 2026-11-13/14; halving rule still applies
 data.commoncrawl.org   # fleet budget 8 req/s: dynaword-it 4, ccscan 2, others 2 (this project: T101)
 index.commoncrawl.org   # CDX counts only, cap 0.5 req/s (host_caps.tsv); Manager 2026-11-15
+cudl.lib.cam.ac.uk   # Cambridge Digital Library: university-library infrastructure (Manager 2026-11-19 ruling, D-2026-11-19-a); 403 wall since 2026-11-14; robots first, probes only, no download before T150 verdict
+gallica.bnf.fr   # BnF: national-library infrastructure (D-2026-11-19-a); 403 wall since 2026-11-13; non-commercial reuse only per BnF page; probes only
+bndigital.bn.gov.br   # Brazilian national library (D-2026-11-19-a); 403 wall since 2026-11-12; probes only
+nli.org.il   # National Library of Israel (D-2026-11-19-a); 403 wall since 2026-11-09; probes only

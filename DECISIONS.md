@@ -670,3 +670,9 @@ Reset done (filled 2026-11-15T00:47Z from date -u): breaker reset 2026-11-15T00:
 - Alternatives: count quoted numbers as provisional bars (rejected: they come from other scorers); drop PDMX-trained competitors (rejected: the flag is enough).
 - Change if: Ruggero or the Manager rule otherwise. Evidence: supervisor/reviews/omr-sota-recheck-20261111.md; the Audiveris 0.605 vs 0.858 gap (T25) is still open and its bar stays withdrawn until explained.
 - Decided by: me under the loop (row T89, 11-18).
+
+## D-2026-11-19-a four national and university library hosts are big infrastructure; three community sites stay stopped (2026-11-19T02:50:06Z)
+- Chosen (Manager ruling 11-19, decided by manager under Ruggero's 2026-11-10 delegation; written basis Ruggero 2026-11-13, a 403 on big infrastructure is cooled off): gallica.bnf.fr, nli.org.il, bndigital.bn.gov.br and cudl.lib.cam.ac.uk are added to registry/big_hosts.txt. hymnary.org, musopen.org, cpdl.org and the 7 other tripped funnel hosts are small or community sites: stopped at their wall, no live crawl.
+- Procedure for the four: robots.txt first through the polite fetcher (reachable and disallowing us or naming our crawler = stop, recorded 'robots disallow', not a wall); otherwise 30 min cool-off, quarter rate, 3 cycles, then one daily probe at 1 req/s, each logged in rate.log; probes only test whether the wall is lifted; no content downloaded before the host's T150 verdict; a 403 that names our crawler or says automated access is forbidden stops the host. Order: cudl, gallica, bndigital, nli. Results to the Manager at the 11-20 round.
+- Alternatives: leave all seven stopped (rejected by the ruling); treat all seven as big (rejected: community sites).
+- Change if: a host's robots or a 403 message names us.
