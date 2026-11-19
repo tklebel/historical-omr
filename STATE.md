@@ -183,6 +183,10 @@ Newest records: DECISIONS D-2026-11-03-a..l; LIMITATIONS 2026-11-03 (leak check 
 
 ## Log (newest first; entries before 2026-11-01 are in STATE_ARCHIVE.md)
 
+### 2026-11-19T04:50:24Z tick: wall probes cycle 2, licence grid stopped
+- 04:47-04:49Z: bndigital cycle 1, cudl and gallica cycle 2: robots.txt 403 x5 each, tripped again (rate.log). nli probed next (see its rate.log). No content fetched.
+- CC sample 2022-40 212/300; hel 2021-43 17 parts; licence grid stopped by me (unit omr-licence-grid): its last cell (musicatradicional) was already read by hand for T78.
+
 ### 2026-11-19T02:51:33Z tick: big-infrastructure wall cycle started (D-2026-11-19-a)
 - cudl.lib.cam.ac.uk, gallica.bnf.fr, bndigital.bn.gov.br, nli.org.il added to registry/big_hosts.txt (Manager ruling 11-19; hymnary, musopen, cpdl and the 7 other tripped funnel hosts stay stopped). ops/wall_probe.sh HOST... makes one robots.txt probe through the polite fetcher; polite.py restarts after the 30 min cool-off at a quarter rate (cycles 1-3), then one daily try at 1 req/s.
 - 02:50Z cudl: robots.txt answered 403 five times (CloudFront, no crawler named in the headers), tripped again, cycle 1 of 3 used. 02:51Z gallica: same, 5 x 403. bndigital and nli start at the next ticks (one host at a time). Cycle 2 for cudl/gallica after 03:21Z. No content fetched from any of them. Results to the Manager at the 11-20 round.
