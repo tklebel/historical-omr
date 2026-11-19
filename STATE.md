@@ -183,6 +183,11 @@ Newest records: DECISIONS D-2026-11-03-a..l; LIMITATIONS 2026-11-03 (leak check 
 
 ## Log (newest first; entries before 2026-11-01 are in STATE_ARCHIVE.md)
 
+### 2026-11-19T02:51:33Z tick: big-infrastructure wall cycle started (D-2026-11-19-a)
+- cudl.lib.cam.ac.uk, gallica.bnf.fr, bndigital.bn.gov.br, nli.org.il added to registry/big_hosts.txt (Manager ruling 11-19; hymnary, musopen, cpdl and the 7 other tripped funnel hosts stay stopped). ops/wall_probe.sh HOST... makes one robots.txt probe through the polite fetcher; polite.py restarts after the 30 min cool-off at a quarter rate (cycles 1-3), then one daily try at 1 req/s.
+- 02:50Z cudl: robots.txt answered 403 five times (CloudFront, no crawler named in the headers), tripped again, cycle 1 of 3 used. 02:51Z gallica: same, 5 x 403. bndigital and nli start at the next ticks (one host at a time). Cycle 2 for cudl/gallica after 03:21Z. No content fetched from any of them. Results to the Manager at the 11-20 round.
+- Rows T150 (CC counts + terms verdict, 11-22), T151 (this check, 11-20), T152 (7 other hosts, 11-22).
+
 ### 2026-11-19 00:50Z tick: T78 licence table done; hel block test slow (stamp corrected from 01:15Z, which was a guess)
 - docs/reviews/hackathon_licences_1120.md: 22 in-dataset sources, 5 permissive (7,105 mix lines), 4 NC (5,715), 2 custom (5,549), 2 not read (764), 9 none stated (12,867). Grid data/sweep/licence-1119 (12 accepted, 3 failed, 1 pending at 00:47Z; failed ones read by hand). VERDICT PARTIAL. T79 moved to 11-20.
 - CC sample: 2022-40 132/300, no 403. Hel 1 MiB phase: 2021-43 at 10 parts after 6 h (slow; no phase finished, cutoff 06:50Z); counts will be by part prefix.
