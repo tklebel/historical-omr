@@ -1,5 +1,5 @@
 {
- "at": "2026-11-18T16:46:59Z",
+ "at": "2026-11-19T02:48:54Z",
  "candidates": 394,
  "counts_per_state": {
   "rejected:off_topic": 147,
@@ -6221,5 +6221,54 @@
   }
  ],
  "unreached_without_reason_or_grid": [],
+ "lanes": {
+  "funnel_rows": 394,
+  "walled_hosts": {
+   "cpdl.org": {
+    "live_lane": "blocked by site",
+    "live_reason": "breaker tripped 2026-10-28T10:08:09Z after 403/429/503 answers; 0 pages answered 200 before; walled hosts are not reset by us",
+    "cc_lane": "sampled"
+   },
+   "gallica.bnf.fr": {
+    "live_lane": "blocked by site",
+    "live_reason": "breaker tripped 2026-11-13T03:43:24Z after 403/429/503 answers; 0 pages answered 200 before; walled hosts are not reset by us",
+    "cc_lane": "sampled"
+   },
+   "hymnary.org": {
+    "live_lane": "blocked by site",
+    "live_reason": "breaker tripped 2026-11-11T20:05:08Z after 403/429/503 answers; 0 pages answered 200 before; walled hosts are not reset by us",
+    "cc_lane": "sampled"
+   },
+   "cudl.lib.cam.ac.uk": {
+    "live_lane": "blocked by site",
+    "live_reason": "breaker tripped 2026-11-14T00:12:03Z after 403/429/503 answers; 0 pages answered 200 before; walled hosts are not reset by us",
+    "cc_lane": "sampled"
+   },
+   "nli.org.il": {
+    "live_lane": "blocked by site",
+    "live_reason": "breaker tripped 2026-11-09T09:45:35Z after 403/429/503 answers; 0 pages answered 200 before; walled hosts are not reset by us",
+    "cc_lane": "sampled"
+   },
+   "bndigital.bn.gov.br": {
+    "live_lane": "blocked by site",
+    "live_reason": "breaker tripped 2026-11-12T23:27:39Z after 403/429/503 answers; 0 pages answered 200 before; walled hosts are not reset by us",
+    "cc_lane": "sampled"
+   },
+   "musopen.org": {
+    "live_lane": "blocked by site",
+    "live_reason": "breaker tripped 2026-11-11T21:16:34Z after 403/429/503 answers; 2 pages answered 200 before; walled hosts are not reset by us",
+    "cc_lane": "sampled"
+   }
+  },
+  "catalogues": 250,
+  "catalogue_cc_lane": {
+   "none": 250
+  },
+  "catalogue_live_lane": {
+   "crawled": 222,
+   "blocked by site": 24,
+   "not tried": 4
+  }
+ },
  "statement": "23 of 379 catalogues are fully enumerated, 54 gaps are open, 1 non-terminal candidate rows. Not all sources are collected: no claim of completeness is made."
 }
