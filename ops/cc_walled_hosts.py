@@ -15,7 +15,7 @@ from ingest.polite import Polite, SlowDown   # noqa: E402
 BASE = "https://data.commoncrawl.org/"
 WANTED = {"cpdl.org": "cpdl.org", "gallica.bnf.fr": "bnf.fr", "hymnary.org": "hymnary.org", "cudl.lib.cam.ac.uk": "cam.ac.uk",
           "nli.org.il": "nli.org.il", "bndigital.bn.gov.br": "bn.gov.br", "musopen.org": "musopen.org"}   # host -> registered domain (the index column)
-BLOCK = int(os.environ.get("OMR_CC_BLOCK", 4 << 20))   # bytes per range request
+BLOCK = int(os.environ.get("OMR_CC_BLOCK", 4 << 20))   # bytes per range request; 4 MiB adopted by D-2026-11-19-b (T153: 3.3x fewer requests, ~20% more bytes)
 COLS = ["url", "url_host_name", "url_host_registered_domain", "content_mime_type", "fetch_status", "warc_filename", "warc_record_offset", "warc_record_length"]
 
 
