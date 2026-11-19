@@ -183,7 +183,7 @@ Newest records: DECISIONS D-2026-11-03-a..l; LIMITATIONS 2026-11-03 (leak check 
 
 ## Log (newest first; entries before 2026-11-01 are in STATE_ARCHIVE.md)
 
-### 2026-11-19 01:15Z tick: T78 licence table done; hel block test slow
+### 2026-11-19 00:50Z tick: T78 licence table done; hel block test slow (stamp corrected from 01:15Z, which was a guess)
 - docs/reviews/hackathon_licences_1120.md: 22 in-dataset sources, 5 permissive (7,105 mix lines), 4 NC (5,715), 2 custom (5,549), 2 not read (764), 9 none stated (12,867). Grid data/sweep/licence-1119 (12 accepted, 3 failed, 1 pending at 00:47Z; failed ones read by hand). VERDICT PARTIAL. T79 moved to 11-20.
 - CC sample: 2022-40 132/300, no 403. Hel 1 MiB phase: 2021-43 at 10 parts after 6 h (slow; no phase finished, cutoff 06:50Z); counts will be by part prefix.
 - Decisions D-2026-11-18-a/b/c, L-2026-11-18-a written; speed note docs/SPEED_20261116.md; workflow table docs/WORKFLOW_ADOPTION_historical-omr.md (T149, due 11-24).
