@@ -70,13 +70,19 @@ def matching(table, hosts):
     return table.take(pa.array(idx, type=pa.int64()))
 
 
+def match_groups(pf, keep, hosts):
+    """Match one row group at a time: joining many row groups first overflowed a string column's 2 GB offsets on a big part (CC-MAIN-2021-43, 11-20 'offset overflow while concatenating')."""
+    parts = [matching(pf.read_row_group(g, columns=COLS), hosts) for g in keep]
+    return pa.concat_tables(parts)
+
+
 def read_part(client, path, hosts):
     f = RangeFile(client, BASE + path)
     pf = pq.ParquetFile(pa.PythonFile(f, mode="r"))
     keep = groups_for(pf.metadata, set(WANTED[h] for h in hosts))
     if not keep:
         return None, 0
-    return matching(pf.read_row_groups(keep, columns=COLS), hosts), len(keep)
+    return match_groups(pf, keep, hosts), len(keep)
 
 
 def main():
