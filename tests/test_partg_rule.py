@@ -606,3 +606,35 @@ def test_out_writes_the_verdict_json_without_the_last_line(specs, tmp_path):
     exp = tmp_path / "exp.json"
     exp.write_text(out.read_text())
     assert pv.main(["x", str(sp), "--expect", str(exp)], ledger=led, current_hash="h") == 0           # what --out wrote is what --expect reads
+
+
+def test_uncaught_exit_2(specs, tmp_path, capsys):
+    spec, led = specs
+    kw = dict(ledger=led, current_hash="h")
+    sp = tmp_path / "spec.json"
+    sp.write_text(json.dumps(spec))
+    for argv in (["x"], ["x", str(tmp_path)], ["x", str(tmp_path / "missing.json")],                    # no path, a directory, a bad path
+                 ["x", str(sp), "--out", str(tmp_path / "no" / "such" / "dir" / "v.json")],             # unwritable --out
+                 ["x", str(sp), "--expect", str(tmp_path / "missing.json")]):                           # bad --expect path
+        capsys.readouterr()
+        assert pv.main(argv, **kw) == 2, argv
+        assert capsys.readouterr().out.strip().splitlines()[-1] == "VERDICT: REFUSED"
+    bad = tmp_path / "bad.json"
+    bad.write_text("[1, 2]")                                                                            # a spec that is not an object: TypeError, not ValueError
+    assert pv.main(["x", str(bad)], **kw) == 2
+
+
+def test_relabelled_copy_nudged():
+    a = res(ned=0.30, seed="s0")
+    b = res(ned=0.30, seed="s1")
+    b2 = {**b, "pages": [{**p, "ed": p["ed"] + (1e-6 if k % 2 else -1e-6)} for k, p in enumerate(b["pages"])]}
+    c = {**a, "seed_label": "s2", "pages": [{**p, "ed": p["ed"] + (1e-6 if k % 2 else -1e-6)} for k, p in enumerate(a["pages"])]}   # a copy of s0, ed nudged by 1e-6, mean kept
+    with pytest.raises(ValueError, match="relabelled copy"):
+        pv.pooled([a, b2, c])
+
+
+def test_shortened_ledger_is_refused_by_expect(specs):
+    spec, led = specs
+    r = run(spec, led)
+    code, msg = pv.expect_code(r, {**r, "ledger": {**r["ledger"], "rows": r["ledger"]["rows"] + 1}})    # the expected file was made from a longer ledger
+    assert code == 2 and "shorter" in msg

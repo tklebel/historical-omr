@@ -25,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from eval.harness import DATA, HarnessRefused, _ned, harness_hash, paired_bootstrap  # noqa: E402
 
 GAP, GAP_MANY, MANY, RATIO, SLACK = 0.02, 0.03, 30, (0.97, 1.03), 5
+COPY_TOL = 1e-3    # per-line ed of two real seeds differ by whole edits; closer than this is a copy
 ORACLES = ("oracle.lmx-roundtrip", "oracle.kern-roundtrip")    # the only models a ledger role marker may exempt from k
 
 
@@ -56,8 +57,9 @@ def pooled(rs: list) -> dict:
         raise ValueError("seeds assign lines to different songs")
     if any(b[i]["gt_numsyms"] != by[0][i]["gt_numsyms"] for b in by for i in b):
         raise ValueError("seeds differ in gt_numsyms on some line")
-    if len({tuple(b[i]["ed"] for i in sorted(b)) for b in by}) != len(by):
-        raise ValueError("two seeds have identical per-line ed lists (a relabelled copy)")
+    eds = [[b[i]["ed"] for i in sorted(b)] for b in by]
+    if any(max(abs(x - y) for x, y in zip(eds[a], eds[c])) <= COPY_TOL for a in range(3) for c in range(a + 1, 3)):
+        raise ValueError("two seeds have identical per-line ed lists, to within 1e-3 (a relabelled copy)")
     pages = [{**by[0][i], "ed": sum(b[i]["ed"] for b in by) / 3, "numsyms": sum(b[i]["numsyms"] for b in by) / 3} for i in sorted(by[0])]
     if len(pages) != len(by[0]):
         raise ValueError("a line was dropped while pooling")
@@ -197,6 +199,8 @@ def expect_code(v: dict, exp: dict) -> tuple:
     old = exp.get("ledger")
     if old is None:
         return 3, "expected file has no ledger record, regenerate"
+    if old["rows"] > v["ledger"]["rows"]:
+        return 2, f"ledger is shorter ({v['ledger']['rows']} rows) than the one the expected file was made from ({old['rows']}): rows were removed, refused"
     if old != v["ledger"]:
         return 3, f"ledger grew from {old['rows']} to {v['ledger']['rows']} rows, regenerate" if old["rows"] != v["ledger"]["rows"] else \
             "ledger changed (same row count, other bytes), regenerate"
@@ -204,24 +208,27 @@ def expect_code(v: dict, exp: dict) -> tuple:
 
 
 def main(argv: list, **kw) -> int:
-    """0 verdict printed (and --expect same); 1 numbers differ from --expect with the same ledger; 2 refused (inputs not acceptable); 3 INCONCLUSIVE (ledger moved).
-    The last printed line is always 'VERDICT: WIN', 'VERDICT: NO WIN <clauses>' or 'VERDICT: REFUSED'."""
+    """0 verdict printed (and --expect same); 1 numbers differ from --expect with the same ledger; 2 refused (inputs not acceptable, or any error: bad path, bad JSON, wrong shape,
+    a ledger shorter than the expected file's); 3 INCONCLUSIVE (ledger moved). The last printed line is always 'VERDICT: WIN', 'VERDICT: NO WIN <clauses>' or 'VERDICT: REFUSED'."""
     try:
         v = from_spec(json.loads(Path(argv[1]).read_text()), **kw)
-    except (ValueError, KeyError, FileNotFoundError, HarnessRefused) as e:
+        exp = json.loads(Path(argv[argv.index("--expect") + 1]).read_text()) if "--expect" in argv else None
+        if "--out" in argv:
+            out = Path(argv[argv.index("--out") + 1])
+            tmp = out.with_name(out.name + ".tmp")
+            tmp.write_text(json.dumps(v, indent=1) + "\n")
+            tmp.replace(out)
+        code, msg = expect_code(v, exp) if exp is not None else (0, None)
+    except Exception as e:   # every failure is a refusal (exit 2), never a traceback that exits 1 like 'numbers differ'
         print(f"REFUSED: {type(e).__name__}: {e}")
         print("VERDICT: REFUSED")
         return 2
     print(json.dumps(v, indent=1))
-    if "--out" in argv:
-        out = Path(argv[argv.index("--out") + 1])
-        tmp = out.with_name(out.name + ".tmp")
-        tmp.write_text(json.dumps(v, indent=1) + "\n")
-        tmp.replace(out)
-    code = 0
-    if "--expect" in argv:
-        code, msg = expect_code(v, json.loads(Path(argv[argv.index("--expect") + 1]).read_text()))
+    if msg:
         print(f"--expect: {msg}")
+    if code == 2:
+        print("VERDICT: REFUSED")
+        return 2
     print("VERDICT: WIN" if v["win"] else "VERDICT: NO WIN " + ",".join(v["failed_clauses"]))
     return code
 
