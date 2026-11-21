@@ -38,4 +38,7 @@ old, to = run_all(decode_slow)
 diff = sum(old[k] != new[k] for k in old)
 res = {"lines": len(rows), "batch": BATCH, "old_s": round(to, 1), "new_s": round(tn, 1), "old_lines_per_gpu_h": round(len(rows) / to * 3600), "new_lines_per_gpu_h": round(len(rows) / tn * 3600),
        "speedup": round(to / tn, 2), "lines_with_different_tokens": diff, "gpu": torch.cuda.get_device_name(), "checkpoint": str(run)}
-Path(ROOT / "data/bench").mkdir(exist_ok=True); (ROOT / "data/bench" / ("decode_speed_fp32.json" if os.environ.get("FP32") else "decode_speed.json")).write_text(json.dumps(res, indent=1)); print(json.dumps(res))
+Path(ROOT / "data/bench").mkdir(exist_ok=True)
+suf = "_fp32" if os.environ.get("FP32") else ""
+(ROOT / "data/bench" / f"decode_tokens{suf}.json").write_text(json.dumps({"old": old, "new": new}))   # raw token lists, so the difference count can be recomputed
+(ROOT / "data/bench" / ("decode_speed_fp32.json" if os.environ.get("FP32") else "decode_speed.json")).write_text(json.dumps(res, indent=1)); print(json.dumps(res))
