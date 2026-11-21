@@ -408,3 +408,6 @@ two dated rows added to supervisor/spec-audit/historical-omr.md at the manager's
 ## 2026-11-21T12:52Z T151 daily try done; T145 fixes
 - Ran ops/wall_probe.sh for cudl, gallica, bndigital, nli: all four 403 again (daily 1 req/s try), tripped; VERDICT lines written in docs/reviews/walled_daily_probe_1120.md. Next daily try not before 11-22T12:50Z. No content downloaded.
 - T145 audit fixes (Manager): fp32 rerun with saved token lists, 0 of 480 differ; DECISIONS D-2026-11-18-a reworded.
+
+## 2026-11-21T14:50Z T150 terms: 1 of 7 read
+- docs/reviews/walled_hosts_terms_1121.md (sonnet worker, one WebFetch per host): only hymnary.org/copyright was readable (c) Harry Plantinga, per-item notices, nothing on automated access. The other six terms pages (cpdl, gallica, cudl, nli, bndigital, musopen) answered 403 to WebFetch, not retried. Search-snippet paraphrases are in the file, labelled unverified. No VERDICT line yet in walled_hosts_cc_verdict_1122.md: terms for six hosts still need a read (route: the CC WARC capture of the terms page, once the T150 verdict allows CC downloads, or a person).
