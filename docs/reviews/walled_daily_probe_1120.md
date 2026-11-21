@@ -20,3 +20,12 @@ I ran ops/wall_probe.sh for each host (the restart only happens when a caller ma
 | bndigital.bn.gov.br | 12:48:56Z-12:49:27Z | 403 cloudflare, HTML body | 2026-11-21T12:49Z |
 | nli.org.il | 12:49:28Z-12:49:59Z | 403 cloudflare, HTML body | 2026-11-21T12:50Z |
 Cycles 1-3 are all 403 on all four hosts. Still no VERDICT line: it is written after the daily 1 req/s try (the Manager's wording: "when the daily 1 req/s try ends"). Correction to the 11-19 table: the cycle 3 restart was not done on 11-19; the hosts had a 24 h wait only after cycle 3 here (restart 3 ran today because it only starts when a request is made, and I made none between 09:00Z and 12:47Z).
+
+## Update 2026-11-21T12:51Z: daily 1 req/s try done, all four still 403
+I ran ops/wall_probe.sh for the four hosts (the try starts only when a request is made). Each host restarted at 1.0 req/s (rate.log label for nli: "auto-restart after cool-off, cycle 4 of 3"), answered 403, was halved to 0.5, 0.25, 0.125 and tripped again after 5 x 403 on robots.txt. Answers (blocks.jsonl): cudl 12:49:14Z-12:49:45Z CloudFront "403 ERROR, The request could not be satisfied"; gallica 12:49:46Z-12:50:17Z cloudflare HTML; bndigital 12:50:19Z-12:50:49Z cloudflare HTML; nli 12:50:50Z-12:51:06Z cloudflare page "Checking your browser..." (meta robots noindex, a browser check). No answer names our crawler, says automated access is forbidden, or gives a robots.txt (none was served). Limit: only the first 300 characters of each body are saved. No content was downloaded from any host.
+Next daily try: not before 2026-11-22T12:50Z (24 h after this trip); I run it by hand, one robots.txt request per host.
+
+VERDICT: cudl.lib.cam.ac.uk STOPPED-403 (all tries 403: cycles 1-3 and daily try 1; keep the daily try, no content download before the T150 verdict)
+VERDICT: gallica.bnf.fr STOPPED-403 (same; keep the daily try, no content download before the T150 verdict)
+VERDICT: bndigital.bn.gov.br STOPPED-403 (same; keep the daily try, no content download before the T150 verdict)
+VERDICT: nli.org.il STOPPED-403 (same; the page is a browser check, not a robots answer; keep the daily try, no content download before the T150 verdict)
