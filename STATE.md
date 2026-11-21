@@ -404,3 +404,7 @@ two dated rows added to supervisor/spec-audit/historical-omr.md at the manager's
 ## 2026-11-06T12:57Z 7B cells failed twice over, resubmitted
 - Qwen2.5-VL cells: FlopCounterMode OOM at 140 GB; now --flop-steps 0, so FLOPs for the compute table are estimated (6·N·tokens), not counted.
 - olmOCR-2 cells: nested text_config crash on transformers 4.49; fixed in train/train_vlm.py (test added), checked by building the real config on the meta device. Jobs 5761763-66.
+
+## 2026-11-21T12:52Z T151 daily try done; T145 fixes
+- Ran ops/wall_probe.sh for cudl, gallica, bndigital, nli: all four 403 again (daily 1 req/s try), tripped; VERDICT lines written in docs/reviews/walled_daily_probe_1120.md. Next daily try not before 11-22T12:50Z. No content downloaded.
+- T145 audit fixes (Manager): fp32 rerun with saved token lists, 0 of 480 differ; DECISIONS D-2026-11-18-a reworded.
