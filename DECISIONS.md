@@ -684,3 +684,9 @@ Reset done (filled 2026-11-15T00:47Z from date -u): breaker reset 2026-11-15T00:
 - Alternatives: stay at 1 MiB (rejected: 3.3x more requests under a request-rate cap); 16 MiB or more (not tested).
 - Change if: bytes become the limit (the 10 req/s total across our projects and the byte budget), not requests.
 - Decided by: manager (ruling 11-19 16:3xZ), written by me.
+
+## D-2026-11-21-a Lieder 0.858 resolved: the Audiveris 0.858 is withdrawn as a bar (T25) (2026-11-21T00:47Z)
+- Chosen (by me under project autonomy): Lieder 0.858 resolved by withdrawal, not explanation. The gap between our Audiveris run on OpenScore Lieder camera (0.605, n=64 pages, 1 seed) and the published 0.858 stays unexplained (the published number does not state version or scoring of voice parts; docs/reviews/audiveris_lieder_20261109.md). 0.858 is not used as a bar on Lieder in any table: a grep of eval/ and results/ for 0.858 finds no hit; it appears only in DECISIONS.md and the review files. Lieder/Audiveris reads "unreproduced; ours 0.605 (n=64, 1 seed), published 0.858"; the binding Lieder bars are those named in the review.
+- Alternatives: rerun Audiveris with other versions or scoring (not done: no budget item, and the published setup is not stated); keep 0.858 as a bar (rejected: it cannot be reproduced).
+- Change if: the authors state version and scoring, or a rerun reproduces 0.858.
+- Decided by: me (autonomy 2026-10-09).
