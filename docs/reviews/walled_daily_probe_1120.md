@@ -29,3 +29,10 @@ VERDICT: cudl.lib.cam.ac.uk STOPPED-403 (all tries 403: cycles 1-3 and daily try
 VERDICT: gallica.bnf.fr STOPPED-403 (same; keep the daily try, no content download before the T150 verdict)
 VERDICT: bndigital.bn.gov.br STOPPED-403 (same; keep the daily try, no content download before the T150 verdict)
 VERDICT: nli.org.il STOPPED-403 (same; the page is a browser check, not a robots answer; keep the daily try, no content download before the T150 verdict)
+
+## 2026-11-22T14:02-14:04Z update (daily try 2)
+Daily try on cudl, gallica, bndigital, nli: all four answered 403 (data/polite/<host>.rate.log, 14:02:42, 14:03:15, 14:03:48, 14:04:22Z). Still tripped. A first try at 12:47Z was refused by the client without a request (24 h from the 11-21 tries not over). Next daily try not before 2026-11-23T14:05Z.
+VERDICT: cudl STOPPED-403 (daily tries 1 and 2 both 403; keep the daily try)
+VERDICT: gallica STOPPED-403 (daily tries 1 and 2 both 403; keep the daily try)
+VERDICT: bndigital STOPPED-403 (daily tries 1 and 2 both 403; keep the daily try)
+VERDICT: nli STOPPED-403 (daily tries 1 and 2 both 403; keep the daily try)
