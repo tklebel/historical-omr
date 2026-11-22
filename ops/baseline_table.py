@@ -1,7 +1,7 @@
 """M1 (T105): who reproduced, who did not. Writes docs/reviews/m1_baseline_table.md from data/eval/baselines.jsonl and the
 per-model result files in data/eval/results/<model>/<set>.*.json (n seeds, harness hash read from those, never typed).
 usage: .venv/bin/python ops/baseline_table.py"""
-import json, glob, os, tempfile
+import json, glob, os, statistics, tempfile
 from pathlib import Path
 
 R = Path(__file__).resolve().parent.parent
@@ -23,7 +23,18 @@ for r in rows:
     pub = r.get("published", r.get("theirs"))
     out.append(f"| {r['model']} | {r['eval_set']} | {r.get('metric', 'OMR-NED')} | {r['ours']:.4f} | {pub} | {r['tolerance']} | {r['status']} | {ns if ns is not None else ''} | {r.get('harness_hash') or hh or ''} | {f or ''} |")
 have = {r["model"].lower() for r in rows}
-out += ["", "Named in the M1 list with no row in data/eval/baselines.jsonl: " + (", ".join(n for n in NAMED if not any(n in h for h in have)) or "none") + ".", "",
+out += ["", "Named in the M1 list with no row in data/eval/baselines.jsonl: " + (", ".join(n for n in NAMED if not any(n in h for h in have)) or "none") + " (7b: own-model section; smt: gap table).", "",
         f"ROWS: {len(rows)} baseline rows; reproduced {sum(r['status'] == 'reproduced' for r in rows)}, unreproduced {sum(r['status'] == 'unreproduced' for r in rows)}, other {sum(r['status'] not in ('reproduced', 'unreproduced') for r in rows)}.", ""]
+own = sorted(glob.glob(str(R / "data/eval/results/vlm.a3.lmx/olimpic-scanned.tuning*.json")))
+own = [f for f in own if "rescore" not in f]   # seed files: tuning.json (seed 0), .s1, .s2; the rescore file repeats seed 0
+neds = [json.load(open(f))["omr_ned"] for f in own]
+out += ["## Own models, not baselines (outside the reproduced count)", "",
+        f"Qwen2.5-VL-7B LoRA, LMX output, trained by us on 8,000 OLiMPiC synthetic lines (LIMITATIONS.md 2026-11-08): OMR-NED {statistics.mean(neds):.4f}, sd {statistics.stdev(neds):.4f}, n={len(neds)} seeds ({', '.join(f'{x:.4f}' for x in neds)}), OLiMPiC scanned tuning-dev, 1,396 lines, from {', '.join(os.path.relpath(f, R) for f in own)}. The other 7B models (kern, olmOCR-2-7B) are in LIMITATIONS.md with one seed each. No published number exists to reproduce.", "",
+        "## Gaps: named baselines with no row, and the task row that closes each", "",
+        "| baseline | task row | state |", "|---|---|---|",
+        "| SMT as released (PRAIG/smt-fp-grandstaff) | T9 (issue #36) | weights cached, not scored; needs issue, prereg, A07 stamp, GPU 2 or 3 on artemis |",
+        "| oemer | T37 | not run; not installed |",
+        "| homr | T37 | not run; not installed |",
+        "| rokot-omr-2b | T39 | not run; weights not cached; CC-BY-NC-4.0, baseline only |", ""]
 p = R / "docs/reviews/m1_baseline_table.md"
 fd, tmp = tempfile.mkstemp(dir=p.parent); os.write(fd, "\n".join(out).encode()); os.close(fd); os.replace(tmp, p)
