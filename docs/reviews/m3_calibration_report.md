@@ -24,4 +24,4 @@ Six tests (key signature, triple time, dense measures on both sets, each predict
 ## 4. Not done
 Per-tier label noise (the third item of G7) has no measurement. No checker other than measure_durations_ok was measured. Delivery: the plan says "emailed once"; a Claude session never emails Ruggero, so the Manager is told instead.
 
-VERDICT: no automatic checker is trusted for any error type yet; the two copista teachers are one vote, Audiveris is the only independent one; no image shortcut found in the three properties tested; label noise per tier unmeasured
+VERDICT: the one checker measured (bar lengths) is trusted for no error type; I count the two copista teachers as one and treat Audiveris as the least tied to them (readings, not measurements); no image shortcut found in the three properties tested; no other checker and no label noise per tier measured
