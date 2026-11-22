@@ -49,3 +49,5 @@ Column sums: pages 54,834 (SIZE.json total 54,834), built 192,859 (SIZE.json 192
 - Era: no era field exists in data/sweep/funnel.tsv or the build reports; a per-era table would need a new annotation per source, which does not exist.
 - Tier (train / tuning-dev / confirm / sealed): this card covers the training pool only; eval sets are listed in eval/eval_sets.jsonl and never enter the pool counts.
 - Unclassified chunk drops: SIZE.json dropped.by_reason lists too_wide 16,384, too_few_notes 7,711, unknown_token 2,309, spines 4,861, unclassified 10,595; 'unclassified' has no reason in the build reports.
+
+VERDICT: signed (manager, cold audit 2026-11-22, supervisor/reviews/historical-omr-audit-T33-T105-T106-20261122.md)
