@@ -350,3 +350,11 @@ def test_kern_converter_dropping_ties_or_articulations_is_caught(fault, expect, 
     real = ir.write_view
     monkeypatch.setattr(ir, "write_view", lambda s, v, o: real(fault(s), v, o))
     assert ir.roundtrip(src, "kern", tmp_path)[expect] > 0
+
+
+def test_converter_dropping_a_whole_part_is_caught():   # T103 audit 11-22: removing the part_count early return left every test green
+    two = m21.stream.Score([m21.stream.Part([m21.stream.Measure(number=1)]), m21.stream.Part([m21.stream.Measure(number=1)])])
+    a, b = ir.from_score(hand_built()), ir.from_score(two)
+    assert len(ir.from_score(two)["parts"]) == 2 and len(a["parts"]) == 1
+    assert ir.diff(a, b)["part_count"] == 1 and ir.diff(b, a)["part_count"] == 1
+    assert ir.diff(a, a) == ir.diff(b, b) == {}
