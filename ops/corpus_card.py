@@ -41,6 +41,6 @@ o += ["", "Sources in SIZE.json (" + str(len(S["by_source"])) + ") not in the ta
       "## What this card does not have", "",
       "- Era: no era field exists in data/sweep/funnel.tsv or the build reports; a per-era table would need a new annotation per source, which does not exist.",
       "- Tier (train / tuning-dev / confirm / sealed): this card covers the training pool only; eval sets are listed in eval/eval_sets.jsonl and never enter the pool counts.",
-      "- Unclassified chunk drops: SIZE.json dropped.by_reason lists " + ", ".join(f"{k} {v:,}" for k, v in S["dropped"]["by_reason"].items()) + "; 'unclassified' has no reason in the build reports.", ""]
+      "- Unclassified chunk drops: SIZE.json dropped.by_reason lists " + ", ".join(f"{k} {v:,}" for k, v in S["dropped"]["by_reason"].items()) + "; 'unclassified' has no reason in the build reports.", "", "VERDICT: signed (manager, cold audit 2026-11-22, supervisor/reviews/historical-omr-audit-T33-T105-T106-20261122.md)", ""]
 p = R / "docs/corpus_card.md"
 fd, tmp = tempfile.mkstemp(dir=p.parent); os.write(fd, "\n".join(o).encode()); os.close(fd); os.replace(tmp, p)
