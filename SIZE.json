@@ -1,10 +1,10 @@
 {
  "project": "historical-omr",
- "at": "2026-11-12T00:48:45Z",
+ "at": "2026-11-17T20:43:03Z",
  "ledger": {
   "path": "data/sweep/funnel.tsv",
   "rows": 394,
-  "sha256": "2a3cae392445ffdcee107055c0828c494103e6824085d465ec2bdd52d8d3494c",
+  "sha256": "e0ad1ecb2207057d7c39b50bd2400f544cbc673d57a9c3d50a79918c842335c6",
   "writers": [
    "data/sweep/build_funnel.py",
    "acquire.py apply",
@@ -28,7 +28,7 @@
   "value": 192859,
   "unit": "lines",
   "rows": 22,
-  "usable_after_leak_check_v1": 92024,
+  "usable_after_leak_check_v1": 88984,
   "note": "lines in data/datasets/src-<id>/train.jsonl; train_smt drops the leak_check.json exclusions at train time"
  },
  "converted": {
@@ -60,9 +60,9 @@
  },
  "estimates": {
   "potential": {
-   "value": 1907,
+   "value": 692,
    "unit": "pages",
-   "rows": 2,
+   "rows": 1,
    "rows_without_estimate": 0,
    "method": "acquire est_items x 0.81 pages/file",
    "note": "the potential number to quote; potential_found is the older, narrower count (see its note)"
@@ -114,12 +114,12 @@
  },
  "by_state": {
   "source": {
-   "found": 1,
+   "found": 0,
    "checked": 75,
    "downloaded": 0,
    "converted": 7,
    "in_dataset": 22,
-   "rejected": 289
+   "rejected": 290
   }
  },
  "by_reason": {
@@ -132,7 +132,7 @@
    "duplicate": 34,
    "too_small": 41,
    "eval_set": 1,
-   "no_converter": 4,
+   "no_converter": 5,
    "unreachable": 2,
    "not_target_kind": 6,
    "low_quality": 4,
@@ -149,9 +149,6 @@
   "converted": {
    "cleared": 5,
    "to_check": 2
-  },
-  "found": {
-   "retry": 1
   }
  },
  "by_source": [
@@ -528,24 +525,12 @@
   "rows_without_folder": []
  },
  "writer_mismatch": {
-  "count": 11,
-  "ids": [
-   "hamienet.com-ad047977",
-   "micronesian.school-ec1cb429",
-   "8notes.com-299418b2",
-   "zenodo.org-6ff3b7f5",
-   "github.com-f8541b47",
-   "braillemuse.net-20f02c9e",
-   "ccel.org-53f38fc3",
-   "dancingdots.com-c19933cc",
-   "editor-test-songbook.my.hymnary.org-395316ac",
-   "openhymnal.org-b6c61f61",
-   "huggingface.co-fe090440"
-  ],
+  "count": 0,
+  "ids": [],
   "note": "funnel.tsv state column against this rule; the ledger is not rewritten in step 1"
  },
  "changed_24h": {
-  "rows": 15,
+  "rows": 0,
   "source": "acquire decided_at in the last 24 h"
  },
  "converted_measured": {
@@ -746,7 +731,7 @@
   }
  },
  "pool": {
-  "at": "2026-11-15T02:47:44Z",
+  "at": "2026-11-22T12:47:28Z",
   "lmx_tokens": 33363255,
   "funnel": {
    "rejected": 285,
