@@ -1,0 +1,18 @@
+# Trimmed from .venv-gpu (Python 3.12.3), 2026-11-24, for a DHinfra L40S smoke test. Versions are the ones that ran our training on MUSICA.
+# Imports checked by grep in train/train_smt.py, train/predict_smt.py, train/tracking.py, train/degrade.py, data/raw/git/smt/smt_model, data_augmentation.
+# Rebuild: uv venv --python 3.12 /mnt/nfs/projects/<slug>/venv && uv pip install --python <venv>/bin/python -r ops/dhinfra/requirements-smoke.txt
+# If compute nodes have no internet: download wheels on artemis (uv pip install --target / pip download) and use --no-index --find-links.
+--extra-index-url https://download.pytorch.org/whl/cu130
+torch==2.11.0
+torchvision==0.26.0
+transformers==4.49.0
+tokenizers==0.21.4
+safetensors==0.8.0
+huggingface-hub==0.36.2
+numpy==2.5.2
+pillow==12.3.0
+opencv-python-headless==5.0.0.93
+scikit-image==0.26.0
+scipy==1.18.1
+loguru==0.7.3
+wandb==0.31.0
