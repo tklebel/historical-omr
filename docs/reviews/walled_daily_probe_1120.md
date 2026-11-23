@@ -36,3 +36,5 @@ VERDICT: cudl STOPPED-403 (daily tries 1 and 2 both 403; keep the daily try)
 VERDICT: gallica STOPPED-403 (daily tries 1 and 2 both 403; keep the daily try)
 VERDICT: bndigital STOPPED-403 (daily tries 1 and 2 both 403; keep the daily try)
 VERDICT: nli STOPPED-403 (daily tries 1 and 2 both 403; keep the daily try)
+
+Daily try 3 (2026-11-23): all four answered 403 (data/polite/<host>.rate.log: cudl 16:27:59, gallica 16:28:18, bndigital 16:28:37, nli 16:28:55Z). Still tripped; nothing downloaded. Next daily try not before 2026-11-24T16:29Z.
