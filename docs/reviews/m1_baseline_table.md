@@ -29,6 +29,6 @@ Qwen2.5-VL-7B LoRA, LMX output, trained by us on 8,000 OLiMPiC synthetic lines (
 | baseline | task row | state |
 |---|---|---|
 | SMT as released (PRAIG/smt-fp-grandstaff) | T9 (issue #36) | weights cached, not scored; needs issue, prereg, A07 stamp, GPU 2 or 3 on artemis |
-| oemer | T37 | not run; not installed |
-| homr | T37 | not run; not installed |
+| oemer | T37 | not scored yet (licence MIT) |
+| homr | T37 | SCORED, one run (the tool has no random start): OMR-NED 0.2016 (95% CI 0.1821-0.2211), 1396 images, 1 crashed or empty scored as 1.0, harness hash 47ede4e5f495926e, data/eval/results/homr-0.7.1/olimpic-scanned.tuning.json; licence AGPL-3.0; not a row in baselines.jsonl, so outside the ROWS count |
 | rokot-omr-2b | T39 | not run; weights not cached; CC-BY-NC-4.0, baseline only |
