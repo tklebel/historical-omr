@@ -62,6 +62,7 @@ out += ["## Own models, not baselines (outside the reproduced count)", "",
         "| SMT as released (PRAIG/smt-fp-grandstaff) | T9 (issue #36) | weights cached, not scored; needs issue, prereg, A07 stamp, GPU 2 or 3 on artemis |",
         tool_row("oemer", "oemer-0.1.8", "MIT"),
         tool_row("homr", "homr-0.7.1", "AGPL-3.0"),
-        "| rokot-omr-2b | T39 | not run; weights not cached; CC-BY-NC-4.0, baseline only |", ""]
+        "| rokot-omr-2b | T39 | not run; weights not cached; CC-BY-NC-4.0, baseline only |",
+        "", "Notes on the oemer and homr rows (T37, cold audit 2026-11-23, signed by the manager): (1) OMR-NED is a pooled ratio (sum of edit distance over sum of symbols); the CI is a bootstrap over the 100 songs, not over images. (2) homr is version 0.7.1; 0.2016 is the score. (3) oemer on the 1,131 images that did not crash scores 0.8994, so it is poor either way; the 265 crashes add 12% of the edit distance. oemer ran in a pinned environment (onnxruntime-gpu 1.21.1, opencv 4.10) on CPU, and its crash rate may depend on that. (4) One run each. The harness hash is a hash over scorer code and tools, not one file; both rows carry the same hash.", ""]
 p = R / "docs/reviews/m1_baseline_table.md"
 fd, tmp = tempfile.mkstemp(dir=p.parent); os.write(fd, "\n".join(out).encode()); os.close(fd); os.replace(tmp, p)
