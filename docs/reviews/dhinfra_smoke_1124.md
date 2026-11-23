@@ -49,3 +49,31 @@ The Manager and the laptop session do not sign in and do not use his credentials
 
 ## Open items (unknown, needs console docs)
 Partition names; compute-node internet; container versus venv; where /mnt/nfs/projects/<slug> is writable and its quota counting (workspace 10 GiB includes the venv?); speed of L40S; whether --time over 2 h is refused on Test; the trimmed requirements list (mine, to write).
+
+## UPDATE 2026-11-24 after the console docs (relayed by the Manager; sections 1 "Environment" and "Job script" above are superseded by this)
+Facts used: Pyxis/enroot containers (not Apptainer); image /mnt/nfs/software/containers/images/dhinfra-pytorch-26.04.sqsh (PyTorch 2.12, CUDA 13.2; large, slow first start per node); data at /mnt/nfs/projects/<slug> on compute nodes; L40S = partition inference, --gres=gpu:l40s:1; CT per hour = GPU (L40S 1, RTX 2, H200 4) + cores/60 + GB RAM/600; Slurm starts a job only if --time fits the remaining CT; jobs under 5 min are not scored; node python is bare, uv is not on the node.
+- Environment: use the PyTorch image, with a venv made inside it by `uv venv --system-site-packages` on project storage and ops/dhinfra/requirements-overlay.txt (transformers 4.49.0, tokenizers, opencv, skimage, loguru, wandb). Size about 300 MB (expected, not measured), so the 5.1 GB venv is not needed. Torch is 2.12 from the image, not our 2.11: acceptable for a smoke test, not for a scored result (the card-check and later runs record the version, and the F-runs should use one fixed image).
+- CT for my job: 1 L40S, 4 cores, 32 GB RAM. Per hour: 1 + 4/60 + 32/600 = 1.12 CT. With --time=01:15:00: 1.40 CT of 2. (The Manager's 1.5 h example gives 1.68.) Time budget: first container start on a node (slow, unmeasured, assume 10-15 min), 3,000 steps (about 15 min on L40S, a guess from H100 0.09 s/step times 3), decode 50 lines (a few minutes), copy-out. 75 min is the honest ask; the 500-step saved models survive a kill.
+- Job (to be submitted by Ruggero or the laptop session after approval and SSH; the venv is called by path, not srun'd into the container, per the console note; exact srun flags to be checked against the docs `slurm` page):
+```
+#!/bin/bash
+#SBATCH --job-name=omr-smoke
+#SBATCH --partition=inference
+#SBATCH --gres=gpu:l40s:1
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=32G
+#SBATCH --time=01:15:00
+#SBATCH --output=/mnt/nfs/projects/<slug>/logs/smoke-%j.out
+set -e
+curl -sI https://huggingface.co | head -1 || echo "NO INTERNET from compute node"     # first line: answers the internet question
+nvidia-smi -L
+srun --container-image=/mnt/nfs/software/containers/images/dhinfra-pytorch-26.04.sqsh --container-mounts=/mnt/nfs/projects/<slug>:/work \
+  bash -c 'cd /work/historical-omr && python -c "import torch;print(torch.__version__, torch.cuda.get_device_name(0))" && \
+  python train/train_smt.py --recipe scratch-v1c-train8000:1 --lines 8000 --seed 0 --steps 3000 --ckpt-every 500 --batch 16 --target lmx --no-wandb --out train/runs/smoke-l40s && \
+  python train/predict_smt.py decode train/runs/smoke-l40s olimpic-scanned tuning'
+```
+The venv is created once in a short setup job or in the same job before training (uv comes from the base image dhinfra-base-24.04.sqsh, or `pip install uv` in the PyTorch image); the overlay install needs internet and is the first thing to fail if the curl line says no. No real-source lines; no upload anywhere.
+- Which route needs fewer clicks from Ruggero:
+  - JupyterHub: sign in, click start session (L40S or RTX-6000, 1 GPU), open a terminal, paste the commands. About 3 clicks, no SSH request, no public key, no phone SSH prompt. Costs: the session spends CT from the moment it starts until stopped or cancelled after 2 h idle, which could burn the 2 CT if he forgets it; only Ruggero can work in it (neither the laptop session nor I can use his browser), and no job script, so nothing is repeatable.
+  - SSH + SLURM: the 6 clicks in dhinfra_clicks_paste.md (sign in, note slug, request SSH access, add key, file Standard project, phone prompt), but then the laptop session can submit this and all later jobs by script, and the phone prompt is needed again only per login.
+  - Recommendation: SSH. The smoke test is not the point; the 13 real runs need SSH anyway, so the clicks are paid once. Use JupyterHub only if SSH access is delayed and Ruggero wants a quick check; then run only the three lines (curl, import torch, a 200-step train) and stop the session at once.

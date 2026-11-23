@@ -1,0 +1,12 @@
+# Overlay for the DHinfra PyTorch image (dhinfra-pytorch-26.04.sqsh: PyTorch 2.12, CUDA 13.2). Replaces requirements-smoke.txt there.
+# Use: uv venv --system-site-packages $WS/venv && uv pip install --python $WS/venv/bin/python -r ops/dhinfra/requirements-overlay.txt
+# torch and torchvision come from the image (2.12, not the 2.11 our MUSICA runs used: fine for a smoke test, NOT for a scored result; record the version).
+transformers==4.49.0
+tokenizers==0.21.4
+safetensors==0.8.0
+huggingface-hub==0.36.2
+opencv-python-headless==5.0.0.93
+scikit-image==0.26.0
+loguru==0.7.3
+wandb==0.31.0
+# numpy, pillow, scipy: taken from the image if present; if not, add numpy==2.5.2 pillow==12.3.0 scipy==1.18.1
