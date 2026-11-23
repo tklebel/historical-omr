@@ -43,6 +43,15 @@ out += ["", "Named in the M1 list with no row in data/eval/baselines.jsonl: " + 
         f"Current harness hash: {CUR}. Rows marked STALE carry an older hash: by the rule in eval/claims.py a competitor row with a hash other than the current one is refused, so these rows are not yet usable in a claim until rescored.", "",
         "Per distinct model (a model counts once; Zeus has two metrics on one set): " + "; ".join(f"{m}: " + ("reproduced on all its rows" if all(r['_status'] == 'reproduced' for r in rows if r['model'] == m) else "NOT reproduced on at least one row") for m in dict.fromkeys(r['model'] for r in rows)) + ".", "",
         f"ROWS: {len(rows)} baseline rows from {len({r['model'].split('-')[0] for r in rows})} model families; reproduced {sum(r['_status'] == 'reproduced' for r in rows)} rows, unreproduced {sum(r['_status'] == 'unreproduced' for r in rows)} rows. All harness rows are single runs (n seeds 1). Not a pass of M1: 5 named baselines have no result and the harness rows need a rescore under the current hash.", ""]
+def tool_row(name, model, lic):
+    f = R / f"data/eval/results/{model}/olimpic-scanned.tuning.json"
+    if not f.exists():
+        return f"| {name} | T37 | not scored yet (licence {lic}) |"
+    d = json.load(open(f))
+    return (f"| {name} | T37 | SCORED, one run (the tool has no random start): OMR-NED {d['omr_ned']:.4f} (95% CI {d['ci95'][0]:.4f}-{d['ci95'][1]:.4f}), "
+            f"{d['n_pages']} images, {d['n_replaced_by_placeholder']} crashed or empty scored as 1.0, harness hash {d['harness_hash']}, {f.relative_to(R)}; licence {lic}; not a row in baselines.jsonl, so outside the ROWS count |")
+
+
 own = sorted(glob.glob(str(R / "data/eval/results/vlm.a3.lmx/olimpic-scanned.tuning*.json")))
 own = [f for f in own if "rescore" not in f]   # seed files: tuning.json (seed 0), .s1, .s2; the rescore file repeats seed 0
 neds = [json.load(open(f))["omr_ned"] for f in own]
@@ -51,8 +60,8 @@ out += ["## Own models, not baselines (outside the reproduced count)", "",
         "## Gaps: named baselines with no row, and the task row that closes each", "",
         "| baseline | task row | state |", "|---|---|---|",
         "| SMT as released (PRAIG/smt-fp-grandstaff) | T9 (issue #36) | weights cached, not scored; needs issue, prereg, A07 stamp, GPU 2 or 3 on artemis |",
-        "| oemer | T37 | not run; not installed |",
-        "| homr | T37 | not run; not installed |",
+        tool_row("oemer", "oemer-0.1.8", "MIT"),
+        tool_row("homr", "homr-0.7.1", "AGPL-3.0"),
         "| rokot-omr-2b | T39 | not run; weights not cached; CC-BY-NC-4.0, baseline only |", ""]
 p = R / "docs/reviews/m1_baseline_table.md"
 fd, tmp = tempfile.mkstemp(dir=p.parent); os.write(fd, "\n".join(out).encode()); os.close(fd); os.replace(tmp, p)
