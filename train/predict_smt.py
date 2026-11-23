@@ -53,7 +53,20 @@ def decode_slow(model, enc, w2i, max_len):
     return seq, finished
 
 
+def select_rows(manifest_text: str, tier: str, done: set, ids_file: str | None):
+    """Manifest rows of one tier not yet decoded; with ids_file (one page_id per line) only those pages, and an id not in the tier is an error."""
+    rows = [r for r in map(json.loads, manifest_text.splitlines()) if r["tier"] == tier and r["page_id"] not in done]
+    if ids_file:
+        want = [l.strip() for l in Path(ids_file).read_text().splitlines() if l.strip()]
+        missing = set(want) - {r["page_id"] for r in rows} - done
+        if missing:
+            sys.exit(f"DECODE_IDS: {len(missing)} ids not in tier {tier}: {sorted(missing)[:3]}")
+        rows = [r for r in rows if r["page_id"] in set(want)]
+    return rows
+
+
 def decode(run: Path, eval_set: str, tier: str):
+    """DECODE_IDS=<file> decodes only those pages (smoke tests) into pred/<eval_set>.<tier>.subset.jsonl, a name score() never reads."""
     import torch
     from train.fast_decode import greedy
     from train.train_smt import HEIGHT, MAX_LEN, detokenize, load_image, model_for
@@ -64,11 +77,12 @@ def decode(run: Path, eval_set: str, tier: str):
     i2w = {i: t for t, i in w2i.items()}
     model = model_for(w2i).cuda().eval()
     model.load_state_dict(ck["model"])
-    out = run / "pred" / f"{eval_set}.{tier}.jsonl"
+    ids_file = os.environ.get("DECODE_IDS")
+    out = run / "pred" / f"{eval_set}.{tier}{'.subset' if ids_file else ''}.jsonl"
     out.parent.mkdir(exist_ok=True)
     done = {json.loads(l)["page_id"] for l in out.read_text().splitlines()} if out.exists() else set()
     manifest = ROOT / "data" / "eval" / eval_set / "manifest.jsonl"   # read directly: no music21 on the GPU host
-    rows = [r for r in map(json.loads, manifest.read_text().splitlines()) if r["tier"] == tier and r["page_id"] not in done]
+    rows = select_rows(manifest.read_text(), tier, done, ids_file)
     imgs = {r["page_id"]: load_image(r["image"]) for r in rows}
     rows.sort(key=lambda r: imgs[r["page_id"]].shape[1])   # similar widths together: less padding
     with open(out, "a") as f, torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16, enabled=bool(os.environ.get("DECODE_BF16"))):
