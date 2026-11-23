@@ -31,6 +31,6 @@ srun --container-image=${IMG} --container-workdir="${SLURM_SUBMIT_DIR}" bash -c 
   '"${ENV}"'/bin/python -c "import torch,transformers,cv2;print(torch.__version__, torch.cuda.get_device_name(0), transformers.__version__)"
   # 3. train 3,000 steps (ckpt every 500), then decode 50 lines (GPU step only; scoring is done on artemis)
   '"${ENV}"'/bin/python train/train_smt.py --recipe scratch-v1c-train8000:1 --lines 8000 --seed 0 --steps 3000 --ckpt-every 500 --batch 16 --target lmx --no-wandb --out train/runs/smoke-l40s
-  '"${ENV}"'/bin/python train/predict_smt.py decode train/runs/smoke-l40s olimpic-scanned tuning
+  DECODE_IDS=ops/dhinfra/smoke_ids_50.txt '"${ENV}"'/bin/python train/predict_smt.py decode train/runs/smoke-l40s olimpic-scanned tuning
 '
 # no --container-mounts: home, /mnt/nfs/projects (write), /mnt/nfs/datasets, /mnt/nfs/models and the GPU are visible (docs)
