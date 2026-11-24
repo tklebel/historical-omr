@@ -702,3 +702,6 @@ Reset done (filled 2026-11-15T00:47Z from date -u): breaker reset 2026-11-15T00:
 
 ## D-2026-11-24-f correction (2026-11-24T09:03:50Z)
 - After the cold audit of the release build, benory (12 lines; all four scores say "All Rights Reserved", no licence line) moves from tier C to E, link-only. Numbers in D-2026-11-24-f now read: non-commercial 6,326 (not 6,338); unknown or notice-restricted 12,494 (not 12,482). Open 3,836, custom 9,107, Debussy 237 (held in NC by an open legal ruling on Gallica terms), total 32,000. Decided by: the Manager's audit rule (nothing written or a restricting notice = E); written by me.
+
+## D-2026-11-24-h amendment received (2026-11-24T09:37:01Z)
+- Via the Manager, from Fable's legal reading (from memory, not web-checked): transcriptions of scanned pages follow the page's terms, not the training set's; reader weights CC BY-SA 4.0 with code MIT while OLiMPiC data are CC BY-SA; recall test once. Written into docs/reviews/hackathon_release_layout_1124.md. Decided by: Manager/Fable; written by me.
