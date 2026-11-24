@@ -40,6 +40,7 @@ VOCAB = Path(os.environ.get("OMR_VOCAB", ROOT / "train" / "vocab_bekern.json")) 
 VOCAB_LMX = ROOT / "train" / "vocab_lmx.json"
 VOCAB_BOTH = ROOT / "train" / "vocab_both.json"
 HEIGHT, MAX_W, MAX_LEN = 256, 4096, 1512
+HEIGHT = int(os.environ.get("OMR_SMT_HEIGHT", HEIGHT))   # plan round A run S2 (height 384); unset = 256; the manifest records it and predict_smt imports this same value
 SPECIAL = ["<pad>", "<bos>", "<eos>", "<unk>", "<b>", "<t>", "<s>"]
 FLOP_SAMPLE = 20
 WORKERS = 12
