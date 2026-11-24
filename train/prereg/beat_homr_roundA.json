@@ -23,6 +23,10 @@
   "S4-7B-height512": {
    "diff": "RELEASED 2026-11-24 by the Manager after the token-count check (1,260 image tokens per tuning line at 512, 0 of 1,396 lines shrunk by max_pixels): train_vlm LoRA, OMR_SMT_HEIGHT=512, 2000 steps of 16 lines, start 0; control: 7B mean 0.2436, range 0.2303-0.2668 (n=3). AMENDED 2026-11-24 after the first try (job 221593, micro-batch 2) ran out of memory at step ~60: micro-batch 1 with gradient accumulation over the same 16 lines (16 forward/backward per step; same lines, same augmentation draws, same loss weighting, same 2000 steps and learning rate) is the ONLY change, so the paired comparison with the n=3 control stays valid. Also: save every 250 steps, PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True. Early stop (written before the job): mean seconds per step over steps 21-60 above 70, or peak memory above 88 GiB: stop and report.",
    "budget_h100h": 30
+  },
+  "S1b-olimpic-damage": {
+   "diff": "ADDED 2026-11-24 (Fable no-regret list, D-2026-11-24-ag; T194): --age olimpic --age-share 1.0, 256k steps, otherwise the same recipe, seed and data as S1 and the matched control: the 8 operations of the OLiMPiC paper (arXiv 2403.13763 sec 5: horizontal and vertical shift, rotation up to 1 degree, dilation/erosion, local and global pixel negation, contrast, brightness, each at 50%) plus real paper texture cut from blank margins of 141 open-licence BSB pages (data/paper_bg, 449 patches, 8 of 10 checked by eye usable). Confidence note: the paper's CNN went from SER 59.9 to 17.7 on OLiMPiC scanned with its list (one run, no ablation), but our SMT already trains with augment() on every run; I expect S1b to be below S1 or equal; chance that it lowers the mean below 0.225 (n=1 start vs control 0.2548): about 35%; it costs about 15 H100-h (loader bound on a shared node).",
+   "budget_h100h": 15
   }
  },
  "seeds": "start 0 only; control = n=3 mean 0.2548 (SD 0.0148) of smt.matched.lmx.256k; signal only below about 0.225",

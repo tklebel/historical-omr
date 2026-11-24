@@ -103,8 +103,24 @@ def degrade(img, rng, mode):
 
 
 def maybe_degrade(img, rng, share, mode):
-    """Part B1: a fraction `share` of lines is degraded, the rest stays clean."""
+    """Part B1: a fraction `share` of lines is degraded, the rest stays clean. mode 'olimpic' (T194, S1b): the paper's 8 operations plus margin paper from data/paper_bg (env OMR_PAPER_BG)."""
+    if mode == "olimpic":
+        return degrade_olimpic(img, rng, _paper_bg()) if rng.random() < share else img
     return degrade(img, rng, mode) if rng.random() < share else img
+
+
+_BG = None
+
+
+def _paper_bg():
+    global _BG
+    if _BG is None:
+        import os
+        from pathlib import Path
+        d = Path(os.environ.get("OMR_PAPER_BG", Path(__file__).resolve().parent.parent / "data" / "paper_bg"))
+        _BG = sorted(str(f) for f in d.glob("*.png"))
+        assert _BG, f"--age olimpic needs paper patches in {d} (ops/paper_backgrounds.py)"
+    return _BG
 
 
 # --- T194 "second damage run": the operation list of the OLiMPiC paper (Mayer et al., arXiv 2403.13763, Sec. 5, "Augmentations"),
