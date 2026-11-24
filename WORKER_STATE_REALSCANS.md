@@ -1,0 +1,3 @@
+# T195 REALSCANS
+Done: papers read (data/tmp_realscans/*.txt); OSSQ: ossq-omr cloned data/raw/git/ossq-omr (no images, no bulk release: Zenodo/HF "TBD"); work-level firewall done -> data/firewall/realscans_excluded_ossq_omr.jsonl (13 works). SMB downloaded data/raw/hf/PRAIG__SMB@1b75cc87bb47-bccfbc8f (685 pages); work keys 0 hits, polish symbolic 0 hits; pHash vs eval running (data/tmp_realscans/smb_fw.py -> smb_phash.json, log logs/t195_smbfw.log).
+Next: write data/firewall/realscans_excluded_smb.jsonl, docs/reviews/real_scan_sets_1124.md, SendMessage Manager, commit registry/sources/smb.yaml, new ossq yaml, allowed_hosts.

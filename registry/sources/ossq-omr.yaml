@@ -1,0 +1,9 @@
+id: ossq-omr
+name: OSSQ-OMR (OpenScore String Quartet for OMR, MALerLab, ISMIR 2026, arXiv 2608.10978)
+url: https://github.com/MALerLab/ossq-omr
+tier: train-candidate (firewalled; NOT in any training manifest)
+adapter: git clone (depth 1, branch omr-dev, commit 7a17e45cddc0b7064fc3a179b62caeb57595e993) into data/raw/git/ossq-omr
+access: open
+terms: "Repo LICENSE.txt: 'Creative Commons Legal Code / CC0 1.0 Universal' (data); paper CC BY 4.0; scanned images are IMSLP PDFs, not redistributed."
+pages: "0 images in the clone. MuseScore/MusicXML sources + alignment csv for 96 scanned scores (93 full scores). Paper: 11,304 scanned system images, not published (Zenodo/HF links TBD in README)."
+firewall: data/firewall/realscans_excluded_ossq_omr.jsonl (13 works, same OpenScore/IMSLP works as openscore-quartets-camera).

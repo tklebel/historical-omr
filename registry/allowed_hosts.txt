@@ -91,3 +91,4 @@ orka.bibliothek.uni-kassel.de  # imslp-library-count T71 (T58b): Universitaetsbi
 acervo.casadochoro.com.br  # imslp-library-count T71 (T58b): Casa do Choro score archive work pages linked from IMSLP, robots fetched 200 (default text, only Disallow: /profiles/) = allowed, 2026-11-10; counting only, no score_*.pdf requests
 data.commoncrawl.org   # T101 2026-11-14 columnar index, documented bulk route (D-2026-11-14-q)
 index.commoncrawl.org   # Ruggero 2026-11-14 cdx-api-ruling
+arxiv.org  # T195: papers for the two real-scan sets, 2026-11-24
