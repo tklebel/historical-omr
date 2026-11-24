@@ -745,3 +745,8 @@ Reset done (filled 2026-11-15T00:47Z from date -u): breaker reset 2026-11-15T00:
 - Confidence note (written before the run, in the prereg arm text): about 35% that the mean falls below 0.225 at n=1; cost about 15 H100-h (222 + 27 + 21 + 15 = about 285 of 520).
 - Alternatives: change S1 (refused: it is running); wait for the S1 read (the plan allows parallel; the hackathon is 11-30).
 - Decided by: this session under D-2026-11-24-ag (Ruggero: auto approve). Change if: the S1 read shows that damage does not help at all (then S1b is a bonus, not a decision).
+
+## D-2026-11-24-aj: decode scripts set OMR_SMT_HEIGHT from the run manifest; Part G note on homr confirm outputs
+- Chosen: jobs/musica/decode_confirm.slurm, vlm_decode_bs4.slurm and vlm_decode.slurm export OMR_SMT_HEIGHT read from the run's manifest.json (missing height = 256), so the guard of D-2026-11-24-ah never refuses a correct decode. Manager's audit 11-24 asked for it.
+- Part G log note (Manager 11-24): the cold auditor read homr's confirm OUTPUTS (musicxml files) to count beams; no confirm SCORE was opened by it. The only confirm looks so far are the stages copista-28m (0.2911) and homr-0.7.1 (0.2049, once, stage baseline_homr, 11-24 ~16:00Z), both written in data/eval/confirm_access.jsonl by the scorer.
+- Decided by: this session on the Manager's instruction.
