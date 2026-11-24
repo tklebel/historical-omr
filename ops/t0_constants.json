@@ -1,0 +1,9 @@
+{
+ "row_cover": 0.5,
+ "bar_cover": 0.9,
+ "bar_max_px": 4,
+ "win_lo": 0.3,
+ "win_hi": 0.7,
+ "strip_px": 160,
+ "ink_below": 220
+}
