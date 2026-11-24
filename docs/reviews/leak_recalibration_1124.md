@@ -1,5 +1,7 @@
 # T178: recalibrating the pseudo-label leak check for the 3,472-entry file (in advance, not on the T163 lines)
 
+Revised 2026-11-24 after the cold audit (supervisor/reviews/historical-omr-leakrule-audit-20261124.md): the Manager chose min9 (min10 is the alternative); min11 is NOT chosen. Items 1 to 6 of the revision are in sections 3, 4 and 6. Not applied anywhere.
+
 Date (date -u): Tue Nov 24 11:09 UTC 2026. Repo HEAD 29a34eb5. Nothing applied: no change to train/select.py, firewall/keys.py, any threshold or eval_grams.json. T163 flags and data/tmp-pl-sample were not read. Scripts: ops/t178_prepare.py (parses the 1,972 competitor outputs of ops/calibrate_sym.py and takes melodic lines of 300 clean OLiMPiC systems), ops/t178_measure.py (all numbers below, tmp/t178/measure.json), ops/t178_residual.py (item 5). Run under systemd-run MemoryMax=24G, .venv, CPU only.
 
 ## Sets used
@@ -8,7 +10,7 @@ Date (date -u): Tue Nov 24 11:09 UTC 2026. Repo HEAD 29a34eb5. Nothing applied: 
 - Positives P2 (planted-error variants, my addition): 300 clean OLiMPiC tuning systems with >= 20 grams (Random(0)), melodic lines copied with per-note error rate 5%, 10%, 20% (substitution of 1 or 2 semitones, deletion, stray insertion in equal parts), 3 random seeds each = 900 copies per rate, vs the clean entry of the same system. The 10-13 run had no OLiMPiC; the number of seeds (3) follows the 10-16 checker runs.
 - Negatives N1 (as calibrate_sym.py): each of the 1,703 measurable predictions vs every entry of a different set name, now over all 3,472 entries.
 - Negatives N2 (clean OLiMPiC tuning ground truth): 675 of the 1,396 tuning-tier lines have >= 20 grams (tier "tuning" of data/eval/olimpic-scanned/manifest.jsonl). Each is compared with all entries except its own and except every system of the same song (song id from the calibration manifest source_filename, all 2,529 systems). Small = the line has < 50 grams (642 lines), large = >= 50 (33 lines).
-- FAR = share of true leaks missed (1 minus recall). Upper 95% = one-sided Clopper-Pearson bound on that share. The 10-13 decision text gives recall per set, not a FAR number; I define FAR as the miss share and call the 0.10 bound on it the bar.
+- FAR = share of true leaks missed (1 minus recall). Upper 95% = one-sided Clopper-Pearson bound on that share. The 10-13 decision gives recall per set, not a FAR number, and accepts about 16% missed on Polish (measured here 83.9% caught) and about 95% missed on handwritten pages (4.7% caught). The 0.10 bound does NOT come from 10-13: it comes from DECISIONS.md lines 130-132 (the bar-length checker, FAR upper 95% <= 0.10, 200 planted errors x 3 seeds). I define FAR as the miss share and apply that bound to it by the Manager's brief.
 
 ## 1. Reproduction with the old file (four eval sets)
 - N1 against the four eval sets: 8 of 1,703 predictions flagged. Stored value reproduced.
@@ -49,20 +51,36 @@ Reading:
 - P2 at 10% and 20% noise already fails 0.10 with the current rule (0.125 and 0.549): the existing rule does not catch heavily corrupted copies of 28-gram answers. No candidate repairs that; larger k only worsens it. Noisy machine lines of short pieces are partly caught by the current rule only through chance matches.
 - Real positives with a small answer: only 12 of 681 pages (11 missed even now). The real-OMR evidence for small entries is thin; P2 is the only evidence for them and is planted, not real.
 
-## 3. Choice
-Bar fixed for this choice: upper 95% of the miss share <= 0.10 on (a) printed real-OMR pages (P1 printed) and (b) planted 5% copies (P2); among rules that meet both, lowest false-flag rate on clean OLiMPiC lines (N2). Caveat on how the bar was set: I first ran a version with a tier bug (all 2,472 OLiMPiC lines instead of the 1,396 tuning lines); I saw its P2 5% values (min10 about 0.08, min12 about 0.11) before writing item (b) down, and I added min9 and min11 to the grid after seeing min10 and min12. The grid and all numbers are recorded above; the bar on 5% noise is a judgement of mine, not a number from an earlier decision.
+## 3. Choice (revised by the Manager's decision)
+Chosen: the current containment threshold 0.25 AND at least 9 shared interval 6-grams (20-gram floor per set unchanged). Alternative: min10. Both come from the grid in section 2.
+- min9 numbers (grid, section 2): printed real pages 20 of 428 missed (up95 0.067, same as now); planted 5% copies 31 of 900 missed (Clopper-Pearson up95 0.046 as if 900 were independent; section 4 gives the cluster bootstrap, 0.046 as well); clean OLiMPiC tuning lines, same song excluded: small 56 of 642 (8.7%), large 2 of 33 (6.1%), against 84 of 642 and 2 of 33 now. Real OMR output against all entries: 175 of 1,703 (10.3%) against 326 now; against the four eval sets 6 against 8.
+- min10: planted 5% 40 of 900 (cluster up95 0.058), N2 small 45 of 642, large 1 of 33, real output 148 of 1,703.
+- min11: NOT chosen. Reason: Manager decision (10-13 says a dropped training page is cheap and a missed leak is not; the 0.084 was Clopper-Pearson over 900 copies that are 3 copies of 300 sources; min11 is the highest k under a bar written after the first run; 20-24 gram entries miss 19.1% at min11 against 9.1% now [audit's figures; my own seeds give 14.5% against 5.7%, section 4]).
+- How the bar and grid arose (kept for the record): I first ran a version with a tier bug (all 2,472 OLiMPiC lines instead of the 1,396 tuning lines); I saw its planted 5% values before writing the bar on 5% copies, and I added min9 and min11 to the grid after seeing min10 and min12. The bar on 5% noise is my judgement, not an earlier number. The printed real-page pool cannot tell the rules apart (the same 20 of 428 for min6 to min15), so "FAR 0.07" quotes that pool and says little about short answers.
+- The N2 clean lines are the ablation's tuning and test set (clean OLiMPiC tuning-dev ground truth) and min9 was selected on them: the clean false-flag numbers above are optimistic for that set and are not a held-out estimate.
+- Limit to state wherever this rule is described (select.py comment, amendment): the rule catches near-clean copies of eval items. It does NOT show that no eval item leaks; heavy-noise copies (10%, 20% errors), handwritten pages (4.7% caught) and Polish pages (83.9% caught) pass in part.
 
-Rules meeting both: base, min6, min8, min9, min10, min11 (scale8, scale10 too). min12 fails (b) at 0.109. Lowest N2 false-flag rate among them: min11.
+Not solved: with min9, 56 of 642 clean small lines and 175 of 1,703 real predictions are still flagged. No candidate keeps the miss bound for heavy noise (10%, 20% copies), Polish or handwritten pages; these were outside the bar already. Bar (b) rests on planted copies of single printed systems with my error model. The first real short machine lines will check this rule, and k must not be tuned on them afterwards.
 
-Chosen: the current containment threshold 0.25 AND at least 11 shared 6-grams (floor of 20 grams per set unchanged).
-- Bar (a): upper 95% 0.067 on printed real pages, equal to the current rule. Bar (b): 0.080 on planted 5% copies (58 of 900 missed; now 17 of 900).
-- Clean OLiMPiC lines, same song excluded: small 34 of 642 (5.3%, up95 0.070) against 84 of 642 (13.1%) now; large 1 of 33 against 2 of 33.
-- Real OMR output against all entries (N1): 118 of 1,703 (6.9%) against 326 (19.1%) now; against the four eval sets 5 against 8.
+## 4. New measurements for the audit (ops/t178_extra.py, tmp/t178/prep.pkl; planted 5% copies of 300 source systems, 3 copies each)
+Miss share of planted copies. Cluster bootstrap = resample the 300 source systems with replacement (4,000 draws), pooled miss share, 95th percentile = upper bound. The first group reuses the grid's copies (mixed substitution, deletion, stray insertion); the other two use the same sources with one error type only (5% rate). Entries with 20-24 grams: 400 of the 3,472 entries (396 OLiMPiC), 94 of the 300 sources.
 
-Not solved:
-- 34 of 642 clean small lines and 118 of 1,703 real predictions are still flagged. Item 5 (below): these are not same-title matches and come mostly from the large eval pages, not OLiMPiC entries (OLiMPiC entries are 8 of the 217 matching entries at min11 against 310 of 1,795 at base). A min of 11 shared grams against a page of 300 grams is still a coincidence for generic runs. Raising k further costs short true leaks (min12 breaks bar b; min15 misses 0.216 of 5% copies).
-- No candidate keeps the FAR bound for heavy noise (10%, 20% copies), the Polish set (0.229) or handwritten pages (0.972); these were already outside the bar.
-- Bar (b) rests on planted copies of single printed systems with my error model, not on real OMR output of short pieces. The first measurement on real machine output of short lines will be the check of this rule, and it must not be used to tune k afterwards.
+| noise | rule | miss, 900 copies | cluster up95 | miss, 94 sources with 20-24 grams (up95) | miss, 206 sources with >= 25 grams |
+|---|---|---|---|---|---|
+| mixed | base 0.25 | 0.019 | 0.028 | 0.057 (0.085) | 0.002 |
+| mixed | min9 | 0.034 | 0.046 | 0.085 (0.117) | 0.011 |
+| mixed | min10 | 0.044 | 0.058 | 0.110 (0.145) | 0.015 |
+| mixed | min11 | 0.064 | 0.080 | 0.145 (0.188) | 0.028 |
+| deletion-only | base 0.25 | 0.107 | 0.131 | 0.333 (0.397) | 0.003 |
+| deletion-only | min9 | 0.117 | 0.142 | 0.344 (0.408) | 0.013 |
+| deletion-only | min10 | 0.119 | 0.144 | 0.351 (0.415) | 0.013 |
+| deletion-only | min11 | 0.128 | 0.153 | 0.365 (0.429) | 0.019 |
+| substitution-only | base 0.25 | 0.014 | 0.021 | 0.018 (0.032) | 0.013 |
+| substitution-only | min9 | 0.044 | 0.057 | 0.096 (0.128) | 0.021 |
+| substitution-only | min10 | 0.066 | 0.081 | 0.142 (0.177) | 0.031 |
+| substitution-only | min11 | 0.088 | 0.104 | 0.177 (0.216) | 0.047 |
+
+Reading: the cluster bound (min9 0.046, min10 0.058, min11 0.080) is close to the independent Clopper-Pearson bound (0.046, 0.058, 0.084) on my seeds; the audit's own 20-seed run gave 0.073 at min11 and 0.095 for its cluster bootstrap, so the bound moves with the noise draw. Deletion-only copies already miss 10.7% now (up95 0.131 > 0.10) because a deleted note breaks 6 grams each; no k fixes that. Short entries (20-24 grams) carry the cost: 5.7% missed now, 8.5% at min9, 11.0% at min10, 14.5% at min11 (mixed noise, my seeds; the audit's seeds gave 9.1% now and 19.1% at min11, so the noise draw moves these by several points). The noise mix is my choice.
 
 ## 5. Residual look (ops/t178_residual.py)
 Clean lines flagged with the same-song systems removed: base 86 of 675, min11 35 of 675 (the 34 + 1 above). Same composer+title between the line and every flagging entry (olimpic_work_meta.tsv): 0 of 86 and 0 of 35, so the residual flags are not the same work under another song id. Entries flagging at min11, by set: quartets 110, musicorpus-test 38, Lieder 28, musicorpus-calib 22, Polish 11, OLiMPiC 8 (base: quartets 684, musicorpus-test 357, OLiMPiC 310, musicorpus-calib 254, Lieder 114, Polish 72).
@@ -73,5 +91,8 @@ Clean lines flagged with the same-song systems removed: base 86 of 675, min11 35
 - No FAR number exists in the 10-13 decision; the 0.10 bar and the 200-planted-errors-x-3-seeds design come from the 10-16 checker calibration (ops/calibrate_checkers.py), and I applied the bar to the miss share here by the Manager's brief.
 - P2 uses 300 sources x 3 seeds = 900 copies per rate, not 200 per type; the sources are tuning lines with >= 20 grams.
 
-RULE: leak flag only when containment is at least 0.25 and at least 11 interval 6-grams are shared (20-gram floor kept); FAR upper95 0.07; FALSE-FLAG small 34 of 642, large 1 of 33
+## 6. What must change in the code (not done here)
+train/select.py, symbolic_clear (line 40-41): it takes max of keys.containment (a ratio) and compares with PSEUDO_LABEL_SYM_THRESHOLD. It must also know the number of shared grams for the pair that reaches the ratio: add a constant (say PSEUDO_LABEL_MIN_SHARED = 9) and flag a pair only if the ratio >= 0.25 AND len(g & eg) >= 9. The max must be taken over pairs that pass both tests (a pair with the highest ratio and 5 shared grams must not hide a pair with ratio 0.26 and 12 shared). firewall/keys.py containment() returns only the ratio, so either a sibling function returning (ratio, shared) is needed or the count is computed in symbolic_clear. Other callers of PSEUDO_LABEL_SYM_THRESHOLD were not checked.
+
+RULE: leak flag only when containment is at least 0.25 and at least 9 interval 6-grams are shared (20-gram floor kept); FAR upper95 0.07; FALSE-FLAG small 56 of 642, large 2 of 33
 VERDICT: DRAFT
