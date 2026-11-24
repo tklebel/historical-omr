@@ -16,7 +16,7 @@ release/
     README-NC.md             "These folders are NOT Apache-2.0. Non-commercial. Share-alike where marked."
     <one folder per source>  its own LICENSE file (BY-NC, BY-NC-SA 4.0 or the source's own text), its own CREDITS.md,
                              and a CHANGES.md saying what we changed (we converted to LMX/kern lines)
-    austradmusic/ zenodo-14692025/ chinesemusicscore/ seils/ cocopops/ humdrum-nc-repos/ (densmore, joplin, scarlatti, mozart, haydn) benory/ debussy/
+    austradmusic/ zenodo-14692025/ chinesemusicscore/ seils/ cocopops/ starwars-thematic-corpus/ humdrum-nc-repos/ (densmore, joplin, scarlatti, mozart, haydn) debussy/   (benory removed 11-24: tier E, link-only)
   table/                     sources.tsv and sources.md (columns below); no data
   rebuild/                   scripts that fetch a linked source from its own page and build the lines on the user's side
 ```
@@ -37,3 +37,6 @@ licence_label values: the licence name for A and C; "custom terms: see source pa
 1. Build the table from the bundling note and the per-source files (about 25 rows). Write by hand, check numbers against mix_report.json.
 2. benory check, score by score. 3. Collect licence texts into the folders (copies of the local LICENSE files; for web-only sources save the page text and the date read). 4. Credit files. 5. A second reader checks every quote and the sums. 6. Ruggero reads the README and the table. 7. Only then, a copy step, run by the Manager (no session uploads).
 Time: steps 1-5 need about one working day of a sonnet worker plus my check; they fit before the freeze of 11-29. The hackathon is 11-30; the prerecorded-output freeze is 11-29 (hackathon_plan_1111.md). I have no other written release date; the Manager should confirm the day the folder is shown or shared.
+
+## Update 11-24 (cold audit of the build)
+benory is tier E (all four scores 'All Rights Reserved'), no folder. Sums now: A 3,836, C 6,326, D 9,107, E 12,494, Debussy 237 = 32,000. Licence extracts are named LICENSE-NOTE.txt with the legal-code URL; open folders have CHANGES.md; GregoBase CC0 re-read 2026-11-24T09:02:52Z.
