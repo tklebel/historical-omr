@@ -733,3 +733,9 @@ Reset done (filled 2026-11-15T00:47Z from date -u): breaker reset 2026-11-15T00:
 - Unchanged: free idle queues and our cards only (pick-lane first), no paid model, no Hugging Face upload, robots and the polite fetcher, a licence line per source, sealed and confirm sets under Part G, every score with its n, a confidence note before each run, cores 348-355 off limits and thread caps for onnxruntime runs.
 - Decided by: Ruggero (words above); taken by this session under the Manager's relay.
 - Change if: Ruggero or the Manager narrows it.
+
+## D-2026-11-24-ah: decode height = the height in the run manifest (guard); S4 at 512 is not a multiple of 28
+- Chosen: train/height_guard.py; predict_smt.decode and train_vlm.decode refuse when OMR_SMT_HEIGHT differs from manifest.json "height" (missing = 256). Reason: the decode height comes from the environment, the model does not store it (modeling_smt.py:24 position tables not saved), so a 384/512 model decoded with the variable unset would silently run at 256 (claim of Fable's helper 4, confirmed in code 11-24). Rule for every score: height of a score = the height in its run manifest. All 158 local manifests with a height say 256; no 384/512 model has been scored.
+- S4 note: the 7B image processor resizes to multiples of 28; 512 is not one (504 and 532 are), so the 7B resamples 512 to 504 and 256 to 252. S4 stays at 512 as preregistered; the S4 read says so; a later run at 392 or 504 avoids the second resampling.
+- Alternatives: change eval/harness.py to record height in the score file (refused: the harness hash is frozen).
+- Decided by: this session, on the Manager's instruction 11-24. Evidence: tests/test_height_guard.py, commit "decode refuses when OMR_SMT_HEIGHT differs...".
