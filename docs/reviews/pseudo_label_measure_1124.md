@@ -2,9 +2,9 @@
 
 Date (date -u, run right before writing): Tue Nov 24 09:56:13 UTC 2026. Code commit at the time: c25bd4dd (plus the new file ops/pl_measure.py). Plan and kill rule: docs/reviews/pseudo_label_ablation_plan_1124.md, docs/reviews/pseudo_label_prereg_issue41.md (GitHub issue 41).
 
-ACCEPTED: 272 of 699 lines; PENDING error read
+ACCEPTED: 272 of 699 lines; ERROR: 88 of 100 sample lines
 
-The error read of 100 accepted lines is not done. The sample is in data/tmp-pl-sample/sample/ (index.tsv, 100 png + 100 .lmx.txt, not committed: data/ is gitignored). The line above becomes `ACCEPTED: 272 of 699 lines; ERROR: 0 of 100 sample lines` (with the real count) only after that read.
+The error read of 100 accepted lines was done on 2026-11-24 by a model, not a person (docs/reviews/pseudo_label_sample_read_1124.md): 88 wrong, 9 plausible, 3 cannot judge. The 3 "cannot judge" lines are not counted in the 88. The sample is in data/tmp-pl-sample/sample/ (index.tsv, 100 png + 100 .lmx.txt, not committed: data/ is gitignored). 
 
 ## Transcriber
 - Model: train/runs/format2.olimpic8k.lmx.s2/last.pt, sha256 2bfb9754a3d7d38c9d4638f3b135d5e09431402dca5339671533d8c159ae08d8. Synthetic OLiMPiC lines only (8,000 lines, 40,000 steps, target LMX, manifest issue 34, code_commit 4cbe24a5, H100, 1.01 GPU-h).
