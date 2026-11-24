@@ -739,3 +739,9 @@ Reset done (filled 2026-11-15T00:47Z from date -u): breaker reset 2026-11-15T00:
 - S4 note: the 7B image processor resizes to multiples of 28; 512 is not one (504 and 532 are), so the 7B resamples 512 to 504 and 256 to 252. S4 stays at 512 as preregistered; the S4 read says so; a later run at 392 or 504 avoids the second resampling.
 - Alternatives: change eval/harness.py to record height in the score file (refused: the harness hash is frozen).
 - Decided by: this session, on the Manager's instruction 11-24. Evidence: tests/test_height_guard.py, commit "decode refuses when OMR_SMT_HEIGHT differs...".
+
+## D-2026-11-24-ai: S1b, a second scan-damage run with the OLiMPiC paper's operation list and margin paper
+- Chosen: submit S1b (jobs 221779 + resume 221780, Linz, free idle queue; gate ok; pick-lane 11-25T04:56Z): SMT LMX, 256k steps, seed 0, `--age olimpic --age-share 1.0`, everything else as S1 and the matched control (n=3 mean 0.2548). Why: worker report docs/reviews/scan_damage_vs_olimpic_1124.md: S1 ('page' mode) covers 4 of the paper's 8 operations (rotation, dilation/erosion, contrast, brightness; the last three one-sided or with other parameters); missing horizontal and vertical shift and local and global pixel negation; the paper's SER 59.90 -> 17.72 on OLiMPiC scanned (Table 3, one run, no per-operation ablation).
+- Confidence note (written before the run, in the prereg arm text): about 35% that the mean falls below 0.225 at n=1; cost about 15 H100-h (222 + 27 + 21 + 15 = about 285 of 520).
+- Alternatives: change S1 (refused: it is running); wait for the S1 read (the plan allows parallel; the hackathon is 11-30).
+- Decided by: this session under D-2026-11-24-ag (Ruggero: auto approve). Change if: the S1 read shows that damage does not help at all (then S1b is a bonus, not a decision).
