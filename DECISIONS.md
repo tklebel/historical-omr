@@ -712,3 +712,10 @@ Reset done (filled 2026-11-15T00:47Z from date -u): breaker reset 2026-11-15T00:
 - Alternatives: run the ablation anyway (rejected: prereg kill rule); lower the bar (rejected: rule written before the result).
 - Change if: a stronger teacher (the 256,000-step model, 0.2548 on tuning-dev) plus a filter that checks staff count, clef/key and system shape cuts the read error under 50% on a fresh sample of 100 (new prereg amendment).
 - Decided by: the preregistered rule (issue #41), applied by me; the Manager accepted the rule 11-24.
+
+## D-2026-11-24-t (Manager id; mine for the record): new confirm stages for the baseline looks and round C
+- Chosen (Manager ruling 2026-11-24, an ordinary choice under Ruggero's delegation D-2026-11-24-n): add `baseline_copista`, `baseline_homr` and `beat_homr_roundC` to eval/confirm_stages.json, one look per set each. Commit 2026-11-24 (message holds the five rules); eval/harness.py not edited.
+- Alternatives: reuse competitor_baselines (refused by the harness: its one look was used by Zeus, checkpoint 7e0b2d976537); skip the baseline looks (leaves no confirm bar for homr or copista).
+- Why: the single competitor_baselines stage was consumed by Zeus; copista (T190) and homr (T180) need their own stage, and our round C look needs one listed before it happens.
+- Change if: Ruggero rules otherwise on how many looks a set may have.
+- Evidence: HarnessRefused text on the first copista attempt (no look consumed); commit of this change precedes the scoring (confirm_access.jsonl order).
