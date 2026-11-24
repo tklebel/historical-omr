@@ -79,3 +79,9 @@ Not verified (the claims below rest on a web page I read once, or on no local li
 - no local licence text: zenodo 14692025, zenodo 5084914, austradmusic.au, NMD, the GitHub repositories with no licence file;
 - legal readings, which are judgement: a model as an adaptation, a render inheriting its source's terms, Gallica reuse reaching renders, the EU research exception.
 VERDICT: DRAFT, audited PASS WITH FIXES, fixes applied (22 of 22 sources placed; 3,836 of 32,000 lines clean to copy; rulings (a)-(c) are Ruggero's)
+
+## 7. Recount corrections after the build and the second reader (11-24, see hackathon_release_recount_1124.md and hackathon_release_second_reader.md)
+- The no-licence humdrum-data repositories hold 2,277 lines, not 2,637 (a typo; the E total 12,482 is right).
+- Per-file notices cover only part of some repositories (files with the notice / files in the repository): Tasso 149/149, inventions 23/23, liber-usualis 39/39, bach-wtc 2/15, shanahdt densmore 74/690, liber-usualis-ddmal 0/1,211. The "about 2,000 lines" and the figures in section 2 (liber-usualis 1,250, bach 38, densmore 690) are withdrawn; the split rows are in release_build/table/sources.tsv. All stay link-only in tier E.
+- CoCoPops is 327 lines; 33 lines come from the Star Wars Thematic Corpus (own readme, CC BY-NC 4.0). Tier C total unchanged, 6,338.
+- austradmusic.au: licence CC BY-NC-SA 4.0 re-read on the site footer 2026-11-24T08:58Z (ops/probe.py), so it stays in C.
