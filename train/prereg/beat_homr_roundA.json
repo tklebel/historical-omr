@@ -4,11 +4,27 @@
  "metric": "omr_ned",
  "dev_set": "olimpic-scanned",
  "tier": "tuning",
- "sizes": [8000],
- "arms": {"S1-age-page": {"diff": "--age page --age-share 1.0, 256k steps", "budget_h100h": 6.2},
-          "S2-height384": {"diff": "OMR_SMT_HEIGHT=384, 256k steps", "budget_h100h": 14},
-          "S3-512k-resume": {"diff": "matched.s0 continued from 256000 to 512000", "budget_h100h": 6.2},
-          "S4-7B-height512": {"diff": "HELD: train_vlm, OMR_SMT_HEIGHT=512, 2000 steps", "budget_h100h": 6.4}},
+ "sizes": [
+  8000
+ ],
+ "arms": {
+  "S1-age-page": {
+   "diff": "--age page --age-share 1.0, 256k steps",
+   "budget_h100h": 6.2
+  },
+  "S2-height384": {
+   "diff": "OMR_SMT_HEIGHT=384, 256k steps",
+   "budget_h100h": 14
+  },
+  "S3-512k-resume": {
+   "diff": "matched.s0 continued from 256000 to 512000",
+   "budget_h100h": 6.2
+  },
+  "S4-7B-height512": {
+   "diff": "RELEASED 2026-11-24 by the Manager after the token-count check (1,260 image tokens per tuning line at 512, 0 of 1,396 lines shrunk by max_pixels): train_vlm LoRA, OMR_SMT_HEIGHT=512, 2000 steps, micro-batch 2 (memory only), start 0; control: 7B mean 0.2436, range 0.2303-0.2668 (n=3)",
+   "budget_h100h": 6.4
+  }
+ },
  "seeds": "start 0 only; control = n=3 mean 0.2548 (SD 0.0148) of smt.matched.lmx.256k; signal only below about 0.225",
  "steps": 256000,
  "batch": 16,
