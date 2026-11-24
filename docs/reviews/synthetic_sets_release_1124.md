@@ -8,8 +8,8 @@ Rows are lines of a training file (one system of music per row, one image). "Usa
 
 | Set (data/datasets/...) | Rows (train.jsonl) | Image files on disk | Usable after leak chain | Target fields |
 |---|---|---|---|---|
-| olimpic-synthetic | 14,390 | 0 in the folder; PNGs are in raw/olimpic-1.0-synthetic/samples: 17,945 (train 15,014 + dev 1,438 + test 1,493 listed in samples.*.txt) | 13,043 | ekern |
-| olimpic-synthetic-norm | 14,390 | none (same images) | 13,043 | ekern (one dialect) |
+| olimpic-synthetic | 14,390 | 0 in the folder; PNGs are in raw/olimpic-1.0-synthetic/samples: 17,945 (train 15,014 + dev 1,438 + test 1,493 listed in samples.*.txt) | 8,219 (13,043 after leak_check.json only; work_exclusion.json removes 417 songs, 5,396 lines, that share an IMSLP file or work with an eval item; union 8,219, from the 11-24 cold audit) | ekern |
+| olimpic-synthetic-norm | 14,390 | none (same images) | 8,219 (see the row above) | ekern (one dialect) |
 | olimpic-synthetic-lmx | 14,390 | none (same images) | not in SIZE.json | ekern, lmx, lmx_tokens |
 | grandstaff | 41,598 | 41,598 | 37,571 | ekern |
 | grandstaff-norm | 41,598 | none (same images) | 37,571 | ekern |
@@ -62,9 +62,9 @@ Same model (SMT, 10.9 M parameters, from scratch), same 8,000 lines, 40,000 step
 | pdmx-piano-norm, 32,000 lines | 0.7755 | 0.0044 | 3 | stage1b.pdmx.n32000 (confirm tier, seed 0, n=1: 0.7606, results/stage1b_table.md) |
 | pdmx-piano-norm with scan-style damage (page), 8,000 | 0.8242 | 0.0071 | 3 | stage1c.pdmx.n8000.page |
 
-Other runs on OLiMPiC synthetic 8,000 lines (scorer hash 47ede4e5f495926e, so not comparable with the table above): LMX target 40,000 steps 0.3376 (sd 0.0123, n=5, format2.olimpic8k.lmx); LMX 256,000 steps 0.2548 (sd 0.0147, n=3, smt.matched.lmx.256k); kern then LMX 256,000 steps 0.2601 (n=3); kern+sep+LMX 0.2518 (n=3). These are the best scores any model trained on one of our synthetic sets has reached on tuning dev.
+Other runs on OLiMPiC synthetic 8,000 lines: LMX target 40,000 steps 0.3376 (sd 0.0123, n=5, format2.olimpic8k.lmx; scorer hash a54b911a7e2d358b, the same as the table above, corrected after the cold audit of 11-24; a different target format, so still a different row); and, with scorer hash 47ede4e5f495926e (not comparable with the table above): LMX 256,000 steps 0.2548 (sd 0.0147, n=3, smt.matched.lmx.256k); kern then LMX 256,000 steps 0.2601 (n=3); kern+sep+LMX 0.2518 (n=3). These are the best scores any model trained on one of our synthetic sets has reached on tuning dev.
 
-Highest on this measure: OLiMPiC synthetic (0.4662, n=3; 0.2548 with LMX at 256,000 steps, n=3). Caution: the test images are scans of OpenScore Lieder pages, and OLiMPiC synthetic is rendered from the same corpus with the same label recipe, so the score measures domain match as much as render quality. GrandStaff and PDMX are Verovio renders of other repertoire; they score 0.80 to 0.82 on the same eval, about 0.34 NED worse. I cannot separate "better transcription" from "closer to the test music" with the files we have. The PDMX curve goes from 0.8234 (8,000) to 0.7755 (32,000), so more PDMX lines help a little but do not reach OLiMPiC synthetic at 8,000.
+Highest on this measure: OLiMPiC synthetic (0.4662, n=3; 0.2548 with LMX at 256,000 steps, n=3). Comparability (cold audit 11-24): the OLiMPiC synthetic mean and the mix mean each combine seed 0 on H100 with seeds 1 and 2 on RTX PRO 6000 Blackwell; all 9 PDMX runs and the GrandStaff run are H100; the 3 PDMX page-damage runs are Blackwell; the lines actually used are 7,986 (OLiMPiC), 7,988 (mix), 7,996 (GrandStaff) and 8,000 (PDMX), not exactly 8,000; no same-run H100 against Blackwell comparison exists, so the size of a card effect is unknown; the gap of 0.47 to 0.82 is far larger than any seed sd (0.016 or less), so the ranking holds. The cold audit also found that the 'leak chain' differs by set: the v1b results are merged into the rendered-32k and rendered-128k leak files but not into the olimpic-synthetic and pdmx-piano ones. Caution (audited: it is closeness, not a shared-score leak; the OLiMPiC train, dev and test partitions are disjoint by score id, and the synthetic training lines share zero score ids with the 100 tuning songs, but 348 training songs come from IMSLP files that also hold a tuning song and 404 songs (5,259 lines) share an opus-level work key with one; the README guarantees set-level separation only for the test partition): the test images are scans of OpenScore Lieder pages, and OLiMPiC synthetic is rendered from the same corpus with the same label recipe, so the score measures domain match as much as render quality. GrandStaff and PDMX are Verovio renders of other repertoire; they score 0.80 to 0.82 on the same eval, about 0.34 NED worse. I cannot separate "better transcription" from "closer to the test music" with the files we have. The PDMX curve goes from 0.8234 (8,000) to 0.7755 (32,000), so more PDMX lines help a little but do not reach OLiMPiC synthetic at 8,000.
 
 No model trained on rendered-32k-lmx or rendered-128k-lmx has been scored: row T51 (check expects data/eval/results/smt.render*.lmx*) has not run. So the largest synthetic sets have no downstream quality number: not measured. No model trained on src-mix-32k has been scored either (row T111 built the set only).
 
@@ -76,7 +76,7 @@ No model trained on rendered-32k-lmx or rendered-128k-lmx has been scored: row T
 | rendered-128k-lmx (cap 40 render) | systems total / candidates / kept | 317,756 / 274,032 / 157,882 (kept 49.7% of systems; musescore 78,020 of 169,699 = 46.0%, verovio 79,862 of 148,057 = 53.9%) |
 | rendered-128k-lmx | dropped for too few notes (below the sparsest 5% of OLiMPiC lines) | 95,655 systems (54,418 musescore, 41,237 verovio) |
 | rendered-32k-lmx | systems total / kept | 89,202 / 32,281 (36.2%) |
-| leak chain survival | usable / rows | rendered-128k 128,571 / 156,290 (82.3%); rendered-32k 27,255 / 32,000 (85.2%); pdmx-piano 75,136 / 80,002 (93.9%); grandstaff 37,571 / 41,598 (90.3%); olimpic-synthetic 13,043 / 14,390 (90.6%) |
+| leak chain survival | usable / rows | rendered-128k 128,571 / 156,290 (82.3%); rendered-32k 27,255 / 32,000 (85.2%); pdmx-piano 75,136 / 80,002 (93.9%); grandstaff 37,571 / 41,598 (90.3%); olimpic-synthetic 8,219 / 14,390 (57.1%) after leak_check.json plus work_exclusion.json (13,043 / 14,390 = 90.6% with leak_check.json alone) |
 | conversion floor of the label formats on real eval ground truth | OMR-NED of the MusicXML to label to MusicXML round trip, OLiMPiC scanned tuning, 1,396 lines | kern 0.1062, LMX 0.0318 (data/eval/results/oracle.kern-roundtrip, oracle.lmx-roundtrip; hash 47ede4e5f495926e, n=1 scoring). This is the eval ground truth, not a synthetic set |
 | dialect normalisation check | identical MusicXML after normalising | GrandStaff 500 of 500, OLiMPiC 498 of 500 (train/prereg/stage1n-data-recipe.json data_note; 2 lose a printed courtesy flat) |
 
@@ -134,4 +134,4 @@ Sources: SIZE.json (11-22 12:47Z), data/sweep/funnel.tsv (394 rows: rejected 290
 - Usable-after-leak counts for olimpic-synthetic-lmx, smoke-grandstaff, src-mix-32k.
 - CPU or GPU hours for every remaining item that shows "not measured".
 
-VERDICT: DRAFT
+VERDICT: DRAFT (cold audit 11-24 FAIL on four points, corrected here; re-audit before it reaches Ruggero; see synthetic_sets_audit_1124.md)
