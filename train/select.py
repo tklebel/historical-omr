@@ -26,18 +26,31 @@ CLEARED = "symbolic-clear"
 # 0.7% of pages. (keys.SYM_THRESHOLD 0.3, measured on clean transpositions, stays for clean symbolic sources.)
 # Handwritten leaks are NOT caught this way: they rest on book exclusion, pHash and work identity (DECISIONS 2026-10-13).
 PSEUDO_LABEL_SYM_THRESHOLD = 0.25
+# Declared 2026-11-24 before any pseudo-label line was seen (amendment to prereg #41; docs/reviews/leak_recalibration_1124.md,
+# T178, cold audit 11-24, Manager decision): a page is a leak only when containment >= PSEUDO_LABEL_SYM_THRESHOLD AND at least
+# PSEUDO_LABEL_MIN_SHARED interval 6-grams are shared with the eval answer. Short generic answers (median 28 grams) reach
+# containment 0.25 with 5-6 shared grams by chance. min10 is the listed alternative; min11 was not chosen. The 20-gram floor
+# (firewall.keys.MIN_GRAMS) stays. LIMIT: this catches NEAR-CLEAN COPIES of eval items; it does not show that no eval item leaks
+# (planted 5% copies missed 3.4%, deletion-only noise 11.7%, entries with 20-24 grams 8.5%). Selected on the clean OLiMPiC tuning
+# lines, which are also the ablation's tuning/test set, so the false-flag numbers are optimistic for that set. The line-set leak
+# check train/leak_check_lines.py keeps the plain 0.25 rule on purpose (it protects training sets, it is not the pseudo-label path).
+PSEUDO_LABEL_MIN_SHARED = 9
 
 
-def symbolic_clear(pool: list[dict], eval_grams: dict[str, set]) -> tuple[list[dict], list[tuple]]:
+def symbolic_clear(pool: list[dict], eval_grams: dict[str, set], min_shared: int | None = None) -> tuple[list[dict], list[tuple]]:
     """page["grams"]: {teacher: interval n-grams of its transcription}; eval_grams: {eval page id: n-grams of the answer}.
+    A page leaks when containment >= PSEUDO_LABEL_SYM_THRESHOLD with an answer it shares at least min_shared n-grams with
+    (default PSEUDO_LABEL_MIN_SHARED; min_shared=0 is the old containment-only rule, for the 'strict' comparison).
     Returns (pages marked cleared, leaks as (page id, containment, teacher, eval page id))."""
+    ms = PSEUDO_LABEL_MIN_SHARED if min_shared is None else min_shared
     if not eval_grams:
         raise ValueError("no eval fingerprints given: the check would clear every page")
     kept, leaks = [], []
     for p in pool:
         if not p.get("grams"):
             raise ValueError(f"page {p['id']} has no teacher transcription fingerprint; it cannot be cleared")
-        c, t, e = max((containment(g, eg), t, e) for t, g in p["grams"].items() for e, eg in eval_grams.items())
+        c, t, e = max(((containment(g, eg), t, e) for t, g in p["grams"].items() for e, eg in eval_grams.items()
+                       if len(g & eg) >= ms), default=(0.0, None, None))
         if c >= PSEUDO_LABEL_SYM_THRESHOLD:
             leaks.append((p["id"], c, t, e))
         else:
