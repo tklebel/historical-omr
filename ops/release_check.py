@@ -1,5 +1,5 @@
 """Checks for the hackathon release folder (plan: docs/reviews/hackathon_release_layout_1124.md). Local build only: release_build/ (gitignored).
-usage: python3 ops/release_check.py table|benory|files|counts|reader   exit 0 = pass, else the first failure is printed."""
+usage: python3 ops/release_check.py table|benory|files|counts|reader|readme|recall   exit 0 = pass, else the first failure is printed."""
 import csv, glob, os, re, sys
 from pathlib import Path
 R = Path(__file__).resolve().parent.parent
@@ -56,6 +56,19 @@ def counts():
     assert n("data-open") == want_open == TIER["A"], f"open folders {n('data-open')} lines, table says {want_open}, tier A {TIER['A']}"
     assert n("data-nc") == want_nc <= TIER["C"] + TIER["DEB"], f"nc folders {n('data-nc')} lines, table says {want_nc}, limit {TIER['C'] + TIER['DEB']}"
     print("counts ok: open", n("data-open"), "nc", n("data-nc"))
+
+
+def readme():
+    t = (B / "README.md").read_text()
+    assert "You are responsible for having the right to use each source; several allow research use only." in t
+    print("readme ok")
+
+
+def recall():
+    t = (R / "docs/reviews/model_recall_test_1124.md").read_text()
+    assert re.search(r"^RECALL: \d+ of \d+ training lines reproduced from near-empty input; \d+ of \d+ training images matched", t, re.M), "need the RECALL line"
+    assert re.search(r"^VERDICT: ", t, re.M)
+    print("recall ok")
 
 
 def reader():
