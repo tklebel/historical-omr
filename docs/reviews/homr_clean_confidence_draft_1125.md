@@ -3,7 +3,9 @@
 Not final: the lines marked [SLICE] are filled when the slice worker reports. All other numbers are from docs/reviews/homr_clean_prep_1124.md, homr_clean_conversion_1124.md and the result files; none audited.
 
 ## What the run does
-homr (AGPL-3.0, commit 412ec80a, code kept in data/homr_clean, apart from our Apache repo) is trained from scratch the way its own `train.py transformer` does it: 35 epochs, batch 16 with accumulation 2, learning rate 1e-4, on staff-line images from OpenScore Lieder, string quartets, 20,000 PDMX scores and GrandStaff. We remove from its sources every song that is in or near our test sets (233 Lieder, 7 quartets, 427 PDMX, 191 GrandStaff lines; 0 test ids left in the 20,800-entry source list; planted-id test passes). Then we score the new transformer on OLiMPiC scanned tuning (1,396 lines) with the same scorer as every other system.
+homr (AGPL-3.0, commit 412ec80a, code kept in data/homr_clean, apart from our Apache repo) is retrained the way its own `train.py transformer` does it: 35 epochs, batch 16 with accumulation 2, learning rate 1e-4, on staff-line images from OpenScore Lieder, string quartets, 20,000 PDMX scores and GrandStaff. We remove from its sources every song that is in or near our test sets (233 Lieder, 7 quartets, 427 PDMX, 191 GrandStaff lines; 0 test ids left in the 20,800-entry source list; planted-id test passes). Then we score the new transformer on OLiMPiC scanned tuning (1,396 lines) with the same scorer as every other system.
+
+Wording rule (Manager, 11-25): homr's image backbone is the ImageNet-pretrained timm convnext_tiny, so never write 'from scratch'. Write: 'backbone pretrained on ImageNet; all music-reading parts retrained on data without our test works'.
 
 ## What the number means
 It answers one question: how well does homr's reader do when it never saw our test music. Today's bar, homr main, scores 0.1274 on tuning, but it trained on 179 of our 180 test songs (about 175 after its own file drops), so 0.1274 is not a held-out number. The clean score is the honest comparison with our 7B (0.2436, 3 random starts) and with copista.
