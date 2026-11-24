@@ -199,7 +199,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--issue", type=int, default=28)
     ap.add_argument("--group", default="stage1-data-recipe")
-    ap.add_argument("--age", default="none", choices=["none", "page", "page+text"], help="scan-style look of training images (train/degrade.py)")
+    ap.add_argument("--age", default="none", choices=["none", "page", "page+text", "olimpic"], help="scan-style look of training images (train/degrade.py)")
     ap.add_argument("--age-share", type=float, default=1.0, help="share of training images that get the look (stage 2 part B1)")
     ap.add_argument("--target", default="kern", choices=["kern", "lmx", "both", "kern-lmx"], help="kern-lmx: kern targets for the first --switch-frac of the steps, then LMX (vocab_both.json); lmx: LMX tokens from the lmx field (recipe source <source>-lmx, vocab_lmx.json); both: kern, <sep>, LMX (same recipe, vocab_both.json)")
     ap.add_argument("--switch-frac", type=float, default=2 / 3, help="kern-lmx only: share of the steps trained on kern targets")

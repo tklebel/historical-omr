@@ -1,0 +1,1 @@
+beat1.agepaper.s0 --recipe olimpic-synthetic-lmx:1 --target lmx --lines 8000 --seed 0 --issue 42 --group beat1 --no-wandb --steps 256000 --age olimpic --age-share 1.0
