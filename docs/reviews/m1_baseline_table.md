@@ -22,7 +22,11 @@ ROWS: 7 baseline rows from 4 model families; reproduced 5 rows, unreproduced 2 r
 
 ## Own models, not baselines (outside the reproduced count)
 
-Qwen2.5-VL-7B LoRA, LMX output, trained by us on 8,000 OLiMPiC synthetic lines (LIMITATIONS.md 2026-11-08): OMR-NED 0.2772, sd 0.0733, n=3 seeds (0.2385, 0.2314, 0.3617), OLiMPiC scanned tuning-dev, 1,396 lines, from data/eval/results/vlm.a3.lmx/olimpic-scanned.tuning.json, data/eval/results/vlm.a3.lmx/olimpic-scanned.tuning.s1.json, data/eval/results/vlm.a3.lmx/olimpic-scanned.tuning.s2.json. The other 7B models (kern, olmOCR-2-7B) are in LIMITATIONS.md with one seed each. No published number exists to reproduce.
+Qwen2.5-VL-7B LoRA, LMX output, trained by us on 8,000 OLiMPiC synthetic lines (LIMITATIONS.md 2026-11-08): OMR-NED 0.2436, sd 0.0201, n=3 seeds (0.2338, 0.2303, 0.2668), OLiMPiC scanned tuning-dev, 1,396 lines, from data/eval/results/vlm.a3.lmx.bs4/olimpic-scanned.tuning.json, data/eval/results/vlm.a3.lmx.bs4/olimpic-scanned.tuning.s1.json, data/eval/results/vlm.a3.lmx.bs4/olimpic-scanned.tuning.s2.json. The other 7B models (kern, olmOCR-2-7B) are in LIMITATIONS.md with one seed each. No published number exists to reproduce.
+
+Our SMT (10.9M parameters, LMX, 256,000 steps, 8,000 OLiMPiC lines): OMR-NED 0.2548, sd 0.0147, n=3 starts (0.2708, 0.2518, 0.2419), OLiMPiC scanned tuning-dev, from data/eval/results/smt.matched.lmx.256k/. No published number exists to reproduce.
+
+Confirmation-dev looks (one look per stage, Part G): homr-0.7.1 0.2049 (CI 0.1785-0.2318, 1076 lines, n=1, hash 47ede4e5); copista-28m-1.3.4 0.2911 (CI 0.2401-0.3515, 1076 lines, n=1, hash 47ede4e5). Our models: no confirmation look yet.
 
 ## Gaps: named baselines with no row, and the task row that closes each
 

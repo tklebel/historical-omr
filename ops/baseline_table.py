@@ -52,11 +52,21 @@ def tool_row(name, model, lic):
             f"{d['n_pages']} images, {d['n_replaced_by_placeholder']} crashed or empty scored as 1.0, harness hash {d['harness_hash']}, {f.relative_to(R)}; licence {lic}; not a row in baselines.jsonl, so outside the ROWS count |")
 
 
-own = sorted(glob.glob(str(R / "data/eval/results/vlm.a3.lmx/olimpic-scanned.tuning*.json")))
+own = sorted(glob.glob(str(R / "data/eval/results/vlm.a3.lmx.bs4/olimpic-scanned.tuning*.json")))   # the batch-4 runs: the control of the 11-24 plan (11-24: was vlm.a3.lmx, 0.2772)
 own = [f for f in own if "rescore" not in f]   # seed files: tuning.json (seed 0), .s1, .s2; the rescore file repeats seed 0
 neds = [json.load(open(f))["omr_ned"] for f in own]
+sm = sorted(glob.glob(str(R / "data/eval/results/smt.matched.lmx.256k/olimpic-scanned.tuning*.json")))
+sn = [json.load(open(f))["omr_ned"] for f in sm]
+smt_line = f"OMR-NED {statistics.mean(sn):.4f}, sd {statistics.stdev(sn):.4f}, n={len(sn)} starts ({', '.join(f'{x:.4f}' for x in sn)}), OLiMPiC scanned tuning-dev, from data/eval/results/smt.matched.lmx.256k/."
+def _c(model):
+    f = R / f"data/eval/results/{model}/olimpic-scanned.confirm.json"
+    if not f.exists(): return f"{model}: no look yet"
+    d = json.load(open(f)); return f"{model} {d['omr_ned']:.4f} (CI {d['ci95'][0]:.4f}-{d['ci95'][1]:.4f}, {d['n_pages']} lines, n=1, hash {d['harness_hash'][:8]})"
+conf_line = "; ".join(_c(m) for m in ("homr-0.7.1", "copista-28m-1.3.4")) + ". Our models: no confirmation look yet."
 out += ["## Own models, not baselines (outside the reproduced count)", "",
         f"Qwen2.5-VL-7B LoRA, LMX output, trained by us on 8,000 OLiMPiC synthetic lines (LIMITATIONS.md 2026-11-08): OMR-NED {statistics.mean(neds):.4f}, sd {statistics.stdev(neds):.4f}, n={len(neds)} seeds ({', '.join(f'{x:.4f}' for x in neds)}), OLiMPiC scanned tuning-dev, 1,396 lines, from {', '.join(os.path.relpath(f, R) for f in own)}. The other 7B models (kern, olmOCR-2-7B) are in LIMITATIONS.md with one seed each. No published number exists to reproduce.", "",
+        "Our SMT (10.9M parameters, LMX, 256,000 steps, 8,000 OLiMPiC lines): " + smt_line + " No published number exists to reproduce.", "",
+        "Confirmation-dev looks (one look per stage, Part G): " + conf_line, "",
         "## Gaps: named baselines with no row, and the task row that closes each", "",
         "| baseline | task row | state |", "|---|---|---|",
         "| SMT as released (PRAIG/smt-fp-grandstaff) | T9 (issue #36) | weights cached, not scored; needs issue, prereg, A07 stamp, GPU 2 or 3 on artemis |",
