@@ -719,3 +719,10 @@ Reset done (filled 2026-11-15T00:47Z from date -u): breaker reset 2026-11-15T00:
 - Why: the single competitor_baselines stage was consumed by Zeus; copista (T190) and homr (T180) need their own stage, and our round C look needs one listed before it happens.
 - Change if: Ruggero rules otherwise on how many looks a set may have.
 - Evidence: HarnessRefused text on the first copista attempt (no look consumed); commit of this change precedes the scoring (confirm_access.jsonl order).
+
+## D-2026-11-24-u (Manager id): IMSLP leaderboard stays closed
+- Chosen (Ruggero 2026-11-24, via the Manager, verbatim): "No until much stronger thx". No prediction file goes to the IMSLP leaderboard Space or to any Hugging Face Space; the strict reading of the upload ban stays (it covers predictions sent to a Space).
+- Alternatives: submit predictions (refused by Ruggero); read the ban as naming only models, datasets and checkpoints (not taken).
+- Why: his answer. The row for the IMSLP piano set in the copista bar table stays "not usable now"; he decides again when the model is much stronger.
+- Change if: Ruggero says the model is strong enough, or names a repo.
+- Evidence: docs/reviews/beat_copista_amendment_1124.md (table row and section 1).
