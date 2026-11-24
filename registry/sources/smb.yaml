@@ -3,8 +3,9 @@ name: Sheet Music Benchmark (PRAIG)
 url: https://huggingface.co/datasets/PRAIG/SMB
 tier: eval
 adapter: repo
-access: "manual-gated; REQUEST FILED 2026-10-10 (affiliation: University of Graz, IDea_Lab, research evaluation of OMR); PENDING owner approval (re-checked 2026-10-11 07:45Z on metadata.jsonl: 403 awaiting review; the 06:32Z \"OK\" read only README.md, which gated repos serve to anyone)"
+access: "gated manual; ACCESS GRANTED 2026-11-10 (D-2026-11-10, form submitted in Ruggero name, parquet read 206); T195 fetched 2026-11-24"
 terms: "CC-BY-NC-4.0 (non-commercial)."
-pages: "685"
+pages: "685 (469 pianoform)"
 firewall: eval-only. Never in any training pool; its source corpus is checked by firewall/keys.py before training.
 terms_copy: data/registry/gated_terms/ (README saved at access time where readable)
+t195: "2026-11-24 downloaded to data/raw/hf/PRAIG__SMB@1b75cc87bb47-bccfbc8f (parquet 366,854,135 B + metadata.jsonl). 685 pages, 469 pianoform (2,686 regions, 121 works). Firewall: data/firewall/realscans_excluded_smb.jsonl (0 rows)."
