@@ -169,6 +169,22 @@ def ledger_k(ledger: Path, current_hash: str, eval_set: str, tier: str, judged: 
     return {"rows": len(rows), "sha256": hashlib.sha256(raw).hexdigest(), "k": len(models), "models": sorted(models), "exempted": exempted}
 
 
+def apply_climb_rules(c: dict | None, v: dict) -> dict | None:
+    """Part G rules 5-7 (eval/partg_climb.py), wired in 11-24 (row T102). spec["climb"] = {climb_spent_h, remaining_h, gpu_h, gain_ned, consecutive_failed, gpu_h_since_last_win,
+    and for a confirmation look: confirm_look true, ticks_since_last_confirm}. Refuses (ValueError -> VERDICT: REFUSED) a candidate over the climb share or the cost per 0.01 NED, and a
+    confirm look under 5 ticks after the last or without a tuning win; prints the ceiling flag. No 'climb' key = no check (older specs keep working)."""
+    if c is None:
+        return None
+    import eval.partg_climb as pc
+    if not pc.climb_budget_ok(c["climb_spent_h"], c["remaining_h"]):
+        raise ValueError(f"Part G rule 5: climb spent {c['climb_spent_h']} GPU-h is over a third of the remaining {c['remaining_h']}")
+    if not pc.win_cost_ok(c["gpu_h"], c["gain_ned"]):
+        raise ValueError(f"Part G rule 5: {c['gpu_h']} GPU-h for a gain of {c['gain_ned']} NED is over 10 GPU-h per 0.01")
+    if c.get("confirm_look") and not pc.confirm_allowed(bool(v["win"]), c["ticks_since_last_confirm"]):
+        raise ValueError(f"Part G rule 6: a confirmation look needs a tuning win and at least 5 ticks since the last (win={v['win']}, ticks={c['ticks_since_last_confirm']})")
+    return {"ceiling_reached": pc.ceiling_reached(c["consecutive_failed"], c["gpu_h_since_last_win"]), "rules": "5,6,7 checked"}
+
+
 def from_spec(spec: dict, ledger: Path = DATA / "eval" / "tuning_ledger.jsonl", current_hash: str = None) -> dict:
     if "k_tested" in spec:
         raise ValueError("k is computed from the tuning ledger, not pinned in the spec")
@@ -179,7 +195,8 @@ def from_spec(spec: dict, ledger: Path = DATA / "eval" / "tuning_ledger.jsonl", 
     hw = side_hardware(spec["candidate"]), side_hardware(spec["incumbent"])
     lk = ledger_k(ledger, current_hash, cand[0]["eval_set"], cand[0]["tier"], {r["model"] for r in cand + inc})
     v = verdict(cand, inc, lk["k"], (hw[0][0], hw[1][0]), (spec["candidate"]["family"], spec["incumbent"]["family"]))
-    return {**v, "hardware": [hw[0], hw[1]], "hardware_note": "manifest hardware of each seed's training run; lane and site are not verified",
+    climb = apply_climb_rules(spec.get("climb"), v)
+    return {**v, "climb": climb, "hardware": [hw[0], hw[1]], "hardware_note": "manifest hardware of each seed's training run; lane and site are not verified",
             "exempted": lk["exempted"], "ledger": {k: lk[k] for k in ("rows", "sha256", "k")}}
 
 
