@@ -726,3 +726,10 @@ Reset done (filled 2026-11-15T00:47Z from date -u): breaker reset 2026-11-15T00:
 - Why: his answer. The row for the IMSLP piano set in the copista bar table stays "not usable now"; he decides again when the model is much stronger.
 - Change if: Ruggero says the model is strong enough, or names a repo.
 - Evidence: docs/reviews/beat_copista_amendment_1124.md (table row and section 1).
+
+## D-2026-11-24-ag: until the hackathon nothing waits for approval; Fable's no-regret list taken
+- Chosen (Ruggero 2026-11-24, typed to Fable, relayed by the Manager, verbatim): "for omr i just auto approve everything and any data u think we need to do to prepare for our hackathon". Manager released S4 (T184), T175 and the stage-2 GPU-hour cap if a run would hit it (write hours used in STATE).
+- Taken now (Fable consultant list, claims unverified, each step checks its claim): (1) homr main with beams on OLiMPiC scanned tuning (CPU), (2) S4 submitted (221662/221663), image-token cap checked: max_pixels 12,845,056, 1,260 tokens median at 512, 0 of 1,396 lines shrunk, (3) copista with the voice staff cropped, (4) scan damage compared with the OLiMPiC paper list, (5) public real scans with transcriptions: scanned quartet systems (arXiv 2608.10978) and Sheet Music Benchmark pianoform pages (arXiv 2506.10488), firewall before any training use, (6) 20 random lines per synthetic set read, (7) homr training script read.
+- Unchanged: free idle queues and our cards only (pick-lane first), no paid model, no Hugging Face upload, robots and the polite fetcher, a licence line per source, sealed and confirm sets under Part G, every score with its n, a confidence note before each run, cores 348-355 off limits and thread caps for onnxruntime runs.
+- Decided by: Ruggero (words above); taken by this session under the Manager's relay.
+- Change if: Ruggero or the Manager narrows it.
