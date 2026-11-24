@@ -1,4 +1,4 @@
-"""Read every line of an eval set tier with a trained SMT checkpoint (batched greedy decoding), write ekern, convert
+"""Read every line of an eval set tier with a trained SMT checkpoint (batched greedy decoding; OMR_DECODE_BEAM=<n> switches to beam search, written to <eval_set>.<tier>.beam<n>.jsonl), write ekern, convert
 to MusicXML (train/kern_target.py) and score with the frozen harness. Issue #28.
 
 Step 1 (GPU): <run>/pred/<eval_set>.<tier>.jsonl rows {"page_id", "ekern", "n_tokens", "hit_max_len"}; resumable.
@@ -65,12 +65,25 @@ def select_rows(manifest_text: str, tier: str, done: set, ids_file: str | None):
     return rows
 
 
+def decoder_and_suffix():
+    """OMR_DECODE_BEAM unset: the greedy KV-cache decoder and no file-name suffix. OMR_DECODE_BEAM=<n>: beam search of width n (train/beam_decode.py;
+    OMR_DECODE_REPEAT_GUARD=1 adds the 8-gram guard, OMR_DECODE_LP=<x> the length penalty) and the suffix .beam<n>, so score() never reads it."""
+    from train.fast_decode import greedy
+    n = os.environ.get("OMR_DECODE_BEAM")
+    if not n:
+        return greedy, ""
+    from functools import partial
+    from train.beam_decode import beam_decode
+    guard = bool(os.environ.get("OMR_DECODE_REPEAT_GUARD"))
+    return partial(beam_decode, beam=int(n), length_penalty=float(os.environ.get("OMR_DECODE_LP", "0")), repeat_guard=guard), f".beam{n}" + (".rg" if guard else "")
+
+
 def decode(run: Path, eval_set: str, tier: str):
     """DECODE_IDS=<file> decodes only those pages (smoke tests) into pred/<eval_set>.<tier>.subset.jsonl, a name score() never reads."""
     import torch
-    from train.fast_decode import greedy
     from train.train_smt import HEIGHT, MAX_LEN, detokenize, load_image, model_for
     target = run_target(run)
+    decode_fn, suffix = decoder_and_suffix()
 
     ck = torch.load(run / "last.pt", map_location="cuda", weights_only=False)
     w2i = ck["w2i"]
@@ -78,7 +91,7 @@ def decode(run: Path, eval_set: str, tier: str):
     model = model_for(w2i).cuda().eval()
     model.load_state_dict(ck["model"])
     ids_file = os.environ.get("DECODE_IDS")
-    out = run / "pred" / f"{eval_set}.{tier}{'.subset' if ids_file else ''}.jsonl"
+    out = run / "pred" / f"{eval_set}.{tier}{suffix}{'.subset' if ids_file else ''}.jsonl"
     out.parent.mkdir(exist_ok=True)
     done = {json.loads(l)["page_id"] for l in out.read_text().splitlines()} if out.exists() else set()
     manifest = ROOT / "data" / "eval" / eval_set / "manifest.jsonl"   # read directly: no music21 on the GPU host
@@ -93,7 +106,7 @@ def decode(run: Path, eval_set: str, tier: str):
                 im = torch.from_numpy(imgs[r["page_id"]] / 255.0).float()
                 x[i, 0, :, : im.shape[1]] = im
             enc = model.forward_encoder(x.cuda())
-            seq, finished = greedy(model, enc, w2i, MAX_LEN)
+            seq, finished = decode_fn(model, enc, w2i, MAX_LEN)
             for r, s, fin in zip(chunk, seq.tolist(), finished.tolist()):
                 toks = [i2w[t] for t in s[1:]]
                 toks = toks[: toks.index("<eos>")] if "<eos>" in toks else toks
