@@ -4,7 +4,7 @@ import csv, glob, os, re, sys
 from pathlib import Path
 R = Path(__file__).resolve().parent.parent
 B = R / "release_build"
-TIER = {"A": 3836, "C": 6338, "D": 9107, "E": 12482, "DEB": 237}   # D-2026-11-24-f numbers (cold audit 11-24); sum 32,000
+TIER = {"A": 3836, "C": 6326, "D": 9107, "E": 12494, "DEB": 237}   # D-2026-11-24-f numbers after benory moved to E (cold audit 11-24); sum 32,000
 COLS = "source_id name home_page_url licence_label licence_text_where_written quote lines_in_src_mix_32k tier what_the_release_holds notice_note verified_how credit_line".split()
 LABELS = {"licence not stated", "notice restricts", "custom terms: see source page", "mixed: see per-folder licence"}
 

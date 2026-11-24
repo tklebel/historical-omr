@@ -34,7 +34,7 @@ Tier letters (corrected 11-24 after the cold audit, see section 6): A open (CC0,
 | fds-scores | none stated | 41 | E |
 | SejongMusic | none stated | 10 | E |
 
-Check of the sums: A 3,836 ; C 6,338 (5,978 + CoCoPops 360; haydn's 3 lines are inside the 263) ; D 9,107 ; E 12,482 (764 openhymnal + 11,718 none-stated or notice-restricted, including the 8 Brazil lines) ; Debussy 237 shown apart (kept with C until ruled) ; 3,836 + 6,338 + 9,107 + 237 + 12,482 = 32,000 (recomputed by the cold audit). Tier B (CC BY-SA alone) is empty: no source of the 22 uses it. Several C sources are BY-NC-SA, which carries a share-alike rule too (below).
+Check of the sums: A 3,836 ; C 6,338 before benory moved out (5,978 + CoCoPops 360; haydn's 3 lines are inside the 263) ; D 9,107 ; E 12,482 (764 openhymnal + 11,718 none-stated or notice-restricted, including the 8 Brazil lines) ; Debussy 237 shown apart (kept with C until ruled) ; 3,836 + 6,338 + 9,107 + 237 + 12,482 = 32,000 (recomputed by the cold audit). Tier B (CC BY-SA alone) is empty: no source of the 22 uses it. Several C sources are BY-NC-SA, which carries a share-alike rule too (below).
 
 ## 2. Rules read from the licence texts
 - CC BY 4.0 and CC0 allow copying and changing, also in a release under another licence, with credit for CC BY. Quote (CC BY 4.0, Cantopop LICENSE): "the Licensor hereby grants You a worldwide, royalty-free, non-sublicensable, non-exclusive, irrevocable license to ... reproduce and Share the Licensed Material, in whole or in part". Consequence: the data keeps its own licence and credit; it is not re-licensed to Apache-2.0.
@@ -53,9 +53,9 @@ Check of the sums: A 3,836 ; C 6,338 (5,978 + CoCoPops 360; haydn's 3 lines are 
 |---|---|---|---|---|---|
 | A open (CC0, CC BY) | 3,836 | yes, in a separate data folder with its own licence file and credits | yes, same licence and credit | not needed | allowed; open-licence data fits their baseline; shared group space is fine |
 | B share-alike | 0 | would need a CC BY-SA data folder | same | - | describe the term first |
-| C non-commercial | 6,338 (Debussy 237 kept with it until ruled) | no | no in the Apache/MIT part; yes as a separate BY-NC-SA folder that keeps the share-alike licence | yes | their policy asks that data with special terms is described first and may need prior approval; keep in our own project area, not in the shared group space |
+| C non-commercial | 6,326 (Debussy 237 kept with it until ruled) | no | no in the Apache/MIT part; yes as a separate BY-NC-SA folder that keeps the share-alike licence | yes | their policy asks that data with special terms is described first and may need prior approval; keep in our own project area, not in the shared group space |
 | D custom terms | 9,107 | no | no | yes, to the source's own page | same as C, and the Spanish archive and FGRC may not allow altered copies at all |
-| E unknown | 12,482 | no | no | link to the source page, no statement about its licence | describe as "licence not stated"; own area only |
+| E unknown | 12,494 | no | no | link to the source page, no statement about its licence | describe as "licence not stated"; own area only |
 The Test project on DHinfra needs none of this: the smoke job reads only synthetic OLiMPiC lines (recipe scratch-v1c-train8000). So the Test request carries no third-party data and no licence question, as Ruggero wanted.
 
 ## 4. Which tier feeds which model (my plan)
@@ -85,3 +85,6 @@ VERDICT: DRAFT, audited PASS WITH FIXES, fixes applied (22 of 22 sources placed;
 - Per-file notices cover only part of some repositories (files with the notice / files in the repository): Tasso 149/149, inventions 23/23, liber-usualis 39/39, bach-wtc 2/15, shanahdt densmore 74/690, liber-usualis-ddmal 0/1,211. The "about 2,000 lines" and the figures in section 2 (liber-usualis 1,250, bach 38, densmore 690) are withdrawn; the split rows are in release_build/table/sources.tsv. All stay link-only in tier E.
 - CoCoPops is 327 lines; 33 lines come from the Star Wars Thematic Corpus (own readme, CC BY-NC 4.0). Tier C total unchanged, 6,338.
 - austradmusic.au: licence CC BY-NC-SA 4.0 re-read on the site footer 2026-11-24T08:58Z (ops/probe.py), so it stays in C.
+
+## 8. After the release cold audit (11-24): benory moves from C to E
+All four benory scores used say "All Rights Reserved" and carry no licence line, so by the plain rule (nothing written, or a restricting notice) they are tier E, link-only, and data-nc/benory is removed. Current sums: A 3,836; C 6,326; D 9,107; E 12,494; Debussy 237; total 32,000. Where an earlier section says C 6,338 or E 12,482, this section replaces it. Debussy: the CC BY 4.0 label is for the dataset's labels; its hold in the non-commercial folder is an open legal ruling on Gallica terms. GregoBase CC0 re-read 2026-11-24T09:02:52Z (ops/probe.py, one request): the page says "All chant transcriptions are released under CC0 (a.k.a. Public Domain) license."
