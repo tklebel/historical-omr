@@ -690,3 +690,12 @@ Reset done (filled 2026-11-15T00:47Z from date -u): breaker reset 2026-11-15T00:
 - Alternatives: rerun Audiveris with other versions or scoring (not done: no budget item, and the published setup is not stated); keep 0.858 as a bar (rejected: it cannot be reproduced).
 - Change if: the authors state version and scoring, or a rerun reproduces 0.858.
 - Decided by: me (autonomy 2026-10-09).
+
+## D-2026-11-24-f Hackathon release: how to bundle the 22 sources by licence (2026-11-24T08:43:30Z)
+- Ruggero's words, 2026-11-24, manager chat, verbatim: "Hackathon: find the best way to aggregate all of the data licence wis[e]"; then, on the three rulings: "A and c yes, the middle we shall see after".
+- Chosen (decided by Ruggero, relayed by the Manager; written by me): option 2 of docs/reviews/hackathon_licence_bundling_1124.md (tiered release). (a) YES: non-commercial lines go in a separate BY-NC-SA folder, one licence file and credit per source, outside the Apache-2.0/MIT part. (c) YES: unknown sources are linked in the table labelled "licence not stated", and "notice restricts" where the files carry a restricting notice; custom-terms sources link to the source page only. (b) OPEN (real-source model research-only or internal): until he decides, no real-source model leaves our area; synthetic-line format models may go out under Apache-2.0 with the code.
+- Manager's conditions: the NC folder is not placed in the shared CRASH/DHinfra group space; benory scores are checked one by one; the Debussy tier is stated (held with non-commercial, 237 lines; whether BnF's non-commercial reuse terms reach our renders is a legal judgement, not mine) .
+- Numbers (cold audit 11-24, PASS WITH FIXES, fixes applied): open 3,836; non-commercial 6,338; custom 9,107; unknown or notice-restricted 12,482; Debussy 237; sum 32,000 lines of src-mix-32k.
+- Alternatives: open tier only (3,836 lines); everything in our own area under the research exception.
+- Change if: Ruggero rules (b); a lawyer reads the model-as-adaptation or render question; a source states a new licence.
+- Plan of the layout: docs/reviews/hackathon_release_layout_1124.md (plan only, no upload).
