@@ -1,1 +1,16 @@
-{"stages": ["stage1b", "stage1c", "competitor_baselines"]}
+{
+ "stages": [
+  "stage1b",
+  "stage1c",
+  "competitor_baselines",
+  "baseline_copista",
+  "baseline_homr",
+  "beat_homr_roundC"
+ ],
+ "rules": {
+  "baseline_copista": "look of an external system (copista-28m v1.3.4); selects nothing of ours; one look per set",
+  "baseline_homr": "look of an external system (homr 0.7.1); selects nothing of ours; one look per set",
+  "beat_homr_roundC": "look of our model; allowed only after the round C n=3 tuning-dev mean is below 0.2016 and the expected confirm gap is written first (Part G rule 6); one look, never repeated",
+  "added": "2026-11-24 by the Manager's ruling (D-2026-11-24-t): the single competitor_baselines stage was consumed by Zeus; eval/harness.py is not edited, the file only gets new names"
+ }
+}
