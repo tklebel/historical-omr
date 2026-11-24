@@ -49,7 +49,7 @@ Comparability, from the manifests (all: SMT 10,931,483 parameters kern runs / 10
 - Hardware is NOT the same inside the headline rows. OLiMPiC synthetic: seed 0 on NVIDIA H100, seeds 1 and 2 on RTX PRO 6000 Blackwell. Mix: the same split (s0 H100, s1 and s2 Blackwell). GrandStaff (1 run), PDMX 8,000 / 16,000 / 32,000 (9 runs): all H100. PDMX page damage (3 runs): all Blackwell. Code commits also differ (4cbe24a, f5e0231, f67952e, 6414f5f, 929d3cb). The project itself treats hardware as a confound (DECISIONS.md lines 340, 564; LIMITATIONS.md line 130; hwcheck run never scored: no data/eval/results/hwcheck* exists). The report says "same recipe" and never mentions the card type, so its comparability statement is incomplete.
 - Lines actually used differ from the label "8,000": OLiMPiC 7,986, mix 7,988, GrandStaff 7,996, PDMX 8,000 (lines_used in manifests; dedup of the 8,000 draw).
 - PDMX rows used images padded x1.4 (STAFF_PAD, results/stage1b_table.md line 21); the OLiMPiC and GrandStaff rows were not; the report notes this for PDMX only in the table row, fine.
-- Comparable with each other (same hash, same steps, batch, model): OLiMPiC synthetic vs mix vs GrandStaff vs PDMX 8,000, with the hardware caveat above (the OLiMPiC mean is 1 H100 + 2 Blackwell seeds, PDMX 3 H100). The gap 0.466 vs 0.82 is about 0.35, far larger than any seed sd (<= 0.016) or the unexplained card shift seen for the format runs (0.3484 vs a Blackwell kernlmx rerun 0.3714 on s4 at Linz is a different pair; I did not find a measured H100/Blackwell difference for the same run, so the size of the card effect is unknown). The ranking OLiMPiC > GrandStaff/PDMX is safe; the 0.4662 vs 0.4660 equality is within noise either way.
+- Comparable with each other (same hash, same steps, batch, model): OLiMPiC synthetic vs mix vs GrandStaff vs PDMX 8,000, with the hardware caveat above (the OLiMPiC mean is 1 H100 + 2 Blackwell seeds, PDMX 3 H100). The gap 0.466 vs 0.82 is about 0.35, far larger than any seed sd (<= 0.016) or a card effect (no same-run H100 vs Blackwell comparison exists in the results; size unknown). The ranking OLiMPiC > GrandStaff/PDMX is safe; the 0.4662 vs 0.4660 equality is within noise either way.
 - NOT comparable: the 256k runs (hash 47ede4e5, 256,000 steps) with anything at 40,000 steps / a54b911a; the LMX 40,000-step row is comparable with the kern rows only in hash and steps, but it uses another target (LMX) and 10,913,528 parameters.
 - The 0.2548 was run on H100 (manifests in data/runs/lenient/matched.s0 and f3.256k.*).
 
@@ -99,7 +99,6 @@ Reading: the synthetic training lines do NOT contain the same scores or the same
 - The v1b exclusion effect on usable counts for olimpic-synthetic and pdmx-piano (file semantics unclear, see section 1).
 - MuseScore binary version by running it; musicxml2hum version; the GrandStaff and Verovio version for grandstaff; the HF card of GrandStaff beyond line 2; the original OpenScore Lieder licence.
 - The size of the H100 vs Blackwell effect (hwcheck never scored).
-- The time of the "100 seeds" statement etc.: none made.
 
 ## Differences found
 
