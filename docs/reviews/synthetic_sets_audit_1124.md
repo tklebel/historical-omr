@@ -109,4 +109,30 @@ Reading: the synthetic training lines do NOT contain the same scores or the same
 
 All other stated numbers match. The caution in section 2 of the report is answered by section 6 above: closeness, not same-score leak.
 
-VERDICT: FAIL (LMX 40k row put under the wrong harness hash; olimpic-synthetic usable count 13,043 omits work_exclusion.json (8,219); comparability statement omits mixed H100/Blackwell seeds)
+First-audit verdict: FAIL (LMX 40k row put under the wrong harness hash; olimpic-synthetic usable count 13,043 omits work_exclusion.json (8,219); comparability statement omits mixed H100/Blackwell seeds)
+
+
+# Second audit (re-check of commit 309dde54, 2026-11-24)
+
+Re-read the diff of docs/reviews/synthetic_sets_release_1124.md between ad0302d1 and 309dde54 (6 lines changed) and recomputed each corrected statement.
+
+| Corrected statement | Recomputed | Result |
+|---|---|---|
+| LMX 40,000-step run (0.3376, sd 0.0123, n=5) has hash a54b911a7e2d358b; 256k runs 0.2548 / 0.2601 / 0.2518 have 47ede4e5f495926e | result files: a54b911a (5 files) and 47ede4e5 (9 files) | match |
+| olimpic-synthetic usable 8,219; 13,043 with leak_check.json alone; work_exclusion.json 417 songs, 5,396 lines | 14,390 - |leak_check.json (1,347) union work_exclusion (5,396); overlap 572; union 6,171; usable 8,219. 13,043 = 14,390 - 1,347 | match |
+| olimpic-synthetic-norm usable 8,219 | same 14,390 ids as olimpic-synthetic (set equal); the norm folder holds its own copies of leak_check.json and work_exclusion.json | match |
+| 8,219 / 14,390 = 57.1%; 13,043 / 14,390 = 90.6% | 57.12%, 90.64% | match |
+| Other survival percentages (82.3, 85.2, 93.9, 90.3) | 82.27, 85.17, 93.92, 90.32 | match |
+| scratch-v1c-train8000 usable 8,000 (a figure that could depend on 13,043) | its 8,000 ids intersect leak_check.json exclusions in 0 and work_exclusion lines in 0 | match |
+| olimpic-synthetic-lmx usable "not in SIZE.json" | true (SIZE.json has no entry; the lmx folder holds no leak files); it has the same 14,390 ids, so the 8,219 would apply, not stated by the report | match (unchanged) |
+| Card types: OLiMPiC synthetic and mix = seed 0 H100 + seeds 1, 2 Blackwell; 9 PDMX runs and GrandStaff H100; 3 page-damage runs Blackwell | manifests, as in section 3 above | match |
+| Lines used 7,986 / 7,988 / 7,996 / 8,000 | manifests lines_used | match |
+| Gap 0.47 to 0.82 vs seed sd <= 0.016 | max sd 0.0154 (PDMX 8,000) | match |
+| v1b merged for rendered-32k/128k, not for olimpic-synthetic and pdmx-piano | leak_check.json "versions" key present only for the rendered sets | match |
+| Caution: 0 shared score ids; 348 training songs from IMSLP files with a tuning song; 404 songs / 5,259 lines share an opus key; README guarantees set separation only for test | section 6 above | match |
+
+Residual wording notes (not numbers): the sentence at line 7 still defines "usable" as the SIZE.json value, while the olimpic-synthetic row now uses the union (the row explains this). Items listed under "Not checked" in the first audit remain unchecked and the report still says DRAFT.
+
+No stated number differs and the comparability statement is now correct.
+
+VERDICT: PASS
