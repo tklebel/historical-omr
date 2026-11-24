@@ -21,8 +21,8 @@
    "budget_h100h": 6.2
   },
   "S4-7B-height512": {
-   "diff": "RELEASED 2026-11-24 by the Manager after the token-count check (1,260 image tokens per tuning line at 512, 0 of 1,396 lines shrunk by max_pixels): train_vlm LoRA, OMR_SMT_HEIGHT=512, 2000 steps, micro-batch 2 (memory only), start 0; control: 7B mean 0.2436, range 0.2303-0.2668 (n=3)",
-   "budget_h100h": 6.4
+   "diff": "RELEASED 2026-11-24 by the Manager after the token-count check (1,260 image tokens per tuning line at 512, 0 of 1,396 lines shrunk by max_pixels): train_vlm LoRA, OMR_SMT_HEIGHT=512, 2000 steps of 16 lines, start 0; control: 7B mean 0.2436, range 0.2303-0.2668 (n=3). AMENDED 2026-11-24 after the first try (job 221593, micro-batch 2) ran out of memory at step ~60: micro-batch 1 with gradient accumulation over the same 16 lines (16 forward/backward per step; same lines, same augmentation draws, same loss weighting, same 2000 steps and learning rate) is the ONLY change, so the paired comparison with the n=3 control stays valid. Also: save every 250 steps, PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True. Early stop (written before the job): mean seconds per step over steps 21-60 above 70, or peak memory above 88 GiB: stop and report.",
+   "budget_h100h": 30
   }
  },
  "seeds": "start 0 only; control = n=3 mean 0.2548 (SD 0.0148) of smt.matched.lmx.256k; signal only below about 0.225",
