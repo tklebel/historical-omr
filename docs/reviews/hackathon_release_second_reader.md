@@ -1,4 +1,32 @@
-# Hackathon release folder: second reader (2026-11-24, commit 52b2e6f7 read, release_build/ local only)
+# Hackathon release folder: second reader, ROUND 2 (2026-11-24, after commits 03f6fad0 and bac3c189)
+Same method as round 1: own scripts over data/datasets/src-mix-32k/train.jsonl (32,000 rows) and the local files; release_build/ not changed.
+
+## Round 2: what changed and what I checked
+| # | Check | Result |
+|---|---|---|
+| R1 | F1 closed: cocopops row/folder 327; new row and folder starwars-thematic-corpus 33 | match. train.jsonl has 327 `CoCoPops_` rows and 33 `Star_Wars_Thematic` rows; cocopops/lines.jsonl 327 (0 Star Wars ids), starwars-thematic-corpus/lines.jsonl 33 (all Star Wars ids); table rows 327 and 33; every id in train.jsonl with identical ekern, 0 duplicates across folders |
+| R2 | Star Wars licence and credit | quote ("This work is licensed under a [Creative Commons Attribution-NonCommercial 4.0 International License][cc-by-nc].") and the credit paragraphs (Lehman; Arthur and McNamara, spelled "McNarmara" as in the source) are verbatim in data/raw/github.com/Computational-Cognitive-Musicology-Lab__Star-Wars-Thematic-Corpus@86eb4e73f975/readme.md; the repository has no LICENSE file; folder has exactly one licence file (LICENSE.txt), CREDITS.md and CHANGES.md; label CC BY-NC 4.0 matches the readme; tier C. No per-file restricting notice in the 33 raw files |
+| R3 | F2 closed: austradmusic | saved page tmp/austrad_home.html (5,310 bytes, written 2026-11-24 08:58) contains, line 113-115, a link to https://creativecommons.org/licenses/by-nc-sa/4.0/ with images/cc-by-nc-sa.png and "&copy; 2025 by Lawrie Brown and Bush Traditions"; row and LICENSE.txt say the same. The live page is web and not re-checkable by me; the saved copy is. Tier C (NC-SA from the site footer) follows the rule. Lines 2,129 = table = train.jsonl group. The legal text itself was not read (a badge and link, not the licence text) |
+| R4 | Bundling note section 7 | numbers agree with my recount: 2,277; Tasso 149/149, inventions 23/23, liber-usualis 39/39, bach-wtc 2/15, densmore 74/690, ddmal 0/1,211; CoCoPops 327 + Star Wars 33; C 6,338. Section 2 old figures are explicitly withdrawn |
+| R5 | README row count; two CREDITS headings | README: "22 sources (49 rows ...)": 49 rows confirmed. Cantopop and ChineseMusicScore CREDITS.md now say the credit line is built, not copied: accurate |
+| R6 | Zenodo row (Manager's API read) | unchanged since round 1; consistent with the LICENSE.txt and CREDITS.md (web, not re-checkable) |
+| R7 | Re-run of all round-1 checks | per-source and per-repository counts: all 25 humdrum repositories and 18 other groups match the table (cocopops now 327, new Star Wars 33); notice splits unchanged and match; tier sums A 3,836, C 6,338, D 9,107, E 12,482, DEB 237 = 32,000 (49 rows); folder counts open 217+193+3,426 = 3,836, nc 6,563 (= 6,338 - 12 benory + 237 Debussy; 16 folders, benory 0 lines); one licence file per folder (16 of 16); CREDITS.md in all; CHANGES.md in all data-nc; LICENSE files byte-identical to local sources where the source has one (checked in round 1, unchanged); no D or E data anywhere in release_build; all line ids in train.jsonl; `ops/release_check.py table/benory/files/counts` exit 0 |
+| R8 | Quotes from local files | all verbatim and labels as the files say (MuseData: fragments verbatim, elided and reordered as noted in round 1) |
+
+## Remaining small points (no number, quote or tier is wrong; for the builder if wanted)
+- data-nc/README-NC.md does not list starwars-thematic-corpus (its line "CC BY-NC 4.0 only: zenodo-14692025, cocopops" should name it). The folder itself carries its own licence file.
+- austradmusic row `notice_note` still says "the licence terms were not read in this build"; the row quote and LICENSE.txt now rest on the site footer badge. Stale wording.
+- Judgement points unchanged: Debussy labelled CC BY 4.0 but held as DEB by ruling; benory is C although all 4 scores say "All Rights Reserved" (plain rule: E; link-only, no lines).
+- LICENSE.txt in zenodo, gregobase, austradmusic, cocopops, starwars are source-record notes or README copies, not the legal code (the legal-code URL is given).
+
+## Could not check
+Web-only: GregoBase CC0 page, norbeck.nu, musicatradicional, humdrum.org index, FGRC README, bnf.fr Gallica terms, the Zenodo API read and credit line, the live austradmusic.au footer (only its saved copy). That the Brazil repository's gabc files are the GregoBase CC0 text (inferred from folder name and id prefix). Legal readings.
+
+VERDICT: PASS
+
+---
+
+# Round 1 (first read, commit 52b2e6f7): kept for the record
 Independent recount from data/datasets/src-mix-32k/train.jsonl (32,000 rows) and re-open of every local licence file. No network. Nothing in release_build was changed. Own scripts only (scratchpad), not the builder's.
 
 ## What I checked
@@ -39,4 +67,4 @@ Independent recount from data/datasets/src-mix-32k/train.jsonl (32,000 rows) and
 - That the gabc files of the Brazil repository are the GregoBase CC0 transcriptions (inferred from the folder name `gregobase` and the id prefix `gregobase_gabc`; the repository README has no sentence on it).
 - Legal readings (adaptation, renders inheriting source terms, EU research exception).
 
-VERDICT: FAIL (cocopops row mixes CoCoPops 327 with 33 Star Wars Thematic Corpus lines, count and credits wrong; austradmusic 2,129 lines copied as tier C with no local licence text, rule gives E)
+(Round 1 verdict, superseded by round 2 above: FAIL on F1 and F2.)
