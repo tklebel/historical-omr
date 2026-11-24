@@ -36,7 +36,7 @@ def one(r):
     shutil.copy(r["image"], img)
     cpus = slots.get()
     try:
-        s = subprocess.run(["taskset", "-c", cpus, exe, "--no-title", str(img)], capture_output=True, text=True, timeout=limit)
+        s = subprocess.run(["taskset", "-c", cpus, exe, "--no-title", str(img)], capture_output=True, text=True, timeout=limit, env=dict(os.environ, PYTHONPATH=str(Path(__file__).parent / "ort_limit") + os.pathsep + os.environ.get("PYTHONPATH", ""), ORT_THREADS="4", OMP_NUM_THREADS="4", OMP_WAIT_POLICY="PASSIVE"))   # ops/ort_limit/sitecustomize.py caps onnxruntime threads (Manager 11-24)
         status = f"rc{s.returncode}"
         (out / "logs").mkdir(exist_ok=True)
         (out / "logs" / f"{p}.log").write_text((s.stdout + s.stderr)[-3000:])
