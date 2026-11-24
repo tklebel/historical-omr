@@ -105,3 +105,56 @@ def degrade(img, rng, mode):
 def maybe_degrade(img, rng, share, mode):
     """Part B1: a fraction `share` of lines is degraded, the rest stays clean."""
     return degrade(img, rng, mode) if rng.random() < share else img
+
+
+# --- T194 "second damage run": the operation list of the OLiMPiC paper (Mayer et al., arXiv 2403.13763, Sec. 5, "Augmentations"),
+# each with 50% chance and random magnitude, in the paper's order; optional real paper texture from data/paper_bg (ops/paper_backgrounds.py).
+# New code only: degrade() and AGE_RANGES above are unchanged. Brightness is read as an additive shift on the 0..1 scale (the paper
+# says "random factor in [-0.5, 0.2]"; the paper's code was not read).
+def _shift_rotate(img, dx, dy, deg):
+    pil = Image.fromarray(img)
+    if deg:
+        pil = pil.rotate(deg, resample=Image.BICUBIC, fillcolor=255)
+    return np.asarray(pil.transform(pil.size, Image.AFFINE, (1, 0, -dx, 0, 1, -dy), resample=Image.BILINEAR, fillcolor=255))
+
+
+def paper_texture(img, rng, bg_files):
+    """Multiply the page by a random real paper patch (tiled with mirroring to the image size), keeping the ink dark."""
+    bg = np.asarray(Image.open(bg_files[int(rng.integers(len(bg_files)))]).convert("L"), np.float32)
+    bg = bg / max(1.0, np.percentile(bg, 95))                  # paper level of the patch -> about 1.0
+    h, w = img.shape
+    reps = (h // bg.shape[0] + 2, w // bg.shape[1] + 2)
+    tile = np.tile(np.block([[bg, bg[:, ::-1]], [bg[::-1], bg[::-1, ::-1]]]), (reps[0] // 2 + 1, reps[1] // 2 + 1))
+    y0, x0 = int(rng.integers(bg.shape[0])), int(rng.integers(bg.shape[1]))
+    tex = np.clip(tile[y0:y0 + h, x0:x0 + w], 0, 1.05)
+    return (img.astype(np.float32) * tex).clip(0, 255).astype(np.uint8)
+
+
+def degrade_olimpic(img, rng, bg_files=None, p=0.5):
+    import cv2
+    h, w = img.shape
+    img = img.copy()
+    # shift and rotation share one resample; each keeps its own 50% chance
+    dx = float(rng.uniform(-8, 8)) if rng.random() < p else 0.0     # horizontal shift, at most 8 px
+    deg = float(rng.uniform(-1, 1)) if rng.random() < p else 0.0    # rotation, at most 1 degree
+    dy = float(rng.uniform(-4, 4)) if rng.random() < p else 0.0     # vertical shift, at most 4 px
+    if dx or deg or dy:
+        img = _shift_rotate(img, dx, dy, deg)
+    if rng.random() < p:   # dilation or erosion on an ellipse with x semi-axis 1, y semi-axis 0.5 (3x1 kernel)
+        k = np.ones((1, 3), np.uint8)
+        img = cv2.erode(img, k) if rng.random() < 0.5 else cv2.dilate(img, k)   # erode of grey = thicker ink
+    f = img.astype(np.float32) / 255
+    if rng.random() < p:   # local negation: edge pixels (3x3 not all white or all black) flip with a probability up to 20%
+        prob = rng.uniform(0, 0.2)
+        mn = cv2.erode(img, np.ones((3, 3), np.uint8)); mx = cv2.dilate(img, np.ones((3, 3), np.uint8))
+        uniform = ((mn > 127) & (mx > 127)) | ((mn <= 127) & (mx <= 127))   # all 9 pixels on the same side
+        flip = ~uniform & (rng.random((h, w)) < prob)
+        f = np.where(flip, 1 - f, f)
+    if rng.random() < p:   # global negation of single pixels, probability up to 1%
+        f = np.where(rng.random((h, w)) < rng.uniform(0, 0.01), 1 - f, f)
+    if rng.random() < p:   # contrast by 2**u, u in [-1, 1], around the image mean
+        f = (f - f.mean()) * 2.0 ** rng.uniform(-1, 1) + f.mean()
+    if rng.random() < p:   # brightness shift in [-0.5, 0.2]
+        f = f + rng.uniform(-0.5, 0.2)
+    out = (np.clip(f, 0, 1) * 255).astype(np.uint8)
+    return paper_texture(out, rng, bg_files) if bg_files else out

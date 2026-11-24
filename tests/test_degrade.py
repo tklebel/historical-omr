@@ -121,3 +121,32 @@ def test_words_do_not_overlap_each_other():
             for b in range(a + 1, len(boxes)):
                 (x0, y0, x1, y1), (u0, v0, u1, v1) = boxes[a][:4], boxes[b][:4]
                 assert x1 <= u0 or u1 <= x0 or y1 <= v0 or v1 <= y0, (s, boxes[a], boxes[b])
+
+
+# --- T194: the OLiMPiC operation list (degrade_olimpic) ---
+def test_olimpic_list_same_seed_same_output_shape_kept():
+    img = clean_line()
+    a = D.degrade_olimpic(img, np.random.default_rng(3))
+    assert a.shape == img.shape and a.dtype == np.uint8
+    assert np.array_equal(a, D.degrade_olimpic(img, np.random.default_rng(3)))
+
+
+def test_olimpic_list_each_operation_fires_and_ink_stays_darker_than_paper_on_average():
+    img = clean_line()
+    outs = [D.degrade_olimpic(img, np.random.default_rng(s)) for s in range(200)]
+    changed = sum(not np.array_equal(o, img) for o in outs)
+    assert 150 < changed <= 200                       # P(no op of 8 fires) = 1/256
+    assert any(o.max() < 200 for o in outs)           # a negative brightness shift occurred
+    assert any((o[:20] < 128).any() for o in outs)    # global negation made a dark pixel in the blank top rows
+    assert np.mean([o[STAFF_ROWS].mean() < o[:100].mean() for o in outs]) > 0.9
+
+
+def test_olimpic_list_does_not_change_page_mode_and_paper_patch_is_used(tmp_path):
+    from PIL import Image
+    img = clean_line()
+    before = D.degrade(img, np.random.default_rng(1), mode="page")
+    Image.fromarray(np.random.default_rng(0).integers(150, 220, (90, 90)).astype(np.uint8)).save(tmp_path / "bg.png")
+    out = D.degrade_olimpic(img, np.random.default_rng(5), bg_files=[tmp_path / "bg.png"], p=0.0)   # p=0: no op, texture only
+    assert out[:50].std() > 3 and out[:50].mean() < 255   # the blank paper now carries the patch texture
+    assert (out[STAFF_ROWS] < 128).any()                  # ink still dark
+    assert np.array_equal(before, D.degrade(img, np.random.default_rng(1), mode="page"))

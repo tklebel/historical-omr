@@ -1,0 +1,1 @@
+T194 DAMAGE: done. Report docs/reviews/scan_damage_vs_olimpic_1124.md. New: ops/paper_backgrounds.py, data/paper_bg (449 patches), degrade_olimpic in train/degrade.py, 3 tests in tests/test_degrade.py. Next: manager decides S1b; train_smt.py --age olimpic not wired.
