@@ -45,3 +45,4 @@ for s in 0 1 2 3; do nohup systemd-run --user --scope -p MemoryMax=24G env CUDA_
 nohup systemd-run --user --scope -p MemoryMax=24G env CUDA_VISIBLE_DEVICES= .venv/bin/python ops/pl_measure.py filter > data/tmp-pl-sample/work/filter.log 2>&1 &
 ```
 (.venv-gpu is the env with transformers and torch; no GPU was used.) The 100-line sample: random.Random(0).sample of the 272 accepted lines.
+VERDICT: FINAL (numbers read from script output; error read by a sonnet agent, coarse; awaits the Manager's cold audit)

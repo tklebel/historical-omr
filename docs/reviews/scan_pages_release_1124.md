@@ -273,3 +273,6 @@ Not measured:
 - terms of every library except the rights strings stored per page and the Gallica quote (IA page is JavaScript, BSB URL guess returned 404, MZK, SLUB, BLB, dilibri, Muenster, IMSLP holding libraries not requested);
 - the unexplained difference of 1 between 2,968 (STATE_ARCHIVE.md:1022) and 2,967 excluded MZK files in the store;
 - why scans.jsonl (last written 2026-10-16 12:59) is older than 94,329 store images, and whether those have been de-duplicated or near-duplicate checked against the eval sets (the pHash check at STATE_ARCHIVE.md:1030 covered the 240,378 pool pages only).
+
+## Note added 2026-11-24 (Manager): no machine transcription of the scanned pages exists
+The unlabelled scan pages are released, if at all, as images only (tiers as agreed). No machine transcription of them exists as release material: T163 (200 pages, 272 of 699 lines accepted by the filter) read 88 of 100 sampled accepted lines as wrong, so the ablation stopped by its preregistered kill rule (D-2026-11-24-i). Pool numbers in this report are superseded by docs/reviews/scan_pool_refresh_1124.md (332,788 rows; 2,968 eval-set rows excluded).

@@ -1,0 +1,13 @@
+# DRAFT amendment to preregistration #41 (pseudo-label ablation), written 2026-11-24 after the kill rule was met (D-2026-11-24-i). NOT FILED, NOT APPROVED; the Manager decides whether to file it.
+Why: T163 read 100 accepted machine-transcribed lines against their images: 88 wrong, 9 plausible, 3 not judgeable (coarse read by a sonnet agent, not a person; docs/reviews/pseudo_label_sample_read_1124.md). The 50% limit was exceeded. Main causes seen: the 8,000-line reader always writes a piano grand staff; the page detector gives slivers, text strips and single-staff parts; the filter checks only that a line parses, is long enough and passes the leak check.
+
+## Changes proposed (everything else in #41 stays: arms, recipe, tuning sets, rule, kill rules)
+1. Teacher: the 256,000-step LMX model (OMR-NED 0.2548, sd 0.0147, n=3 on tuning-dev under hash 47ede4e5; runs data/runs/lenient/matched.s0-2 and the F3 runs data/runs/f3.256k.*). The weights are not on artemis (the run folders hold logs, metrics and predictions only; training ran at Linz, job 189167 for one F3 run): they must be fetched from the Linz cluster over the existing master before any decoding. If a master is not live, ask the Manager; no login is started by a session.
+2. Page filter before decoding (measured by T176 first): keep a detected system only if the crop has the aspect ratio of a staff system, the staff count found by the detector is 2 for the piano reader (the reader writes grand staves; single-staff parts, text strips and slivers are dropped) and the detector reports staves, not text.
+3. Line filter after decoding: in addition to parse, length and the leak check: the staff count of the output equals the staff count of the crop; clef and key found in the output equal the clef and key read from the crop by a rule (to be written and tested on OLiMPiC tuning scans where the answer is known); no run to the token limit.
+4. Fresh read of 100 accepted lines, new random draw (Random(1)): by a sonnet agent AND 20 of the 100 by me, looking at each image and transcription (the first read was coarse and not by a person). Rule: continue only if wrong <= 30 of 100 by the agent and <= 6 of my 20; otherwise stop again.
+5. T163 is repeated on the same 200 pages (Random(0)) with the new teacher and filters for comparability, CPU only.
+
+## When
+The F3 model exists (scored 11-20..24), so the teacher is not the wait. The retry needs: the filter measurement (T176, due 12-01), the leak-flag explanation (T177, due 11-30), the weights fetched from Linz, then T163 repeated (about 1 day CPU) and the read. Earliest honest date to start the ablation GPU runs: 12-08, if the read passes. T31's due date (12-22) is not moved.
+VERDICT: DRAFT (not filed)
