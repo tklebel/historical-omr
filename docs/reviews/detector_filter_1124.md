@@ -24,7 +24,7 @@ The 100 sample lines (all T163-accepted), against the read verdicts:
 - Plausible (9): removed 0, kept 9.
 - Cannot judge (3): removed 3 (top of the staff cut off, aspect 9 to 12, detector found 1 staff).
 - Sample lines kept: 23. Plausible among them: 9 of 23 (39 percent). Before the filter: 9 of 100. Wrong among the kept 23: 14 (61 percent).
-- The 14 kept wrong lines: 2 staves and in-range shape but wrong key or clef or notes (the read's failure type 2 for most of them), plus 3 to 4 other staves count or chant or page fragments that happen to have 2 detected staves and an in-range shape (line 21 chant, line 57 margin strip).
+- The 14 kept wrong sample lines (by the read's table): 10 have 2 staves in the image but wrong key, clef or notes (lines 17, 31, 35, 46, 55, 60, 74, 78, 88, 96); 4 are not 2-staff piano systems although the detector counted 2 (line 21 chant, 57 margin strip with title, 81 one staff under cover text, 84 three or more staves).
 
 ## Caveats
 - Optimistic: the aspect range was set from the same 100 sample lines it is scored on (together with OLiMPiC tuning crops). The 9 plausible lines sit inside the range by construction of the upper bound. The staff-count rule uses no sample information.
