@@ -90,3 +90,47 @@ Scripts: tmp/terms/ia_marks.py, output tmp/terms/ia_marks.log, tmp/terms/ia_mark
 
 MARKS: library 1823 pages; scanning centre 0 pages; uploader 3 pages; unknown 117888 pages
 VERDICT: DRAFT
+
+## 5. Second part: item metadata fetched (T174, 2026-11-24)
+
+Fetched https://archive.org/metadata/<id> for all 2,876 items through ingest/polite.py (single process, no parallel workers; robots checked first; the shared archive.org budget). Full JSON per item in data/scans/internet_archive/meta/<id>.json (2,876 files, 0 non-200 answers, host never tripped). Before the start no other archive.org job was running (checked with ps; the data/polite state showed rate 3.0, not tripped). The client then cut its own rate to 1.0 req/s at 09:48Z because the median latency doubled, held it 30 min, and raised it back to 3.0 at 11:24Z. Achieved: 2,876 items in about 1 h 47 min, 0.44 items/s (one request at a time; latency, not the cap, set the speed). Fetch script ops/t174_fetch_ia_meta.py, log logs/t174.log, classifier ops/t174_marks2.py, output tmp/t174_marks2.out.
+
+### Rule (applied in this order, per item; pages = stored pages of the item, 119,714 in all)
+1. library: the metadata field contributor or sponsor is set (590 items), or the uploader account is an institutional address (domain .edu/.gov/.ac.xx, or local part starting library / music.library, for example music.library@utoronto.ca, library@mhnsw.au, library-webmaster@si.edu, libspec@uno.edu) and a mark is present (341 items).
+2. scanning centre: scanningcenter set and neither contributor nor sponsor set.
+3. uploader: a user account uploaded the item and a mark is in licenseurl / possible-copyright-status / rights, and rules 1 and 2 do not apply. IA lets the uploader set licenseurl; this is inferred from IA practice, the API does not name who set the field.
+4. unknown: no mark or no uploader field.
+
+### Result
+| class | items | pages |
+|---|---|---|
+| library | 931 | 19,690 |
+| scanning centre | 0 | 0 |
+| uploader | 1,945 | 100,024 |
+| unknown | 0 | 0 |
+
+All 2,876 items carry a mark. Findings: 19 items have scanningcenter set (for example "il"), all 19 also have a contributor, so they count as library under rule 1. Of the library items, 590 have contributor or sponsor (260 contributor without sponsor; 330 have sponsor such as MSN); of these 235 carry a licenseurl and 355 carry only possible-copyright-status or rights. Uploader pages by uploader domain (largest): online.de 42,899; gmail.com 12,351; me.com 10,603; gmx.de 9,992; bellsouth.net 5,674; poetryhut.com 4,527. So about 84% of pages (100,024 of 119,714) sit on user-uploaded items whose Public Domain Mark / CC URL was most likely set by that user, not by a library; the earlier section 3 total of 95,045 Public Domain Mark pages was therefore mostly user-set.
+
+Cautions: (a) contributor on IA names the institution that supplied the physical item; that the same institution set the rights field is likely (it is the source of the "The Library considers" sentences) but not proved by the API; (b) institutional uploader accounts (rule 1, second branch) are a judgement on the address, not a field IA labels; (c) the uploader class assumes the uploader chose the licenseurl.
+
+### Five examples per class (item | pages | contributor | sponsor | scanningcenter | uploader | collection | mark)
+library
+- 1833duff56684montreal | 2 | - | - | - | music.library@utoronto.ca | canadiansheetmusic; facultyofmusic; toronto | licenseurl=https://creativecommons.org/publicdomain/mark/1.0/
+- FlyToTheDesert40974 | 6 | - | - | - | library@mhnsw.au | slm-sheet-music-and-manuscripts; sydneylivingmuseums; patron-library-collection | licenseurl=http://creativecommons.org/licenses/by-nc/3.0/
+- RobinAdair54046 | 3 | - | - | - | library@mhnsw.au | slm-sheet-music-and-manuscripts; ... | licenseurl=http://creativecommons.org/licenses/by-nc/4.0/
+- anchors-aweigh-ver.-2 | 36 | - | - | - | libspec@uno.edu | uno-sheet-music; folkscanomy_sheetmusic; folkscanomy | licenseurl=https://creativecommons.org/publicdomain/mark/1.0/
+- inmemoriamrevwle00mooniala | 252 | University of California Libraries | MSN | iala | scanner-james-hixon@archive.org | cdl; americana | possible-copyright-status=NOT_IN_COPYRIGHT
+
+scanning centre: none (0 items). Items with scanningcenter set (19) all have a contributor, e.g. the University of Illinois Urbana-Champaign items: contributor and sponsor "University of Illinois Urbana-Champaign", scanningcenter "il", uploader jp@archive.org, possible-copyright-status=NOT_IN_COPYRIGHT.
+
+uploader
+- 0062AmosToriToVenusAndBack | 162 | - | - | - | brenwken@gmail.com | folkscanomy_sheetmusic; folkscanomy | licenseurl=http://creativecommons.org/publicdomain/mark/1.0/
+- MolineOrganInstructor | 116 | - | - | - | smith.library.ny@gmail.com | reference | licenseurl=http://creativecommons.org/publicdomain/mark/1.0/
+- bayanists-library-1954 | 18 | - | - | - | meskach@free.fr | folkscanomy_music; folkscanomy | licenseurl=https://creativecommons.org/publicdomain/mark/1.0/
+- gracie-schottische-e.-m.-hall | 3 | - | - | - | joelhooks@me.com | folkscanomy_music; folkscanomy | licenseurl=http://creativecommons.org/publicdomain/mark/1.0/
+- parke-hunters-waltz-parke-hunter | 8 | - | - | - | joelhooks@me.com | folkscanomy_music; folkscanomy | licenseurl=https://creativecommons.org/publicdomain/mark/1.0/
+
+unknown: none (0 items).
+
+MARKS2: library 19690 pages; scanning centre 0; uploader 100024; unknown 0; items fetched 2876 of 2876
+VERDICT: DRAFT
