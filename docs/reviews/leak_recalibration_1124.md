@@ -60,7 +60,7 @@ Chosen: the current containment threshold 0.25 AND at least 11 shared 6-grams (f
 - Real OMR output against all entries (N1): 118 of 1,703 (6.9%) against 326 (19.1%) now; against the four eval sets 5 against 8.
 
 Not solved:
-- 34 of 642 clean small lines and 118 of 1,703 real predictions are still flagged. Item 5 (below): these are not same-title matches and come mostly from the large eval pages, not OLiMPiC entries (8 of 35 matching-entry-sets by OLiMPiC at min11 against 310 at base: counts of matching entries 8 of 215 at min11 against 310 of 1,795 at base). A min of 11 shared grams against a page of 300 grams is still a coincidence for generic runs. Raising k further costs short true leaks (min12 breaks bar b; min15 misses 0.216 of 5% copies).
+- 34 of 642 clean small lines and 118 of 1,703 real predictions are still flagged. Item 5 (below): these are not same-title matches and come mostly from the large eval pages, not OLiMPiC entries (OLiMPiC entries are 8 of the 217 matching entries at min11 against 310 of 1,795 at base). A min of 11 shared grams against a page of 300 grams is still a coincidence for generic runs. Raising k further costs short true leaks (min12 breaks bar b; min15 misses 0.216 of 5% copies).
 - No candidate keeps the FAR bound for heavy noise (10%, 20% copies), the Polish set (0.229) or handwritten pages (0.972); these were already outside the bar.
 - Bar (b) rests on planted copies of single printed systems with my error model, not on real OMR output of short pieces. The first measurement on real machine output of short lines will be the check of this rule, and it must not be used to tune k afterwards.
 
