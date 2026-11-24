@@ -1,0 +1,6 @@
+thirds by gt_numsyms: cut at 182 and 266; pages per third [474, 458, 464]
+model, short, middle, long (mean of ed/gt_numsyms; starts averaged)
+homr-0.7.1 (1 run) [0.2819, 0.3531, 0.4321]
+vlm.a3.lmx.bs4 (3 starts) [0.2549, 0.3566, 0.5567]
+smt.matched.lmx.256k (3 starts) [0.3154, 0.3788, 0.5694]
+f3.256k.both (3 starts) [0.2879, 0.3671, 0.5688]
