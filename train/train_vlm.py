@@ -42,7 +42,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path[:0] = [str(HERE), str(ROOT)]
 import tracking  # noqa: E402
-from train_smt import MAX_LEN, STAFF_PAD, augment, detokenize, load_image, row_tokens, select, tokens  # noqa: E402
+from train_smt import HEIGHT, MAX_LEN, STAFF_PAD, augment, detokenize, load_image, row_tokens, select, tokens  # noqa: E402
 
 FLOP_SAMPLE = 5
 PROMPTS = {"kern": "Transcribe the music in this image to Humdrum kern.",
@@ -222,7 +222,7 @@ def train(a):
     man = {"issue": a.issue, "model": a.model, "mode": a.mode, "master": a.master if a.mode == "full" else "n/a", "recipe": a.recipe, "lines": a.lines, "lines_used": len(rows),
            "target": a.target, "switch_step": None, "seed": a.seed, "steps": a.steps, "batch": a.batch, "micro_batch": a.micro_batch, "lr": a.lr, "warmup": a.warmup,
            "wd": a.wd, "lora_r": a.lora_r if a.mode == "lora" else None, "lora_vit": a.lora_vit if a.mode == "lora" else None, "grad_ckpt": a.grad_ckpt,
-           "prompt": PROMPTS[a.target], "height": 256, "max_len": MAX_LEN, "params": n_params, "trainable_params": sum(p.numel() for p in params),
+           "prompt": PROMPTS[a.target], "height": HEIGHT, "max_len": MAX_LEN, "params": n_params, "trainable_params": sum(p.numel() for p in params),
            "code_commit": subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip(),
            "hardware": torch.cuda.get_device_name() if dev == "cuda" else "cpu", "host": os.uname().nodename,
            "job": os.environ.get("SLURM_JOB_ID") or os.environ.get("OMR_JOB", ""),
