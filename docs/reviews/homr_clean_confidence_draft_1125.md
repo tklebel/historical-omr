@@ -1,0 +1,30 @@
+# Clean homr retrain: confidence note (DRAFT, hours and step time still to fill from the 500-step slice, T205)
+
+Not final: the lines marked [SLICE] are filled when the slice worker reports. All other numbers are from docs/reviews/homr_clean_prep_1124.md, homr_clean_conversion_1124.md and the result files; none audited.
+
+## What the run does
+homr (AGPL-3.0, commit 412ec80a, code kept in data/homr_clean, apart from our Apache repo) is trained from scratch the way its own `train.py transformer` does it: 35 epochs, batch 16 with accumulation 2, learning rate 1e-4, on staff-line images from OpenScore Lieder, string quartets, 20,000 PDMX scores and GrandStaff. We remove from its sources every song that is in or near our test sets (233 Lieder, 7 quartets, 427 PDMX, 191 GrandStaff lines; 0 test ids left in the 20,800-entry source list; planted-id test passes). Then we score the new transformer on OLiMPiC scanned tuning (1,396 lines) with the same scorer as every other system.
+
+## What the number means
+It answers one question: how well does homr's reader do when it never saw our test music. Today's bar, homr main, scores 0.1274 on tuning, but it trained on 179 of our 180 test songs (about 175 after its own file drops), so 0.1274 is not a held-out number. The clean score is the honest comparison with our 7B (0.2436, 3 random starts) and with copista.
+
+## Outcomes and what we do after each (tuning, beams written, n=1 run)
+- Clean score under about 0.17: homr's gain over the older homr is real and does not come from seeing our songs. We then build on homr as a starting point, train it further on our own lines, and the claim can read "state of the art without test music in training" for the transformer.
+- Between about 0.17 and 0.21: part of homr main's 0.1274 came from seeing our songs. The clean model is still better than homr 0.7.1 (0.2016, not held out either). We report both numbers and compare against the clean one only.
+- Above about 0.21 (not better than homr 0.7.1): the leak explained most of the gap. We drop homr as the starting point, keep the Apache 7B line, and say so.
+(The thresholds are the bars we already have: 0.1274 main, 0.2016 homr 0.7.1. One run has noise of about 0.02 for our own models; for homr it is unknown, so a result within 0.02 of a threshold is read as "on the line".)
+
+## Why the comparison is defensible
+Same images, same scorer (harness hash 47ede4e5), same exclusion list used for every other model, planted-id test, and the number is reported next to the not-held-out one with its n. Limits stated up front: MuseScore 3.6.2 images instead of MuseScore 4 (about two thirds of Lieder and PDMX lines), GrandStaff rebuilt from our Hugging Face copy, tokens not compared with a MuseScore 4 run.
+
+## What the claim must say if only the transformer is clean
+The scorer runs the whole homr chain on every line image (ops/run_homr.py). So the claim must read: "transformer trained without test music; the two staff-grouping nets were trained on all Lieder pages and PDMX pages and the segmentation net on DeepScoresV2 (overlap with our test sets unchecked, low risk: pixel labels)". It must not say "no test music in training" for the whole system. To make the grouping nets clean: apply the same exclusion list to their dataset scripts, rebuild their data, retrain 5 + 12 epochs: 2-5 H100-hours (inferred, nothing timed) plus a few CPU-days of rendering.
+
+## Hours and cost
+- Transformer: [SLICE] seconds per step, steps per epoch for the full set, 35 epochs = [SLICE] H100-hours (the plan's 30-50 was a guess; homr's own text gives 2-4 days on a 16 GB card).
+- Relation nets: 2-5 H100-hours (inferred).
+- Conversion left to do: MuseScore share about 8.9 CPU-hours (inferred), no GPU.
+- Free idle queue only, resumable, one H100 per job; pick-lane first.
+
+## Confidence (my reading)
+That the run answers its question: high. That it ends under 0.17: low to medium (nobody has trained homr without these songs; the Lieder part is only one of four sources). That the hours are right: low until the slice is measured; the epoch count rests on line counts for the part not yet converted.
