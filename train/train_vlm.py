@@ -326,6 +326,8 @@ def decode(run: Path, eval_set: str, tier: str, batch: int, max_new: int, limit:
     """Greedy decoding of every line of an eval tier; writes <run>/pred/<eval_set>.<tier>.jsonl like predict_smt.decode (resumable)."""
     from transformers import AutoProcessor
     man = json.loads((run / "manifest.json").read_text())
+    from height_guard import check_height
+    check_height(run, HEIGHT)   # a 384/512 model must not be decoded at 256 (11-24)
     target = man["target"]
     base = model_override or man["model"]
     ck = torch.load(run / "last.pt", map_location="cpu", weights_only=False)

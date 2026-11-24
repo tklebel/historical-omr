@@ -82,6 +82,8 @@ def decode(run: Path, eval_set: str, tier: str):
     """DECODE_IDS=<file> decodes only those pages (smoke tests) into pred/<eval_set>.<tier>.subset.jsonl, a name score() never reads."""
     import torch
     from train.train_smt import HEIGHT, MAX_LEN, detokenize, load_image, model_for
+    from train.height_guard import check_height
+    check_height(run, HEIGHT)   # a 384/512 model must not be decoded at 256 (11-24)
     target = run_target(run)
     decode_fn, suffix = decoder_and_suffix()
 
