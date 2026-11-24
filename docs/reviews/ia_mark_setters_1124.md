@@ -134,3 +134,6 @@ unknown: none (0 items).
 
 MARKS2: library 19690 pages; scanning centre 0; uploader 100024; unknown 0; items fetched 2876 of 2876
 VERDICT: DRAFT
+
+Superseded: the MARKS line at the end of section 1 (unknown 117,888) was computed without the item metadata; section 5 (T174, MARKS2) is the final count from the fetched metadata of all 2,876 items. Limits: the institutional-uploader branch (341 items) is a judgement from the account address; a contributor shows who supplied the physical item, not who set the rights field; the uploader class assumes the uploader chose the licenseurl.
+VERDICT: FINAL (counts from the 2,876 stored item metadata files; rule and judgement calls in section 5; awaits the Manager's cold audit)
