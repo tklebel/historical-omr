@@ -8,6 +8,10 @@
 source ~/musica-env.sh && source $MUSICA_VENV/bin/activate
 cd /data/fs201045/rl41113/historical-omr
 export PYTHONUNBUFFERED=1 PYTHONPATH=$PWD/overlay WANDB_MODE=disabled OMR_JOB=lnz-$SLURM_JOB_ID
+# 11-25: scratch can fill up (shared fileset, 'No space left on device' killed S3). Prove 1 GiB of headroom for checkpoints before any run starts; stop early with a clear message.
+guard=/scratch/fs201045/rl41113/omr-runs/.space_guard.$SLURM_JOB_ID
+dd if=/dev/zero of=$guard bs=1M count=1024 2>/dev/null; rc=$?; rm -f $guard
+[ $rc -ne 0 ] && { echo "SCRATCH FULL: cannot write 1 GiB to /scratch/fs201045/rl41113/omr-runs (shared fileset quota); not starting. Ask the Manager to free space."; exit 3; }
 step() {   # step <log> <command...>: run, kill on a 15-min stall, log EXIT_CODE
   log=$1; shift
   touch "$log"   # the stall clock starts now, not at the last write of an earlier attempt
