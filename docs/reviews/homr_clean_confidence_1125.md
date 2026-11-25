@@ -31,3 +31,6 @@ The scorer runs the whole homr chain on every line image (ops/run_homr.py). So t
 
 ## Confidence (my reading)
 That the run answers its question: high. That it ends under 0.17: low to medium (nobody has trained homr without these songs; the Lieder part is only one of four sources). That the hours are right: medium for the range 47-183 H100-hours (one measured slice, the loader fix untested); the epoch count rests on line counts for the part not yet converted.
+
+## Addendum 2026-11-25 (T207, loader test on scratch)
+The images on /scratch/fs201276 did not remove the data wait: median step 2.87 s, median wait 1.87 s (65%) over steps 20-300, one H100. The wait is CPU work in homr's on-the-fly image augmentation, not disk. So the planning figure stays 160-183 H100-hours; the 47 H100-hour figure needs a faster loader (more workers or lighter augmentation, which changes the recipe). A cheaper first decision: 6 epochs (about 33-40 H100-hours) with a decode of 200 tuning lines at epoch 6. Details: docs/reviews/homr_slice_cost_1124.md section 8.
