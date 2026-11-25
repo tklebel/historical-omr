@@ -1,5 +1,5 @@
 #!/bin/bash
-# HOMRCLEAN stage 1 (Manager 11-25): 6 epochs of homr's transformer on the clean index (data/homr_clean/index_final_vocabok.txt), then stop; resumable: submit twice, the second with --dependency=afterany:<first>.
+# HOMRCLEAN stage 1 (Manager 11-25): 6 epochs of homr's transformer on the clean index (data/homr_clean/index_final_vocabok_c.txt), then stop; resumable: submit twice, the second with --dependency=afterany:<first>.
 # usage: sbatch -J homr-stage1 jobs/musica/homr_stage1.slurm   (pick-lane and ops/gpu_gate.py 42 first; not a pre-registered arm, a first look at a clean homr)
 #SBATCH -A p201276 -p zen4_0768_h100x4 --qos idle_zen4_0768_h100x4 --gres=gpu:1 -t 24:00:00
 #SBATCH -o /data/fs201045/rl41113/historical-omr/jobs/musica/homrstage1.%j.log
@@ -13,7 +13,7 @@ dd if=/dev/zero of=$guard bs=1M count=5120 2>/dev/null; rc=$?; rm -f $guard
 out=$R/homr_clean_stage1; mkdir -p $out
 grep -q "STAGE1_DONE" $out/train.log 2>/dev/null && { echo "STAGE1_DONE already in train.log: nothing to do"; exit 0; }
 D=$MUSICA_ROOT/historical-omr/data/homr_clean
-[ -s $D/index_final_vocabok.txt ] || { echo "no $D/index_final_vocabok.txt"; exit 4; }
+[ -s $D/index_final_vocabok_c.txt ] || { echo "no $D/index_final_vocabok_c.txt"; exit 4; }
 cd $D/train_src
-$V/bin/python ../stage1/run_stage1.py ../index_final_vocabok.txt $out 6 20 >> $out/train.log 2>&1; echo "EXIT_CODE $?" >> $out/train.log
+$V/bin/python ../stage1/run_stage1.py ../index_final_vocabok_c.txt $out 6 20 >> $out/train.log 2>&1; echo "EXIT_CODE $?" >> $out/train.log
 tail -3 $out/train.log | cut -c1-300
