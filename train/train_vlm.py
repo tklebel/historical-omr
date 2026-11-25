@@ -237,6 +237,8 @@ def train(a):
         model.load_state_dict(ck["model"], strict=a.mode == "full")
         opt.load_state_dict(torch.load(opt_path, map_location=dev, weights_only=False))
         man = json.loads(man_path.read_text()) | {"status": "running", "job": man["job"]}
+        from height_guard import check_height
+        check_height(out, HEIGHT)   # a resume must train at the height of the first segment (11-25)
         print("resumed at step", man["step"], flush=True)
     log = open(out / "metrics.jsonl", "a")
     track = tracking.start(out, {k: v for k, v in man.items() if k != "flop_sample"}, a.group, off=a.no_wandb)
