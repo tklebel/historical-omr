@@ -1,6 +1,6 @@
-# Clean homr retrain: confidence note (DRAFT, hours and step time still to fill from the 500-step slice, T205)
+# Clean homr retrain: confidence note (T205), 2026-11-25
 
-Not final: the lines marked [SLICE] are filled when the slice worker reports. All other numbers are from docs/reviews/homr_clean_prep_1124.md, homr_clean_conversion_1124.md and the result files; none audited.
+All numbers are from docs/reviews/homr_clean_prep_1124.md, homr_clean_conversion_1124.md and the result files; none audited.
 
 ## What the run does
 homr (AGPL-3.0, commit 412ec80a, code kept in data/homr_clean, apart from our Apache repo) is retrained the way its own `train.py transformer` does it: 35 epochs, batch 16 with accumulation 2, learning rate 1e-4, on staff-line images from OpenScore Lieder, string quartets, 20,000 PDMX scores and GrandStaff. We remove from its sources every song that is in or near our test sets (233 Lieder, 7 quartets, 427 PDMX, 191 GrandStaff lines; 0 test ids left in the 20,800-entry source list; planted-id test passes). Then we score the new transformer on OLiMPiC scanned tuning (1,396 lines) with the same scorer as every other system.
@@ -23,10 +23,11 @@ Same images, same scorer (harness hash 47ede4e5), same exclusion list used for e
 The scorer runs the whole homr chain on every line image (ops/run_homr.py). So the claim must read: "transformer trained without test music; the two staff-grouping nets were trained on all Lieder pages and PDMX pages and the segmentation net on DeepScoresV2 (overlap with our test sets unchecked, low risk: pixel labels)". It must not say "no test music in training" for the whole system. To make the grouping nets clean: apply the same exclusion list to their dataset scripts, rebuild their data, retrain 5 + 12 epochs: 2-5 H100-hours (inferred, nothing timed) plus a few CPU-days of rendering.
 
 ## Hours and cost
-- Transformer: [SLICE] seconds per step, steps per epoch for the full set, 35 epochs = [SLICE] H100-hours (the plan's 30-50 was a guess; homr's own text gives 2-4 days on a 16 GB card).
+- Transformer (MEASURED, docs/reviews/homr_slice_cost_1124.md, steps 20-760 of job 222151 on 1 H100): median 2.2-2.55 s per step of 32 samples, of which 1.6-1.9 s is waiting for the data loader; GPU part about 0.65 s. The trainer's own total is 258,900 steps (35 epochs). As measured (loader-bound) that is 160-183 H100-hours; if the loader is fixed (copy the images to a local or scratch disk, untested) about 47 H100-hours (INFERRED); homr's own text gives 2-4 days on a 16 GB card, which agrees with the lower figure. The plan's 30-50 was a guess and sits inside this range only if the loader is fixed. One run only, no repeat; step times spike (20-60 s) when the disk stalls.
 - Relation nets: 2-5 H100-hours (inferred).
 - Conversion left to do: MuseScore share about 8.9 CPU-hours (inferred), no GPU.
-- Free idle queue only, resumable, one H100 per job; pick-lane first.
+- Free idle queue only, resumable, one H100 per job (24 h limit: 2-8 jobs in sequence); pick-lane first and the 1 GiB space check at the start; run directory on /scratch/fs201276.
+- Before the full run: copy the converted images to scratch or local disk and repeat 300 steps (about 1 H100-hour) to see whether the loader wait goes away; filter the converted lines with data/homr_clean/slice/scan_vocab.py (147 of 105,496 lines have a symbol missing from homr's vocabulary; the first slice crashed on one).
 
 ## Confidence (my reading)
-That the run answers its question: high. That it ends under 0.17: low to medium (nobody has trained homr without these songs; the Lieder part is only one of four sources). That the hours are right: low until the slice is measured; the epoch count rests on line counts for the part not yet converted.
+That the run answers its question: high. That it ends under 0.17: low to medium (nobody has trained homr without these songs; the Lieder part is only one of four sources). That the hours are right: medium for the range 47-183 H100-hours (one measured slice, the loader fix untested); the epoch count rests on line counts for the part not yet converted.
