@@ -238,3 +238,9 @@
 - Evidence: docs/bench/decode_three_scores.json, docs/bench/decode_speed*.json, D-2026-11-18-a.
 - Paper sentence: "Rows decoded before 2026-11-18 used bf16 autocast; later rows use fp32 with a key-value cache; re-decoding one model both ways moved pooled OMR-NED by 0.003 (n=1 checkpoint), inside the seed spread."
 - Consequence: a table compares rows of one path where possible; the next run is the first fp32 one.
+
+## L-2026-11-25-a clean homr training data: MuseScore share rendered with MuseScore 3.6.2, 2,490 of 20,794 files lost
+- Size: the MuseScore share of the clean homr training index (20,794 files) was rendered with MuseScore 3.6.2, not homr's MuseScore 4 look; 18,304 files ok, 2,490 failed (1,431 SVG/XML measure-count mismatch, about 1,000 homr token or parse errors, 45 zero lines); 1,970 of the failed files had succeeded in the Verovio run, and their 941 Verovio lines stay in the index, so those pieces keep only the Verovio share. Final index 285,126 lines (Lieder 29,908, quartets 34,325, PDMX 175,356, GrandStaff 45,537); homr's loader later drops 8,185 lines with more than 5 ledger lines. I did not view the new images; the sample check (185 of 200 ok) is a count match, not a file-by-file match.
+- Evidence: docs/reviews/homr_clean_musescore_conversion_1125.md (worker HOMRMUSE), data/homr_clean/converted/journal_ms.jsonl.
+- Paper sentence: "The clean homr training images come from Verovio and MuseScore 3.6.2 renderings of the training scores; 2,490 of 20,794 MuseScore files failed to convert and were left out, so the rendering style differs from the one homr was released with."
+- Consequence: a clean-homr score includes this style change as well as the removal of our test works.
