@@ -1,6 +1,6 @@
-HOMRSLICE: NOT MEASURED YET: job 222119 (Linz, idle queue, 1 H100) is queued, pick-lane estimate for the start 2026-11-26 19:46Z (lnz was the earliest lane); full set 215,000-282,000 lines = 5,800-7,600 steps/epoch (INFERRED, batch 16 x accumulation 2); everything else is ready and the 500-step run needs no further work (T205, 2026-11-24)
+HOMRSLICE: median 2.2-2.55 s per optimizer step (32 samples) on 1 H100, of which 1.6-1.9 s is waiting for the data loader (GPU part about 0.65 s); full set 258,900 steps = 35 epochs (7,397 steps/epoch, INFERRED from the tqdm total of homr's trainer) = about 160-183 H100-h as measured (loader-bound), about 47 H100-h if the loader were not the limit (INFERRED); peak 9.5 GiB; loss 23.4 at step 20 to 10.2 at step 760 (still early); job 222151 at Linz (first try 222119 crashed on a token missing from homr's vocabulary); MEASURED from its train.log up to step 760 (the job hit its 2 h limit before the 800-step end, 25 min of the first 10 steps went to compile and worker start)
 
-# Clean homr retrain: cost slice (T205), 2026-11-24, status PENDING
+# Clean homr retrain: cost slice (T205), 2026-11-25, MEASURED from the log of job 222151 (steps 20-760)
 
 Worker T205 (sonnet). Nothing has run on a GPU yet. Labels: READ / MEASURED / INFERRED. homr (AGPL-3.0) code stays in `data/homr_clean/` (copy `train_src/` of `data/tmp_homr_main/src` at 412ec80a, unchanged; only the folder layout differs: `train_src/converted` is a symlink to `../converted`).
 
@@ -42,3 +42,14 @@ Existing `$MUSICA_ROOT/venvs/omr-vlm` has torch 2.11, transformers 4.49, acceler
 3. Take loss at step 500 from the `LOG step 500` line of train.log. If the job shows `VENV_BUILD_FAILED` or no result.json, report that line first.
 4. Replace the first line of this file with the format in the brief and send it to the Manager.
 Step time and peak memory depend on the loader (22 CPUs on the node, 12 workers) and on torch.compile warm-up; steps 1-20 are excluded.
+
+## 7. Result (MEASURED from data/homr_clean/slice/steps_222151.txt, 75 log lines of steps 20-760; the script is the Python in this session, numbers below recomputed)
+| phase | log lines | median s/step | median loader wait s/step | mean s/step (spikes up to 60 s) | best step |
+|---|---|---|---|---|---|
+| frozen backbone, steps 20-500 | 49 | 2.55 | 1.94 | 2.77 | 0.28 |
+| backbone unfrozen, steps 510-760 | 26 | 2.23 | 1.56 | 10.1 (spikes) | 0.72 |
+- The step is waiting for data most of the time (about 70-75% of the median step). GPU part about 0.6-0.7 s/step. Peak memory 9.52 GiB. Loss: 23.4 at step 20, 10.2 at step 760 (a very early number: learning-rate warm-up, backbone frozen for the first 500 steps).
+- Likely cause (INFERRED, not tested): 12 loader workers read small PNG files and token files through the symlinked folder on /data (GPFS), shared with other jobs; the spikes of 20-60 s fit shared-disk stalls. Test before the full run: copy the converted images to the node's local SSD or /scratch/fs201276 and repeat 300 steps.
+- Hours for the full set of 258,900 steps (35 epochs, the trainer's own total, equal to 7,397 steps/epoch x 35): loader-bound at the median 2.2-2.55 s = 160-183 H100-h; GPU-bound at 0.65 s = 47 H100-h (matches homr's own 2-4 days on a 16 GB card = 48-96 h). Using the mean with spikes (5.3 s) would give about 380 H100-h: not a fair figure, the spikes are disk stalls. The MuseScore share of the lines is not converted yet, so the epoch is shorter than the real full set until it is (103,000 lines now): fewer steps now, not a different step time.
+- On the free idle queue (24 h limit, resumable): 47-183 H100-h = 2-8 jobs of 24 h in sequence or the same number of GPUs at once.
+- Not measured: the final aggregation step of run_slice.py (the job hit its 2 h limit at step ~760 before the planned 800 steps), no checkpoint was written, nothing decoded.
