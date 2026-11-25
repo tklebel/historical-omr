@@ -28,6 +28,7 @@ while read -r name args; do
   [ -z "$name" ] && continue
   dir=$RUNS/$name; mkdir -p "$dir"   # 11-07 Manager: checkpoints on /scratch until the fileset floor is set
   grep -q "EXIT_CODE 0" "$dir/train.log" 2>/dev/null || step "$dir/train.log" python train/train_smt.py $args --out "$dir" || exit 1
+  [ -f "$dir/manifest.json" ] && export OMR_SMT_HEIGHT=$(python3 -c "import json,sys;print(int(json.load(open(sys.argv[1])).get('height',256)))" "$dir/manifest.json")   # decode height = manifest height (D-2026-11-24-ah; the guard refuses a mismatch)
   grep -q "EXIT_CODE 0" "$dir/decode.log" 2>/dev/null || step "$dir/decode.log" python train/predict_smt.py decode "$dir" olimpic-scanned tuning || exit 1
   echo "$(date -u +%FT%TZ) $name done"
 done < "$1"
