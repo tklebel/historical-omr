@@ -15,7 +15,7 @@ cp -r data/models/linz_runs/beat1.agepaper.s0 /scratch/$USER/hack.s0
 python train/predict_smt.py decode /scratch/$USER/hack.s0 olimpic-scanned tuning
 python train/predict_smt.py score  /scratch/$USER/hack.s0 olimpic-scanned tuning hack.<issue>.repro 0
 ```
-The score command prints one JSON line (`omr_ned`, `ci95`, `n_pages` 1396). Decoding with the same weights and settings should give 0.2249 again; if it does not, say so in your issue. Training needs the cluster: `docs/HACKATHON.md` does not give a way to start it; ask Ruggero. Setup of the Python environment: README, "Run the main things".
+The score command prints one JSON line (`omr_ned`, `ci95`, `n_pages` 1396). Decoding with the same weights and settings should give 0.2249 again; if it does not, say so in your issue. Training needs the cluster and is not part of these tasks; ask Ruggero for access. Setup of the Python environment: README, "Run the main things".
 
 ## Tasks (each is an open issue labelled `hackathon`, one person, about one day)
 | issue | task | data | expected result |
