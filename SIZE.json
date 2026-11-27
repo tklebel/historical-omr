@@ -1,6 +1,6 @@
 {
  "project": "historical-omr",
- "at": "2026-11-17T20:43:03Z",
+ "at": "2026-11-27T05:08:58Z",
  "ledger": {
   "path": "data/sweep/funnel.tsv",
   "rows": 394,
@@ -85,6 +85,9 @@
    "olimpic-synthetic": 14390,
    "olimpic-synthetic-lmx": 14390,
    "olimpic-synthetic-norm": 14390,
+   "olimpic-tuplet-hidden-lmx": 8000,
+   "olimpic-tuplet-hidden-lmx-test20": 20,
+   "olimpic-tuplet-hidden-lmx-test200": 200,
    "pdmx-piano": 80002,
    "pdmx-piano-norm": 80002,
    "rendered-128k-lmx": 156290,
@@ -92,6 +95,8 @@
    "scratch-v1c-controls-work": 2422,
    "scratch-v1c-train8000": 8000,
    "scratch-v1c-train8000-norm": 8000,
+   "smb-dev2-lmx": 915,
+   "smb-ft-lmx": 950,
    "smoke-grandstaff": 2000
   },
   "training_lines_external_usable_after_leak_chain": {
@@ -103,13 +108,16 @@
    "grandstaff-norm": 37571,
    "olimpic-synthetic": 13043,
    "olimpic-synthetic-norm": 13043,
+   "olimpic-tuplet-hidden-lmx": 7874,
    "pdmx-piano": 75136,
    "pdmx-piano-norm": 75136,
    "rendered-128k-lmx": 128571,
    "rendered-32k-lmx": 27255,
    "scratch-v1c-controls-work": 44,
    "scratch-v1c-train8000": 8000,
-   "scratch-v1c-train8000-norm": 8000
+   "scratch-v1c-train8000-norm": 8000,
+   "smb-dev2-lmx": 751,
+   "smb-ft-lmx": 739
   }
  },
  "by_state": {
@@ -731,7 +739,7 @@
   }
  },
  "pool": {
-  "at": "2026-11-22T12:47:28Z",
+  "at": "2026-11-27T05:09:49Z",
   "lmx_tokens": 33363255,
   "funnel": {
    "rejected": 285,
@@ -751,7 +759,7 @@
    "deferred_scans_est_items": 1416285,
    "found_not_downloaded_est_pages": 822,
    "found_not_downloaded_sources": 3,
-   "unlabelled_scan_pages": 240378
+   "unlabelled_scan_pages": 332788
   },
   "training": {
    "arrangement-leak-probe": 311,
@@ -763,6 +771,9 @@
    "olimpic-synthetic": 14390,
    "olimpic-synthetic-lmx": 14390,
    "olimpic-synthetic-norm": 14390,
+   "olimpic-tuplet-hidden-lmx": 8000,
+   "olimpic-tuplet-hidden-lmx-test20": 20,
+   "olimpic-tuplet-hidden-lmx-test200": 200,
    "pdmx-piano": 80002,
    "pdmx-piano-norm": 80002,
    "rendered-128k-lmx": 156290,
@@ -770,6 +781,8 @@
    "scratch-v1c-controls-work": 2422,
    "scratch-v1c-train8000": 8000,
    "scratch-v1c-train8000-norm": 8000,
+   "smb-dev2-lmx": 915,
+   "smb-ft-lmx": 950,
    "smoke-grandstaff": 2000,
    "src-abc.sourceforge.net-b3af50ff": 5815,
    "src-austradmusic.au-f791b266": 5501,

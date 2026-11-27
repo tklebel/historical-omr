@@ -9,3 +9,21 @@ __pycache__/
 *.log
 train/runs/
 release_build/
+
+# scratch and machine-local files (2026-11-27, T209): never tracked, nothing deleted
+/tmp/
+/tmp_fetch/
+/logs/
+/smoke/
+/wandb/
+/pid
+/.agent_harnesses.json
+/WORKER_STATE*.md
+*.part
+/cz_scores.tsv
+/early_keyboard_tablature.tsv
+/egypt_scores.tsv
+/machine_readable_scores_PH.tsv
+/source_search.tsv
+/imslp_home.html
+/tmp_flat.html

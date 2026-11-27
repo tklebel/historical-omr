@@ -1,0 +1,19 @@
+id: nb-noter
+name: Nasjonalbiblioteket (NB) noter
+url: https://www.nb.no/search?mediatype=noter
+tier: scans
+adapter: json_api
+enumerate:
+  endpoint: https://api.nb.no/catalog/v1/items
+  params: {q: "mediatype:noter", digitalAccessibleOnly: "true", filter: "contentClasses:public", size: 50}
+  pagination: HAL page links (page.number / _links.next)
+  count_measured: 274   # digital+public; 330 digital noter total; 25651 noter flagged public but most NOT digitised (isDigital false, manifest has no sequences)
+  count_query_date: 2026-10-10
+item_to_images: item._links.presentation.href -> IIIF v2 manifest -> sequences[0].canvases[].images[0].resource.service.@id
+image_request: "{service_id}/full/!1500,1500/0/default.jpg"
+metadata: {composer: manifest.metadata Medvirker, title: manifest.label, date: metadata Publisert, work_id: none}
+rate_limit: "1 req/s (chosen conservatively; not stated)"
+sample_request: https://www.nb.no/services/image/resolver/URN:NBN:no-nb_digibok_2016081729004_C1/full/!1500,1500/0/default.jpg
+sample_ok: true  # 200 image/jpeg 100KB, 2026-10-10
+walled: false
+notes: The 25651 est in registry counts catalog records not scans. Sample item 33de46c0d10b47bf296c8b7dcdbb7408 is license copyrighted (accessAllowedFrom EVERYWHERE) - filter on accessInfo.isPublicDomain/license before use.

@@ -1,5 +1,5 @@
 {
- "at": "2026-11-19T02:48:54Z",
+ "at": "2026-11-27T14:26:50Z",
  "candidates": 394,
  "counts_per_state": {
   "rejected:off_topic": 147,
@@ -6231,7 +6231,7 @@
    },
    "gallica.bnf.fr": {
     "live_lane": "blocked by site",
-    "live_reason": "breaker tripped 2026-11-13T03:43:24Z after 403/429/503 answers; 0 pages answered 200 before; walled hosts are not reset by us",
+    "live_reason": "breaker tripped 2026-11-23T16:28:34Z after 403/429/503 answers; 0 pages answered 200 before; walled hosts are not reset by us",
     "cc_lane": "sampled"
    },
    "hymnary.org": {
@@ -6241,17 +6241,17 @@
    },
    "cudl.lib.cam.ac.uk": {
     "live_lane": "blocked by site",
-    "live_reason": "breaker tripped 2026-11-14T00:12:03Z after 403/429/503 answers; 0 pages answered 200 before; walled hosts are not reset by us",
+    "live_reason": "breaker tripped 2026-11-23T16:28:16Z after 403/429/503 answers; 0 pages answered 200 before; walled hosts are not reset by us",
     "cc_lane": "sampled"
    },
    "nli.org.il": {
     "live_lane": "blocked by site",
-    "live_reason": "breaker tripped 2026-11-09T09:45:35Z after 403/429/503 answers; 0 pages answered 200 before; walled hosts are not reset by us",
+    "live_reason": "breaker tripped 2026-11-23T16:29:12Z after 403/429/503 answers; 0 pages answered 200 before; walled hosts are not reset by us",
     "cc_lane": "sampled"
    },
    "bndigital.bn.gov.br": {
     "live_lane": "blocked by site",
-    "live_reason": "breaker tripped 2026-11-12T23:27:39Z after 403/429/503 answers; 0 pages answered 200 before; walled hosts are not reset by us",
+    "live_reason": "breaker tripped 2026-11-23T16:28:53Z after 403/429/503 answers; 0 pages answered 200 before; walled hosts are not reset by us",
     "cc_lane": "sampled"
    },
    "musopen.org": {
@@ -6265,8 +6265,8 @@
    "none": 250
   },
   "catalogue_live_lane": {
-   "crawled": 222,
-   "blocked by site": 24,
+   "crawled": 221,
+   "blocked by site": 25,
    "not tried": 4
   }
  },
