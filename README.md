@@ -8,6 +8,12 @@ homr is the best public open-source OMR program (a staff finder plus a transform
 SMT is the Sheet Music Transformer, a small image-to-text model (10.9 million parameters) that we train from scratch.
 "7B" is a 7-billion-parameter vision-language model that we fine-tune on the same lines.
 
+## Start here (new colleague)
+
+1. Read this file, then `docs/HACKATHON.md`: goal, starting model with its score and commands, seven tasks (GitHub issues labelled `hackathon`).
+2. Look up what was already tried in `docs/EXPERIMENTS.md` (one row per experiment, with its issue) and what data exists in `docs/DATA.md`.
+3. Take one issue, work on branch `exp/<issue>-<name>`, open a pull request ("How we work" below).
+
 ## Where it stands (2026-11-27)
 
 No model of ours beats the best public comparison yet. Round A of the "beat homr" plan (five first training runs that each change one thing about the SMT:
@@ -120,7 +126,6 @@ check, G9 frozen scoring, G11 claim table, G12 worker heartbeat; G7 calibration 
 
 ## Who to ask, licence
 
-Ruggero (GitHub `ruggsea`) owns the project. Questions, bug reports and feature requests: tell Ruggero; there is no
-issue tracker or contribution guide yet. Each GPU run is recorded as GitHub issue number (the `--issue` argument).
+Ruggero (GitHub `ruggsea`) owns the project. Bug reports and experiment ideas: open a GitHub issue in this repo (experiments from the template, see "How we work"); for anything else tell Ruggero. There is no separate contribution guide. Each GPU run is recorded under a GitHub issue number (the `--issue` argument).
 The progress page is a private page kept by the project session; if the link does not open, ask Ruggero. Licence: none yet. Data sources keep their own licences; the SMB pages
 (CC-BY-NC-4.0) stay out of released data, and the homr code (AGPL) is used only to run and retrain the comparison.
