@@ -13,7 +13,7 @@ jobs:
       - name: Python environment (CPU only)
         run: |
           uv venv --python 3.12 .venv
-          uv pip install --python .venv/bin/python -r requirements-ci.txt
+          uv pip install --python .venv/bin/python --index-strategy unsafe-best-match -r requirements-ci.txt
       - name: SMT code at the commit every run used (public repository)
         run: |
           mkdir -p data/raw/git
