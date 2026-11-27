@@ -52,7 +52,7 @@ def do_flags():
         T.DATASETS = Path(d)
         out["lines"] = {n: len(T.select("tiny:1", n)) for n in (3, 5, 8)}
     sb = lambda seed, age: T.StepBatches(ROWS, w2i, seed, 4, age, "lmx")[0]
-    x_off, x_on, x_off2 = sb(0, ("none", 0.0))[0], sb(0, ("olimpic", 1.0))[0], sb(0, ("none", 0.0))[0]
+    x_off, x_on, x_off2 = sb(0, ("none", 0.0))[0], sb(0, ("page", 1.0))[0], sb(0, ("none", 0.0))[0]
     x_s1 = sb(1, ("none", 0.0))[0]
     out["height_in_tensor"] = [int(x_off.shape[2]), T.HEIGHT]
     out["same_seed_same_batch"] = bool(torch.equal(x_off, x_off2))
