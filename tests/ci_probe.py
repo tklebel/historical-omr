@@ -93,6 +93,19 @@ def do_overfit():
             "reload_same_output": bool(torch.allclose(a, b, atol=1e-6))}
 
 
+def do_batchhash():
+    """sha256 over the first 3 training batches (x, decoder input, labels) of the sample at height 64, seed 0, no damage, LMX target: pinned in the test,
+    so a change to the loader that is not meant to change training cannot go unnoticed."""
+    import hashlib
+    w2i = vocab("lmx")
+    ds = T.StepBatches(ROWS, w2i, 0, 4, ("none", 0.0), "lmx")
+    h = hashlib.sha256()
+    for step in range(3):
+        for t in ds[step]:
+            h.update(t.numpy().tobytes())
+    return {"batch_sha256": h.hexdigest()[:16]}
+
+
 def do_vlm():
     """The 7B path without the 7B: its prompt and its batch builder (labels only on the answer) with the real Qwen2.5-VL processor (a few MB from Hugging Face)."""
     import train_vlm as V
@@ -116,4 +129,4 @@ def do_vlm():
 
 
 if __name__ == "__main__":
-    print(json.dumps({"tokens": do_tokens, "flags": do_flags, "overfit": do_overfit, "vlm": do_vlm}[sys.argv[1]]()))
+    print(json.dumps({"tokens": do_tokens, "flags": do_flags, "overfit": do_overfit, "vlm": do_vlm, "batchhash": do_batchhash}[sys.argv[1]]()))

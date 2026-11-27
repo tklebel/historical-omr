@@ -195,6 +195,23 @@ def save(path: Path, obj):
     os.replace(tmp, path)
 
 
+# Every code file a training run reads, in one place. The manifest records the md5 of each, the commit that was really synced to the machine
+# (file .synced_commit written by ops/sync_linz.sh from `git archive`; else git HEAD) and whether the tree differs from that commit.
+CODE_FILES = ("train/train_smt.py", "train/degrade.py", "train/tracking.py", "train/height_guard.py", "train/kern_target.py", "train/lmx_target.py",
+              "train/vocab_bekern.json", "train/vocab_lmx.json", "train/vocab_both.json", "eval/harness.py")
+
+
+def code_identity() -> dict:
+    synced = ROOT / ".synced_commit"
+    if synced.exists():
+        commit, dirty = synced.read_text().strip(), "unknown: the tree was synced as files from that commit; code_md5 is the proof"
+    else:
+        commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        dirty = bool(subprocess.run(["git", "status", "--porcelain", "--", *CODE_FILES], cwd=ROOT, capture_output=True, text=True).stdout.strip())
+    md5 = {f: __import__("hashlib").md5((ROOT / f).read_bytes()).hexdigest() for f in CODE_FILES if (ROOT / f).exists()}
+    return {"code_commit": commit, "code_dirty": dirty, "code_md5": md5}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--recipe", required=True)
@@ -232,8 +249,8 @@ def main():
     man = {"issue": a.issue, "recipe": a.recipe, "lines": a.lines, "lines_used": len(rows), "target": a.target, "switch_step": round(a.steps * a.switch_frac) if a.target == "kern-lmx" else None, "seed": a.seed,
            "steps": a.steps, "batch": a.batch, "lr": a.lr, "height": HEIGHT, "max_len": MAX_LEN,
            "params": sum(p.numel() for p in model.parameters()),
-           "code_commit": subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip(),
-           "smt_commit": "20d8240", "hardware": torch.cuda.get_device_name(), "host": os.uname().nodename,
+           **code_identity(), "smt_commit": "20d8240",
+            "hardware": torch.cuda.get_device_name(), "host": os.uname().nodename,
            "job": os.environ.get("SLURM_JOB_ID") or os.environ.get("OMR_JOB", ""),
            "data_ids_sha": __import__("hashlib").sha256("\n".join(r["id"] for r in rows).encode()).hexdigest(),
            "age": a.age, "age_share": a.age_share if a.age != "none" else 0.0,
