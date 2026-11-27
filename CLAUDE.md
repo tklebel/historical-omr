@@ -1,6 +1,6 @@
 # historical-omr project instructions
 
-Records (rules/project-records.md): STATE.md (top block, then log), DECISIONS.md, LIMITATIONS.md, PAPER.md. Older log: STATE_ARCHIVE.md.
+Records (rules/project-records.md): STATE.md (top block, then log), DECISIONS.md, LIMITATIONS.md, docs/PAPER.md. Older log (local, not tracked): STATE_ARCHIVE.md.
 
 ## Read and grep rule (Ruggero, 2026-11-02, verbatim, via the manager)
 "incoraggi modelli a greppare cose in questi file ... far sì che le cose vengano ricordate ... le ultime N decisioni limiti più tutte le cose che sono rilevanti, usando grep o semantic grep"

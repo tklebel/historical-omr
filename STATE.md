@@ -1,7 +1,7 @@
 # STATE — historical-omr
 
 Owner: Claude session in tmux window `historical-omr` on artemis. Reports to `ruggsea-fd` (manager). Brief: `docs/PLAN_v2.md`.
-Records: STATE.md (this file), DECISIONS.md, LIMITATIONS.md, PAPER.md (rules/project-records.md). Older log: STATE_ARCHIVE.md (full file as of 2026-11-02).
+Records: STATE.md (this file), DECISIONS.md, LIMITATIONS.md, docs/PAPER.md (rules/project-records.md). Older logs (local, not tracked): STATE_ARCHIVE.md, STATE_LOG_20261127.md.
 
 ## TOP BLOCK (dated 2026-11-27T18:00Z; true now; everything under HISTORY is dated and may be out of date)
 
@@ -20,6 +20,7 @@ RUNNING OR PENDING (all in the Linz idle queue, estimated starts re-read 2026-11
 - 229208, 229209 SMT damage, random starts 1 and 2. 229210 SMT height 384 rerun.
 - Budget: about 416 of 520 H100-hours with these approved runs.
 
+ADDED 2026-11-27T20:00Z: 229899 re-decodes the three SMT control checkpoints with the current decoder path (old control scores carry 'older path, about 0.003'). Linz train/, eval/, ir/ equal commit 9fdb9144 (ops/sync_linz.sh, .synced_commit); manifests now carry code_md5. CI: pull request #61 (branch exp/60-ci), first enabled run green with status ci/tests 'failure' (1 test, fix e3c51e21 committed, not pushed, waits for Fable). Branch cleanup/root-and-docs: root files and docs to .internal/, Hugging Face links on external model names (open).
 THE SINGLE NEXT STEP: nothing can be started by hand; the next step is the segnet job 229205. When it ends: export, pair build (at most 48 shared artemis cores, nice 19), relation nets, full decode.
 THEN: epoch 12 decode on the first 200 lines against epoch 6 (0.1438; on those easy 200 lines homr 0.7.1 is 0.1895, never compare with 0.2016); score S4, S1b starts, S2 rerun and copy models with md5; round C (T186) due 11-30.
 ENDS WHEN: M5 (a model beats every reproduced baseline on confirmation-dev) and M6 (sealed test opened once, claim table generated and audited).

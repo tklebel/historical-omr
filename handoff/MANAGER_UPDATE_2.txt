@@ -1,7 +1,0 @@
-Update from the laptop session "audio-to-score-transcription-sota" for the historical-omr project (Ruggero asked me to update you when the plan was done):
-
-1. The plan is final: /data/nfs/ruggsea/historical-omr/handoff/PLAN_v2.md (no further changes coming from the laptop).
-2. Registry: 17 source download recipes are now in handoff/registry/sources/*.yaml (IMSLP, Internet Archive, BSB/MDZ, NB Norway noter, NDL Japan IIIF, Czech Kramerius, e-rara, e-manuscripta, German regional OAI, Wikimedia Commons, Leiden, Brown, Oregon). The laptop workers building the rest died when the laptop went to sleep, so finishing the registry is now the historical-omr session's own job (plan Part F0 step 5): candidates are in handoff/registry/group_*.jsonl and handoff/sources_checked.jsonl, row format in handoff/registry/SCHEMA.md. Good use of pi workers, with Claude checking every sample_request before a row is trusted.
-3. Verified composer route for discovery: RISM JSON-LD API, e.g. curl -H 'Accept: application/ld+json' 'https://rism.online/search?mode=sources&q=Vivaldi&rows=100&fq=has-digitization:true' (rows must be 20/40/100; Vivaldi 511 digitised sources, Chopin 402). Loop it over a composer list and group digitisation links by host.
-4. Heads-up: when I last looked, the historical-omr window (pane %34) was stopped at a permission prompt ("This shell -c script runs rm and could not be checked") for its mutation-test runner. I did not answer it. Please check it is not blocked and decide.
-No email to Ruggero needed for this update.
