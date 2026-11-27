@@ -1,0 +1,3 @@
+# pagecls: moved out of git on 2026-11-27
+
+The page-classifier files (labels for pages of BSB/MDZ and Internet Archive sheet-music items, the 200-page pilot outputs and hand labels, the BSB book list) held item names, page numbers, paths and labels made by our Qwen3-VL model; no scans. The Internet Archive items have mixed licences that these files do not record, so they no longer sit in the shared repository. The live files, byte for byte the same (checked), are on artemis in `data/pagecls/` (`/data/nfs/datasets/historical-omr/pagecls/`, owner and group cs2 only). They stay in the git history (this was an ordinary commit, not a rewrite).

@@ -77,7 +77,11 @@ The same line in **kern** (one column per staff, bass staff first): `*clefF4 *cl
 
 ## Small files kept in git: `tracked_data_copy/`
 
-64 files, 47 MB, copied from `data/` on 2026-11-06 (commit 9ebd5631), when `data/` became a link to `/data/nfs/datasets/historical-omr`: `pagecls/` (page-classifier labels, with Internet Archive and BSB item names), `sweep/` (search and download lists and grids), `reports/`, and `eval/olimpic-scanned/manifest.jsonl`. It is a frozen copy for reading; the live files are under `data/`. Nothing in the code reads it. Lab only: the item names and paths come from our own searches.
+Frozen copy of small files that were tracked under `data/` before `data/` became a link (commit 9ebd5631, 2026-11-06). Nothing in the code reads it; live files are under `data/`. What it holds now, by source:
+- `eval/olimpic-scanned/manifest.jsonl` (1 MB): list of the OLiMPiC scanned lines with file paths and picture hashes; no pictures. Source OLiMPiC, CC BY-SA.
+- `sweep/` (search and download lists, grids, funnel tables, about 0.7 MB): our own searches over library catalogues and sources (item names, URLs, counts); no scans or scores. Facts about public catalogues plus our own work.
+- `reports/` (small measurement reports: format floor, teacher correlation, shortcut probe, agreement tiers): our own numbers on OLiMPiC lines; counts and metrics only. Source OLiMPiC (CC BY-SA).
+- `pagecls/`: moved out on 2026-11-27 (pointer in `tracked_data_copy/pagecls/README.md`). It held page labels for BSB/MDZ and Internet Archive items (item names, page numbers, paths, labels from our Qwen3-VL model; no scans). Internet Archive items have mixed licences that the files did not record, so the files were taken out of the tree; they stay in the git history and, unchanged, in `data/pagecls/` on artemis (group cs2 only). It was an ordinary commit, not a rewrite.
 
 ## Evaluation sets (data/eval)
 
