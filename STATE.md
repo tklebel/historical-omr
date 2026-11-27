@@ -10,7 +10,7 @@ TEST: OLiMPiC scanned, tuning part, 1,396 piano lines, OMR-NED (edit distance to
 
 WHERE WE STAND (scores on the tuning part, n = number of random starts; source: data/eval/tuning_ledger.jsonl):
 - homr 0.7.1 (public program, the bar): 0.2016, n=1 (confirm part 0.2049). homr main: 0.1274, n=1, but trained on our test songs.
-- Our best own model: SMT with scan damage (page list from a paper) 0.2249, n=1. Our 7B model 0.2436, n=3. SMT without damage 0.2548, n=3.
+- Our best own model: SMT with scan damage (our implementation of the OLiMPiC paper's operations list, not the authors' code) 0.2249, n=1: damage applied per code evidence, no log line; it rests on the score difference alone; a lucky start is possible. Control decoded with the older decoder path, about 0.003 different. Our 7B model 0.2436, n=3. SMT without damage 0.2548, n=3.
 - homr transformer retrained by us, 6 of 35 planned epochs, with released staff nets: 0.2159, n=1 (not fully clean yet).
 - No model of ours beats homr 0.7.1. We claim no win.
 
@@ -21,7 +21,7 @@ RUNNING OR PENDING (all in the Linz idle queue, estimated starts re-read 2026-11
 - Budget: about 416 of 520 H100-hours with these approved runs.
 
 THE SINGLE NEXT STEP: nothing can be started by hand; the next step is the segnet job 229205. When it ends: export, pair build (at most 48 shared artemis cores, nice 19), relation nets, full decode.
-THEN: epoch 12 decode on the first 200 lines against epoch 6 (0.1438); score S4, S1b starts, S2 rerun and copy models with md5; round C (T186) due 11-30.
+THEN: epoch 12 decode on the first 200 lines against epoch 6 (0.1438; on those easy 200 lines homr 0.7.1 is 0.1895, never compare with 0.2016); score S4, S1b starts, S2 rerun and copy models with md5; round C (T186) due 11-30.
 ENDS WHEN: M5 (a model beats every reproduced baseline on confirmation-dev) and M6 (sealed test opened once, claim table generated and audited).
 
 HF GATE PROBE 2026-11-27T19:03-19:04Z (read-only, one probe per repo, 5 s apart; result file data/ops/hf_gate_probe_20261127.txt): SMT++ mozarteum GATED, SMT++ polish GATED, Legato 2 GATED, PRAIG/SMB OPEN (access granted since 2026-10-11).

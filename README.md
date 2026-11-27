@@ -52,13 +52,15 @@ Same test for every row: OLiMPiC scanned, tuning part, 1,396 piano lines. Score 
 | our model | OMR-NED | runs (n) | training data contained our test songs? | licence | issue |
 |---|---|---|---|---|---|
 | our 7B vision-language model (Qwen2.5-VL, LoRA, 2,000 steps, decoded at batch 4) | 0.2436 (mean; range 0.2303 to 0.2668) | 3 | 122 of its 8,000 training lines match a test answer (L-2026-11-11-b) | our code MIT | #35 |
-| our SMT (small transformer), 256,000 steps: the control | 0.2548 (mean; range 0.2419 to 0.2708) | 3 | same 122 of 8,000 lines | our code MIT | #35 |
-| SMT with scan damage on all lines (S1) | 0.2558 | 1 | same | our code MIT | #42 |
-| SMT with scan damage by the paper's operations (S1b), run beat1.agepaper.s0: our starting point | 0.2249 | 1 | same | our code MIT | #42 |
+| our SMT (small transformer), 256,000 steps: the control (decoded with the older decoder path of 11-10; the rows below use the newer one, about 0.003 different; control re-decode queued) | 0.2548 (mean; range 0.2419 to 0.2708) | 3 | same 122 of 8,000 lines | our code MIT | #35 |
+| SMT with scan damage on all lines (S1; damage as we implemented it, our own look: not the OLiMPiC authors' code; damage applied per code evidence, no log line) | 0.2558 | 1 | same | our code MIT | #42 |
+| SMT with scan damage by the OLiMPiC paper's list of operations plus real paper margins, as we implemented it (not the authors' code), run beat1.agepaper.s0: our starting point; damage applied per code evidence, no log line; one run, a lucky start is possible | 0.2249 | 1 | same | our code MIT | #42 |
 | SMT, 512,000 steps (S3) | 0.2340 | 1 | same | our code MIT | #42 |
 | homr transformer retrained by us, epoch 6 of 35, all 1,396 lines, released staff and segmentation nets: not fully clean | 0.2159 | 1 | transformer: no (our test works removed); staff nets released: not checked | AGPL-3.0 (built on homr) | #49 |
 
 The two `oracle` rows in the ledger are not models: they are the true answers written in a format, converted back and scored, so they show the floor the format alone costs (LMX 0.0318, kern 0.1062). Round A also holds a height-384 run that is void as run (training resumed at height 256), so it has no row.
+
+Read with care: (1) each own-model row beyond the control is one run (n=1); the damage rows differ from the control by less than the start-to-start range of the control (0.2419 to 0.2708), so a lucky start is possible and we claim no win; the damage claim rests on the score difference alone, since training loss does not tell damaged from clean pictures; (2) the control was decoded with an older decoder path (bf16, 11-10), the other own rows with the current one (fp32 KV cache), which moves scores by about 0.003; (3) the 200-line figure of the retrained homr (0.1438) is for an easy subset of 200 lines: on those lines homr 0.7.1 scores 0.1895, so never set it beside 0.2016.
 
 **Not scored on this test set, and why:**
 - Legato 1 (#18): needs Llama-3.2-11B-Vision, which Meta does not license to users in the EU; skipped.

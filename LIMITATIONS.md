@@ -250,3 +250,16 @@
 - Evidence: WORKER_STATE_HOMRNETS.md, data/homr_clean/nets/, jobs/musica/homr_nets_clean.slurm.
 - Paper sentence: "The clean chain retrains the transformer, the segmentation net and the two staff-relation nets on scores without our test works; the released segmentation net's training data could not be checked for overlap, which is why we replaced it, and the replacement is trained on rendered pages only."
 - Consequence: any number from the chain with released nets is labelled 'released nets, not clean'; the clean number comes only from the chain with all four parts retrained.
+
+## L-2026-11-27-b: the manifest field code_commit did not name the code that ran (found 2026-11-27, answering the paranoid audit)
+- Limit: all 63 manifests of runs before 2026-11-27 record code_commit 4cbe24a5, an old commit whose train_smt.py has no --age and no degrade.py. The Linz tree is made of synced files, not a checkout, so the field was only the Linz git label. The code that ran is shown by other evidence (job start times, the dated backup train_smt.py.before_heightresume_1125 on Linz, md5 of degrade.py equal to the repo's). From 2026-11-27 manifests carry code_md5 (10 code files), code_dirty and the commit really synced (.synced_commit, written by ops/sync_linz.sh from git archive).
+- Evidence: data/runs/*/manifest.json; git show 4cbe24a5:train/train_smt.py; Linz sacct jobs 222172, 222173 start 2026-11-24T23:58Z.
+- Paper sentence: "Run manifests before 2026-11-27 name a commit that does not contain the damage code; the code that ran is identified by file dates and checksums."
+
+## L-2026-11-27-c: scan-damage runs: no log line shows the damage was applied (S1 beat1.age.s0, S1b beat1.agepaper.s0)
+- Limit: train.log of the two round A damage runs has no line about damage. Evidence that it was applied: code path (train_smt.load_image lines 137-138 in the file that ran), olimpic mode asserts paper patches on every picture at share 1.0 and the run finished, a re-run of the same code on 40 pictures changes 40 of 40 (page and olimpic). Training loss cannot tell damaged from clean (0.0045, 0.0049 against 0.0041 for a clean continued run at steps 240k-260k). The claim rests on the score difference alone (0.2249 n=1 against the control mean 0.2548 n=3), within the control's start-to-start range 0.2419 to 0.2708. Our damage is our own implementation of the OLiMPiC paper's list of operations plus real paper margins, not the authors' code. Runs from 2026-11-27 print `damage check: ...` at the start.
+- Paper sentence: "Scan damage is our implementation of the operations listed in the OLiMPiC paper; the authors' code was not used."
+
+## L-2026-11-27-d: the control was decoded with an older decoder path than the treatments
+- Limit: the SMT 256k control (smt.matched.lmx.256k) was decoded with the bf16 decoder of 2026-11-10; round A treatments with the fp32 KV-cache decoder (L-2026-11-18-a), which shifts scores by about 0.003. Until the control checkpoints are re-decoded with the current path, every control-versus-treatment pair carries this note.
+- Evidence: data/eval/tuning_ledger.jsonl rows bench-dec3-oldbf16 0.4521, newbf16 0.4534, newfp32 0.4491 on one model (issue #39).

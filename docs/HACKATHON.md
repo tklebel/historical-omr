@@ -46,7 +46,7 @@ The score command prints one JSON line (`omr_ned`, `ci95`, `n_pages` 1396). Deco
 | #52 | Compare damaged renders with the real scans: ink width, staff gap, contrast (CPU) | 200 tuning lines against 200 damaged renders | table of three measures, mean and spread |
 | #53 | Bar-sum rescoring of the beam | saved SMT, `train/beam_decode.py` | OMR-NED with and without, n lines changed |
 | #54 | Measure the data loader alone | `data/datasets/rendered-128k-lmx` | lines per second for 1, 4, 8 workers against the card's step rate |
-| #55 | Decode epoch 12 of the retrained homr transformer on 200 lines | `data/homr_clean` (after the Linz jobs end) | OMR-NED next to epoch 6 (0.1438) |
+| #55 | Decode epoch 12 of the retrained homr transformer on 200 lines | `data/homr_clean` (after the Linz jobs end) | OMR-NED next to epoch 6 (0.1438; on these 200 easy lines homr 0.7.1 scores 0.1895: never compare it with the 1,396-line 0.2016) |
 | #56 | Valid-parse rate on 200 pool scans | `data/pools/scans.jsonl` | "parsed N of 200" and the three most common failures |
 | #58 | Score the public SMT++ fp-grandstaff model on the tuning part | HF PRAIG/smt-fp-grandstaff (MIT) | ledger row and a width choice |
 | #59 | Try Audiveris 5.9.0 on single tuning lines | `data/tools` Audiveris, 100 lines first | counts, and a ledger row if it works |
