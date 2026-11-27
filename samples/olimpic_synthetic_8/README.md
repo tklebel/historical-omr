@@ -1,0 +1,3 @@
+# Sample: 8 synthetic training lines (picture, kern, LMX)
+
+Eight lines of OLiMPiC 1.0 synthetic (one picture of one piano system each, its score as kern and as LMX), taken from `data/datasets/olimpic-synthetic-lmx/train.jsonl` of this project. Used by the CI tests (`tests/test_ci_pipeline.py`) as a tiny training set. Source and licence: OLiMPiC (Practical End-to-End Optical Music Recognition for Pianoform Music, ICDAR 2024), https://github.com/ufal/olimpic-icdar24 and https://hdl.handle.net/11234/1-5419; the datasets are CC BY-SA, so this sample is CC BY-SA too: keep the attribution (the OLiMPiC paper and the OpenScore Lieder corpus, https://github.com/OpenScore/Lieder) and the same licence if you share it.

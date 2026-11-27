@@ -10,6 +10,7 @@ Closes #<issue number>
 <configs, result files; no weights, logs or environments>
 
 ## Checks run
+- [ ] CI green (GitHub Actions `ci`)
 - [ ] score is in `data/eval/tuning_ledger.jsonl`
 - [ ] `python -m pytest -q tests` passes
 - [ ] `python ops/experiments_table.py --check` prints 0 scored models and 0 run folders without an issue

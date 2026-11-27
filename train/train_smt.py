@@ -140,6 +140,14 @@ def load_image(path: str, pad: float = 1.0, age: tuple = ("none", 0.0)) -> np.nd
     return cv2.resize(img, (w, HEIGHT), interpolation=cv2.INTER_AREA)
 
 
+def damage_report(rows: list[dict], age: tuple, n: int = 32) -> tuple[int, int]:
+    """How many of the first n training pictures differ from their clean version when load_image gets this --age setting
+    (the proof line that train.log lacked for the round A damage runs, 2026-11-27). Uses the numpy global state, so call it before training seeds it."""
+    np.random.seed(0)
+    changed = sum(not np.array_equal(load_image(r["image"], STAFF_PAD.get(r.get("source"), 1.0)), load_image(r["image"], STAFF_PAD.get(r.get("source"), 1.0), age)) for r in rows[:n])
+    return changed, min(n, len(rows))
+
+
 def batch(rows: list[dict], w2i: dict, train: bool, age: tuple = ("none", 0.0), target: str = "kern"):
     imgs = [augment(load_image(r["image"], STAFF_PAD.get(r.get("source"), 1.0), age)) if train
             else torch.from_numpy(load_image(r["image"]) / 255.0)[None].float()
@@ -173,11 +181,11 @@ class StepBatches(torch.utils.data.Dataset):
         return batch([self.rows[i] for i in order[pos * self.bs:(pos + 1) * self.bs]], self.w2i, train=True, age=self.age, target=self.target_for(step))
 
 
-def model_for(w2i: dict) -> SMTModelForCausalLM:
+def model_for(w2i: dict, **dims) -> SMTModelForCausalLM:
+    """The model of every run. dims overrides the sizes only for the CI tests (tests/test_ci_pipeline.py builds a tiny one on CPU); runs pass none."""
     i2w = {i: t for t, i in w2i.items()}
     cfg = SMTConfig(maxh=HEIGHT, maxw=MAX_W, maxlen=MAX_LEN, out_categories=len(w2i), padding_token=w2i["<pad>"],
-                    in_channels=1, w2i=w2i, i2w=i2w, d_model=256, dim_ff=256, num_dec_layers=8, attn_heads=4,
-                    use_flash_attn=True)
+                    in_channels=1, w2i=w2i, i2w=i2w, **{"d_model": 256, "dim_ff": 256, "num_dec_layers": 8, "attn_heads": 4, "use_flash_attn": True, **dims})
     return SMTModelForCausalLM(cfg)
 
 
@@ -185,6 +193,23 @@ def save(path: Path, obj):
     tmp = path.with_name(f".{path.name}.tmp")
     torch.save(obj, tmp) if path.suffix == ".pt" else tmp.write_text(json.dumps(obj, indent=1))
     os.replace(tmp, path)
+
+
+# Every code file a training run reads, in one place. The manifest records the md5 of each, the commit that was really synced to the machine
+# (file .synced_commit written by ops/sync_linz.sh from `git archive`; else git HEAD) and whether the tree differs from that commit.
+CODE_FILES = ("train/train_smt.py", "train/degrade.py", "train/tracking.py", "train/height_guard.py", "train/kern_target.py", "train/lmx_target.py",
+              "train/vocab_bekern.json", "train/vocab_lmx.json", "train/vocab_both.json", "eval/harness.py")
+
+
+def code_identity() -> dict:
+    synced = ROOT / ".synced_commit"
+    if synced.exists():
+        commit, dirty = synced.read_text().strip(), "unknown: the tree was synced as files from that commit; code_md5 is the proof"
+    else:
+        commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        dirty = bool(subprocess.run(["git", "status", "--porcelain", "--", *CODE_FILES], cwd=ROOT, capture_output=True, text=True).stdout.strip())
+    md5 = {f: __import__("hashlib").md5((ROOT / f).read_bytes()).hexdigest() for f in CODE_FILES if (ROOT / f).exists()}
+    return {"code_commit": commit, "code_dirty": dirty, "code_md5": md5}
 
 
 def main():
@@ -214,6 +239,9 @@ def main():
     print(f"{len(selected) - len(rows)} of {len(selected)} lines over {MAX_LEN} tokens (incl. bos/eos), dropped", flush=True)
     if len(rows) < a.lines * 0.99:
         sys.exit(f"{a.lines - len(rows)} of {a.lines} lines longer than {MAX_LEN} tokens: too many dropped")
+    if a.age != "none":
+        c, n = damage_report(rows, (a.age, a.age_share))
+        print(f"damage check: --age {a.age} --age-share {a.age_share}: {c} of {n} sample pictures differ from clean (share {a.age_share} expects about {round(n * a.age_share)})", flush=True)
     torch.manual_seed(a.seed)
     model = model_for(w2i).cuda()
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=0.01)
@@ -221,8 +249,8 @@ def main():
     man = {"issue": a.issue, "recipe": a.recipe, "lines": a.lines, "lines_used": len(rows), "target": a.target, "switch_step": round(a.steps * a.switch_frac) if a.target == "kern-lmx" else None, "seed": a.seed,
            "steps": a.steps, "batch": a.batch, "lr": a.lr, "height": HEIGHT, "max_len": MAX_LEN,
            "params": sum(p.numel() for p in model.parameters()),
-           "code_commit": subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip(),
-           "smt_commit": "20d8240", "hardware": torch.cuda.get_device_name(), "host": os.uname().nodename,
+           **code_identity(), "smt_commit": "20d8240",
+            "hardware": torch.cuda.get_device_name(), "host": os.uname().nodename,
            "job": os.environ.get("SLURM_JOB_ID") or os.environ.get("OMR_JOB", ""),
            "data_ids_sha": __import__("hashlib").sha256("\n".join(r["id"] for r in rows).encode()).hexdigest(),
            "age": a.age, "age_share": a.age_share if a.age != "none" else 0.0,

@@ -20,4 +20,4 @@ with tempfile.TemporaryDirectory() as w:
                         "--predicted_folder", "pred", "--output_folder", "out"], cwd=w, capture_output=True, text=True)
     assert r.returncode == 0, r.stderr[-500:]
     pages = [harness._parse_csv(w / "out" / "output.csv")[i] for i in range(len(names))]
-print(f"OMR-NED {harness._ned(pages):.4f} on {len(pages)} lines (sample scorer; scoring-code hash of the full scorer {harness.harness_hash()})")
+print(f"OMR-NED {harness._ned(pages):.4f} on {len(pages)} lines (sample scorer: no ledger row, not a result)")
