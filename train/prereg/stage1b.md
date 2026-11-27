@@ -44,3 +44,7 @@ Lane chosen at submit time by ~/claude-code-config/bin/pick-lane.sh.
 3. Scored with eval/harness.py hash a54b911a7e2d358b (frozen). The confirm tier was scored once, 2026-10-27T05:06:01Z, for the 32,000-line seed-0 checkpoint (sha256 0993eca2...), not for a "best arm"; the best-arm rule had no clear winner between 16,000 and 32,000, so the largest arm was chosen. Decided by the historical-omr session.
 4. Manifests record code_commit 4cbe24a5 (Linz clone HEAD), which lacks STAFF_PAD. The code that ran is identified by the md5 above; results/stage1b_table.md states this.
 5. Compute: the 9 runs took 9.41 GPU-h on H100 (cap 20), 1.33e18 FLOPs.
+
+
+## Addendum 2026-11-27 (written after the runs; the text above is unchanged)
+The stage 1b scores in data/eval/results/stage1b.pdmx.n8000, n16000 and n32000 (starts s0-s2) are scores under the superseded scoring-code hash a54b911a7e2d358b. No run manifest sits in data/runs; the checkpoints of 8 of the 9 runs are at Linz (train/runs/stage1b.pdmx.n*.s*/last.pt, 126 MB each; n32000.s0 is not there). They are not rescorable on this machine and must not be shown beside scores under the current hash 47ede4e5f495926e.

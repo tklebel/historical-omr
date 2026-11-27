@@ -28,6 +28,8 @@ The two `oracle` rows in the ledger are not models: they are the true answers wr
 
 Linked names are models from other groups (links in `docs/links_checked.tsv`, kind and check date there).
 
+Note on our 7B run at height 512 (S4): when scored it is decoded at mixed batch sizes (first 1,136 lines batch 4, the rest batch 1); the 7B control was decoded at batch 4. The stage 1b scores (more-data question, hash a54b911a7e2d358b, no run folder here, not rescorable) are never compared with current scores.
+
 ## Starting point
 Our best own model so far is the SMT trained with scan-style damage on the page list from a paper (a small image-to-text model, 10.9 million parameters), named `beat1.agepaper.s0`.
 - Score: 0.2249 OMR-NED on the tuning part, n=1 (95% interval 0.1843 to 0.2646). Two more random starts are queued; this number moves when they finish. The comparison: homr 0.7.1 0.2016, our 7B model 0.2436 (n=3), SMT without damage 0.2548 (n=3).
