@@ -140,6 +140,14 @@ def load_image(path: str, pad: float = 1.0, age: tuple = ("none", 0.0)) -> np.nd
     return cv2.resize(img, (w, HEIGHT), interpolation=cv2.INTER_AREA)
 
 
+def damage_report(rows: list[dict], age: tuple, n: int = 32) -> tuple[int, int]:
+    """How many of the first n training pictures differ from their clean version when load_image gets this --age setting
+    (the proof line that train.log lacked for the round A damage runs, 2026-11-27). Uses the numpy global state, so call it before training seeds it."""
+    np.random.seed(0)
+    changed = sum(not np.array_equal(load_image(r["image"], STAFF_PAD.get(r.get("source"), 1.0)), load_image(r["image"], STAFF_PAD.get(r.get("source"), 1.0), age)) for r in rows[:n])
+    return changed, min(n, len(rows))
+
+
 def batch(rows: list[dict], w2i: dict, train: bool, age: tuple = ("none", 0.0), target: str = "kern"):
     imgs = [augment(load_image(r["image"], STAFF_PAD.get(r.get("source"), 1.0), age)) if train
             else torch.from_numpy(load_image(r["image"]) / 255.0)[None].float()
@@ -214,6 +222,9 @@ def main():
     print(f"{len(selected) - len(rows)} of {len(selected)} lines over {MAX_LEN} tokens (incl. bos/eos), dropped", flush=True)
     if len(rows) < a.lines * 0.99:
         sys.exit(f"{a.lines - len(rows)} of {a.lines} lines longer than {MAX_LEN} tokens: too many dropped")
+    if a.age != "none":
+        c, n = damage_report(rows, (a.age, a.age_share))
+        print(f"damage check: --age {a.age} --age-share {a.age_share}: {c} of {n} sample pictures differ from clean (share {a.age_share} expects about {round(n * a.age_share)})", flush=True)
     torch.manual_seed(a.seed)
     model = model_for(w2i).cuda()
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=0.01)

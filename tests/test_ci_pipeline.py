@@ -38,6 +38,7 @@ def test_every_flag_changes_what_the_code_sees():
     assert r["height_in_tensor"] == [64, 64]                            # OMR_SMT_HEIGHT reaches the image tensor
     assert r["same_seed_same_batch"] is True                            # a resume replays the same batch
     assert r["other_seed_other_batch"] is True                          # another random start gives another first batch
+    assert r["damage_report"] == [8, 8]                                 # the line train.log now prints: all 8 pictures damaged at share 1.0
     assert r["damage_changes_batch"] is True                            # --age on makes the batch differ from off
 
 

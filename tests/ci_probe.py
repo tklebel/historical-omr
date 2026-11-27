@@ -56,6 +56,7 @@ def do_flags():
     x_s1 = sb(1, ("none", 0.0))[0]
     out["height_in_tensor"] = [int(x_off.shape[2]), T.HEIGHT]
     out["same_seed_same_batch"] = bool(torch.equal(x_off, x_off2))
+    out["damage_report"] = list(T.damage_report(ROWS, ("page", 1.0), 8))
     out["damage_changes_batch"] = bool(x_on.shape != x_off.shape or not torch.equal(x_on, x_off))
     out["other_seed_other_batch"] = bool(x_s1.shape != x_off.shape or not torch.equal(x_s1, x_off))
     return out
