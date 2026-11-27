@@ -98,7 +98,7 @@ Every experiment is a GitHub issue, filed from the template (`.github/ISSUE_TEMP
 ## Access, licence, help
 
 - Data and the cluster are not public. Access to the lab machine artemis (and so to `data/`) and to the MUSICA cluster goes through Ruggero. There is no fixed procedure and no recorded waiting time.
-- Without access, only the test suite runs (`python -m pytest -q tests`). There is no sample set that runs on a laptop yet.
+- Without access you can still (1) run the tests, `python -m pytest -q tests`, and (2) score a fixed sample of 20 scanned lines with one model's predictions on a CPU: `python ops/score_sample.py samples/olimpic_scanned_20` prints `OMR-NED 0.1344 on 20 lines` in about 3 seconds (sample licence and source: `samples/olimpic_scanned_20/README.md`). Needs the environment from `requirements.txt`; no GPU, no data folder.
 - Licence: none yet. Until Ruggero chooses one, nobody outside the project may copy or reuse this code, and the data rules in `docs/DATA.md` apply.
 - Who to ask: Ruggero first. Bugs and experiment ideas: a GitHub issue in this repo.
 
