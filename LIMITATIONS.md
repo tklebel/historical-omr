@@ -263,3 +263,8 @@
 ## L-2026-11-27-d: the control was decoded with an older decoder path than the treatments
 - Limit: the SMT 256k control (smt.matched.lmx.256k) was decoded with the bf16 decoder of 2026-11-10; round A treatments with the fp32 KV-cache decoder (L-2026-11-18-a), which shifts scores by about 0.003. Until the control checkpoints are re-decoded with the current path, every control-versus-treatment pair carries this note.
 - Evidence: data/eval/tuning_ledger.jsonl rows bench-dec3-oldbf16 0.4521, newbf16 0.4534, newfp32 0.4491 on one model (issue #39).
+
+## L-2026-11-27-e: stage 1b scores exist only under the superseded scoring-code hash
+- Limit: the stage 1b runs (more clean piano lines: 8,000, 16,000, 32,000, three starts each; train/prereg/stage1b.md, #28/#29) were scored with hash a54b911a7e2d358b (OMR-NED 0.77 to 0.82 on the tuning part). No run manifest is in data/runs and no run folder is on this machine. The checkpoints of 8 of 9 runs exist at Linz (train/runs/stage1b.pdmx.n*.s*/last.pt; n32000.s0 is missing). A rescore under the current hash is 8 small decodes (about 14 minutes each, about 2 H100-h in total, an estimate from the 14-minute decode in the run logs); not done.
+- Rule: these numbers are labelled 'scores under the superseded hash a54b911a7e2d358b, no run folder or manifest here, not rescorable' wherever quoted and never set beside current-hash scores.
+- Paper sentence: "The stage 1b data-size scores were produced with an earlier version of the scoring code and are reported separately."

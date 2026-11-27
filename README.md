@@ -62,18 +62,16 @@ Linked names are models from other groups; links go to their Hugging Face page, 
 
 The two `oracle` rows in the ledger are not models: they are the true answers written in a format, converted back and scored, so they show the floor the format alone costs (LMX 0.0318, kern 0.1062). Round A also holds a height-384 run that is void as run (training resumed at height 256), so it has no row.
 
-Read with care: (1) each own-model row beyond the control is one run (n=1); the damage rows differ from the control by less than the start-to-start range of the control (0.2419 to 0.2708), so a lucky start is possible and we claim no win; the damage claim rests on the score difference alone, since training loss does not tell damaged from clean pictures; (2) the control was decoded with an older decoder path (bf16, 11-10), the other own rows with the current one (fp32 KV cache), which moves scores by about 0.003; (3) the 200-line figure of the retrained homr (0.1438) is for an easy subset of 200 lines: on those lines homr 0.7.1 scores 0.1895, so never set it beside 0.2016.
+Read with care: (1) each own-model row beyond the control is one run (n=1); the damage rows differ from the control by less than the start-to-start range of the control (0.2419 to 0.2708), so a lucky start is possible and we claim no win; the damage claim rests on the score difference alone, since training loss does not tell damaged from clean pictures; (2) the control was decoded with an older decoder path (bf16, 11-10), the other own rows with the current one (fp32 KV cache), which moves scores by about 0.003; (4) the 7B run at height 512 (S4), when scored, is decoded at mixed batch sizes: the first 1,136 lines at batch 4, the rest at batch 1 (an out-of-memory stop at batch 4 on a wide line); the 7B control was decoded at batch 4; (3) the 200-line figure of the retrained homr (0.1438) is for an easy subset of 200 lines: on those lines homr 0.7.1 scores 0.1895, so never set it beside 0.2016.
 
 **Not scored on this test set, and why:**
 - [Legato 1](https://huggingface.co/guangyangmusic/legato) (#18): needs Llama-3.2-11B-Vision, which Meta does not license to users in the EU; skipped.
 - [Legato 2](https://huggingface.co/guangyangmusic/legato-2) (#21): weights are gated and its code is not public; #23 is the plan to rebuild it from its paper (not started).
 - [SMT++ mozarteum](https://huggingface.co/antoniorv6/smtpp_mozarteum) (#19): gated on Hugging Face; the request form was filed 2026-10-10 and was still pending at the last check we recorded.
-- [SMT++ fp-grandstaff](https://huggingface.co/PRAIG/smt-fp-grandstaff) (#36 names it as a bar): public (PRAIG/smt-fp-grandstaff) and needs no training, but it has not been scored on this set yet (row T9, not started). Hackathon issue #58.
+- SMT++ fp-grandstaff (#36 names it as a bar): public (PRAIG/smt-fp-grandstaff) and needs no training, but it has not been scored on this set yet (row T9, not started). Hackathon issue #58.
 - Audiveris 5.9.0 (#17): scored on the camera OpenScore sets only. Whether it can read single lines of this set has not been tried. Hackathon issue #59.
 - [rokot-omr-2b](https://huggingface.co/rokotmidi/rokot-omr-2b) (#26): needs a system detector in front of it (it reads whole systems cut from pages); not run.
 - [Transcoda-59M](https://github.com/btrkeks/transcoda) (#4): scored on the Polish scans only.
-
-Linked names are models from other groups; links go to their Hugging Face page, or to their code repository where there is no Hugging Face page. Linking is not permission to reuse: SMB is CC-BY-NC (research only), homr is AGPL-3.0. Where each link goes and when it was checked: `docs/links_checked.tsv`.
 <!-- /GEN:numbers -->
 
 "Clean homr" means: the image backbone is pretrained on ImageNet; every music-reading part is retrained on data
