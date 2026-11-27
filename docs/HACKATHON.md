@@ -48,6 +48,8 @@ The score command prints one JSON line (`omr_ned`, `ci95`, `n_pages` 1396). Deco
 | #54 | Measure the data loader alone | `data/datasets/rendered-128k-lmx` | lines per second for 1, 4, 8 workers against the card's step rate |
 | #55 | Decode epoch 12 of the retrained homr transformer on 200 lines | `data/homr_clean` (after the Linz jobs end) | OMR-NED next to epoch 6 (0.1438) |
 | #56 | Valid-parse rate on 200 pool scans | `data/pools/scans.jsonl` | "parsed N of 200" and the three most common failures |
+| #58 | Score the public SMT++ fp-grandstaff model on the tuning part | HF PRAIG/smt-fp-grandstaff (MIT) | ledger row and a width choice |
+| #59 | Try Audiveris 5.9.0 on single tuning lines | `data/tools` Audiveris, 100 lines first | counts, and a ledger row if it works |
 
 How to work: file or take the issue, branch `exp/<issue>-<name>`, pull request with "Closes #N" (README, "How we work"). Name any new scored model `hack.<issue>.<name>`.
 
@@ -58,7 +60,6 @@ A pull request that says "Closes #N" and adds: the result files (a small table o
 - No cluster needed: #52 and #54 (CPU). Start with one of these if you have no GPU yet.
 - One GPU, under two hours each: #50, #53, #56. After the Linz jobs end: #55 (CPU decode) and #51 (CPU, a long render).
 - Take an issue by assigning yourself on its GitHub page; the assignee field is the list of who has what. Do not start an issue someone holds.
-- When and where: 2026-11-30 and 2026-12-01. The place and the hours are not recorded here; Ruggero will tell you.
 
 ## Words used above
 - **Line**: one picture of one system (one or two staves), with its true score written as text.
