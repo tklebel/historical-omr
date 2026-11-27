@@ -3,7 +3,7 @@ prefix `exp(#N): `. N comes from an explicit '#N' in the subject (N an experimen
 docs/experiments_map.tsv assigns to an issue. The old subject text stays after the prefix, so no result is invented.
 usage: python ops/standardize_log.py plan   -> writes tmp/commit_plan.tsv (sha, new subject) and prints counts
        python ops/standardize_log.py build  -> branch main-standard via git filter-branch --msg-filter (main is not touched)
-       python ops/standardize_log.py proof  -> checks main vs main-standard, writes docs/commit_map.tsv"""
+       python ops/standardize_log.py proof [--write-map] -> checks main vs main-standard (read-only unless --write-map)"""
 import json, os, re, subprocess, sys
 from pathlib import Path
 
@@ -73,7 +73,8 @@ def proof():
         if ta[7] != tb[7]:
             changed.append((a, b))
     diff = sh("git", "diff", "--stat", "main", "main-standard").strip()
-    (P / "docs/commit_map.tsv").write_text("old_id\tnew_id\n" + "".join(f"{a}\t{b}\n" for a, b in pairs))
+    if "--write-map" in sys.argv:   # run once after the new history is pushed, then commit the map on top
+        (P / "docs/commit_map.tsv").write_text("old_id\tnew_id\n" + "".join(f"{a}\t{b}\n" for a, b in pairs))
     print(f"commits: {len(old)} old, {len(new)} new; pairs with different tree/author/date/committer: {bad}; git diff between tips: {'EMPTY' if not diff else diff[:200]}; messages changed: {len(changed)}")
     for a, b in changed[:10]:
         print(" old:", o[a][7][:110], "\n new:", n[b][7][:125])
