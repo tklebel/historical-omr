@@ -29,6 +29,7 @@ IMSLP works (metadata)	partial	263417	79025100	listing not complete
 IMSLP (metadata via MediaWiki API; bulk via mirror program)	partial	262900	78870000	listing not complete
 zzsi/deep-scores-v2 (HF mirror)	partial	255340	76602000	listing not complete
 DeepScores v2	partial	255293	76587900	listing not complete
+Sheet Music Consortium (UCLA)	retry_due	250000	75000000	retry_after 2026-11-15
 OMR literature: Legato and Legato-2 papers (dataset tables)	partial	238342	71502600	listing not complete
 IMSLP-linked library host libx.bsu.edu	partial	200935	60280500	listing not complete
 jianpu-omr-datasets (m-july)	partial	193047	57914100	listing not complete
@@ -53,6 +54,7 @@ IMSLP-linked library host sibleydigitalscores.lib.rochester.edu	partial	29811	89
 Internet Archive sheet music	partial	26893	8067900	listing not complete
 Humdrum	partial	25778	7733400	listing not complete
 IUScholarWorks	partial	24935	7480500	listing not complete
+Maine Music Box (University of Maine DigitalCommons)	retry_due	22000	6600000	retry_after 2026-11-15
 National Library of Korea / National Library of China / NTU Taiwan / National Library of I	partial	21840	6552000	listing not complete
 Universitaets- und Landesbibliothek Darmstadt	partial	20277	6083100	listing not complete
 IIIF host iiifserv.ulb.tu-darmstadt.de	partial	20277	6083100	listing not complete
@@ -70,6 +72,7 @@ UW-Madison UWDC Sheet Music Collections	partial	7955	2386500	listing not complet
 Beethoven-Haus Bonn Digital Archive	partial	6425	1927500	listing not complete
 St. Anthony's Greek Orthodox Monastery - Divine Music Project	partial	5871	1761300	listing not complete
 IN Harmony: Sheet Music from Indiana	partial	4307	1292100	listing not complete
+Plataforma de Informacion Musical (CENIDIM/INBA, Mexico)	retry_due	4244	1273200	retry_after 2026-11-15
 Musica Brasilis	partial	2924	877200	listing not complete
 e-codices	partial	2730	819000	listing not complete
 Royal Danish Library	partial	2269	680700	listing not complete
@@ -89,7 +92,9 @@ ASAP	partial	223	66900	listing not complete
 btrkeks/polish-scores (Transcoda real-scan benchmark)	partial	103	30900	listing not complete
 Debussy handwritten full-page OMR	partial	97	29100	listing not complete
 Norsk Salmebok	partial	91	27300	listing not complete
+ELVIS	retry_due	77	23100	retry_after 2026-11-15
 Memoria Digital de Catalunya (MDC/CSUC)	partial	68	20400	listing not complete
+OMR dataset lists: competitors grid (57 cells)	retry_due	57	17100	retry_after 2026-11-15
 National and University Library Zagreb	partial	35	10500	listing not complete
 MSMD - Multimodal Sheet Music Dataset	partial	18	5400	listing not complete
 Pacific Northwest Sheet Music Collection (Univ of Washington)	partial	4	1200	listing not complete
@@ -98,33 +103,50 @@ MEI-friend	partial	1	300	listing not complete
 NKP Kramerius (Czech National Library)	partial	0	0	listing not complete
 Hugging Face datasets	partial	0	0	listing not complete
 Hugging Face models	partial	0	0	listing not complete
+OMR dataset lists: find grids kind omr_datasets (per country)	retry_due	0	0	retry_after 2026-11-15
+kernScores / Humdrum (kern.humdrum.org, kernscores.stanford.edu, humdrum.org)	retry_due	0	0	retry_after 2026-11-15
 abcnotation.com	partial	0	0	listing not complete
+openscore.cc / OpenScore (non-GitHub)	retry_due	0	0	retry_after 2026-11-15
+Funnel candidate hosts (all kinds: folk, chant, machine-readable, big_*)	retry_due	0	0	retry_after 2026-11-15
 Archive-It	partial	0	0	listing not complete
 Finna (National Library of Finland)	partial	0	0	listing not complete
+Library Hub Discover (Jisc)	retry_due	0	0	retry_after 2026-11-15
 Polona (National Library of Poland) - Nuty	partial	0	0	listing not complete
 Austrian National Library ONB music (IIIF / ONB Labs)	partial	0	0	listing not complete
 Staatsbibliothek zu Berlin digitised music	partial	0	0	listing not complete
 Kalliope-Verbund	partial	0	0	listing not complete
 DNB SRU (Deutsche Nationalbibliothek)	partial	0	0	listing not complete
 Harvard Digital Scores and Libretti (Loeb Music Library)	partial	0	0	listing not complete
+KBR Belgica / Royal Conservatory Brussels	retry_due	0	0	retry_after 2026-11-15
 Trinity College Dublin Digital Collections / NLI	partial	0	0	listing not complete
 Hispana	partial	0	0	listing not complete
+ULB Halle Digitale Bibliothek	retry_due	0	0	retry_after 2026-11-15
+Calames (ABES manuscript catalogue)	retry_due	0	0	retry_after 2026-11-15
 Biblioteca Virtual de Andalucia	partial	0	0	listing not complete
+DSpace University of Tartu OAI	retry_due	0	0	retry_after 2026-11-15
 York University John Arpin Sheet Music Collection (Toronto)	partial	0	0	listing not complete
+BN Digital - Fundacao Biblioteca Nacional (Brazil)	retry_due	0	0	retry_after 2026-11-15
 Cantorales (UNAM - Biblioteca Nacional de Mexico choirbooks)	partial	0	0	listing not complete
 Memoria Chilena / Biblioteca Nacional Digital de Chile - Partituras	partial	0	0	listing not complete
 Leiden University digital collections	partial	0	0	listing not complete
 Museo internazionale e biblioteca della musica Bologna (Gaspari / Padre Martini)	partial	0	0	listing not complete
 Digar (Estonian National Library)	partial	0	0	listing not complete
 Iceland National and University Library (timarit.is / handrit.is)	partial	0	0	listing not complete
+Danish Centre for Music Editing (DCM) editions	retry_due	0	0	retry_after 2026-11-15
 SEILS dataset (Il Lauro Secco)	partial	0	0	listing not complete
 SheetMidiRetrieval	partial	0	0	listing not complete
 OpenScore String Quartets	partial	0	0	listing not complete
 The Session tune data	partial	0	0	listing not complete
 FromThePage music collections	partial	0	0	listing not complete
+OSZK	retry_due	0	0	retry_after 2026-11-15
 Staatsbibliothek zu Berlin	partial	0	0	listing not complete
+Herzog August Bibliothek	retry_due	0	0	retry_after 2026-11-15
+Leipzig	retry_due	0	0	retry_after 2026-11-15
+National Library of New Zealand	retry_due	0	0	retry_after 2026-11-15
 Sibley	partial	0	0	listing not complete
+Slovak	retry_due	0	0	retry_after 2026-11-15
 epaveldas	partial	0	0	listing not complete
+Biblioteca Nazionale Marciana	retry_due	0	0	retry_after 2026-11-15
 Ambrosiana	partial	0	0	listing not complete
 Mozarteum	partial	0	0	listing not complete
 OpenScore	partial	0	0	listing not complete
@@ -139,14 +161,25 @@ Chopin Mazurkas	partial	0	0	listing not complete
 Fleischer	partial	0	0	listing not complete
 DiVA	partial	0	0	listing not complete
 Padua	partial	0	0	listing not complete
+eScholarship	retry_due	0	0	retry_after 2026-11-15
 IMSLP-linked library host www.digital-collections.de	partial	0	0	listing not complete
+IMSLP-linked library host catalog.hathitrust.org	retry_due	0	0	retry_after 2026-11-15
 IMSLP-linked library host www.loc.gov	partial	0	0	listing not complete
 IMSLP-linked library host digitale-sammlungen.ulb.uni-bonn.de	partial	0	0	listing not complete
 IMSLP-linked library host www.portaldochoro.com.br	partial	0	0	listing not complete
 IMSLP-linked library host digital.staatsbibliothek-berlin.de	partial	0	0	listing not complete
 IMSLP-linked library host quod.lib.umich.edu	partial	0	0	listing not complete
+IMSLP-linked library host acervo.bndigital.bn.br	retry_due	0	0	retry_after 2026-11-15
 IMSLP-linked library host oregondigital.org	partial	0	0	listing not complete
+IIIF host iiif.beic.repubblica.it	retry_due	0	0	retry_after 2026-11-15
 IIIF host iiif.bl.uk	partial	0	0	listing not complete
+IIIF host iiif.bnp.org.br	retry_due	0	0	retry_after 2026-11-15
 IIIF host iiif.britishlibrary.org.uk	partial	0	0	listing not complete
+IIIF host iiif.kb.nl	retry_due	0	0	retry_after 2026-11-15
+IIIF host iiif.llgc.org.uk	retry_due	0	0	retry_after 2026-11-15
+IIIF host iiif.lnb.lt	retry_due	0	0	retry_after 2026-11-15
+IIIF host iiif.nb.admin.ch	retry_due	0	0	retry_after 2026-11-15
+IIIF host iiif.nii.ac.jp	retry_due	0	0	retry_after 2026-11-15
+IIIF host iiif.rsl.ru	retry_due	0	0	retry_after 2026-11-15
 Duke University Digital Collections (music scores)	unreached	0	0	no listing spec yet: needs a catalogue-complete cell
 Biodiversity Heritage Library (music-related items)	unreached	0	0	no listing spec yet: needs a catalogue-complete cell

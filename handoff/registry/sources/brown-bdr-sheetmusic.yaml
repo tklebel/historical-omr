@@ -1,0 +1,19 @@
+id: brown-bdr-sheetmusic
+name: Brown University Digital Sheet Music Collections (BDR)
+url: https://library.brown.edu/cds/sheetmusic/
+tier: scans
+adapter: json_api
+enumerate:
+  endpoint: https://repository.library.brown.edu/api/search/
+  params: {q: 'genre:"sheet music"', rows: 100, fl: "pid,primary_title,object_type,genre,rel_is_member_of_collection_ssim"}
+  pagination: start= offset (Solr)
+  count_measured: 1554   # genre:"sheet music" records; mix of implicit-set parents and image children (365 with object_type:image)
+  count_query_date: 2026-10-10
+item_to_images: https://repository.library.brown.edu/iiif/presentation/{pid}/manifest.json (IIIF v2) -> sequences[0].canvases[].images[0].resource.service.@id
+image_request: "{service_id}/full/!1500,1500/0/default.jpg"
+metadata: {composer: manifest.metadata / MODS name, title: manifest.label, date: mods_dateIssued_ssim, work_id: none}
+rate_limit: "1 req/s (chosen)"
+sample_request: https://repository.library.brown.edu/iiif/image/bdr:101889/full/!1500,1500/0/default.jpg
+sample_ok: true  # 200 image/jpeg, item bdr:101888 (4 canvases), 2026-10-10
+walled: false
+notes: Some hits are sheet-music-cover lithographs (genre includes "Sheet music covers") - filter. Dedupe parents vs children. Rights per mods_access_condition_rights_text_tsim.
