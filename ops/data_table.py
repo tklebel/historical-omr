@@ -74,6 +74,7 @@ for d in sorted(x for x in D.iterdir() if x.is_dir()):
     base = d.name.split(":")[0]
     ex = ", ".join(sorted(used.get(base, set()) | used.get(base.replace("-lmx", ""), set()))) or "-"
     out.append(f"| `{d.name}` | {n[1]} | {ln if ln is not None else '-'} | {n[2]} | {ex} | {leak(d)} | {n[3]} |")
+out += ["", "## Small files kept in git: `tracked_data_copy/`", "", "64 files, 47 MB, copied from `data/` on 2026-11-06 (commit 9ebd5631), when `data/` became a link to `/data/nfs/datasets/historical-omr`: `pagecls/` (page-classifier labels, with Internet Archive and BSB item names), `sweep/` (search and download lists and grids), `reports/`, and `eval/olimpic-scanned/manifest.jsonl`. It is a frozen copy for reading; the live files are under `data/`. Nothing in the code reads it. Lab only: the item names and paths come from our own searches."]
 out += ["", "## Evaluation sets (data/eval)", "", "| folder | lines or pages | tiers (manifest) | sharing |", "|---|---|---|---|"]
 E_ = P / "data/eval"
 for d in sorted(x for x in E_.iterdir() if x.is_dir() and (x / "manifest.jsonl").exists()):

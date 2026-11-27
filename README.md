@@ -121,6 +121,7 @@ On 2026-11-28 the commit messages of 56 of the 1,086 commits that record an expe
 | `jobs/musica/` | cluster job scripts and queue files |
 | `docs/` | plan (`docs/PLAN_v2.md`), reviews (`docs/reviews/`), notes per topic |
 | `data/` | all bulk data and model files, never in git |
+| `tracked_data_copy/` | 64 small files (47 MB) that were tracked under `data/` before `data/` became a link on 2026-11-06: page-classifier labels, search and download lists, reports, the OLiMPiC scan manifest; a frozen copy for reading, nothing reads it; the live versions are under `data/` on artemis |
 
 Words used in the repo: **canary** = a small known test file that must still convert correctly after any change to
 the downloader. **Handoff** = notes passed between sessions (`handoff/`). **G1 to G12** = numbered checks in

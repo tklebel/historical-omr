@@ -75,6 +75,10 @@ The same line in **kern** (one column per staff, bass staff first): `*clefF4 *cl
 | `src-zenodo.org-ea238335` | Lines built from one converted source (folder name = host and id hash) | 65957 | train/build_source_lines.py | - | leak_check_v2.json: 0 of 65957 lines excluded (rule v2b) | lab only unless the source row in registry/sources says otherwise |
 | `validation` | Validation lines | - | not recorded | - | no leak_check file in the folder | lab only |
 
+## Small files kept in git: `tracked_data_copy/`
+
+64 files, 47 MB, copied from `data/` on 2026-11-06 (commit 9ebd5631), when `data/` became a link to `/data/nfs/datasets/historical-omr`: `pagecls/` (page-classifier labels, with Internet Archive and BSB item names), `sweep/` (search and download lists and grids), `reports/`, and `eval/olimpic-scanned/manifest.jsonl`. It is a frozen copy for reading; the live files are under `data/`. Nothing in the code reads it. Lab only: the item names and paths come from our own searches.
+
 ## Evaluation sets (data/eval)
 
 | folder | lines or pages | tiers (manifest) | sharing |
