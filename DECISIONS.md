@@ -791,3 +791,9 @@ Reset done (filled 2026-11-15T00:47Z from date -u): breaker reset 2026-11-15T00:
 - Alternatives: skip; test directly at clean-homr scale (about 37 H100-h, not planned). Why: S1b start 0 scored 0.2249 (n=1), below the control range 0.2419-0.2708. Decided by: Manager under Ruggero's delegation. Change if: budget line or the epoch-12 result changes the priority.
 - His words: "YES to starts 1 and 2 of S1b ... Confidence note in the row first, tightened ... no extra reads. Also say in the note that the stronger test for the hackathon claim is S1b at the clean-homr scale".
 - Evidence: data/runs/beat1.agepaper.s0, ledger row beat1.agepaper, T186 note 11-27 14:10Z.
+
+## D-2026-11-27-ah GPU order for the remaining budget (sacct-based)
+- Chosen (Manager, 2026-11-27): (1) S1b starts 229208/229209 and the control re-decode 229899 first; (2) round B (about 30 H100-h); (3) round C only if the sacct-based remaining is at least 60 H100-h after (1) and (2); the clean-scale S1b test stays dropped. Numbers: spent 349.9 (sacct, Linz), approved-not-run 84.2, committed 434.1, remaining 85.9, CLIMB_CAP_GPU_H 28.6 (docs/reviews/gpu_hours_plan_1127.md).
+- Alternatives: keep the old 416 figure (rejected: it mixed manifest hours and estimates); run round C regardless. Why: the starts decide whether 0.2249 means anything. Decided by: Manager under Ruggero's delegation. Change if: later sacct totals show the estimates too high (round C then fits).
+- His words: "order by what decides the hackathon claims: (1) the two more damage starts and the control re-decode first ... (2) round B, (3) round C only if sacct-based remaining is at least 60 after (1)-(2); the clean-scale S1b test stays dropped."
+- Evidence: docs/reviews/gpu_hours_plan_1127.md, scratchpad omr_sacct.json.
