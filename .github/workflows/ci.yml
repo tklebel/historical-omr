@@ -1,0 +1,24 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Python environment (CPU only)
+        run: |
+          uv venv --python 3.12 .venv
+          uv pip install --python .venv/bin/python -r requirements-ci.txt
+      - name: SMT code at the commit every run used (public repository)
+        run: |
+          mkdir -p data/raw/git
+          git clone --quiet https://github.com/antoniorv6/SMT.git data/raw/git/smt
+          git -C data/raw/git/smt checkout --quiet 20d8240c47b4a1851e9a5aa5a0ca3d0ddbc16da8
+      - name: Tests (no lab data, no GPU)
+        run: |
+          .venv/bin/python -m pytest -q -p no:cacheprovider $(cat tests/ci_fast_tests.txt) tests/test_ci_pipeline.py tests/test_ci_guards.py

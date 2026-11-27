@@ -33,10 +33,12 @@ def do_tokens():
             assert back == toks, (target, r["id"])
             if target == "kern":
                 assert T.tokens(T.detokenize(toks)) == toks, ("kern text round trip", r["id"])
+                assert not any(("·" in t) or ("\t" in t) or (" " in t) for t in toks), ("a kern token still holds a separator", r["id"])
             else:
                 assert " ".join(back) == " ".join(r["lmx"].split()), ("lmx text round trip", r["id"])
             ok += 1
         out[target] = ok
+    out["first_line_tokens"] = [len(T.row_tokens(ROWS[0], "kern")), len(T.row_tokens(ROWS[0], "lmx"))]
     return out
 
 
@@ -107,6 +109,7 @@ def do_vlm():
         text = [proc.tokenizer.decode(ids[i][lab[i] != -100]) for i in range(2)]
         assert all(answers[i].split()[0] in text[i] for i in range(2)), text
         assert all(n > 3 for n in n_ans)
+        assert all("Transcribe" not in t and "<|im_end|>" in t for t in text), ("the labels cover the prompt", text)
         out[target] = {"answer_tokens": n_ans, "keys": sorted(enc)}
     return out
 
