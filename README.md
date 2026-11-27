@@ -36,16 +36,18 @@ Same test for every row: OLiMPiC scanned, tuning part, 1,396 piano lines. Score 
 
 | model | who made it | OMR-NED | runs (n) | training data contained our test songs? | licence | issue |
 |---|---|---|---|---|---|---|
-| homr 0.7.1 (as released) | homr project (github.com/liebharc/homr) | 0.2016 | 1 | not checked (its released nets' training data was not read) | AGPL-3.0 | #44 |
-| homr main branch, weights 566 | homr project | 0.1274 | 1 | yes: trained on data that contains our test songs | AGPL-3.0 | #44 |
-| homr main branch, weights 588 | homr project | 0.1248 | 1 | yes: same | AGPL-3.0 | #44 |
-| copista-28m as released | kobimusic | 0.2841 | 1 | not checked: its PDMX training data overlaps 45 of our 64 Lieder works (L-2026-11-11-c); OLiMPiC lines not checked | Apache-2.0 | #24 |
-| copista-28m, extra part dropped | kobimusic, our input variant | 0.2085 | 1 | not checked (same as above) | Apache-2.0 | #43 |
-| copista-28m, input cropped | kobimusic, our input variant | 0.2459 | 1 | not checked (same as above) | Apache-2.0 | #43 |
-| copista-2m as released | kobimusic | 0.3116 | 1 | not checked (same as above) | Apache-2.0 | #25 |
-| Zeus (OLiMPiC authors' model), older scoring-code hash | UFAL, Charles University (OLiMPiC authors) | 0.2503 | 1 | not checked: trained on the OLiMPiC train split; our lines come from its dev and test splits | CC BY-SA | #36 |
-| Zeus, current scoring code (lenient) | UFAL, Charles University (OLiMPiC authors) | 0.2494 | 1 | not checked (same as above) | CC BY-SA | #36 |
-| oemer 0.1.8 | BreezeWhite (github.com/BreezeWhite/oemer) | 0.9108 | 1 | not checked | MIT | #44 |
+| [homr](https://github.com/liebharc/homr) 0.7.1 (as released) | homr project (github.com/liebharc/homr) | 0.2016 | 1 | not checked (its released nets' training data was not read) | AGPL-3.0 | #44 |
+| [homr](https://github.com/liebharc/homr) main branch, weights 566 | homr project | 0.1274 | 1 | yes: trained on data that contains our test songs | AGPL-3.0 | #44 |
+| [homr](https://github.com/liebharc/homr) main branch, weights 588 | homr project | 0.1248 | 1 | yes: same | AGPL-3.0 | #44 |
+| [copista-28m](https://huggingface.co/kobimusic/copista-28m) as released | kobimusic | 0.2841 | 1 | not checked: its PDMX training data overlaps 45 of our 64 Lieder works (L-2026-11-11-c); OLiMPiC lines not checked | Apache-2.0 | #24 |
+| [copista-28m](https://huggingface.co/kobimusic/copista-28m), extra part dropped | kobimusic, our input variant | 0.2085 | 1 | not checked (same as above) | Apache-2.0 | #43 |
+| [copista-28m](https://huggingface.co/kobimusic/copista-28m), input cropped | kobimusic, our input variant | 0.2459 | 1 | not checked (same as above) | Apache-2.0 | #43 |
+| [copista-2m](https://huggingface.co/kobimusic/copista-2m) as released | kobimusic | 0.3116 | 1 | not checked (same as above) | Apache-2.0 | #25 |
+| [Zeus](https://github.com/ufal/olimpic-icdar24) (OLiMPiC authors' model), older scoring-code hash | UFAL, Charles University (OLiMPiC authors) | 0.2503 | 1 | not checked: trained on the OLiMPiC train split; our lines come from its dev and test splits | CC BY-SA | #36 |
+| [Zeus](https://github.com/ufal/olimpic-icdar24), current scoring code (lenient) | UFAL, Charles University (OLiMPiC authors) | 0.2494 | 1 | not checked (same as above) | CC BY-SA | #36 |
+| [oemer](https://github.com/BreezeWhite/oemer) 0.1.8 | BreezeWhite (github.com/BreezeWhite/oemer) | 0.9108 | 1 | not checked | MIT | #44 |
+
+Linked names are models from other groups; links go to their Hugging Face page, or to the code repository (training code) where no Hugging Face page exists (homr, Zeus, oemer: code repository; copista: Hugging Face). A link is not permission to reuse: see the licence column.
 
 **B. Our models**
 
@@ -63,13 +65,15 @@ The two `oracle` rows in the ledger are not models: they are the true answers wr
 Read with care: (1) each own-model row beyond the control is one run (n=1); the damage rows differ from the control by less than the start-to-start range of the control (0.2419 to 0.2708), so a lucky start is possible and we claim no win; the damage claim rests on the score difference alone, since training loss does not tell damaged from clean pictures; (2) the control was decoded with an older decoder path (bf16, 11-10), the other own rows with the current one (fp32 KV cache), which moves scores by about 0.003; (3) the 200-line figure of the retrained homr (0.1438) is for an easy subset of 200 lines: on those lines homr 0.7.1 scores 0.1895, so never set it beside 0.2016.
 
 **Not scored on this test set, and why:**
-- Legato 1 (#18): needs Llama-3.2-11B-Vision, which Meta does not license to users in the EU; skipped.
-- Legato 2 (#21): weights are gated and its code is not public; #23 is the plan to rebuild it from its paper (not started).
-- SMT++ mozarteum (#19): gated on Hugging Face; the request form was filed 2026-10-10 and was still pending at the last check we recorded.
-- SMT++ fp-grandstaff (#36 names it as a bar): public (PRAIG/smt-fp-grandstaff) and needs no training, but it has not been scored on this set yet (row T9, not started). Hackathon issue #58.
+- [Legato 1](https://huggingface.co/guangyangmusic/legato) (#18): needs Llama-3.2-11B-Vision, which Meta does not license to users in the EU; skipped.
+- [Legato 2](https://huggingface.co/guangyangmusic/legato-2) (#21): weights are gated and its code is not public; #23 is the plan to rebuild it from its paper (not started).
+- [SMT++ mozarteum](https://huggingface.co/antoniorv6/smtpp_mozarteum) (#19): gated on Hugging Face; the request form was filed 2026-10-10 and was still pending at the last check we recorded.
+- [SMT++ fp-grandstaff](https://huggingface.co/PRAIG/smt-fp-grandstaff) (#36 names it as a bar): public (PRAIG/smt-fp-grandstaff) and needs no training, but it has not been scored on this set yet (row T9, not started). Hackathon issue #58.
 - Audiveris 5.9.0 (#17): scored on the camera OpenScore sets only. Whether it can read single lines of this set has not been tried. Hackathon issue #59.
-- rokot-omr-2b (#26): needs a system detector in front of it (it reads whole systems cut from pages); not run.
-- Transcoda-59M (#4): scored on the Polish scans only.
+- [rokot-omr-2b](https://huggingface.co/rokotmidi/rokot-omr-2b) (#26): needs a system detector in front of it (it reads whole systems cut from pages); not run.
+- [Transcoda-59M](https://github.com/btrkeks/transcoda) (#4): scored on the Polish scans only.
+
+Linked names are models from other groups; links go to their Hugging Face page, or to their code repository where there is no Hugging Face page. Linking is not permission to reuse: SMB is CC-BY-NC (research only), homr is AGPL-3.0. Where each link goes and when it was checked: `docs/links_checked.tsv`.
 <!-- /GEN:numbers -->
 
 "Clean homr" means: the image backbone is pretrained on ImageNet; every music-reading part is retrained on data
@@ -159,6 +163,12 @@ the downloader. **G1 to G12** = numbered checks in
 `docs/PLAN_v2.md` (G1 download check, G2 storage budget, G3 canaries, G4 politeness, G5 format round trip, G6 leak
 check, G9 frozen scoring, G11 claim table, G12 worker heartbeat; G7 calibration set, G8 hard-example selection, G10 pre-written decision rules).
 `TUNING`, `CONFIRM` and `SEALED` are the three test tiers above. Internal working notes (helper-agent scratch files, old logs, audits) are not in the repository; they stay on the lab machine in `.internal/`.
+
+### Where to start in `docs/`
+
+For newcomers: `HACKATHON.md` (the task list), `DATA.md` (what data exists and where), `EXPERIMENTS.md` (every experiment, one row, linked to its issue), `CONSTANTS.md` (fixed numbers), `corpus_card.md` (what the training corpus holds), `leaderboard_imslp_piano.md`, `EVAL_ORIGINS.md` (where each test set comes from), `COMPETITORS.md` and `eval_landscape.md` (other groups' systems and tests), `not_scored.md`, `PLAN_v2.md` (the plan), `PAPER.md` (paper notes), `links_checked.tsv` (external model links).
+
+Data tables and rules that code reads (change them only through the script that uses them): `CONVERSION_EXCLUSIONS.tsv`, `DUPLICATE_SOURCES.tsv`, `MANUAL_LEAK_EXCLUSIONS.tsv`, `UNCATCHABLE_EVAL.tsv`, `LEAK_RULES_V2B.md`, `MULTIPART.md`, `SPEED_20261116.md`, `sota_data_plan.md`, `leak_rule_eval/`; hand-written inputs of the generated pages: `main_numbers.tsv`, `experiments_map.tsv`, `data_notes.tsv`, `commit_map.tsv`; and `reviews/` (only the reviews that code or pages read).
 
 ## Known limits
 

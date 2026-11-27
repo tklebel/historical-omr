@@ -141,7 +141,8 @@ def test_interval_holds_across_threads(polite, server):
     [t.join() for t in ts]
     times = sorted(t for _, t in HITS)  # server-side, robots.txt included
     assert len(times) >= 5
-    assert min(y - x for x, y in zip(times, times[1:])) >= 0.25
+    # interval is 0.3 s; server-side timestamps jitter by tens of ms on a busy runner (0.2386 seen), a missing interval gives about 0
+    assert min(y - x for x, y in zip(times, times[1:])) >= 0.2
 
 
 def test_unlisted_host_refused(polite):

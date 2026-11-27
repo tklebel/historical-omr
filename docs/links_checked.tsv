@@ -1,0 +1,15 @@
+name	url	kind	checked_on	http_code	note
+homr	https://github.com/liebharc/homr	training repo	2026-11-27	200	
+copista-28m	https://huggingface.co/kobimusic/copista-28m	HF	2026-11-27	200	
+copista-2m	https://huggingface.co/kobimusic/copista-2m	HF	2026-11-27	200	
+Zeus	https://github.com/ufal/olimpic-icdar24	training repo	2026-11-27	200	
+oemer	https://github.com/BreezeWhite/oemer	training repo	2026-11-27	200	
+SMT++ mozarteum	https://huggingface.co/antoniorv6/smtpp_mozarteum	HF	2026-11-27	gated	page opens (200), weights gated; probe 2026-11-27 data/ops/hf_gate_probe_20261127.txt
+SMT++ polish	https://huggingface.co/antoniorv6/smtpp_polish_scores	HF	2026-11-27	gated	page opens (200), weights gated; probe 2026-11-27 data/ops/hf_gate_probe_20261127.txt
+Legato	https://huggingface.co/guangyangmusic/legato	HF	2026-11-27	200	
+Legato 2	https://huggingface.co/guangyangmusic/legato-2	HF	2026-11-27	gated	page opens (200), weights gated; probe 2026-11-27 data/ops/hf_gate_probe_20261127.txt
+PRAIG/SMB	https://huggingface.co/datasets/PRAIG/SMB	HF	2026-11-27	200	
+PRAIG/fp-grandstaff	https://huggingface.co/datasets/PRAIG/fp-grandstaff	HF	2026-11-27	200	
+rokot-omr-2b	https://huggingface.co/rokotmidi/rokot-omr-2b	HF	2026-11-27	200	
+Transcoda	https://github.com/btrkeks/transcoda	training repo	2026-11-27	200	
+SMT++ fp-grandstaff	https://huggingface.co/PRAIG/smt-fp-grandstaff	HF	2026-11-27	200	
