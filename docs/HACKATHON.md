@@ -30,6 +30,23 @@ The score command prints one JSON line (`omr_ned`, `ci95`, `n_pages` 1396). Deco
 
 How to work: file or take the issue, branch `exp/<issue>-<name>`, pull request with "Closes #N" (README, "How we work"). Name any new scored model `hack.<issue>.<name>`.
 
+## What a finished task hands in
+A pull request that says "Closes #N" and adds: the result files (a small table or script output under `results/` or in `docs/`), the new score row copied from `data/eval/tuning_ledger.jsonl` if the task scores a model, and a filled "Verdict" in the issue (what you found, in one sentence with the numbers and n). The pull request is merged when the score is in the ledger and `python -m pytest -q tests` passes.
+
+## Where to start, and who has what
+- No cluster needed: #52 and #54 (CPU). Start with one of these if you have no GPU yet.
+- One GPU, under two hours each: #50, #53, #56. After the Linz jobs end: #55 (CPU decode) and #51 (CPU, a long render).
+- Take an issue by assigning yourself on its GitHub page; the assignee field is the list of who has what. Do not start an issue someone holds.
+- When and where: 2026-11-30 and 2026-12-01. The place and the hours are not recorded here; Ruggero will tell you.
+
+## Words used above
+- **Line**: one picture of one system (one or two staves), with its true score written as text.
+- **Tuning part, long third**: the 464 longest of the 1,396 tuning lines (longest by number of symbols in the true score).
+- **Beam**: beam search; the decoder keeps several candidate outputs for a line instead of one.
+- **`--recipe olimpic-synthetic-lmx:1`**: the training set `data/datasets/olimpic-synthetic-lmx`; the `:1` is its share (all of it).
+- **Round A, B, C**: three planned sets of runs. A: five first runs that each change one thing, one random start each (done except one decode). B: combine what worked. C: three random starts of the B winner, then one look at the confirm part. Details: issue #42.
+- **OMR-NED, kern, LMX**: see README and `docs/DATA.md`.
+
 ## Nobody may touch
 - The confirm and sealed test sets (`data/eval/*` tiers other than tuning): each is opened once, for a final model, by Ruggero's decision.
 - `eval/harness.py` and the converters it lists: the scoring-code hash `47ede4e5f495926e` is stored with every result, and a change orphans them all.
