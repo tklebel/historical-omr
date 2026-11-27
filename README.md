@@ -57,7 +57,7 @@ From scratch: `uv venv --python 3.12 .venv && uv pip install -r requirements.txt
 Check that the install works: `python -m pytest -q tests/test_height_guard.py` prints `5 passed`.
 
 **1. Score a model on the OLiMPiC scanned set.** The model needs a run folder `RUN`, as written by training:
-`last.pt` (the saved model) and `RUN/manifest.json` (target format, picture height, settings; example:
+`last.pt` (the saved model) and `manifest.json` inside that folder (settings the run was trained with; example:
 `data/models/linz_runs/beat1.age.s0/`). First write predictions (needs a GPU), then score (CPU, needs the data folder):
 ```
 python train/predict_smt.py decode RUN olimpic-scanned tuning
@@ -86,6 +86,19 @@ GPU rules first (see "Rules"). `train/AGENTS.md` and `jobs/musica/queue3.slurm` 
 ## How we work
 
 Every experiment is a GitHub issue, filed from the template (`.github/ISSUE_TEMPLATE/experiment-issue.md`) before any run: question, test, what counts as a win, when to stop. Work on branch `exp/<issue number>-<short-name>`. The pull request adds the configs and the result files, says "Closes #N", and is merged when the score is in the ledger and the tests pass (template: `.github/pull_request_template.md`). After a merge, run `python ops/experiments_table.py`: it rebuilds `docs/EXPERIMENTS.md` and must report 0 scored models without an issue. Work done before this rule has issues written afterwards (label `backfilled`, first line says so); it was not run through a pull request. On this private personal repo every invited person can push to main, so the issue, branch and pull request path is a written convention that nothing enforces.
+
+## File formats
+
+`manifest.json` (written by training, one per run folder): `recipe` (training set, e.g. `olimpic-synthetic-lmx:1`), `target` (`lmx` or `kern`), `lines`, `seed` (random start), `steps`, `batch`, `lr`, `height` (picture height, 256 unless stated), `params`, `code_commit`, `gpu_hours`, `issue` (the GitHub issue that approved the run).
+`data/eval/tuning_ledger.jsonl` (one JSON row per scored model, appended by the score command): `model`, `seed`, `eval_set` (`olimpic-scanned`), `omr_ned`, `n_pages` (lines scored), `harness_hash` (scoring-code hash), `gt_hash` (hash of the true answers), `scored_at`, `path` (the full score file).
+`eval/harness.py`: the scoring code. It reads predicted MusicXML files and compares each with the true score.
+
+## Access, licence, help
+
+- Data and the cluster are not public. Access to the lab machine artemis (and so to `data/`) and to the MUSICA cluster goes through Ruggero. There is no fixed procedure and no recorded waiting time.
+- Without access, only the test suite runs (`python -m pytest -q tests`). There is no sample set that runs on a laptop yet.
+- Licence: none yet. Until Ruggero chooses one, nobody outside the project may copy or reuse this code, and the data rules in `docs/DATA.md` apply.
+- Who to ask: Ruggero first. Bugs and experiment ideas: a GitHub issue in this repo.
 
 ## Map
 
