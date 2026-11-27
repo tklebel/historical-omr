@@ -262,7 +262,8 @@ def main():
         from height_guard import check_height
         check_height(out, HEIGHT)   # a resume must train at the height of the first segment (11-25: S2 lost 70,000 steps to a 384 -> 256 resume)
         saved = json.loads(man_path.read_text())
-        man = saved | {"status": "running", "job": man["job"], "steps": a.steps, "resumed_at": saved.get("resumed_at", []) + [saved["step"]]}   # steps = target of THIS command (beat1.s512k said 256000 at step 512000)
+        man = saved | {"status": "running", "job": man["job"], "steps": a.steps, "resumed_at": saved.get("resumed_at", []) + [saved["step"]],
+                                                                                    "segments": saved.get("segments", []) + [{"job": os.environ.get("OMR_JOB"), "from_step": saved["step"], "gpu_hours_before": saved["gpu_hours"]}]}   # steps = target of THIS command (beat1.s512k said 256000 at step 512000); gpu_hours stays cumulative over the whole lineage, `segments` says how many hours were already in the manifest when each job started (hours_inherited = segments[0].gpu_hours_before when the run dir was copied from another run), so the hours of THIS run are gpu_hours minus that
         if man.get("switch_step") != (round(a.steps * a.switch_frac) if a.target == "kern-lmx" else None):
             sys.exit(f"resume: saved switch_step {man.get('switch_step')} differs from this command line; refusing")
         print("resumed at step", man["step"], flush=True)

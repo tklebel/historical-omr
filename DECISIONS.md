@@ -797,3 +797,9 @@ Reset done (filled 2026-11-15T00:47Z from date -u): breaker reset 2026-11-15T00:
 - Alternatives: keep the old 416 figure (rejected: it mixed manifest hours and estimates); run round C regardless. Why: the starts decide whether 0.2249 means anything. Decided by: Manager under Ruggero's delegation. Change if: later sacct totals show the estimates too high (round C then fits).
 - His words: "order by what decides the hackathon claims: (1) the two more damage starts and the control re-decode first ... (2) round B, (3) round C only if sacct-based remaining is at least 60 after (1)-(2); the clean-scale S1b test stays dropped."
 - Evidence: docs/reviews/gpu_hours_plan_1127.md, scratchpad omr_sacct.json.
+
+## D-2026-11-27-aj Stage 1b rescore under the current scoring code
+- Chosen (Manager, 2026-11-27): decode the 8 existing stage 1b checkpoints (Linz train/runs/stage1b.pdmx.n{8000,16000,32000}.s{0,1,2}, n32000.s0 missing) again and score them under hash 47ede4e5f495926e: job 230159, about 2 H100-h, free idle queue, low priority (nice 100), after jobs 229208, 229209, 229899 have started. Label of the result: 'rescored under current hash, 8 of 9 runs'. Budget committed about 436.7 of 520.
+- Alternatives: leave the old-hash scores labelled (L-2026-11-27-e). Why: the more-data result (#28/#29) would otherwise stand only on a superseded hash. Decided by: Manager under Ruggero's delegation. Change if: the decode path differs from the one that made the old predictions (then label both).
+- His words: "stage1b rescore under the current hash: GO ... 8 decodes about 2 H100-h, free idle queue, pick-lane first, low priority, after 229208/229209/229899 have started".
+- Evidence: jobs/musica/redecode_stage1b.slurm, job 230159, docs/reviews/gpu_hours_plan_1127.md.
