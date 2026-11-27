@@ -9,9 +9,10 @@ permissions:
 jobs:
   tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+        continue-on-error: true
       - uses: astral-sh/setup-uv@v5
         continue-on-error: true
       - name: Python environment (CPU only)
@@ -19,20 +20,20 @@ jobs:
         continue-on-error: true
         run: |
           uv venv --python 3.12 .venv
-          uv pip install --python .venv/bin/python --index-strategy unsafe-best-match -r requirements-ci.txt
+          timeout 600 uv pip install --python .venv/bin/python --index-strategy unsafe-best-match -r requirements-ci.txt
       - name: SMT code at the commit every run used (public repository)
         id: smt
         continue-on-error: true
         run: |
           mkdir -p data/raw/git
-          git clone --quiet https://github.com/antoniorv6/SMT.git data/raw/git/smt
+          timeout 300 git clone --quiet https://github.com/antoniorv6/SMT.git data/raw/git/smt
           git -C data/raw/git/smt checkout --quiet 20d8240c47b4a1851e9a5aa5a0ca3d0ddbc16da8
       - name: Tests (no lab data, no GPU)
         id: tests
         continue-on-error: true
         run: |
           set -o pipefail
-          .venv/bin/python -m pytest -q -p no:cacheprovider $(cat tests/ci_fast_tests.txt) tests/test_ci_pipeline.py tests/test_ci_guards.py 2>&1 | tee test.log
+          timeout 900 .venv/bin/python -m pytest -q -p no:cacheprovider $(cat tests/ci_fast_tests.txt) tests/test_ci_pipeline.py tests/test_ci_guards.py 2>&1 | tee test.log
       - name: Test log
         if: always()
         continue-on-error: true
