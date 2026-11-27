@@ -261,7 +261,8 @@ def main():
         opt.load_state_dict(ck["opt"])
         from height_guard import check_height
         check_height(out, HEIGHT)   # a resume must train at the height of the first segment (11-25: S2 lost 70,000 steps to a 384 -> 256 resume)
-        man = json.loads(man_path.read_text()) | {"status": "running", "job": man["job"]}
+        saved = json.loads(man_path.read_text())
+        man = saved | {"status": "running", "job": man["job"], "steps": a.steps, "resumed_at": saved.get("resumed_at", []) + [saved["step"]]}   # steps = target of THIS command (beat1.s512k said 256000 at step 512000)
         if man.get("switch_step") != (round(a.steps * a.switch_frac) if a.target == "kern-lmx" else None):
             sys.exit(f"resume: saved switch_step {man.get('switch_step')} differs from this command line; refusing")
         print("resumed at step", man["step"], flush=True)
