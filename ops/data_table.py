@@ -40,7 +40,10 @@ def leak(d):
     for f in ("leak_check_v2.json", "leak_check.json"):
         if (d / f).exists():
             j = json.loads((d / f).read_text())
-            return f"{f}: {j.get('n_excluded')} of {j.get('n_lines')} lines excluded" + (f" (rule {j['rule_version']})" if "rule_version" in j else "")
+            if j.get("n_lines") is None:
+                return f"{f} present; it holds no line counts"
+            same = "" if j.get("n_lines") == lines_of(d) or lines_of(d) is None else f" (the folder's train.jsonl now holds {lines_of(d)} lines; not reconciled)"
+            return f"{f}: {j.get('n_excluded')} of {j.get('n_lines')} lines excluded{same}" + (f" (rule {j['rule_version']})" if "rule_version" in j else "")
     if d.name.startswith("olimpic-synthetic"):
         return "no leak_check file; training exposure measured on the 8,000-line selection: 122 lines match a test answer (LIMITATIONS.md L-2026-11-11-b)"
     return "no leak_check file in the folder"
