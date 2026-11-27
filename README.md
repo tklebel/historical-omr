@@ -61,7 +61,8 @@ The last argument is the random-start number. To see a finished score without a 
 `cat data/runs/beat1.age.s0/score.olimpic-scanned.tuning.json` (it shows `omr_ned` 0.2558, `n_pages` 1396). The score command prints one JSON line with `omr_ned`, a 95%
 interval and `n_pages` (1,396 for this part), and appends one row to the ledger. Finished round A models with
 their predictions and scores are in `data/runs/beat1.*.s0` and `data/models/linz_runs/`. The scoring code
-`eval/harness.py` is frozen: its file hash (`47ede4e5f495926e`) is part of every stored result, so never edit it.
+`eval/harness.py` is frozen. Scoring-code hash `47ede4e5f495926e` (from `eval.harness.harness_hash()`, covering `eval/harness.py`,
+`ir/score_ir.py` and the converters) is stored with every result, so never edit those files.
 
 **2. Run one training job.** Real runs go to one H100 card on MUSICA through the free idle queue, one queue file per run:
 ```
