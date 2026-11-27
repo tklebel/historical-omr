@@ -24,7 +24,7 @@ THE SINGLE NEXT STEP: nothing can be started by hand; the next step is the segne
 THEN: epoch 12 decode on the first 200 lines against epoch 6 (0.1438); score S4, S1b starts, S2 rerun and copy models with md5; round C (T186) due 11-30.
 ENDS WHEN: M5 (a model beats every reproduced baseline on confirmation-dev) and M6 (sealed test opened once, claim table generated and audited).
 
-READY FOR COLLEAGUES (T209, due 2026-11-29 12:00Z): done: clean tree, EXPERIMENTS.md with backfilled issues, PR template, DATA.md, HACKATHON.md with issues #50-#56, data/ owner and group cs2 only. Open: tmp/ deletion finishing, docs pickup score, commit-message proof (branch main-standard), repo tidy (#57, after the hackathon).
+READY FOR COLLEAGUES (T209, 2026-11-27T19:30Z): done: clean tree (0 entries), EXPERIMENTS.md with backfilled issues, PR template, DATA.md, HACKATHON.md with issues #50-#56, data/ owner and group cs2 only, git history standardised (56 subjects; main a795f76e then docs on top; old tip under tag archive/before-standard-log-20261128-tip), 20-line CC BY-SA sample with CPU scorer. Open: one real pull request (the next finished experiment), invitations by the Consultant/Manager, docs pickup score 3.0 of 5 (access, licence, place and hours not decided).
 docs-refresh 2026-11-27: README 3.25, 2.95, 3.0 (rounds 1-3); pickup set 2.75; colleague set 2.85 (Fable); in progress, see T209.
 
 ## HISTORY: dated entries up to 2026-11-27 are in STATE_LOG_20261127.md; older ones in STATE_ARCHIVE.md. New dated entries go below this line (newest first).
