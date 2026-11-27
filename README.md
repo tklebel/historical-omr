@@ -17,7 +17,7 @@ SMT is the Sheet Music Transformer, a small image-to-text model (10.9 million pa
 ## Where it stands (2026-11-27)
 
 No model of ours beats the best public comparison yet. Round A of the "beat homr" plan (five first training runs that each change one thing about the SMT:
-damage style, steps, picture height) is scored, except one 7B run still decoding; more runs are queued on a cluster
+damage style, steps, picture height) is scored, except S4 (a 7B model at picture height 512), whose decode is still running; more runs are queued on a cluster
 (MUSICA, Linz site; plan in `train/prereg/beat_homr_roundA.json`). Live plan: `STATE.md` (top block). Every choice: `DECISIONS.md`.
 Every accepted weakness: `LIMITATIONS.md`. Public progress page (one page, kept current):
 https://claude.ai/artifact/NRZD5ycjMJrvM2CgXyeLEB
@@ -35,7 +35,7 @@ for a final model; a third part (a different set, sealed) is opened once at the 
 | homr main branch | 0.1274 | 1 | trained on our test songs: not a fair comparison |
 | our 7B vision-language model | 0.2436 | 3 | |
 | our small transformer (SMT) | 0.2548 | 3 | mean of three random starts |
-| SMT, damage made like old scans (page list from paper) | 0.2249 | 1 | best of round A |
+| SMT, damage made like old scans (page list from paper), run `beat1.agepaper.s0` | 0.2249 | 1 | best of round A |
 | SMT, 512,000 steps instead of 256,000 | 0.2340 | 1 | |
 | homr transformer retrained by us, 6 of 35 planned epochs | 0.2159 | 1 | released staff and segmentation nets, so not fully clean yet |
 
@@ -44,6 +44,8 @@ without our test works. The staff-finding nets are not yet retrained, and we hav
 segmentation net saw our test songs. We do not claim to beat homr.
 
 ## Run the main things
+
+Paths: the repo checkout on artemis is `/data/nfs/ruggsea/historical-omr`; its folder `data/` is a link to `/data/nfs/datasets/historical-omr`, so `data/models/...` in this file means `/data/nfs/datasets/historical-omr/models/...`.
 
 Needs Linux, Python 3.12, and `uv` (install: https://docs.astral.sh/uv/). Decoding and training need an NVIDIA GPU
 (CUDA 12 or newer, torch from `requirements.txt`); scoring and the tests run on CPU. There is no CPU-only training.
