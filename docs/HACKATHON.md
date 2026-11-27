@@ -47,6 +47,17 @@ A pull request that says "Closes #N" and adds: the result files (a small table o
 - **Round A, B, C**: three planned sets of runs. A: five first runs that each change one thing, one random start each (done except one decode). B: combine what worked. C: three random starts of the B winner, then one look at the confirm part. Details: issue #42.
 - **OMR-NED, kern, LMX**: see README and `docs/DATA.md`.
 
+## What is in on 11-30, and what is not
+In (measured, tuning part of OLiMPiC scanned, n = random starts):
+- Round A: scan damage on all lines 0.2558 (n=1); damage with the paper's operations 0.2249 (n=1); 512k steps 0.2340 (n=1); height 384 void as run (the last 70,000 of 256,000 steps ran at height 256; guard added); 7B at height 512 only partly decoded (1,136 of 1,396 lines).
+- The homr transformer retrained by us, epoch 6 of 35 planned: 0.2159 (n=1, all 1,396 lines). It uses the released staff and segmentation nets, so it is **not fully clean** and is never to be shown as the clean number. Next to it: homr 0.7.1 0.2016, homr main 0.1274 (saw our songs).
+- The SMT damage row with n=3 (starts 1 and 2) only if the two 20-hour runs end in time: the cluster queue estimates their starts at 11-28 18:08Z and 19:00Z, so late evening 11-29 at best.
+Not in:
+- The fully clean homr number (retrained segmentation net, relation nets, full decode). The segmentation job is estimated to start 11-28 17:00Z, and the pair build (7 to 8 hours) and the relation nets follow it. It will not exist by 11-30.
+- Epoch 12 of the homr transformer, unless its job (estimated start 11-28 12:59Z) ends in time.
+- Any look at the confirm or sealed parts.
+Estimates are from the cluster queue on 2026-11-27 19:10Z and may slip again.
+
 ## Nobody may touch
 - The confirm and sealed test sets (`data/eval/*` tiers other than tuning): each is opened once, for a final model, by Ruggero's decision.
 - `eval/harness.py` and the converters it lists: the scoring-code hash `47ede4e5f495926e` is stored with every result, and a change orphans them all.
