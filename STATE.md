@@ -1,7 +1,7 @@
 # STATE — historical-omr
 
 Owner: Claude session in tmux window `historical-omr` on artemis. Reports to `ruggsea-fd` (manager). Brief: `docs/PLAN_v2.md`.
-Records: STATE.md (this file), DECISIONS.md, LIMITATIONS.md, PAPER.md (rules/project-records.md). Older log: STATE_ARCHIVE.md (full file as of 2026-11-02).
+Records: STATE.md (this file), DECISIONS.md, LIMITATIONS.md, docs/PAPER.md (rules/project-records.md). Older logs (local, not tracked): STATE_ARCHIVE.md, STATE_LOG_20261127.md.
 
 ## TOP BLOCK (dated 2026-11-27T18:00Z; true now; everything under HISTORY is dated and may be out of date)
 

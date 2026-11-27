@@ -27,3 +27,15 @@ release_build/
 /source_search.tsv
 /imslp_home.html
 /tmp_flat.html
+
+# internal notes kept on disk, not published (cleanup 2026-11-27)
+.internal/
+WORKER_STATE*.md
+STATE_ARCHIVE.md
+STATE_LOG_*.md
+SIZE_HISTORY.jsonl
+FUNNEL_COMPLETENESS.json
+docs/reviews/*
+handoff/
+docs/DATA_WE_HAVE.md
+docs/WORKFLOW_ADOPTION_historical-omr.md

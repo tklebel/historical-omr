@@ -1,5 +1,0 @@
-# HOMRCLEAN (T202) worker state, 2026-11-24
-Done: PIPELINE.md, exclusion_ids.json, index/ and index_siblings/ (source lists), filter_index.py, tests/test_homr_clean_exclusion.py (6 pass), conversion timing of 200 files (Verovio part only; MuseScore not obtainable: github robots refuses the AppImage), content checks (Lieder/quartets, GrandStaff train/val/test).
-Not written: data/homr_clean/REPORT.md and docs/reviews/homr_clean_retrain_plan_1124.md (the Write tool refused report files for a subagent); the full report text is in the final reply of the worker, the orchestrator must place it.
-Open: MuseScore AppImage (place by hand), GrandStaff tgz (host grfia.dlsi.ua.es tripped), real index.txt filter after conversion.
-Headline: HOMRCLEAN: excluded 233 Lieder songs, 7 quartets (+7 content-flagged), 427 PDMX, 191 GrandStaff lines; final index 20,800 source entries, 0 eval ids (test passes); conversion 3.2 CPU-s per file (Verovio part only), 4.9 CPU-h (Verovio part only); MuseScore 4.6.5 runs on artemis: no

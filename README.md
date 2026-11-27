@@ -150,15 +150,15 @@ On 2026-11-28 the commit messages of 56 of the 1,086 commits that record an expe
 | `train/` | model training, decoding, queue code, `prereg/` (run plans written before the runs) |
 | `ops/` | helper scripts: sizes, budget, run checks, crawl queues |
 | `jobs/musica/` | cluster job scripts and queue files |
-| `docs/` | plan (`docs/PLAN_v2.md`), reviews (`docs/reviews/`), notes per topic |
+| `docs/` | plan (`docs/PLAN_v2.md`), the paper notes (`docs/PAPER.md`), a few reviews that code or pages read (`docs/reviews/`), small data tables |
 | `data/` | all bulk data and model files, never in git |
 | `tracked_data_copy/` | frozen copy of small files that were tracked under `data/` before it became a link (2026-11-06): the OLiMPiC scan manifest, search lists, reports; nothing reads it; page-classifier labels moved out on 2026-11-27 (`tracked_data_copy/pagecls/README.md`) |
 
 Words used in the repo: **canary** = a small known test file that must still convert correctly after any change to
-the downloader. **Handoff** = notes passed between sessions (`handoff/`). **G1 to G12** = numbered checks in
+the downloader. **G1 to G12** = numbered checks in
 `docs/PLAN_v2.md` (G1 download check, G2 storage budget, G3 canaries, G4 politeness, G5 format round trip, G6 leak
 check, G9 frozen scoring, G11 claim table, G12 worker heartbeat; G7 calibration set, G8 hard-example selection, G10 pre-written decision rules).
-`TUNING`, `CONFIRM` and `SEALED` are the three test tiers above. `WORKER_STATE_*.md` are scratch notes of helper agents; ignore them.
+`TUNING`, `CONFIRM` and `SEALED` are the three test tiers above. Internal working notes (helper-agent scratch files, old logs, audits) are not in the repository; they stay on the lab machine in `.internal/`.
 
 ## Known limits
 
@@ -180,3 +180,6 @@ check, G9 frozen scoring, G11 claim table, G12 worker heartbeat; G7 calibration 
 Ruggero (GitHub `ruggsea`) owns the project. Bug reports and experiment ideas: open a GitHub issue in this repo (experiments from the template, see "How we work"); for anything else tell Ruggero. There is no separate contribution guide. Each GPU run is recorded under a GitHub issue number (the `--issue` argument).
 The progress page is a private page kept by the project session; if the link does not open, ask Ruggero. Licence: MIT for the code (`LICENSE`). Data sources keep their own licences; the SMB pages
 (CC-BY-NC-4.0) stay out of released data, and the homr code (AGPL) is used only to run and retrain the comparison.
+
+
+Project records sit in the root: `STATE.md` (top block only), `DECISIONS.md`, `LIMITATIONS.md`; the paper notes are `docs/PAPER.md`.

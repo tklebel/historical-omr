@@ -1,7 +1,0 @@
-# T145 cold audit materials (Manager row T217, due 11-21) — 2026-11-21T02:48Z
-What is claimed: the new decode (train/fast_decode.greedy: KV cache, finished rows dropped) gives the same tokens as the old loop (train/predict_smt.decode_slow) in fp32 on 480 lines: 0 differ. Against the old bf16 loop 300 of 1,396 lines differ (greedy ties, bf16 rounding), so the claim is fp32 only.
-- Sample: the first 480 lines of the olimpic-scanned tuning set, batch 48, checkpoint train/runs/stage1n-asconv.olimpic-syn.n8000 (last.pt), GPU L40S. Made by ops/bench_decode.py (usage in its first lines; FP32=1 for fp32; N=480).
-- Result file: docs/bench/decode_speed_fp32.json (lines 480, lines_with_different_tokens 0, old 144.0 s, new 19.4 s, 7.41x). Speed table: docs/SPEED_20261116.md. bf16 and three-way scores: docs/bench/decode_speed.json, docs/bench/decode_three_scores.json, data/bench/bench-dec3-{oldbf16,newbf16,newfp32}/olimpic-scanned.tuning.json.
-- Test (run 2026-11-21T02:48Z, 1 passed in 11.8 s): cd /data/nfs/ruggsea/historical-omr && CUDA_VISIBLE_DEVICES= .venv-gpu/bin/python -m pytest -q tests/test_decode_kv.py
-- Rerun the 480-line comparison: CUDA_VISIBLE_DEVICES=3 FP32=1 .venv-gpu/bin/python ops/bench_decode.py train/runs/stage1n-asconv.olimpic-syn.n8000 olimpic-scanned tuning 480 (needs a free card of ours; artemis cards are Kirill's while luna runs, so check nvidia-smi and the ownership file first; not rerun by me).
-- Limits: one checkpoint, one eval set, fp32 only; the saved json holds counts, not the 480 token strings.
