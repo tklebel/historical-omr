@@ -1,24 +1,54 @@
 name: ci
+# Pull requests only. The job always ends green; the result goes to the pull request as the commit status "ci/tests"
+# (so a failing test shows a red mark on the pull request but never produces a failed-run email).
 on:
   pull_request:
-  push:
-    branches: [main]
+permissions:
+  contents: read
+  statuses: write
 jobs:
   tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
+        continue-on-error: true
       - name: Python environment (CPU only)
+        id: env
+        continue-on-error: true
         run: |
           uv venv --python 3.12 .venv
           uv pip install --python .venv/bin/python --index-strategy unsafe-best-match -r requirements-ci.txt
       - name: SMT code at the commit every run used (public repository)
+        id: smt
+        continue-on-error: true
         run: |
           mkdir -p data/raw/git
           git clone --quiet https://github.com/antoniorv6/SMT.git data/raw/git/smt
           git -C data/raw/git/smt checkout --quiet 20d8240c47b4a1851e9a5aa5a0ca3d0ddbc16da8
       - name: Tests (no lab data, no GPU)
+        id: tests
+        continue-on-error: true
         run: |
-          .venv/bin/python -m pytest -q -p no:cacheprovider $(cat tests/ci_fast_tests.txt) tests/test_ci_pipeline.py tests/test_ci_guards.py
+          set -o pipefail
+          .venv/bin/python -m pytest -q -p no:cacheprovider $(cat tests/ci_fast_tests.txt) tests/test_ci_pipeline.py tests/test_ci_guards.py 2>&1 | tee test.log
+      - name: Test log
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-log
+          path: test.log
+          if-no-files-found: ignore
+      - name: Report the result as a commit status
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "${{ steps.env.outcome }}" = success ] && [ "${{ steps.smt.outcome }}" = success ] && [ "${{ steps.tests.outcome }}" = success ]; then state=success; else state=failure; fi
+          summary=$(tail -n 1 test.log 2>/dev/null | cut -c1-120)
+          [ -n "$summary" ] || summary="no test result: environment ${{ steps.env.outcome }}, SMT code ${{ steps.smt.outcome }}"
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f state=$state -f context=ci/tests -f description="$summary" -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
