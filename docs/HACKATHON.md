@@ -8,7 +8,7 @@ The best result on old, damaged scans of printed music. We measure on one set: O
 ## Starting point
 Our best own model so far is the SMT trained with scan-style damage on the page list from a paper (a small image-to-text model, 10.9 million parameters), named `beat1.agepaper.s0`.
 - Score: 0.2249 OMR-NED on the tuning part, n=1 (95% interval 0.1843 to 0.2646). Two more random starts are queued; this number moves when they finish. The comparison: homr 0.7.1 0.2016, our 7B model 0.2436 (n=3), SMT without damage 0.2548 (n=3).
-- Saved weights: `data/models/linz_runs/beat1.agepaper.s0/last.pt` (with `manifest.json`), on artemis in `/data/nfs/datasets/historical-omr/models/linz_runs/`.
+- Saved weights: `data/models/linz_runs/beat1.agepaper.s0/last.pt` (with `manifest.json`), in the lab's shared dataset folder `/data/nfs/datasets/historical-omr/models/linz_runs/` (unix group `cs2`).
 - The commands that produced the 0.2249 row (decode needs one GPU; scoring runs on CPU). Copy the run folder first, because both commands write into it, and use a new model name so that the ledger row maps to your issue:
 ```
 cp -r data/models/linz_runs/beat1.agepaper.s0 /scratch/$USER/hack.s0
@@ -61,5 +61,5 @@ Estimates are from the cluster queue on 2026-11-27 19:10Z and may slip again.
 ## Nobody may touch
 - The confirm and sealed test sets (`data/eval/*` tiers other than tuning): each is opened once, for a final model, by Ruggero's decision.
 - `eval/harness.py` and the converters it lists: the scoring-code hash `47ede4e5f495926e` is stored with every result, and a change orphans them all.
-- Data leaving artemis, and any upload to Hugging Face: only with Ruggero's word.
+- Data leaving the lab's shared dataset folder, and any upload to Hugging Face: only with Ruggero's word.
 - Anything on the cluster that is not your own job: the account is shared; never cancel by user name.

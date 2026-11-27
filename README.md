@@ -49,10 +49,8 @@ Paths: the repo checkout on artemis is `/data/nfs/ruggsea/historical-omr`; its f
 
 Needs Linux, Python 3.12, and `uv` (install: https://docs.astral.sh/uv/). Decoding and training need an NVIDIA GPU
 (CUDA 12 or newer, torch from `requirements.txt`); scoring and the tests run on CPU. There is no CPU-only training.
-The data is not in git. It lives on the lab machine artemis in `/data/nfs/ruggsea/historical-omr/data` (18 GB of
-training sets, the OLiMPiC test lists in `data/eval/olimpic-scanned/manifest.jsonl`, model files in `data/models/`)
-and on the cluster in `/data/fs201045/rl41113/historical-omr`. Ask Ruggero for access to either; a colleague
-without access cannot yet rebuild the data from this repo alone.
+The data is not in git. It lives in the lab's shared dataset folder `/data/nfs/datasets/historical-omr` (unix group `cs2`; 18 GB of
+training sets, the OLiMPiC test lists in `eval/olimpic-scanned/manifest.jsonl`, model files in `models/`), reachable on the lab machine artemis; in the repo checkout it appears as `data/`. A copy for cluster jobs is in `/data/fs201045/rl41113/historical-omr` (MUSICA, Linz). Members of `cs2` can read the folder; for the cluster ask Ruggero. A colleague outside `cs2` cannot yet rebuild the data from this repo alone.
 
 Python is managed with `uv`. Setup on artemis (the lab machine): `cd /data/nfs/ruggsea/historical-omr && source .venv/bin/activate`.
 From scratch: `uv venv --python 3.12 .venv && uv pip install -r requirements.txt`.
@@ -97,9 +95,9 @@ Every experiment is a GitHub issue, filed from the template (`.github/ISSUE_TEMP
 
 ## Access, licence, help
 
-- Data and the cluster are not public. Access to the lab machine artemis (and so to `data/`) and to the MUSICA cluster goes through Ruggero. There is no fixed procedure and no recorded waiting time.
+- Data and the cluster are not public. The shared dataset folder `/data/nfs/datasets/historical-omr` is open to the unix group `cs2` (lab machine artemis); the MUSICA cluster goes through Ruggero. There is no fixed procedure and no recorded waiting time.
 - Without access you can still (1) run the tests, `python -m pytest -q tests`, and (2) score a fixed sample of 20 scanned lines with one model's predictions on a CPU: `python ops/score_sample.py samples/olimpic_scanned_20` prints `OMR-NED 0.1344 on 20 lines` in about 3 seconds (sample licence and source: `samples/olimpic_scanned_20/README.md`). Needs the environment from `requirements.txt`; no GPU, no data folder.
-- Licence: none yet. Until Ruggero chooses one, nobody outside the project may copy or reuse this code, and the data rules in `docs/DATA.md` apply.
+- Licence: the code is MIT (`LICENSE`). Data keeps the licences listed in `docs/DATA.md`. A model built on homr is AGPL-3.0 whatever the code licence.
 - Who to ask: Ruggero first. Bugs and experiment ideas: a GitHub issue in this repo.
 
 ## Git history
@@ -147,5 +145,5 @@ check, G9 frozen scoring, G11 claim table, G12 worker heartbeat; G7 calibration 
 ## Who to ask, licence
 
 Ruggero (GitHub `ruggsea`) owns the project. Bug reports and experiment ideas: open a GitHub issue in this repo (experiments from the template, see "How we work"); for anything else tell Ruggero. There is no separate contribution guide. Each GPU run is recorded under a GitHub issue number (the `--issue` argument).
-The progress page is a private page kept by the project session; if the link does not open, ask Ruggero. Licence: none yet. Data sources keep their own licences; the SMB pages
+The progress page is a private page kept by the project session; if the link does not open, ask Ruggero. Licence: MIT for the code (`LICENSE`). Data sources keep their own licences; the SMB pages
 (CC-BY-NC-4.0) stay out of released data, and the homr code (AGPL) is used only to run and retrain the comparison.
