@@ -1,0 +1,10 @@
+# HOMRNETS: what to copy to Linz (musica-lnz = rl41113@..., dest D=/data/fs201045/rl41113/historical-omr/data/homr_clean). Source S=/data/nfs/ruggsea/historical-omr/data/homr_clean. Sizes MEASURED/INFERRED in the report.
+# 0) code, small (<1 MB): scripts, validation package copy, export
+rsync -a --exclude __pycache__ $S/nets/{train_segnet_clean.py,make_segnet_data.py,build_relations.py} musica-lnz:$D/nets/
+rsync -aL --exclude __pycache__ $S/nets/pkg/validation musica-lnz:$D/nets/pkg/            # pkg/training is a symlink to ../../train_src/training: recreate on Linz: ln -sfn ../../train_src/training $D/nets/pkg/training
+rsync -a $S/stage1/export_nets.py musica-lnz:$D/stage1/
+# 1) stage segnet: pages + masks (about 2,000 pages, size in report), ImageNet resnet18 start weights (45 MB)
+rsync -a $S/nets/data/segdata/{images,segmentation} musica-lnz:$D/nets/data/segdata/
+rsync -a $S/nets/torch_cache/hub/checkpoints/resnet18-f37072fd.pth musica-lnz:$MUSICA_ROOT/torch-cache/hub/checkpoints/
+# 2) stage relations (after the clean segnet exists and the pairs were built on artemis): only the npz pair files, not the page images or .npy caches
+rsync -a --include='*/' --include='pairs*/*.npz' --exclude='*' $S/nets/data/rel/ musica-lnz:$D/nets/data/rel/
