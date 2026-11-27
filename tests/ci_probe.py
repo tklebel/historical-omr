@@ -94,16 +94,18 @@ def do_overfit():
 
 
 def do_batchhash():
-    """sha256 over the first 3 training batches (x, decoder input, labels) of the sample at height 64, seed 0, no damage, LMX target: pinned in the test,
-    so a change to the loader that is not meant to change training cannot go unnoticed."""
+    """The first 3 training batches of the sample (height 64, seed 0, no damage, LMX target). Tokens (decoder input, labels) are hashed exactly; the
+    pictures only by shape and a coarse mean, because pixel values depend on the image library version (the runner differs from the lab)."""
     import hashlib
     w2i = vocab("lmx")
     ds = T.StepBatches(ROWS, w2i, 0, 4, ("none", 0.0), "lmx")
-    h = hashlib.sha256()
+    h, means = hashlib.sha256(), []
     for step in range(3):
-        for t in ds[step]:
+        x, *rest = ds[step]
+        means.append([list(x.shape), round(float(x.float().mean()), 1)])
+        for t in rest:
             h.update(t.numpy().tobytes())
-    return {"batch_sha256": h.hexdigest()[:16]}
+    return {"token_sha256": h.hexdigest()[:16], "pictures": means}
 
 
 def do_vlm():

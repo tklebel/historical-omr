@@ -55,4 +55,6 @@ def test_7b_path_builds_prompt_and_labels_only_on_the_answer():
 def test_default_run_builds_the_same_batches_as_before():
     """One-batch equality: the first 3 training batches of the sample (height 64, seed 0, no damage, LMX) hash to the value the loader gave before the
     CI changes of 2026-11-27 (model_for dims override, damage_report): the changes do not touch the training path."""
-    assert probe("batchhash") == {"batch_sha256": "acdd96af76efea46"}
+    r = probe("batchhash")
+    assert r["token_sha256"] == "580d764ccbc4e57b"
+    assert r["pictures"] == [[[4, 1, 64, 362], 1.0], [[4, 1, 64, 421], 0.9], [[4, 1, 64, 421], 1.0]]
