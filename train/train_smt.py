@@ -173,11 +173,11 @@ class StepBatches(torch.utils.data.Dataset):
         return batch([self.rows[i] for i in order[pos * self.bs:(pos + 1) * self.bs]], self.w2i, train=True, age=self.age, target=self.target_for(step))
 
 
-def model_for(w2i: dict) -> SMTModelForCausalLM:
+def model_for(w2i: dict, **dims) -> SMTModelForCausalLM:
+    """The model of every run. dims overrides the sizes only for the CI tests (tests/test_ci_pipeline.py builds a tiny one on CPU); runs pass none."""
     i2w = {i: t for t, i in w2i.items()}
     cfg = SMTConfig(maxh=HEIGHT, maxw=MAX_W, maxlen=MAX_LEN, out_categories=len(w2i), padding_token=w2i["<pad>"],
-                    in_channels=1, w2i=w2i, i2w=i2w, d_model=256, dim_ff=256, num_dec_layers=8, attn_heads=4,
-                    use_flash_attn=True)
+                    in_channels=1, w2i=w2i, i2w=i2w, **{"d_model": 256, "dim_ff": 256, "num_dec_layers": 8, "attn_heads": 4, "use_flash_attn": True, **dims})
     return SMTModelForCausalLM(cfg)
 
 
