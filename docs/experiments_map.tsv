@@ -1,0 +1,20 @@
+# key<TAB>issue (number, or NEW)<TAB>question (one line, plain)<TAB>model regex (ledger names, full match)<TAB>run-folder regex (data/runs, full match)<TAB>files that say what was run
+# Written by hand 2026-11-27 (T209); docs/EXPERIMENTS.md is generated from it by ops/experiments_table.py. A model or folder that matches no row is listed as missing.
+transcoda	4	Does our scorer reproduce Transcoda-59M's published number on the Polish scans?	-	transcoda-59M-greedy|issue4	DECISIONS.md D-2026-10-10
+audiveris	17	Does Audiveris 5.9.0 reproduce its published OMR-NED on the two camera OpenScore sets?	-	audiveris-5.9.0	DECISIONS.md D-2026-10-11
+smtpp	22	Does the public SMT++ grandstaff model reproduce its number on the Polish scans?	-	issue22	DECISIONS.md D-2026-10-11
+copista	24	Does copista-28m reproduce its model-card numbers on our scorer, and what does it score on OLiMPiC scanned tuning?	copista-28m-1.3.4	copista-28m-1\.3\.4|copista-28m	STATE.md 2026-11
+copista2m	25	Does copista-2m reproduce its model-card numbers on our scorer?	copista-2m-1.3.4	copista-2m-1\.3\.4	STATE.md 2026-11
+copistacrop	43	Does cropping or dropping extra systems before copista-28m lower its error on OLiMPiC scanned tuning?	copista-28m-crop|copista-28m-dropextra	copista-28m-crop|copista-28m-crop-raw	DECISIONS.md D-2026-11-24
+homroemer	44	How do homr 0.7.1, homr main and oemer score on OLiMPiC scanned tuning? (homr main was trained on our test songs)	homr-0\.7\.1|homr-main|homr-main588|oemer-0\.1\.8	homr-0\.7\.1|homr-main|homr-main588|homr-dec	DECISIONS.md D-2026-11-24
+zeus	36	How does the OLiMPiC authors' own model Zeus score on OLiMPiC scanned tuning?	zeus-olimpic-1\.0|zeus-olimpic-1\.0\.lenient	zeus-olimpic-1\.0|zeus-olimpic-1\.0-syntest	DECISIONS.md D-2026-11-09
+oracle	45	How much error does the target format alone cost (answer written in kern or LMX, converted back, scored)?	oracle\..*	page_floor|musicorpus	eval/own_scorer_verdict.py
+teacher	46	What do the decode variants t0.P, t0.C and t0.K score on OLiMPiC scanned tuning (3 random starts each; t0.P equals the SMT 256k control row by row; what C and K are is not written in the repo)?	t0\..*	-	DECISIONS.md D-2026-11-24
+sizeformat	47	How do the output formats (kern, LMX, both, kern then LMX) compare at 2,000, 4,000 and 8,000 lines on OLiMPiC scanned tuning?	-	size\.[248]k\..*|kern\.v226\.olimpic8k\.s[0-2]|source\.abc2k\.kern\.s[0-2]	STATE.md 2026-11-07
+f2	37	Which output format works best at 8,000 lines with 5 random starts per format?	f2\..*|format2\..*	kern\.v226\.olimpic8k\.s[34]	DECISIONS.md D-2026-11-11-i
+f3	38	Which output format works best at 256,000 steps, 3 random starts each?	f3\.256k\..*	f3\.256k\..*	DECISIONS.md D-2026-11-11-i
+smtvs7b	35	With equal compute, does the 7B vision-language model beat the SMT on LMX?	smt\.matched\.lmx\.256k|vlm\.a3\.lmx|vlm\.a3\.lmx\.bs4	vlm\.a3.*|vlm\.a3b.*|_invalid_7b_oom_1108	STATE.md 2026-11-08
+rescore	48	How do scores change with the tuplet fix and with lenient scoring, on the same predictions?	.*\.lenient|.*\.tupfix|.*\.tupfix3	lenient|tupfix|tupfix3	DECISIONS.md D-2026-11-1
+decodespeed	39	Does the KV-cache decode give the same tokens as the old loop, and how much faster is it?	bench-dec3-.*	smoke	docs/SPEED_20261116.md
+roundA	42	Do scan damage, height 384, 512k steps or a 7B at height 512 each beat the SMT control, and can the combination beat homr?	beat1\..*|diag\.beat1\..*	beat1\..*|diag\.h384\.at256	train/prereg/beat_homr_roundA.json
+homrclean	49	How good is the homr transformer retrained on data without our test works (stage 1, 6 of 35 planned epochs), with released and later with retrained staff nets?	homr-clean-.*	-	DECISIONS.md D-2026-11-27-b
