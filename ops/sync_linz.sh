@@ -3,6 +3,8 @@
 # Linz, so that the manifest field code_commit is true (train/train_smt.py code_identity()). Nothing is deleted; the files that will be
 # replaced are first saved in code_before_sync_<commit>.tar on Linz.
 # usage: ops/sync_linz.sh <commit>
+# LESSON 2026-11-27: git rm --cached deletes the file from the working tree of every clone (this one too) when the commit is pulled. Copy kept-local
+# files into .internal/ BEFORE pulling a commit that untracks them.
 set -euo pipefail
 c=$(git rev-parse --verify "$1^{commit}")
 L=${LINZ_ROOT:-/data/fs201045/rl41113/historical-omr}
