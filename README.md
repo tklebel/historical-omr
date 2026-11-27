@@ -102,6 +102,10 @@ Every experiment is a GitHub issue, filed from the template (`.github/ISSUE_TEMP
 - Licence: none yet. Until Ruggero chooses one, nobody outside the project may copy or reuse this code, and the data rules in `docs/DATA.md` apply.
 - Who to ask: Ruggero first. Bugs and experiment ideas: a GitHub issue in this repo.
 
+## Git history
+
+On 2026-11-28 the commit messages of 56 of the 1,086 commits that record an experiment got the prefix `exp(#N): ` (N = the experiment issue); nothing else changed: same files, authors and dates, and `docs/commit_map.tsv` maps every old commit id to its new one. Commits that record a result without naming an issue or model keep their old subject. The history as it was before is kept under the tags `archive/before-standard-log-20261128-tip` (the exact old tip) and `archive/before-standard-log-20261128` (an earlier tip); run manifests and issue texts that name an old commit id stay valid through them. If you cloned before that date, clone again.
+
 ## Map
 
 | folder | what is in it |

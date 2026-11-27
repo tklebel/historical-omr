@@ -57,8 +57,9 @@ def msg():   # called by filter-branch: stdin = message, GIT_COMMIT = old id
 
 
 def proof():
-    old = sh("git", "rev-list", "--topo-order", "main").split()
-    new = sh("git", "rev-list", "--topo-order", "main-standard").split()
+    OLD, NEW = os.environ.get("OLD_REF", "main"), os.environ.get("NEW_REF", "main-standard")   # after the push: OLD_REF=archive/before-standard-log-20261128-tip NEW_REF=main
+    old = sh("git", "rev-list", "--topo-order", OLD).split()
+    new = sh("git", "rev-list", "--topo-order", NEW).split()
     assert len(old) == len(new), (len(old), len(new))
     fmt = "%T%x1f%an%x1f%ae%x1f%aI%x1f%cn%x1f%cI%x1f%P%x1f%s"
     o = {h: sh("git", "show", "-s", f"--format={fmt}", h).strip().split("\x1f") for h in old}
@@ -72,7 +73,7 @@ def proof():
             print("MISMATCH", a, b)
         if ta[7] != tb[7]:
             changed.append((a, b))
-    diff = sh("git", "diff", "--stat", "main", "main-standard").strip()
+    diff = sh("git", "diff", "--stat", OLD, NEW).strip()
     if "--write-map" in sys.argv:   # run once after the new history is pushed, then commit the map on top
         (P / "docs/commit_map.tsv").write_text("old_id\tnew_id\n" + "".join(f"{a}\t{b}\n" for a, b in pairs))
     print(f"commits: {len(old)} old, {len(new)} new; pairs with different tree/author/date/committer: {bad}; git diff between tips: {'EMPTY' if not diff else diff[:200]}; messages changed: {len(changed)}")
