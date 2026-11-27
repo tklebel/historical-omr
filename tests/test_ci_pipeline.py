@@ -22,7 +22,7 @@ def probe(mode, height="64"):
 
 
 def test_every_sample_line_loads_and_survives_the_tokeniser():
-    assert probe("tokens") == {"kern": 8, "lmx": 8}
+    assert probe("tokens") == {"kern": 8, "lmx": 8, "first_line_tokens": [60, 57]}
 
 
 def test_tiny_model_learns_one_batch_and_reloads_to_the_same_output():
