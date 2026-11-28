@@ -92,3 +92,28 @@ acervo.casadochoro.com.br  # imslp-library-count T71 (T58b): Casa do Choro score
 data.commoncrawl.org   # T101 2026-11-14 columnar index, documented bulk route (D-2026-11-14-q)
 index.commoncrawl.org   # Ruggero 2026-11-14 cdx-api-ruling
 arxiv.org  # T195: papers for the two real-scan sets, 2026-11-24
+www.digital-collections.de  # T46 imslp-library-fetch 2026-11-28 (D-2026-11-28-k): host linked from IMSLP; robots read through ingest/polite.py first, scans only where robots allows
+nla.gov.au  # T46 imslp-library-fetch 2026-11-28 (D-2026-11-28-k): host linked from IMSLP; robots read through ingest/polite.py first, scans only where robots allows
+www.kb.dk  # T46 imslp-library-fetch 2026-11-28 (D-2026-11-28-k): host linked from IMSLP; robots read through ingest/polite.py first, scans only where robots allows
+haab-digital.klassik-stiftung.de  # T46 imslp-library-fetch 2026-11-28 (D-2026-11-28-k): host linked from IMSLP; robots read through ingest/polite.py first, scans only where robots allows
+www.swedishmusicalheritage.com  # T46 imslp-library-fetch 2026-11-28 (D-2026-11-28-k): host linked from IMSLP; robots read through ingest/polite.py first, scans only where robots allows
+www.sub.uni-hamburg.de  # T46 imslp-library-fetch 2026-11-28 (D-2026-11-28-k): host linked from IMSLP; robots read through ingest/polite.py first, scans only where robots allows
+www.library.vanderbilt.edu  # T46 imslp-library-fetch 2026-11-28 (D-2026-11-28-k): host linked from IMSLP; robots read through ingest/polite.py first, scans only where robots allows
+www.portaldochoro.com.br  # T46 imslp-library-fetch 2026-11-28 (D-2026-11-28-k): host linked from IMSLP; robots read through ingest/polite.py first, scans only where robots allows
+search.rsl.ru  # T46 imslp-library-fetch 2026-11-28 (D-2026-11-28-k): host linked from IMSLP; robots read through ingest/polite.py first, scans only where robots allows
+www.mip.berkeley.edu  # T46 imslp-library-fetch 2026-11-28 (D-2026-11-28-k): host linked from IMSLP; robots read through ingest/polite.py first, scans only where robots allows
+libx.bsu.edu  # T46 imslp-library-fetch 2026-11-28 (D-2026-11-28-k): host linked from IMSLP; robots read through ingest/polite.py first, scans only where robots allows
+quod.lib.umich.edu  # T46 imslp-library-fetch 2026-11-28 (D-2026-11-28-k): host linked from IMSLP; robots read through ingest/polite.py first, scans only where robots allows
+musikverket.se  # T46 imslp-library-fetch 2026-11-28 (D-2026-11-28-k): host linked from IMSLP; robots read through ingest/polite.py first, scans only where robots allows
+acervo.bndigital.bn.br  # T46 imslp-library-fetch 2026-11-28 (D-2026-11-28-k): host linked from IMSLP; robots read through ingest/polite.py first, scans only where robots allows
+msstate.contentdm.oclc.org  # T46 imslp-library-fetch 2026-11-28 (D-2026-11-28-k): host linked from IMSLP; robots read through ingest/polite.py first, scans only where robots allows
+www.archive.org  # T46 imslp-library-fetch 2026-11-28 (D-2026-11-28-k): host linked from IMSLP; robots read through ingest/polite.py first, scans only where robots allows
+www.nla.gov.au  # T46 imslp-library-fetch 2026-11-28 (D-2026-11-28-k): redirect target or linked host; robots read through ingest/polite.py first
+research-it.berkeley.edu  # T46 imslp-library-fetch 2026-11-28 (D-2026-11-28-k): redirect target or linked host; robots read through ingest/polite.py first
+dmr.bsu.edu  # T46 imslp-library-fetch 2026-11-28 (D-2026-11-28-k): redirect target or linked host; robots read through ingest/polite.py first
+statensmusikverk.se  # T46 imslp-library-fetch 2026-11-28 (D-2026-11-28-k): redirect target or linked host; robots read through ingest/polite.py first
+www.oclc.org  # T46 imslp-library-fetch 2026-11-28 (D-2026-11-28-k): redirect target or linked host; robots read through ingest/polite.py first
+www.library.vanderbilt.edu:443  # T46 imslp-library-fetch 2026-11-28 (D-2026-11-28-k): redirect target or linked host; robots read through ingest/polite.py first
+nrs.harvard.edu  # T46 imslp-library-fetch 2026-11-28 (D-2026-11-28-k): redirect target or linked host; robots read through ingest/polite.py first
+bdh.bne.es  # T46 imslp-library-fetch 2026-11-28 (D-2026-11-28-k): redirect target or linked host; robots read through ingest/polite.py first
+bnedigital.bne.es  # T46 imslp-library-fetch 2026-11-28 (D-2026-11-28-k): redirect target or linked host; robots read through ingest/polite.py first
