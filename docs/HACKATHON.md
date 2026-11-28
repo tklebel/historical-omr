@@ -28,6 +28,8 @@ The two `oracle` rows in the ledger are not models: they are the true answers wr
 
 Linked names are models from other groups (links in `docs/links_checked.tsv`, kind and check date there).
 
+Status of our best model (updated 2026-11-28): the three-start answer for scan damage (two more random starts, jobs 229208 and 229209) is expected the evening of 11-29, from the shared queue. Until it is in, the 0.2249 is one start and no claim depends on it.
+
 Note on our 7B run at height 512 (S4): when scored it is decoded at mixed batch sizes (first 1,136 lines batch 4, the rest batch 1); the 7B control was decoded at batch 4. The stage 1b scores (more-data question, hash a54b911a7e2d358b, no run folder here, not rescorable) are never compared with current scores.
 
 ## Starting point
