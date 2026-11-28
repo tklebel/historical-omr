@@ -1,5 +1,7 @@
 # historical-omr
 
+For members of the lab with an account on the lab machines and unix group cs2 (check with `id`; without cs2, only the 20-line sample and the tests run). Nobody works in `/data/nfs/ruggsea/historical-omr`: that is the owner's checkout, where the cluster jobs run. Work in your own clone ("Set up your own copy" below).
+
 Optical music recognition (OMR): a program that reads a picture of printed sheet music and writes the score as a
 computer file (MusicXML). This project aims at old, damaged scans, and trains its models without new human labels:
 the training pictures are made by rendering existing digital scores and then making them look like old scans.
@@ -80,16 +82,26 @@ segmentation net saw our test songs. We do not claim to beat homr.
 
 ## Run the main things
 
-Paths: the repo checkout on artemis is `/data/nfs/ruggsea/historical-omr`; its folder `data/` is a link to `/data/nfs/datasets/historical-omr`, so `data/models/...` in this file means `/data/nfs/datasets/historical-omr/models/...`.
+Paths: the shared data folder is `/data/nfs/datasets/historical-omr` (group `cs2`); in your clone you make `data` a link to it (setup below), so `data/models/...` in this file means `/data/nfs/datasets/historical-omr/models/...`.
 
 Needs Linux, Python 3.12, and `uv` (install: https://docs.astral.sh/uv/). Decoding and training need an NVIDIA GPU
 (CUDA 12 or newer, torch from `requirements.txt`); scoring and the tests run on CPU. There is no CPU-only training.
 The data is not in git. It lives in the lab's shared dataset folder `/data/nfs/datasets/historical-omr` (unix group `cs2`; 18 GB of
 training sets, the OLiMPiC test lists in `eval/olimpic-scanned/manifest.jsonl`, model files in `models/`), reachable on the lab machine artemis; in the repo checkout it appears as `data/`. A copy for cluster jobs is in `/data/fs201045/rl41113/historical-omr` (MUSICA, Linz). Members of `cs2` can read the folder; for the cluster ask Ruggero. A colleague outside `cs2` cannot yet rebuild the data from this repo alone.
 
-Python is managed with `uv`. Setup on artemis (the lab machine): `cd /data/nfs/ruggsea/historical-omr && source .venv/bin/activate`.
-From scratch: `uv venv --python 3.12 .venv && uv pip install -r requirements.txt`.
-Check that the install works: `python -m pytest -q tests/test_height_guard.py` prints `5 passed`.
+### Set up your own copy (once, about 5 minutes; every line was run in a fresh folder on 2026-11-28)
+
+```
+git clone https://github.com/ruggsea/historical-omr.git ~/historical-omr     # your own clone (you need access to the repo; ask Ruggero)
+cd ~/historical-omr
+uv venv --python 3.12 .venv && source .venv/bin/activate && uv pip install --index-strategy unsafe-best-match -r requirements.txt   # your own environment (the flag is needed: the torch index and PyPI both carry certifi)
+ln -s /data/nfs/datasets/historical-omr data      # the shared data, read-only for you (group cs2)
+ls data/eval                                      # lists the eval sets (olimpic-scanned is one of them)
+python ops/score_sample.py samples/olimpic_scanned_20        # prints: OMR-NED 0.1344 on 20 lines (about 3 seconds, CPU)
+python -m pytest -q tests/test_height_guard.py               # prints: 5 passed
+```
+The cluster queue (MUSICA, Linz) is not open to colleagues yet: GPU jobs there go through the owner (Ruggero) for now; on the lab machine artemis the GPUs belong to other people's work, so do not start GPU jobs without asking. Decoding a whole set needs a GPU; scoring and the tests run on CPU.
+Known limit (found 2026-11-28): the test manifest `data/eval/olimpic-scanned/manifest.jsonl` stores absolute file paths into the owner's checkout (`/data/nfs/ruggsea/historical-omr/data/...`), and the folder `/data/nfs/ruggsea` is not open to other accounts. Until that is changed, scoring a full set from your own clone fails with a missing-file error; the 20-line sample and the tests work. Ask the owner.
 
 **1. Score a model on the OLiMPiC scanned set.** The model needs a run folder `RUN`, as written by training:
 `last.pt` (the saved model) and `manifest.json` inside that folder (settings the run was trained with; example:
@@ -179,13 +191,13 @@ Data tables and rules that code reads (change them only through the script that 
 ## Rules
 
 - Never edit `eval/harness.py`. Never open the confirm or sealed test sets except for the final model.
-- Cluster: free idle queue only; run `~/claude-code-config/bin/pick-lane.sh` first; no deleting anything at Linz without Ruggero's word.
+- Cluster: free idle queue only, through the owner for now; no deleting anything at Linz without Ruggero's word.
 - Downloads go through `ingest/` (robots.txt respected). No upload of data or models to Hugging Face.
 - Do not commit weights, saved models, virtual environments or logs.
 
 ## Who to ask, licence
 
-Ruggero (GitHub `ruggsea`) owns the project. Bug reports and experiment ideas: open a GitHub issue in this repo (experiments from the template, see "How we work"); for anything else tell Ruggero. There is no separate contribution guide. Each GPU run is recorded under a GitHub issue number (the `--issue` argument).
+Ruggero (GitHub `ruggsea`) owns the project. Who answers and who merges: ask in the issue (any of the six of us may answer); a pull request from branch `exp/<issue>-<name>` is merged by someone other than its author once `ci/tests` shows green. Bug reports and experiment ideas: open a GitHub issue in this repo (experiments from the template, see "How we work"); for anything else tell Ruggero. There is no separate contribution guide. Each GPU run is recorded under a GitHub issue number (the `--issue` argument).
 The progress page is a private page kept by the project session; if the link does not open, ask Ruggero. Licence: MIT for the code (`LICENSE`). Data sources keep their own licences; the SMB pages
 (CC-BY-NC-4.0) stay out of released data, and the homr code (AGPL) is used only to run and retrain the comparison.
 

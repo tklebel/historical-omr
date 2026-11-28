@@ -1,6 +1,6 @@
 # Hackathon plan (2026-11-30 to 2026-12-01)
 
-Written 2026-11-27. Sources: `supervisor/reviews/omr-hackathon-memo-fable-20261124.md`, `omr-old-scans-sota-plan-fable-20261124.md` (in `~/claude-code-config`), the progress page https://claude.ai/artifact/NRZD5ycjMJrvM2CgXyeLEB, `docs/EXPERIMENTS.md`, `docs/DATA.md`.
+Written 2026-11-27. Sources: the progress page https://claude.ai/artifact/NRZD5ycjMJrvM2CgXyeLEB, `docs/EXPERIMENTS.md`, `docs/DATA.md`.
 
 ## Goal
 The best result on old, damaged scans of printed music. We measure on one set: OLiMPiC scanned, "tuning" part, 1,396 piano lines. The score is OMR-NED (edit distance between predicted and true score, 0 is perfect, lower is better). The bar to beat is homr 0.7.1, an open-source program, at 0.2016 (n=1). We do not yet beat it, and we do not claim to.
