@@ -119,7 +119,7 @@ def main():
     print(f"{len(keep)} pages planned, {len(left_out)} left out")
     if dry_run:
         return
-    final = harness.DATA / "eval" / EVAL_SET
+    final = (harness.DATA / "eval" / EVAL_SET).resolve()   # shared-folder path in manifests (2026-11-28)
     if final.exists():
         sys.exit(f"{final} exists; refusing to overwrite an eval set")
     works_p = Path(__file__).resolve().parent / "eval_works.jsonl"

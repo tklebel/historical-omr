@@ -48,7 +48,7 @@ def n_notes(path: Path) -> int:
 
 
 def main(zpath: Path):
-    final = store.ROOT / "calibration" / CAL_SET
+    final = (store.ROOT / "calibration" / CAL_SET).resolve()   # shared-folder path in manifests (2026-11-28)
     if final.exists():
         sys.exit(f"{final} exists; refusing to overwrite a calibration set")
     tmp = final.with_name(final.name + ".partial")

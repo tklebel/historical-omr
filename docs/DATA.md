@@ -44,7 +44,7 @@ One real row (the first):
 | `song` | the song id; lines of one song are correlated, so the confidence intervals resample songs |
 | `source_filename` | where the line comes from in the OLiMPiC archive (`samples/<song>/p<page>-s<system>`) |
 
-A task needs three columns: `page_id` (to name the prediction), `image` (to decode), `gt` (to score); filter on `tier == tuning`. The `gt` and `image` paths are absolute and point into the owner's checkout (`/data/nfs/ruggsea/historical-omr/data/...`); the folder `/data/nfs/ruggsea` is closed to other accounts, so from your own clone a full-set score cannot read them yet (open item, see README).
+A task needs three columns: `page_id` (to name the prediction), `image` (to decode), `gt` (to score); filter on `tier == tuning`. The `gt` and `image` paths are absolute and point into the shared folder (`/data/nfs/datasets/historical-omr/...`), readable by every member of `cs2`; before 2026-11-28 they pointed into the owner's checkout, and the old files are kept as `manifest.owner-paths.jsonl`. Score your own predictions with `ops/score_manifest.py` (no ledger).
 
 ## How to read the tables
 

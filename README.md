@@ -101,7 +101,7 @@ python ops/score_sample.py samples/olimpic_scanned_20        # prints: OMR-NED 0
 python -m pytest -q tests/test_height_guard.py               # prints: 5 passed
 ```
 The cluster queue (MUSICA, Linz) is not open to colleagues yet: GPU jobs there go through the owner (Ruggero) for now; on the lab machine artemis the GPUs belong to other people's work, so do not start GPU jobs without asking. Decoding a whole set needs a GPU; scoring and the tests run on CPU.
-Known limit (found 2026-11-28): the test manifest `data/eval/olimpic-scanned/manifest.jsonl` stores absolute file paths into the owner's checkout (`/data/nfs/ruggsea/historical-omr/data/...`), and the folder `/data/nfs/ruggsea` is not open to other accounts. Until that is changed, scoring a full set from your own clone fails with a missing-file error; the 20-line sample and the tests work. Ask the owner.
+Scoring a whole set from your own clone: the manifests under `data/eval/*/manifest.jsonl` point into the shared folder (`/data/nfs/datasets/historical-omr/...`), so every colleague can read the true scores and pictures. `python ops/score_manifest.py data/eval/olimpic-scanned/manifest.jsonl PRED_DIR --tier tuning` scores your MusicXML predictions (files `<page_id>.musicxml`) with the same comparison as the frozen scorer and writes nothing shared; its numbers are "manifest scorer, no ledger row, not a result" until the owner makes a ledger row. `train/predict_smt.py score` also writes the shared ledger and results folder, which only the owner can write.
 
 **1. Score a model on the OLiMPiC scanned set.** The model needs a run folder `RUN`, as written by training:
 `last.pt` (the saved model) and `manifest.json` inside that folder (settings the run was trained with; example:
