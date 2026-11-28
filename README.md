@@ -137,6 +137,8 @@ GPU rules first (see "Rules"). `train/AGENTS.md` and `jobs/musica/queue3.slurm` 
 
 ## How we work
 
+The rules for experiments are in `docs/PROTOCOL.md` (adopted 2026-11-28); the fixed training and decoding settings and the win margin are in `docs/RECIPE.md`.
+
 Every experiment is a GitHub issue, filed from the template (`.github/ISSUE_TEMPLATE/experiment-issue.md`) before any run: question, test, what counts as a win, when to stop. Work on branch `exp/<issue number>-<short-name>`. The pull request adds the configs and the result files, says "Closes #N", and is merged when the score is in the ledger and the tests pass (template: `.github/pull_request_template.md`). After a merge, run `python ops/experiments_table.py`: it rebuilds `docs/EXPERIMENTS.md` and must report 0 scored models without an issue. Work done before this rule has issues written afterwards (label `backfilled`, first line says so); it was not run through a pull request. On this private personal repo every invited person can push to main, so the issue, branch and pull request path is a written convention that nothing enforces. The rule: issue, branch, pull request; nobody commits to main directly.
 
 ## File formats

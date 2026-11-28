@@ -803,3 +803,16 @@ Reset done (filled 2026-11-15T00:47Z from date -u): breaker reset 2026-11-15T00:
 - Alternatives: leave the old-hash scores labelled (L-2026-11-27-e). Why: the more-data result (#28/#29) would otherwise stand only on a superseded hash. Decided by: Manager under Ruggero's delegation. Change if: the decode path differs from the one that made the old predictions (then label both).
 - His words: "stage1b rescore under the current hash: GO ... 8 decodes about 2 H100-h, free idle queue, pick-lane first, low priority, after 229208/229209/229899 have started".
 - Evidence: jobs/musica/redecode_stage1b.slurm, job 230159, docs/reviews/gpu_hours_plan_1127.md.
+
+## D-2026-11-28-k IMSLP scans: fetch, bounded by robots.txt
+- Chosen (Ruggero via Manager, 2026-11-28): fetch the IMSLP scans, widest allowed set and rate. Result: robots.txt of imslp.org (read 2026-11-28, saved data/ops/imslp_robots_20261128.txt) disallows /images/, /wiki/Special:ImagefromIndex, /wiki/File:, /library/, /work/ and Crawl-delay 2; every route to a scan PDF is disallowed, so no scan was fetched.
+- Alternatives: fetch anyway (refused: his standing rule, a reachable Disallow is always respected, no workaround); library hosts linked from IMSLP (loc.gov, digitale-sammlungen.de, ...) under their own robots, not started. Decided by: Ruggero's rule applied by this session.
+- His words: "just get them. be maximalist about scraping".
+- Change if: IMSLP changes its robots.txt or Ruggero rules a documented exception. Evidence: T46 row note.
+
+## D-2026-11-28-m Adopt the experiment protocol; the recipe is fixed from today
+- Chosen: docs/PROTOCOL.md (copy of ~/claude-code-config/rules/experiment-protocol.md, commit 74f8ae8) is the rule for experiments here; docs/RECIPE.md fixes the training, decoding and seed rules and the win margin M = 0.020 against homr 0.7.1 (0.2016). Steps 1-3 now; TRIED.md, the run-check script and the reader routine after the hackathon (12-02). Nothing touches a running or queued job.
+- Alternatives: wait until after the hackathon (not chosen: the margin must be written before the runs). Why: the protocol asks for the margin and the recipe before the results. Decided by: this session on Ruggero's word relayed by the Fable consultant 2026-11-28; the margin value is this session's proposal, to be changed only by a new entry.
+- His words (as relayed): "can u for example start adopting it in omr?"
+- Not done on purpose: no change to CLAUDE.md (a peer asked; only Ruggero or his own session may change instruction files).
+- Change if: Ruggero or the Manager sets a different margin; S3 shows the curve is not flat at 256,000 steps (then the length changes and earlier results are re-judged). Evidence: docs/RECIPE.md.
