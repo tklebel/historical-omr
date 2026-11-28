@@ -38,3 +38,6 @@ Confirmation-dev looks (one look per stage, Part G): homr-0.7.1 0.2049 (CI 0.178
 | rokot-omr-2b | T39 | not run; weights not cached; CC-BY-NC-4.0, baseline only |
 
 Notes on the oemer and homr rows (T37, cold audit 2026-11-23, signed by the manager): (1) OMR-NED is a pooled ratio (sum of edit distance over sum of symbols); the CI is a bootstrap over the 100 songs, not over images. (2) homr is version 0.7.1; 0.2016 is the score. (3) oemer on the 1,131 images that did not crash scores 0.8994, so it is poor either way; the 265 crashes add 12% of the edit distance. oemer ran in a pinned environment (onnxruntime-gpu 1.21.1, opencv 4.10) on CPU, and its crash rate may depend on that. (4) One run each. The harness hash is a hash over scorer code and tools, not one file; both rows carry the same hash.
+
+
+VERDICT: signed (manager, 2026-11-28, cold audit reviews/historical-omr-t105-baseline-table-audit-20261128.md PASS WITH FIXES, fixes in PR #77; this signs the table, not M1: SMT as released and rokot are not scored)
