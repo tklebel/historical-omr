@@ -14,7 +14,7 @@ WHERE WE STAND (scores on the tuning part, n = number of random starts; source: 
 - homr transformer retrained by us, 6 of 35 planned epochs, with released staff nets: 0.2159, n=1 (not fully clean yet).
 - No model of ours beats homr 0.7.1. We claim no win.
 
-RUNNING OR PENDING (all in the Linz idle queue, estimated starts re-read 2026-11-27T19:10Z: S4 decode 11-28 12:55Z, epochs 7-12 12:59Z, segnet 17:00Z, SMT damage start 1 18:08Z, start 2 19:00Z, height-384 rerun 19:30Z; 24 h runs started then end 11-29 evening or later; each has a wait-job that wakes this session):
+RUNNING OR PENDING (all in the Linz idle queue, estimated starts re-read 2026-11-28 about 06:00Z, all slipped about 14 h since 11-27: S4 decode 11-29 02:53Z, epochs 7-12 02:53Z, segnet 03:30Z, SMT damage start 1 03:30Z, start 2 06:00Z, height-384 rerun 06:30Z; the damage starts end about 11-29 16:30Z and 19:00Z, the rerun about 20:30Z; the three decodes follow; each job has a wait-job that wakes this session):
 - 229205 segnet retrain (first step of the fully clean homr chain), then pair build on artemis, relation nets, full decode.
 - 228993/228994 homr transformer epochs 7 to 12. 228988 S4 (7B at height 512) decode resume.
 - 229208, 229209 SMT damage, random starts 1 and 2. 229210 SMT height 384 rerun.
