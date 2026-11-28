@@ -816,3 +816,9 @@ Reset done (filled 2026-11-15T00:47Z from date -u): breaker reset 2026-11-15T00:
 - His words (as relayed): "can u for example start adopting it in omr?"
 - Not done on purpose: no change to CLAUDE.md (a peer asked; only Ruggero or his own session may change instruction files).
 - Change if: Ruggero or the Manager sets a different margin; S3 shows the curve is not flat at 256,000 steps (then the length changes and earlier results are re-judged). Evidence: docs/RECIPE.md.
+
+## D-2026-11-28-n Submit preflight for queue files; the 229210 miss
+- Chosen (Manager 2026-11-28): ops/submit_preflight.py <queue file> <sbatch arguments> refuses a queue file that needs a picture height other than 256 (read from a '#height=N' line or 'h<N>' in the file name) unless --export sets OMR_SMT_HEIGHT to that height; tests/test_submit_preflight.py failed first (module missing), then 5 passed. Run it before every sbatch of a queue file.
+- What happened: job 229210, the approved clean S2 rerun at height 384, was submitted without --export=ALL,OMR_SMT_HEIGHT=384 (jobs/musica/README_beat1.md had the line; queue3.slurm sets the height from a manifest only on a resume). Its manifest shows height 256: 5.8 H100-h, scored as smt.matched.lmx.256k.rerun, never as 384. The rerun is job 231896 (queue jobs/musica/queue_beat1_h384d.txt, name beat1.h384d.s0), submit line checked by hand; its manifest height is checked once the first checkpoint exists.
+- Alternatives: make queue3.slurm read a height from the queue row (not chosen: queue3.slurm is read by jobs about to start). Decided by: Manager. Change if: a queue row gets a height argument in train_smt.py.
+- Evidence: docs/reviews/gpu_hours_recount_1128.md section 2.
