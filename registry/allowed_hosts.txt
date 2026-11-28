@@ -117,3 +117,4 @@ www.library.vanderbilt.edu:443  # T46 imslp-library-fetch 2026-11-28 (D-2026-11-
 nrs.harvard.edu  # T46 imslp-library-fetch 2026-11-28 (D-2026-11-28-k): redirect target or linked host; robots read through ingest/polite.py first
 bdh.bne.es  # T46 imslp-library-fetch 2026-11-28 (D-2026-11-28-k): redirect target or linked host; robots read through ingest/polite.py first
 bnedigital.bne.es  # T46 imslp-library-fetch 2026-11-28 (D-2026-11-28-k): redirect target or linked host; robots read through ingest/polite.py first
+data.labs.loc.gov  # T46 2026-11-28 (D-2026-11-28-x): Library of Congress bulk datasets host; one robots read through ingest/polite.py first, public dataset list only, no crawl
