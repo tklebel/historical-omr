@@ -36,13 +36,14 @@ Note on our 7B run at height 512 (S4): when scored it is decoded at mixed batch 
 Our best own model so far is the SMT trained with scan-style damage on the page list from a paper (a small image-to-text model, 10.9 million parameters), named `beat1.agepaper.s0`.
 - Score: 0.2249 OMR-NED on the tuning part, n=1 (95% interval 0.1843 to 0.2646). Two more random starts are queued; this number moves when they finish. The comparison: homr 0.7.1 0.2016, our 7B model 0.2436 (n=3), SMT without damage 0.2548 (n=3).
 - Saved weights: `data/models/linz_runs/beat1.agepaper.s0/last.pt` (with `manifest.json`), in the lab's shared dataset folder `/data/nfs/datasets/historical-omr/models/linz_runs/` (unix group `cs2`).
-- The commands that produced the 0.2249 row (decode needs one GPU; scoring runs on CPU). Copy the run folder first, because both commands write into it, and use a new model name so that the ledger row maps to your issue:
+- The commands for the 0.2249 row. Decoding needs one GPU (the lab GPUs belong to other people's work: ask first); everything after it runs on CPU. Copy the run folder first, because the commands write into it. A colleague cannot write the shared ledger, so you score with the no-ledger route; the owner makes ledger rows.
 ```
-cp -r data/models/linz_runs/beat1.agepaper.s0 /scratch/$USER/hack.s0
-python train/predict_smt.py decode /scratch/$USER/hack.s0 olimpic-scanned tuning
-python train/predict_smt.py score  /scratch/$USER/hack.s0 olimpic-scanned tuning hack.<issue>.repro 0
+mkdir -p /scratch/$USER && cp -r data/models/linz_runs/beat1.agepaper.s0 /scratch/$USER/hack.s0
+python train/predict_smt.py decode  /scratch/$USER/hack.s0 olimpic-scanned tuning       # GPU: predictions as text
+python train/predict_smt.py convert /scratch/$USER/hack.s0 olimpic-scanned tuning       # CPU, about 15 s: text to MusicXML files
+python ops/score_manifest.py data/eval/olimpic-scanned/manifest.jsonl /scratch/$USER/hack.s0/pred/olimpic-scanned.tuning --tier tuning   # CPU, about 90 s
 ```
-The score command prints one JSON line (`omr_ned`, `ci95`, `n_pages` 1396). Decoding with the same weights and settings should give 0.2249 again; if it does not, say so in your issue. Training needs the cluster and is not part of these tasks; ask Ruggero for access. Setup of the Python environment: README, "Run the main things".
+The last command prints `OMR-NED 0.2249... on 1396 lines (manifest scorer: no ledger row, not a result)`. Decoding with the same weights and settings should give 0.2249 again; if it does not, say so in your issue. Without a GPU you can still run the last two commands on the stored predictions of the run (`data/runs/beat1.agepaper.s0/pred`, ask the owner for a copy) and get the same number. Training needs the cluster and is not part of these tasks; ask Ruggero for access. Setup of the Python environment: README, "Run the main things".
 
 ## Tasks (each is an open issue labelled `hackathon`, one person, about one day)
 | issue | task | data | expected result |

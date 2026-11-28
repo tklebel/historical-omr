@@ -178,6 +178,20 @@ def convert_lines(target: str, texts: dict, xml_dir: Path, workers: int = WORKER
     return {p: how[p] for p in texts}
 
 
+def convert(run: Path, eval_set: str, tier: str):
+    """Step 2a for an account that cannot write the shared ledger: predictions -> MusicXML under <run>/pred/<eval_set>.<tier>/, nothing scored.
+    Then: python ops/score_manifest.py data/eval/<eval_set>/manifest.jsonl <run>/pred/<eval_set>.<tier> --tier <tier>"""
+    from eval import harness
+    rows = harness.load_manifest(eval_set, tier)
+    check_decoded(run, eval_set, tier, len(rows))
+    key = "ekern" if run_target(run) == "kern" else "lmx"
+    preds = {json.loads(l)["page_id"]: json.loads(l) for l in (run / "pred" / f"{eval_set}.{tier}.jsonl").read_text().splitlines()}
+    xml_dir = run / "pred" / f"{eval_set}.{tier}"
+    xml_dir.mkdir(exist_ok=True)
+    how = convert_lines(run_target(run), {r["page_id"]: preds[r["page_id"]][key] for r in rows if r["page_id"] in preds}, xml_dir)
+    print(f"converted {sum(1 for p in how if (xml_dir / f'{p}.musicxml').exists())} of {len(rows)} lines to MusicXML in {xml_dir}")
+
+
 def score(run: Path, eval_set: str, tier: str, model_name: str, seed: int, stage: str | None = None):
     from eval import harness
     check_decoded(run, eval_set, tier, len(harness.load_manifest(eval_set, tier)))
@@ -212,4 +226,4 @@ def score(run: Path, eval_set: str, tier: str, model_name: str, seed: int, stage
 
 if __name__ == "__main__":
     cmd, run, eval_set, tier = sys.argv[1], Path(sys.argv[2]), sys.argv[3], sys.argv[4]
-    decode(run, eval_set, tier) if cmd == "decode" else score(run, eval_set, tier, sys.argv[5], int(sys.argv[6]), *sys.argv[7:8])
+    decode(run, eval_set, tier) if cmd == "decode" else convert(run, eval_set, tier) if cmd == "convert" else score(run, eval_set, tier, sys.argv[5], int(sys.argv[6]), *sys.argv[7:8])
