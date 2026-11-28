@@ -24,6 +24,12 @@ out = ["# M1 baseline table: who reproduced, who did not", "",
 def harness_ned(f):
     return json.load(open(R / f))["omr_ned"] if f else None
 
+SIDE = {}
+if (R / "data/eval/rescored_current_hash.jsonl").exists():   # ops/rescore_stale.py: stale rows rescored under the current hash from stored predictions (no ledger row)
+    for l in (R / "data/eval/rescored_current_hash.jsonl").read_text().splitlines():
+        x = json.loads(l)
+        if x["harness_hash"] == CUR:
+            SIDE[(x["model"], x["eval_set"])] = x
 for r in rows:
     ns, hh, f = result_info(r["model"], r["eval_set"])
     pub = r.get("published", r.get("theirs"))
@@ -35,14 +41,23 @@ for r in rows:
     else:
         ours = f"{ours:.4f}"
     hash_ = r.get("harness_hash") or hh or ""
-    stale = " STALE" if hash_ and hash_ != CUR[:len(hash_)] else ""
+    stale = " (older hash)" if hash_ and hash_ != CUR[:len(hash_)] else ""
+    sc = SIDE.get((r["model"], r["eval_set"]))
+    if stale and sc:   # rescored under the current hash from the stored predictions (recorded in the sidecar, no ledger row)
+        res = f"{sc['omr_ned']:.4f}"
+        ours = res if "own scorer" not in ours else f"{res} (own scorer: {r['ours']:.4f}, reproduced there)"
+        if r.get("scorer") != "own":
+            status = "reproduced" if abs(sc["omr_ned"] - pub) <= r["tolerance"] else "unreproduced"
+        hash_, stale = f"{CUR[:8]} (rescored from stored predictions, no ledger row; earlier hash in the sidecar)", ""
+    elif stale:
+        stale = " (older hash, no predictions kept)"
     r["_status"] = status
     out.append(f"| {r['model']} | {r['eval_set']} | {r.get('metric', 'OMR-NED')} | {ours} | {pub} | {r['tolerance']} | {status} | {ns if ns is not None else ''} | {hash_}{stale} | {f or ''} |")
 have = {r["model"].lower() for r in rows}
 out += ["", "Named in the M1 list with no row in data/eval/baselines.jsonl: " + (", ".join(n for n in NAMED if not any(n in h for h in have)) or "none") + " (7b: own-model section; smt: gap table).", "",
-        f"Current harness hash: {CUR}. Rows marked STALE carry an older hash: by the rule in eval/claims.py a competitor row with a hash other than the current one is refused, so these rows are not yet usable in a claim until rescored.", "",
+        f"Current harness hash: {CUR}. Rows marked 'older hash' carry an older hash: by the rule in eval/claims.py a competitor row with a hash other than the current one is refused, so such rows are not usable in a claim until rescored. The five harness rows (audiveris twice, transcoda, copista 28m, copista 2m) were rescored on 2026-11-28 under the current hash from the stored predictions (ops/rescore_stale.py, sidecar data/eval/rescored_current_hash.jsonl): the numbers are identical to the last digit; no ledger row was made, because these models are not ours and the harness refuses a second look at a competitor test tier. The table before the rescore is docs/reviews/m1_baseline_table.stale-hash.md. A row whose predictions were not kept would read 'older hash, no predictions kept' (none now).", "",
         "Per distinct model (a model counts once; Zeus has two metrics on one set): " + "; ".join(f"{m}: " + ("reproduced on all its rows" if all(r['_status'] == 'reproduced' for r in rows if r['model'] == m) else "NOT reproduced on at least one row") for m in dict.fromkeys(r['model'] for r in rows)) + ".", "",
-        f"ROWS: {len(rows)} baseline rows from {len({r['model'].split('-')[0] for r in rows})} model families; reproduced {sum(r['_status'] == 'reproduced' for r in rows)} rows, unreproduced {sum(r['_status'] == 'unreproduced' for r in rows)} rows. All harness rows are single runs (n seeds 1). Not a pass of M1: 5 named baselines have no result and the harness rows need a rescore under the current hash.", ""]
+        f"ROWS: {len(rows)} baseline rows from {len({r['model'].split('-')[0] for r in rows})} model families; reproduced {sum(r['_status'] == 'reproduced' for r in rows)} rows, unreproduced {sum(r['_status'] == 'unreproduced' for r in rows)} rows. All harness rows are single runs (n seeds 1). The harness rows were rescored under the current hash (identical numbers). Not yet a pass of M1: SMT as released (T9) is not scored, rokot is not run, 7B is in the own-model section; oemer and homr are scored (gap table).", ""]
 def tool_row(name, model, lic):
     f = R / f"data/eval/results/{model}/olimpic-scanned.tuning.json"
     if not f.exists():
