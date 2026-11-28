@@ -17,11 +17,12 @@ python3 - "$SRC/pred/olimpic-scanned.tuning.jsonl" "$D/pred/olimpic-scanned.tuni
 import json, sys
 L = open(sys.argv[1]).read().splitlines()
 assert len(L) == 1396, len(L)
-pick = set(range(0, 1136, 22))
+pick = set(range(0, 1100, 22))   # 50 lines, all inside the first 1,136 (11-28: range(0, 1136, 22) is 52 lines, the assert failed and the job decoded everything until the time limit)
 assert len(pick) == 50
 open(sys.argv[2], "w").write("\n".join(l for i, l in enumerate(L) if i not in pick) + "\n")
 json.dump([json.loads(L[i])["page_id"] for i in sorted(pick)], open(sys.argv[2] + ".ids", "w"))
 PY
+[ -s "$D/pred/olimpic-scanned.tuning.jsonl.ids" ] || { echo "PREP FAILED: no ids file"; exit 1; }
 python train/train_vlm.py decode "$D" olimpic-scanned tuning --batch 1 > "$D/decode.log" 2>&1; echo "EXIT_CODE $?" >> "$D/decode.log"
 python3 - "$SRC/pred/olimpic-scanned.tuning.jsonl" "$D/pred/olimpic-scanned.tuning.jsonl" "$D/pred/olimpic-scanned.tuning.jsonl.ids" <<'PY' | tee "$D/compare.txt"
 import json, sys

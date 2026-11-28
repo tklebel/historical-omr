@@ -268,3 +268,8 @@
 - Limit: the stage 1b runs (more clean piano lines: 8,000, 16,000, 32,000, three starts each; train/prereg/stage1b.md, #28/#29) were scored with hash a54b911a7e2d358b (OMR-NED 0.77 to 0.82 on the tuning part). No run manifest is in data/runs and no run folder is on this machine. The checkpoints of 8 of 9 runs exist at Linz (train/runs/stage1b.pdmx.n*.s*/last.pt; n32000.s0 is missing). A rescore under the current hash is 8 small decodes (about 14 minutes each, about 2 H100-h in total, an estimate from the 14-minute decode in the run logs); not done.
 - Rule: these numbers are labelled 'scores under the superseded hash a54b911a7e2d358b, no run folder or manifest here, not rescorable' wherever quoted and never set beside current-hash scores.
 - Paper sentence: "The stage 1b data-size scores were produced with an earlier version of the scoring code and are reported separately."
+
+## L-2026-11-28-a Non-commercial scans kept for research only
+- Limit: 13 BSB items (180 files, about 0.25 GB share of the 10.46 GB library fetch) carry the rights statement NoC-NC (non-commercial use only). Kept in data/scans/imslp-library-nc/ with "nc": true in the manifest, research use only.
+- Evidence: data/scans/imslp-library/manifest.jsonl (rights field), docs/reviews/imslp_library_fetch_1128.md. Decided by: Manager (D-2026-11-28-w), a conservative keep, no legal ruling.
+- Paper sentence: "Scans with a non-commercial rights statement were used for internal research only and are not part of any released data set." Only PDM and 'Public Domain per IMSLP page' files are eligible for a released set.

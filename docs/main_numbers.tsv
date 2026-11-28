@@ -31,3 +31,5 @@ IGNORE	vlm\.a3\.lmx\.bs4\.tupfix3?	triplet-rule re-decodes of the 7B (not the he
 IGNORE	vlm\.a3\.lmx\.lenient	the same predictions as the 7B row, scored earlier under another name
 IGNORE	vlm\.a3\.lmx	7B row under the superseded hash 6150e6e2
 IGNORE	t0\..*	T0 cut experiment (tuning, hackathon task #50)
+B?	SMT trained on clean PDMX piano lines (kern target, 40,000 steps), decoded again with the current decoder path and scored under the current scoring code; 8 of 9 runs (n32000.s0 has no saved model); the 11-2x scores under the old hash are not comparable and not shown	stage1b\.pdmx\.n(8000|16000|32000)\.rescored	our code	not checked beside the PDMX list (see DATA.md)	code MIT; PDMX data CC0 per its card	#32
+IGNORE	beat1\.vlm512\.bs1check	batch-1 re-decode of 50 S4 lines (note 3 of the experiments table), a bound on the batch effect, not a model row
