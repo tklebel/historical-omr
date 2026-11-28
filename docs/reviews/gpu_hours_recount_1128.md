@@ -35,3 +35,6 @@ Other losses, NOT in the 17.4 (sacct FAILED total 29.5 H100-h; the six big FAILE
 | 221597, 221598 | start failures | 0.72 | lost |
 TIMEOUT 82.1 H100-h: mostly by design (4 h queue chunks and the 24 h homr stage 1, all resumed from the last checkpoint); the steps between the last checkpoint and the kill are lost, not measured per job.
 So one figure with parts: height-384 step 17.4 (measured) + about 5 from the 7B tries and start failures (1.12 + 3.4 + 0.72, partly inferred) = about 22 H100-h of lost work that I can name; the TIMEOUT loss is unmeasured and is not in it.
+
+## 6. Addition 2026-11-28 (Manager): script bug
+Job 230153 (S4 batch-1 check, my script took 52 lines instead of 50, the assert failed and the job decoded everything until the 1 h limit): 1.0 H100-h lost (sacct 01:00:17, one GPU). Corrected total of named lost work: 17.4 (height-384 step) + about 5 (7B tries and start failures, partly inferred) + 1.0 (script bug) = about 23.4 H100-h; the TIMEOUT loss since the last checkpoint is still unmeasured and not in it.
