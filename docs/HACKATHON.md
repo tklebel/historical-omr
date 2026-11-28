@@ -45,18 +45,21 @@ python ops/score_manifest.py data/eval/olimpic-scanned/manifest.jsonl /scratch/$
 ```
 The last command prints `OMR-NED 0.2249... on 1396 lines (manifest scorer: no ledger row, not a result)`. Decoding with the same weights and settings should give 0.2249 again; if it does not, say so in your issue. Without a GPU you can still run the last two commands on the stored predictions of the run (`data/runs/beat1.agepaper.s0/pred`, ask the owner for a copy) and get the same number. Training needs the cluster and is not part of these tasks; ask Ruggero for access. Setup of the Python environment: README, "Run the main things".
 
+## What you can do without a GPU, and what needs one
+No GPU is offered to colleagues for the hackathon. CPU-only work: reading and scoring stored predictions (`predict_smt.py convert`, `ops/score_manifest.py`), labels and data lists, tests, analysis, measurements on the shared data, rendering. Decoding a model and training need a GPU: for those tasks you write the exact command in the issue and the owner queues it as a Linz job (free idle queue; it can take a day). The last column of the task table says which kind each task is. A hackathon score you produce is "manifest scorer, no ledger row, not a result" until the owner makes the ledger row.
+
 ## Tasks (each is an open issue labelled `hackathon`, one person, about one day)
-| issue | task | data | expected result |
-|---|---|---|---|
-| #50 | Read long lines in two pieces, cut at a barline | tuning long third, saved SMT | table: uncut, uncut with header strip, cut and joined; OMR-NED, n |
-| #51 | Restyle the OLiMPiC training lines in 4 to 6 engraving styles (CPU) | `data/datasets/olimpic-synthetic-lmx`, MuseScore 3.6.2 | new line set, counts per style, leak check result |
-| #52 | Compare damaged renders with the real scans: ink width, staff gap, contrast (CPU) | 200 tuning lines against 200 damaged renders | table of three measures, mean and spread |
-| #53 | Bar-sum rescoring of the beam | saved SMT, `train/beam_decode.py` | OMR-NED with and without, n lines changed |
-| #54 | Measure the data loader alone | `data/datasets/rendered-128k-lmx` | lines per second for 1, 4, 8 workers against the card's step rate |
-| #55 | Decode epoch 12 of the retrained homr transformer on 200 lines | `data/homr_clean` (after the Linz jobs end) | OMR-NED next to epoch 6 (0.1438; on these 200 easy lines homr 0.7.1 scores 0.1895: never compare it with the 1,396-line 0.2016) |
-| #56 | Valid-parse rate on 200 pool scans | `data/pools/scans.jsonl` | "parsed N of 200" and the three most common failures |
-| #58 | Score the public [SMT++ fp-grandstaff](https://huggingface.co/PRAIG/smt-fp-grandstaff) model on the tuning part | HF [PRAIG/smt-fp-grandstaff](https://huggingface.co/PRAIG/smt-fp-grandstaff) (MIT) | ledger row and a width choice |
-| #59 | Try Audiveris 5.9.0 on single tuning lines | `data/tools` Audiveris, 100 lines first | counts, and a ledger row if it works |
+| issue | task | data | expected result | GPU? |
+|---|---|---|---|---|
+| #50 | Read long lines in two pieces, cut at a barline | tuning long third, saved SMT | table: uncut, uncut with header strip, cut and joined; OMR-NED, n | needs an owner-run Linz job (post the exact command in the issue; the owner queues it) |
+| #51 | Restyle the OLiMPiC training lines in 4 to 6 engraving styles (CPU) | `data/datasets/olimpic-synthetic-lmx`, MuseScore 3.6.2 | new line set, counts per style, leak check result | CPU-only |
+| #52 | Compare damaged renders with the real scans: ink width, staff gap, contrast (CPU) | 200 tuning lines against 200 damaged renders | table of three measures, mean and spread | CPU-only |
+| #53 | Bar-sum rescoring of the beam | saved SMT, `train/beam_decode.py` | OMR-NED with and without, n lines changed | needs an owner-run Linz job (post the exact command in the issue; the owner queues it) |
+| #54 | Measure the data loader alone | `data/datasets/rendered-128k-lmx` | lines per second for 1, 4, 8 workers against the card's step rate | CPU-only |
+| #55 | Decode epoch 12 of the retrained homr transformer on 200 lines | `data/homr_clean` (after the Linz jobs end) | OMR-NED next to epoch 6 (0.1438; on these 200 easy lines homr 0.7.1 scores 0.1895: never compare it with the 1,396-line 0.2016) | needs an owner-run Linz job (post the exact command in the issue; the owner queues it) |
+| #56 | Valid-parse rate on 200 pool scans | `data/pools/scans.jsonl` | "parsed N of 200" and the three most common failures | needs an owner-run Linz job (post the exact command in the issue; the owner queues it) |
+| #58 | Score the public [SMT++ fp-grandstaff](https://huggingface.co/PRAIG/smt-fp-grandstaff) model on the tuning part | HF [PRAIG/smt-fp-grandstaff](https://huggingface.co/PRAIG/smt-fp-grandstaff) (MIT) | ledger row and a width choice | needs an owner-run Linz job (post the exact command in the issue; the owner queues it) |
+| #59 | Try Audiveris 5.9.0 on single tuning lines | `data/tools` Audiveris, 100 lines first | counts, and a ledger row if it works | CPU-only |
 
 How to work: file or take the issue, branch `exp/<issue>-<name>`, pull request with "Closes #N" (README, "How we work"). Name any new scored model `hack.<issue>.<name>`.
 
