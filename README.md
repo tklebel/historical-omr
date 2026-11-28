@@ -96,7 +96,7 @@ git clone https://github.com/ruggsea/historical-omr.git ~/historical-omr     # y
 cd ~/historical-omr
 uv venv --python 3.12 .venv && source .venv/bin/activate && uv pip install --index-strategy unsafe-best-match -r requirements.txt   # your own environment (the flag is needed: the torch index and PyPI both carry certifi)
 ln -s /data/nfs/datasets/historical-omr data      # the shared data, read-only for you (group cs2)
-ls data/eval                                      # prints olimpic-scanned (and the other eval sets)
+ls data/eval                                      # lists the eval sets (olimpic-scanned is one of them)
 python ops/score_sample.py samples/olimpic_scanned_20        # prints: OMR-NED 0.1344 on 20 lines (about 3 seconds, CPU)
 python -m pytest -q tests/test_height_guard.py               # prints: 5 passed
 ```
