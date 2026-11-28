@@ -14,6 +14,17 @@ Someone without an artemis account (for example Kirill, who has only the account
 Example of one training line (id `samples/4986023/p1-s4`, a piano line of one bar in three flats). **LMX**, the score as one line of words: `measure key:fifths:-3 clef:G2 staff:1 clef:F4 staff:2 rest voice:1 rest:measure staff:1 backup whole backup half E2 voice:5 whole dot staff:2 chord B2 whole dot chord E3 whole dot chord G3 whole dot`. Read: a bar with 3 flats, treble clef on staff 1, bass clef on staff 2; staff 1 holds a whole-bar rest; staff 2 holds a dotted whole-note chord E2 B2 E3 G3.
 The same line in **kern** (one column per staff, bass staff first): `*clefF4 *clefG2` / `*k[b-e-a-] *k[b-e-a-]` / `1·.·EE·- 1·.·BB·- 1·.·E·- 1·.·G` next to `1·.·r`. Read: key of three flats; left column the chord EE BB E G as a dotted whole note, right column a dotted whole rest.
 
+## Access and how to check that colleagues can read everything
+
+Access is by the closed parent folder (`/data/nfs/datasets` is `drwxrwx---`, group `cs2`), not by file modes: many nested files still carry an 'other' read bit, which no account outside `cs2` can reach. Inside the folder everything is group `cs2` and group-readable; directories are group-enterable with the inherit (setgid) bit. Two checks, both must print 0:
+
+```
+find /data/nfs/datasets/historical-omr \( ! -group cs2 -o ! -perm -g+r \) | wc -l
+find /data/nfs/datasets/historical-omr -type d ! -perm -g+rxs | wc -l
+```
+
+Files our tools write (for example the sweep `status.json`) are written mode 0640 (pi-grid `atomic_write`); a new writer must do the same.
+
 ## How to read the tables
 
 - **Line**: one picture of one system (one or two staves) with its true score written as text. A **page** (in `SIZE.json` and the registry) is a full page of a score, counted as bars divided by 24.
