@@ -25,6 +25,17 @@ find /data/nfs/datasets/historical-omr -type d ! -perm -g+rxs | wc -l
 
 Files our tools write (for example the sweep `status.json`) are written mode 0640 (pi-grid `atomic_write`); a new writer must do the same.
 
+## Licences of the models named in the README tables, and where each comes from
+
+| model | licence | source (read 2026-11-28 unless stated) |
+|---|---|---|
+| copista-28m, copista-2m | Apache-2.0 | Hugging Face model card (read 2026-11-27) |
+| homr 0.7.1 and the homr main branch | AGPL-3.0 | GitHub licence of liebharc/homr (API, spdx AGPL-3.0); weights follow the code repository, no separate weights licence was found |
+| homr transformer retrained by us | AGPL-3.0 | derived from the homr code and training script; our reading, not a lawyer's |
+| Zeus (OLiMPiC authors' model) | CC BY-SA | the OLiMPiC data and Zeus model terms in github.com/ufal/olimpic-icdar24 (README, read 2026-11-27); the code there is MIT (GitHub licence API) |
+| oemer 0.1.8 | MIT | GitHub licence of BreezeWhite/oemer (API) |
+| our SMT and 7B rows | code MIT (`LICENSE`); the 7B base model Qwen2.5-VL-7B-Instruct is Apache-2.0 | Hugging Face model page, licence field apache-2.0; the weights of our own runs have no separate licence file yet |
+
 ## The test manifest, column by column (`data/eval/olimpic-scanned/manifest.jsonl`, 2,472 rows: 1,396 `tuning`, 1,076 `confirm`)
 
 One real row (the first):

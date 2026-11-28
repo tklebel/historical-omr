@@ -36,35 +36,40 @@ Same test for every row: OLiMPiC scanned, tuning part, 1,396 piano lines. Score 
 
 **A. Models made by others (what we have to beat)**
 
-| model | who made it | OMR-NED | runs (n) | training data contained our test songs? | licence | issue |
-|---|---|---|---|---|---|---|
-| [homr](https://github.com/liebharc/homr) 0.7.1 (as released) | homr project (github.com/liebharc/homr) | 0.2016 | 1 | not checked (its released nets' training data was not read) | AGPL-3.0 | #44 |
-| [homr](https://github.com/liebharc/homr) main branch, weights 566 | homr project | 0.1274 | 1 | yes: trained on data that contains our test songs | AGPL-3.0 | #44 |
-| [homr](https://github.com/liebharc/homr) main branch, weights 588 | homr project | 0.1248 | 1 | yes: same | AGPL-3.0 | #44 |
-| [copista-28m](https://huggingface.co/kobimusic/copista-28m) as released | kobimusic | 0.2841 | 1 | not checked: its PDMX training data overlaps 45 of our 64 Lieder works (L-2026-11-11-c); OLiMPiC lines not checked | Apache-2.0 | #24 |
-| [copista-28m](https://huggingface.co/kobimusic/copista-28m), extra part dropped | kobimusic, our input variant | 0.2085 | 1 | not checked (same as above) | Apache-2.0 | #43 |
-| [copista-28m](https://huggingface.co/kobimusic/copista-28m), input cropped | kobimusic, our input variant | 0.2459 | 1 | not checked (same as above) | Apache-2.0 | #43 |
-| [copista-2m](https://huggingface.co/kobimusic/copista-2m) as released | kobimusic | 0.3116 | 1 | not checked (same as above) | Apache-2.0 | #25 |
-| [Zeus](https://github.com/ufal/olimpic-icdar24) (OLiMPiC authors' model), older scoring-code hash | UFAL, Charles University (OLiMPiC authors) | 0.2503 | 1 | not checked: trained on the OLiMPiC train split; our lines come from its dev and test splits | CC BY-SA | #36 |
-| [Zeus](https://github.com/ufal/olimpic-icdar24), current scoring code (lenient) | UFAL, Charles University (OLiMPiC authors) | 0.2494 | 1 | not checked (same as above) | CC BY-SA | #36 |
-| [oemer](https://github.com/BreezeWhite/oemer) 0.1.8 | BreezeWhite (github.com/BreezeWhite/oemer) | 0.9108 | 1 | not checked | MIT | #44 |
+| model | who made it | OMR-NED | runs (n) | scoring-code hash | training data contained our test songs? | licence | issue |
+|---|---|---|---|---|---|---|---|
+| [homr](https://github.com/liebharc/homr) 0.7.1 (as released; 1 of 1,396 images crashed or empty, scored as 1.0) | homr project (github.com/liebharc/homr) | 0.2016 | 1 | 47ede4e5 | not checked (its released nets' training data was not read) | AGPL-3.0 | #44 |
+| [homr](https://github.com/liebharc/homr) main branch, weights 566 | homr project | 0.1274 | 1 | 47ede4e5 | yes: trained on data that contains our test songs | AGPL-3.0 | #44 |
+| [homr](https://github.com/liebharc/homr) main branch, weights 588 | homr project | 0.1248 | 1 | 47ede4e5 | yes: same | AGPL-3.0 | #44 |
+| [copista-28m](https://huggingface.co/kobimusic/copista-28m) as released | kobimusic | 0.2841 | 1 | 47ede4e5 | not checked: its PDMX training data overlaps 45 of our 64 Lieder works (L-2026-11-11-c); OLiMPiC lines not checked | Apache-2.0 | #24 |
+| [copista-28m](https://huggingface.co/kobimusic/copista-28m), extra part dropped | kobimusic, our input variant | 0.2085 | 1 | 47ede4e5 | not checked (same as above) | Apache-2.0 | #43 |
+| [copista-28m](https://huggingface.co/kobimusic/copista-28m), input cropped | kobimusic, our input variant | 0.2459 | 1 | 47ede4e5 | not checked (same as above) | Apache-2.0 | #43 |
+| [copista-2m](https://huggingface.co/kobimusic/copista-2m) as released | kobimusic | 0.3116 | 1 | 47ede4e5 | not checked (same as above) | Apache-2.0 | #25 |
+| [Zeus](https://github.com/ufal/olimpic-icdar24) (OLiMPiC authors' model), older scoring-code hash | UFAL, Charles University (OLiMPiC authors) | 0.2503 | 1 | 6150e6e2 | not checked: trained on the OLiMPiC train split; our lines come from its dev and test splits | CC BY-SA | #36 |
+| [Zeus](https://github.com/ufal/olimpic-icdar24), current scoring code (lenient) | UFAL, Charles University (OLiMPiC authors) | 0.2494 | 1 | 47ede4e5 | not checked (same as above) | CC BY-SA | #36 |
+| [oemer](https://github.com/BreezeWhite/oemer) 0.1.8 (265 of 1,396 images crashed or empty, scored as 1.0) | BreezeWhite (github.com/BreezeWhite/oemer) | 0.9108 | 1 | 47ede4e5 | not checked | MIT | #44 |
 
 Linked names are models from other groups; links go to their Hugging Face page, or to the code repository (training code) where no Hugging Face page exists (homr, Zeus, oemer: code repository; copista: Hugging Face). A link is not permission to reuse: see the licence column.
 
 **B. Our models**
 
-| our model | OMR-NED | runs (n) | training data contained our test songs? | licence | issue |
-|---|---|---|---|---|---|
-| our 7B vision-language model (Qwen2.5-VL, LoRA, 2,000 steps, decoded at batch 4) | 0.2436 (mean; range 0.2303 to 0.2668) | 3 | 122 of its 8,000 training lines match a test answer (L-2026-11-11-b) | our code MIT | #35 |
-| our SMT (small transformer), 256,000 steps: the control (decoded with the older decoder path of 11-10; the rows below use the newer one, about 0.003 different; control re-decode queued) | 0.2548 (mean; range 0.2419 to 0.2708) | 3 | same 122 of 8,000 lines | our code MIT | #35 |
-| SMT with scan damage on all lines (S1; damage as we implemented it, our own look: not the OLiMPiC authors' code; damage applied per code evidence, no log line) | 0.2558 | 1 | same | our code MIT | #42 |
-| SMT with scan damage by the OLiMPiC paper's list of operations plus real paper margins, as we implemented it (not the authors' code), run beat1.agepaper.s0: our starting point; damage applied per code evidence, no log line; one run, a lucky start is possible | 0.2249 | 1 | same | our code MIT | #42 |
-| SMT, 512,000 steps (S3) | 0.2340 | 1 | same | our code MIT | #42 |
-| homr transformer retrained by us, epoch 6 of 35, all 1,396 lines, released staff and segmentation nets: not fully clean | 0.2159 | 1 | transformer: no (our test works removed); staff nets released: not checked | AGPL-3.0 (built on homr) | #49 |
+| our model | OMR-NED | runs (n) | scoring-code hash | training data contained our test songs? | licence | issue |
+|---|---|---|---|---|---|---|
+| our 7B vision-language model (Qwen2.5-VL, LoRA, 2,000 steps; decoded at batch 4, except the first 624 pages of start 0, decoded at batch 16: see note 3) | 0.2436 (mean; range 0.2303 to 0.2668) | 3 | 47ede4e5 | 122 of its 8,000 training lines match a test answer (L-2026-11-11-b) | our code MIT | #35 |
+| our SMT (small transformer), 256,000 steps: the control (decoded with the older decoder path of 11-10; the rows below use the newer one; the shift between the two paths was measured once on another checkpoint, see note 4) | 0.2548 (mean; range 0.2419 to 0.2708) | 3 | 47ede4e5 | same 122 of 8,000 lines | our code MIT | #35 |
+| SMT with scan damage on all lines (S1; damage as we implemented it, our own look: not the OLiMPiC authors' code; damage applied per code evidence, no log line) | 0.2558 | 1 | 47ede4e5 | same | our code MIT | #42 |
+| SMT with scan damage by the OLiMPiC paper's list of operations plus real paper margins, as we implemented it (not the authors' code), run beat1.agepaper.s0: our starting point; damage applied per code evidence, no log line; one run, a lucky start is possible | 0.2249 | 1 | 47ede4e5 | same | our code MIT | #42 |
+| SMT, 512,000 steps (S3) | 0.2340 | 1 | 47ede4e5 | same | our code MIT | #42 |
+| homr transformer retrained by us, epoch 6 of 35, all 1,396 lines, released staff and segmentation nets: not fully clean | 0.2159 | 1 | 47ede4e5 | transformer: no (our test works removed); staff nets released: not checked | AGPL-3.0 (built on homr) | #49 |
 
 The two `oracle` rows in the ledger are not models: they are the true answers written in a format, converted back and scored, so they show the floor the format alone costs (LMX 0.0318, kern 0.1062). Round A also holds a height-384 run that is void as run (training resumed at height 256), so it has no row.
 
-Status 2026-11-28: the three-start answer for scan damage is expected the evening of 11-29 (jobs 229208 and 229209, shared queue); until then 0.2249 is one start and no claim rests on it. Read with care: (1) each own-model row beyond the control is one run (n=1); the damage rows differ from the control by less than the start-to-start range of the control (0.2419 to 0.2708), so a lucky start is possible and we claim no win; the damage claim rests on the score difference alone, since training loss does not tell damaged from clean pictures; (2) the control was decoded with an older decoder path (bf16, 11-10), the other own rows with the current one (fp32 KV cache), which moves scores by about 0.003; (4) the 7B run at height 512 (S4), when scored, is decoded at mixed batch sizes: the first 1,136 lines at batch 4, the rest at batch 1 (an out-of-memory stop at batch 4 on a wide line); the 7B control was decoded at batch 4; (3) the 200-line figure of the retrained homr (0.1438) is for an easy subset of 200 lines: on those lines homr 0.7.1 scores 0.1895, so never set it beside 0.2016.
+Status 2026-11-28: the three-start answer for scan damage is expected on 11-29 (jobs 229208 and 229209, shared queue); until then 0.2249 is one start and no claim rests on it.
+
+Notes. (1) Starts: every own row beyond the control is one start. The damage row 0.2249 (S1b, one start) lies below all three control starts (0.2419 to 0.2708) and 0.0299 below the control mean 0.2548; the other damage row, 0.2558 (S1), lies inside the control range. A lucky start cannot be excluded: re-decodes of the same three control checkpoints with a triplet rule give 0.2602, 0.2486 and 0.2254 (ledger rows `smt.matched.lmx.256k.tupfix`; another decoding rule, so not a like-for-like pair), so a control start reaches the 0.22s without any damage. We claim no win; the damage claim rests on the score difference alone, since training loss does not tell damaged from clean pictures.
+(2) The 200-line figure of the retrained homr (0.1438) is for an easy subset of 200 lines: on those lines homr 0.7.1 scores 0.1895, so never set it beside 0.2016.
+(3) 7B decode: the start-0 predictions are a mixed decode (the first 624 pages at batch 16, the other 772 at batch 4); its pure batch-4 re-decode (run `vlm.a3.lmx.s0.allbs4`) scored 0.2400 under the older scoring hash and is not in the row; the per-page results of the three 7B starts equal those of the earlier scoring of the same predictions under the name `vlm.a3.lmx.lenient`; the decode batch of starts 1 and 2 is not written in their decode logs. For start 0 a batch-4 re-decode changed 224 of 624 predictions and the score by 0.0015 (LIMITATIONS 2026-11-08). The S4 run (7B at height 512), when scored, is decoded at mixed batch sizes (the first 1,136 lines at batch 4, the rest at batch 1, after an out-of-memory stop at batch 4 on a wide line).
+(4) Decoder path: the control was decoded with the older path (bf16, 11-10), the other own rows with the current one (fp32 KV cache). The shift between the two paths, about 0.003, was measured once, on one other checkpoint (n=1; LIMITATIONS L-2026-11-18-a). Job 229899 re-decodes the three control checkpoints with the current path and will measure it on them; this note is replaced then.
 
 **Not scored on this test set, and why:**
 - [Legato 1](https://huggingface.co/guangyangmusic/legato) (#18): needs Llama-3.2-11B-Vision, which Meta does not license to users in the EU; skipped.

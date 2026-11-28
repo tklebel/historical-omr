@@ -1,6 +1,6 @@
 # table<TAB>label<TAB>ledger model regex (full match)<TAB>who made it<TAB>did its training data contain our test songs<TAB>licence<TAB>issue
 # Hand-written facts about each model; the numbers and n come from data/eval/tuning_ledger.jsonl through ops/experiments_table.py. 2026-11-27.
-A	homr 0.7.1 (as released)	homr-0\.7\.1	homr project (github.com/liebharc/homr)	not checked (its released nets' training data was not read)	AGPL-3.0	#44
+A	homr 0.7.1 (as released; 1 of 1,396 images crashed or empty, scored as 1.0)	homr-0\.7\.1	homr project (github.com/liebharc/homr)	not checked (its released nets' training data was not read)	AGPL-3.0	#44
 A	homr main branch, weights 566	homr-main	homr project	yes: trained on data that contains our test songs	AGPL-3.0	#44
 A	homr main branch, weights 588	homr-main588	homr project	yes: same	AGPL-3.0	#44
 A	copista-28m as released	copista-28m-1\.3\.4	kobimusic	not checked: its PDMX training data overlaps 45 of our 64 Lieder works (L-2026-11-11-c); OLiMPiC lines not checked	Apache-2.0	#24
@@ -9,10 +9,24 @@ A	copista-28m, input cropped	copista-28m-crop	kobimusic, our input variant	not c
 A	copista-2m as released	copista-2m-1\.3\.4	kobimusic	not checked (same as above)	Apache-2.0	#25
 A	Zeus (OLiMPiC authors' model), older scoring-code hash	zeus-olimpic-1\.0	UFAL, Charles University (OLiMPiC authors)	not checked: trained on the OLiMPiC train split; our lines come from its dev and test splits	CC BY-SA	#36
 A	Zeus, current scoring code (lenient)	zeus-olimpic-1\.0\.lenient	UFAL, Charles University (OLiMPiC authors)	not checked (same as above)	CC BY-SA	#36
-A	oemer 0.1.8	oemer-0\.1\.8	BreezeWhite (github.com/BreezeWhite/oemer)	not checked	MIT	#44
-B	our 7B vision-language model (Qwen2.5-VL, LoRA, 2,000 steps, decoded at batch 4)	vlm\.a3\.lmx\.bs4	us	122 of its 8,000 training lines match a test answer (L-2026-11-11-b)	our code MIT	#35
-B	our SMT (small transformer), 256,000 steps: the control (decoded with the older decoder path of 11-10; the rows below use the newer one, about 0.003 different; control re-decode queued)	smt\.matched\.lmx\.256k	us	same 122 of 8,000 lines	our code MIT	#35
-B	SMT with scan damage on all lines (S1; damage as we implemented it, our own look: not the OLiMPiC authors' code; damage applied per code evidence, no log line)	beat1\.age	us	same	our code MIT	#42
-B	SMT with scan damage by the OLiMPiC paper's list of operations plus real paper margins, as we implemented it (not the authors' code), run beat1.agepaper.s0: our starting point; damage applied per code evidence, no log line; one run, a lucky start is possible	beat1\.agepaper	us	same	our code MIT	#42
+A	oemer 0.1.8 (265 of 1,396 images crashed or empty, scored as 1.0)	oemer-0\.1\.8	BreezeWhite (github.com/BreezeWhite/oemer)	not checked	MIT	#44
+B	our 7B vision-language model (Qwen2.5-VL, LoRA, 2,000 steps; decoded at batch 4, except the first 624 pages of start 0, decoded at batch 16: see note 3)	vlm\.a3\.lmx\.bs4	us	122 of its 8,000 training lines match a test answer (L-2026-11-11-b)	our code MIT	#35
+B	our SMT (small transformer), 256,000 steps: the control (decoded with the older decoder path of 11-10; the rows below use the newer one; the shift between the two paths was measured once on another checkpoint, see note 4)	smt\.matched\.lmx\.256k	us	same 122 of 8,000 lines	our code MIT	#35
+B	SMT with scan damage on all lines (S1; damage as we implemented it, our own look: not the OLiMPiC authors' code; damage applied per code evidence, no log line)	beat1\.age(\.s[0-9])?	us	same	our code MIT	#42
+B	SMT with scan damage by the OLiMPiC paper's list of operations plus real paper margins, as we implemented it (not the authors' code), run beat1.agepaper.s0: our starting point; damage applied per code evidence, no log line; one run, a lucky start is possible	beat1\.agepaper(\.s[0-9])?	us	same	our code MIT	#42
 B	SMT, 512,000 steps (S3)	beat1\.s512k	us	same	our code MIT	#42
 B	homr transformer retrained by us, epoch 6 of 35, all 1,396 lines, released staff and segmentation nets: not fully clean	homr-clean-s1-e6-full	us on homr code	transformer: no (our test works removed); staff nets released: not checked	AGPL-3.0 (built on homr)	#49
+B?	our 7B vision-language model at picture height 512 (S4), decoded at mixed batch sizes (note 3)	beat1\.vlm512(\.s[0-9])?	our code and the Qwen2.5-VL-7B-Instruct base model	same as the 7B row above	code MIT; base model Apache-2.0 (model card)	#42
+B?	SMT 256,000 steps at picture height 384, clean rerun (S2)	beat1\.h384c(\.s[0-9])?	our code	same as the other SMT rows	code MIT	#42
+B?	SMT control re-decoded with the current decoder path (3 starts)	smt\.matched\.lmx\.256k\.redecode	our code	same as the control	code MIT	#42
+IGNORE	beat1\.h384	void as run: training resumed at height 256 (D-2026-11-25-b); rerun is beat1.h384c
+IGNORE	bench-dec3-.*	decoder-path benchmark rows (issue #39), not a model
+IGNORE	diag\..*	diagnostic decode at another height, not a model row
+IGNORE	f2\..*|f3\..*|format2\..*	output-format experiments: results/hackathon_format_table.md
+IGNORE	homr-clean-s1-e6	first 200 lines only; the all-lines row is homr-clean-s1-e6-full
+IGNORE	oracle\..*	format floor rows, shown in the note
+IGNORE	smt\.matched\.lmx\.256k\.tupfix3?	triplet-rule re-decodes of the control checkpoints (note 1)
+IGNORE	vlm\.a3\.lmx\.bs4\.tupfix3?	triplet-rule re-decodes of the 7B (not the headline rule)
+IGNORE	vlm\.a3\.lmx\.lenient	the same predictions as the 7B row, scored earlier under another name
+IGNORE	vlm\.a3\.lmx	7B row under the superseded hash 6150e6e2
+IGNORE	t0\..*	T0 cut experiment (tuning, hackathon task #50)

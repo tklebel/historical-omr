@@ -10,18 +10,18 @@ The best result on old, damaged scans of printed music. We measure on one set: O
 <!-- GEN:beat -->
 What we have to beat (generated from the score ledger, same test as the README: OLiMPiC scanned, tuning part, 1,396 lines, OMR-NED, lower is better). Our starting point is the row `beat1.agepaper.s0` in table B of the README, 0.2249 (n=1).
 
-| model | who made it | OMR-NED | runs (n) | training data contained our test songs? | licence | issue |
-|---|---|---|---|---|---|---|
-| [homr](https://github.com/liebharc/homr) 0.7.1 (as released) | homr project (github.com/liebharc/homr) | 0.2016 | 1 | not checked (its released nets' training data was not read) | AGPL-3.0 | #44 |
-| [homr](https://github.com/liebharc/homr) main branch, weights 566 | homr project | 0.1274 | 1 | yes: trained on data that contains our test songs | AGPL-3.0 | #44 |
-| [homr](https://github.com/liebharc/homr) main branch, weights 588 | homr project | 0.1248 | 1 | yes: same | AGPL-3.0 | #44 |
-| [copista-28m](https://huggingface.co/kobimusic/copista-28m) as released | kobimusic | 0.2841 | 1 | not checked: its PDMX training data overlaps 45 of our 64 Lieder works (L-2026-11-11-c); OLiMPiC lines not checked | Apache-2.0 | #24 |
-| [copista-28m](https://huggingface.co/kobimusic/copista-28m), extra part dropped | kobimusic, our input variant | 0.2085 | 1 | not checked (same as above) | Apache-2.0 | #43 |
-| [copista-28m](https://huggingface.co/kobimusic/copista-28m), input cropped | kobimusic, our input variant | 0.2459 | 1 | not checked (same as above) | Apache-2.0 | #43 |
-| [copista-2m](https://huggingface.co/kobimusic/copista-2m) as released | kobimusic | 0.3116 | 1 | not checked (same as above) | Apache-2.0 | #25 |
-| [Zeus](https://github.com/ufal/olimpic-icdar24) (OLiMPiC authors' model), older scoring-code hash | UFAL, Charles University (OLiMPiC authors) | 0.2503 | 1 | not checked: trained on the OLiMPiC train split; our lines come from its dev and test splits | CC BY-SA | #36 |
-| [Zeus](https://github.com/ufal/olimpic-icdar24), current scoring code (lenient) | UFAL, Charles University (OLiMPiC authors) | 0.2494 | 1 | not checked (same as above) | CC BY-SA | #36 |
-| [oemer](https://github.com/BreezeWhite/oemer) 0.1.8 | BreezeWhite (github.com/BreezeWhite/oemer) | 0.9108 | 1 | not checked | MIT | #44 |
+| model | who made it | OMR-NED | runs (n) | scoring-code hash | training data contained our test songs? | licence | issue |
+|---|---|---|---|---|---|---|---|
+| [homr](https://github.com/liebharc/homr) 0.7.1 (as released; 1 of 1,396 images crashed or empty, scored as 1.0) | homr project (github.com/liebharc/homr) | 0.2016 | 1 | 47ede4e5 | not checked (its released nets' training data was not read) | AGPL-3.0 | #44 |
+| [homr](https://github.com/liebharc/homr) main branch, weights 566 | homr project | 0.1274 | 1 | 47ede4e5 | yes: trained on data that contains our test songs | AGPL-3.0 | #44 |
+| [homr](https://github.com/liebharc/homr) main branch, weights 588 | homr project | 0.1248 | 1 | 47ede4e5 | yes: same | AGPL-3.0 | #44 |
+| [copista-28m](https://huggingface.co/kobimusic/copista-28m) as released | kobimusic | 0.2841 | 1 | 47ede4e5 | not checked: its PDMX training data overlaps 45 of our 64 Lieder works (L-2026-11-11-c); OLiMPiC lines not checked | Apache-2.0 | #24 |
+| [copista-28m](https://huggingface.co/kobimusic/copista-28m), extra part dropped | kobimusic, our input variant | 0.2085 | 1 | 47ede4e5 | not checked (same as above) | Apache-2.0 | #43 |
+| [copista-28m](https://huggingface.co/kobimusic/copista-28m), input cropped | kobimusic, our input variant | 0.2459 | 1 | 47ede4e5 | not checked (same as above) | Apache-2.0 | #43 |
+| [copista-2m](https://huggingface.co/kobimusic/copista-2m) as released | kobimusic | 0.3116 | 1 | 47ede4e5 | not checked (same as above) | Apache-2.0 | #25 |
+| [Zeus](https://github.com/ufal/olimpic-icdar24) (OLiMPiC authors' model), older scoring-code hash | UFAL, Charles University (OLiMPiC authors) | 0.2503 | 1 | 6150e6e2 | not checked: trained on the OLiMPiC train split; our lines come from its dev and test splits | CC BY-SA | #36 |
+| [Zeus](https://github.com/ufal/olimpic-icdar24), current scoring code (lenient) | UFAL, Charles University (OLiMPiC authors) | 0.2494 | 1 | 47ede4e5 | not checked (same as above) | CC BY-SA | #36 |
+| [oemer](https://github.com/BreezeWhite/oemer) 0.1.8 (265 of 1,396 images crashed or empty, scored as 1.0) | BreezeWhite (github.com/BreezeWhite/oemer) | 0.9108 | 1 | 47ede4e5 | not checked | MIT | #44 |
 
 The two `oracle` rows in the ledger are not models: they are the true answers written in a format, converted back and scored, so they show the floor the format alone costs (LMX 0.0318, kern 0.1062).
 <!-- /GEN:beat -->
