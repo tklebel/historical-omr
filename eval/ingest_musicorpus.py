@@ -53,7 +53,7 @@ def scorer_crashes(gt: Path) -> bool:
 
 
 zpath = Path(sys.argv[1])
-final = harness.DATA / "eval" / EVAL_SET
+final = (harness.DATA / "eval" / EVAL_SET).resolve()   # shared-folder path in manifests (2026-11-28)
 if final.exists():
     sys.exit(f"{final} exists; refusing to overwrite an eval set")
 tmp = final.with_name(final.name + ".partial")

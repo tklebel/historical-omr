@@ -30,7 +30,7 @@ from eval import harness  # noqa: E402
 REPEATS = {"IMSLP16883-Satie_Je-te-Veux 6": "IMSLP16883-Satie_Je-te-Veux 4"}   # refrain, checked 2026-10-10
 
 parquet, eval_set = Path(sys.argv[1]), sys.argv[2]
-final = harness.DATA / "eval" / eval_set
+final = (harness.DATA / "eval" / eval_set).resolve()   # shared-folder path in manifests (2026-11-28)
 if final.exists():
     sys.exit(f"{final} exists; refusing to overwrite an eval set")
 tmp = final.with_name(final.name + ".partial")

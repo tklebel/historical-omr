@@ -32,7 +32,7 @@ sys.path.insert(0, str(harness.DATA / "raw" / "git" / "transcoda"))   # Transcod
 from src.benchmark.conversion import ensure_humdrum_document  # noqa: E402
 
 parquet, eval_set = Path(sys.argv[1]), "polish-scores"
-final = harness.DATA / "eval" / eval_set
+final = (harness.DATA / "eval" / eval_set).resolve()   # shared-folder path in manifests (2026-11-28)
 if final.exists():
     sys.exit(f"{final} exists; refusing to overwrite an eval set")
 tmp = final.with_name(final.name + ".partial")
