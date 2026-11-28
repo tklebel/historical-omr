@@ -9,3 +9,6 @@ Records (rules/project-records.md): STATE.md (top block, then log), DECISIONS.md
 - A decision made (including Ruggero's answer): DECISIONS entry in the same turn, his words verbatim. A limit accepted or a check dropped: LIMITATIONS entry in the same turn with paper wording.
 - Numbers Ruggero reads are written by hand from script output and reviewed, never automatic reports ("Non voglio report automatici"). Paper numbers need opus-auditor first.
 - Worker briefs that touch a choice of this project name these files and the grep.
+
+## Experiments follow the protocol (Ruggero, 2026-11-28: "can u for example start adopting it in omr?")
+Every experiment follows docs/PROTOCOL.md (the lab copy is ~/claude-code-config/rules/experiment-protocol.md) and starts from docs/RECIPE.md: issue with the section-5 fields before any GPU, run folder, run check, verdict in the section-12 form; the Manager is the auditor who closes issues.
