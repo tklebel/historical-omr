@@ -22,8 +22,14 @@ OUT = polite.DATA / "scans" / "imslp-library"
 CACHE = polite.DATA / "olimpic-imslp" / "t58_cache"
 TSV = polite.DATA / "olimpic-imslp" / "library_resolution_b.tsv"
 REQ_LOG, MANIFEST, ITEMS, SKIPS = (OUT / n for n in ("requests.jsonl", "manifest.jsonl", "items.jsonl", "skips.jsonl"))
+OUT_NC = polite.DATA / "scans" / "imslp-library-nc"   # items whose rights forbid commercial use (D-2026-11-28-w); never released
 PAGE_RESERVE = 20_000_000
 MAX_PAGES = 400
+NET_RATE = float(os.environ.get("T46_NET_BYTES_PER_S", 6.5e6))   # all hosts together under 8 MB/s (Manager 2026-11-28 limits)
+MIN_FREE_TB = 55
+CAP_BYTES = 150e9                                                # total new bytes under imslp-library + imslp-library-nc
+DEADLINE = [float("inf")]
+NC_RX = __import__("re").compile(r"noc-nc|licenses/by-nc|cc[- ]by-nc|non-?commercial|nc-nd|\bcnc\b", __import__("re").I)
 _lock = threading.Lock()
 IMG_MAGIC = (b"\xff\xd8\xff", b"\x89PNG", b"II*\x00", b"MM\x00*", b"%PDF")
 
@@ -32,13 +38,62 @@ class ChallengeWall(Exception):
     pass
 
 
+class StopAll(Exception):
+    """Free space, byte cap or deadline reached: every host stops cleanly."""
+
+
+def is_nc(rights: str) -> bool:
+    return bool(NC_RX.search(rights or ""))
+
+
 def now():
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 
+_complete = None
+
+
 def append(path: Path, row: dict):
-    with _lock, open(path, "a") as f:
-        f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    global _complete
+    with _lock:
+        if path == ITEMS and row.get("complete"):
+            if _complete is None:
+                _complete = {r["item"] for r in rows(ITEMS) if r.get("complete")}
+            _complete.add(row["item"])
+        with open(path, "a") as f:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
+def item_complete(item: str) -> bool:
+    global _complete
+    with _lock:
+        if _complete is None:
+            _complete = {r["item"] for r in rows(ITEMS) if r.get("complete")}
+        return item in _complete
+
+
+FETCHED = [0, 0]   # bytes this run, last 100 GB mark written
+
+
+def free_tb() -> float:
+    st = os.statvfs("/data/nfs")
+    return st.f_bavail * st.f_frsize / 1e12
+
+
+def note_state(line: str):
+    with open(OUT / "WORKER_STATE.md", "a") as f:
+        f.write(f"- {now()} {line}\n")
+
+
+def guard():
+    """Called before every item: deadline, free space, byte cap."""
+    if time.time() >= DEADLINE[0]:
+        raise StopAll("deadline")
+    free = free_tb()
+    if free < MIN_FREE_TB:
+        raise StopAll(f"free space {free:.1f} TB under {MIN_FREE_TB} TB")
+    if FETCHED[0] >= CAP_BYTES:
+        raise StopAll("150 GB cap")
 
 
 def rows(path: Path):
@@ -49,9 +104,29 @@ class Net:
     """Polite + one log row per request (also for refused ones)."""
     def __init__(self):
         self.p = polite.Polite()
+        self._next, self._tl, self._win = time.time(), threading.Lock(), [time.time(), 0]
+
+    def _throttle(self, nbytes=None):
+        """Shared by all hosts: keep total bytes/s under NET_RATE; one measured row per minute in _state/net_rate.jsonl."""
+        with self._tl:
+            if nbytes is None:
+                wait = self._next - time.time()
+            else:
+                self._next = max(self._next, time.time()) + nbytes / NET_RATE
+                self._win[1] += nbytes
+                dt = time.time() - self._win[0]
+                if dt >= 60:
+                    (OUT / "_state").mkdir(exist_ok=True)
+                    with open(OUT / "_state" / "net_rate.jsonl", "a") as f:
+                        f.write(json.dumps({"t": now(), "seconds": round(dt), "bytes": self._win[1], "MB_per_s": round(self._win[1] / dt / 1e6, 2)}) + "\n")
+                    self._win[:] = [time.time(), 0]
+                wait = 0
+        if wait > 0:
+            time.sleep(wait)
 
     def get(self, url: str, kind: str, **kw):
         host = urlsplit(url).netloc
+        self._throttle()
         t0 = time.time()
         row = {"t": now(), "host": host, "url": url, "kind": kind}
         try:
@@ -62,6 +137,7 @@ class Net:
         except Exception as e:
             append(REQ_LOG, dict(row, status=None, outcome=f"error: {type(e).__name__} {e}"[:300], bytes=0))
             raise
+        self._throttle(len(r.content))
         st = self.p.state(polite.budget_host(host))
         append(REQ_LOG, dict(row, status=r.status_code, outcome="ok" if r.status_code == 200 else f"http {r.status_code}", bytes=len(r.content),
                              seconds=round(time.time() - t0, 3), robots_path=self.p.state(host).get("robots_path"), rate=st.get("rate", 1.0),
@@ -91,18 +167,28 @@ def load_links():
 
 # ---- storing ---------------------------------------------------------------------------------------------------
 def have_manifest_rows():
-    return {r["path"] for r in rows(MANIFEST)}
+    """Resume state: the manifest paths (rows may point at imslp-library or imslp-library-nc) and the URLs already stored."""
+    m = rows(MANIFEST)
+    done = {r["path"] for r in m}
+    done_urls.update({r["url"] for r in m})
+    return done
+
+
+done_urls: set = set()
 
 
 def store(net: Net, host: str, item: str, name: str, url: str, kind: str, ids: list, rights: str, done: set):
     """Fetch one file to data/scans/imslp-library/<host>/<item>/<name>; skip when present. Returns bytes stored (0 if skipped)."""
-    dest = OUT / host / item / name
+    nc = is_nc(rights)
+    dest = (OUT_NC if nc else OUT) / host / item / name
     rel = str(dest.relative_to(polite.DATA))
+    if url in done_urls and not dest.exists():   # stored earlier under a path the manifest names (old rows are never touched)
+        return 0
     if dest.exists():
         if rel not in done:  # file from an interrupted run without its manifest row
             b = dest.read_bytes()
             append(MANIFEST, {"host": host, "url": url, "path": rel, "sha256": hashlib.sha256(b).hexdigest(), "bytes": len(b), "rights": rights,
-                              "imslp_files": ids, "fetched_at": now(), "robots_path": net.p.state(host).get("robots_path"),
+                              "imslp_files": ids, "nc": nc, "fetched_at": now(), "robots_path": net.p.state(host).get("robots_path"),
                               "note": "file existed without a manifest row; fetch time is the row time"})
             done.add(rel)
         return 0
@@ -123,9 +209,14 @@ def store(net: Net, host: str, item: str, name: str, url: str, kind: str, ids: l
         os.replace(part, dest)
         actual = len(b)
         append(MANIFEST, {"host": host, "url": url, "path": rel, "sha256": hashlib.sha256(b).hexdigest(), "bytes": actual, "rights": rights,
-                          "imslp_files": ids, "fetched_at": now(), "robots_path": net.p.state(host).get("robots_path"),
+                          "imslp_files": ids, "nc": nc, "fetched_at": now(), "robots_path": net.p.state(host).get("robots_path"),
                           "content_type": r.headers.get("Content-Type")})
         done.add(rel)
+        done_urls.add(url)
+        FETCHED[0] += actual
+        if FETCHED[0] // 100e9 > FETCHED[1]:
+            FETCHED[1] = int(FETCHED[0] // 100e9)
+            note_state(f"{FETCHED[0] / 1e9:.0f} GB fetched this run; NFS free {free_tb():.1f} TB")
     finally:
         budget.release(rid, actual)
     return actual
@@ -142,12 +233,12 @@ def flat(v):
 
 
 # ---- adapters ---------------------------------------------------------------------------------------------------
-def iiif_item(net, host, manifest_url, ids, imslp_licence, size, done, item=None):
+def iiif_item(net, host, manifest_url, ids, imslp_licence, size, done, item=None, m=None):
     """IIIF presentation v2/v3 manifest -> page images through the manifest's own image service (never /download/)."""
     item = item or re.sub(r"\W+", "_", manifest_url.split("://")[1])[:80]
-    if any(r.get("item") == item and r.get("complete") for r in rows(ITEMS)):
+    if item_complete(item):
         return
-    m = net.get(manifest_url, "manifest").json()
+    m = m or net.get(manifest_url, "manifest").json()
     rights = " | ".join(flat(m.get(k)) for k in ("license", "rights") if m.get(k))   # attribution is a credit line, not a rights statement
     rights += " | ".join([""] + [f"{flat(e.get('label'))}: {flat(e.get('value'))}" for e in m.get("metadata", [])
                                  if re.search(r"right|licen|copyright|nutzung|access|recht", flat(e.get("label")), re.I)])
@@ -179,7 +270,7 @@ def iiif_item(net, host, manifest_url, ids, imslp_licence, size, done, item=None
 def ia_item(net, host, iid, ids, imslp_licence, done):
     """archive.org: metadata JSON, then the page images the item's own BookReader serves (same route as ingest/scans.py ia_resolve)."""
     item = iid
-    if any(r.get("item") == item and r.get("complete") for r in rows(ITEMS)):
+    if item_complete(item):
         return
     doc = net.get(f"https://archive.org/metadata/{quote(iid)}", "manifest").json()
     md = doc.get("metadata", {})
@@ -262,8 +353,9 @@ def widen_blb(net, done, deadline_epoch):
             if hdr.get("status") == "deleted":
                 continue
             recid = next(c.text for c in hdr if ln(c) == "identifier").rsplit(":", 1)[-1]
+            guard()
             st["records"] += 1
-            if recid in already or any(r.get("item") == f"oai_{recid}" and r.get("complete") for r in rows(ITEMS)):
+            if recid in already or item_complete(f"oai_{recid}"):
                 continue
             rights = [" ".join(filter(None, [(e.text or "").strip(), e.get("{http://www.w3.org/1999/xlink}href", "")])) for e in rec.iter() if ln(e) == "accessCondition"]
             rights = " | ".join(r for r in rights if r)
@@ -294,6 +386,105 @@ def widen_blb(net, done, deadline_epoch):
             continue
         st_path.write_text(json.dumps(st))   # deadline hit mid-answer: cursor stays, the finished items are skipped on resume
         return
+
+
+def widen_ia(net, done):
+    """archive.org sheet music: the project's own enumeration (data/scans/internet_archive/items.jsonl, query subject:"sheet music", texts). Metadata comes from
+    the project's cache data/scans/internet_archive/meta/<id>.json when it exists (no request), else one polite request. Fetched only when the item itself states an
+    open licence (licenseurl, possible-copyright-status, rights: public domain, CC0, CC BY...); no statement = skipped. Items with non-commercial licences go to imslp-library-nc."""
+    from concurrent.futures import ThreadPoolExecutor
+    from ingest.scans import classify_rights
+    meta_dir = polite.DATA / "scans" / "internet_archive" / "meta"
+    ids = [json.loads(l)["id"] for l in open(polite.DATA / "scans" / "internet_archive" / "items.jsonl")]
+    chk = OUT / "_state" / "ia_checked.jsonl"
+    chk.parent.mkdir(exist_ok=True)
+    checked = {json.loads(l)["id"] for l in open(chk)} if chk.exists() else set()
+    todo = [i for i in ids if i not in checked and not item_complete(i)]
+
+    def verdict(iid, v):
+        append(chk, {"id": iid, "verdict": v, "t": now()})
+
+    def one(iid):
+        guard()
+        cached = meta_dir / f"{iid}.json"
+        doc = json.loads(cached.read_text()) if cached.exists() else net.get(f"https://archive.org/metadata/{quote(iid)}", "manifest").json()
+        md = doc.get("metadata", {})
+        rights = " | ".join(f"{k}={flat(md[k])}" for k in ("licenseurl", "possible-copyright-status", "rights") if md.get(k))
+        n = int(md.get("imagecount") or 0)
+        if doc.get("is_dark") or md.get("access-restricted-item") in ("true", True):
+            return verdict(iid, "dark or access-restricted")
+        if not re.search(r"sheet music", flat(md.get("subject")), re.I) or md.get("mediatype") != "texts":
+            return verdict(iid, "not a sheet-music text item")
+        if classify_rights(rights) != "open" or not rights:
+            return verdict(iid, f"no open licence statement: {rights or 'none'}"[:200])
+        if not (0 < n <= MAX_PAGES):
+            return verdict(iid, f"imagecount {n} outside 1..{MAX_PAGES}")
+        total = 0
+        for i in range(n):
+            guard()
+            total += store(net, "archive.org", iid, f"p{i + 1:04d}.jpg", f"https://archive.org/download/{quote(iid)}/page/n{i}_w2000.jpg", "image", [], rights, done)
+        append(ITEMS, {"t": now(), "host": "archive.org", "item": iid, "title": flat(md.get("title")), "metadata": {"creator": flat(md.get("creator")), "date": flat(md.get("date")),
+                       "subject": flat(md.get("subject"))}, "imslp_files": [], "pages_in_manifest": n, "pages_fetched": n, "bytes_this_run": total, "complete": True,
+                       "rights": rights, "scope": "widening beyond the 419 IMSLP files (archive.org sheet music)"})
+        verdict(iid, "fetched")
+
+    workers = polite.suggested_workers("archive.org")
+    with ThreadPoolExecutor(workers) as ex:
+        futs = [ex.submit(one, i) for i in todo]
+        for f in futs:
+            try:
+                f.result()
+            except StopAll:
+                for g in futs:
+                    g.cancel()
+                raise
+            except polite.HostTripped:
+                for g in futs:
+                    g.cancel()
+                raise
+            except Exception as e:   # one item failing is logged and listed; the next one goes on
+                skip("archive.org", [], f"item error: {type(e).__name__}: {e}"[:300])
+
+
+def widen_bsb(net, done):
+    """BSB/MDZ score filter (type_content:"score", the call the MDZ search page makes; robots of www host: allow all), manifests at api.digitale-sammlungen.de.
+    Open rights only (public domain mark, no-copyright-NC); InC items are listed as skipped. Cursor: _state/bsb_enum.json."""
+    from urllib.parse import urlencode
+    from ingest.scans import classify_rights
+    stp = OUT / "_state" / "bsb_enum.json"
+    stp.parent.mkdir(exist_ok=True)
+    st = json.loads(stp.read_text()) if stp.exists() else {"page": 0, "seen": 0, "fetched": 0, "skipped_rights": 0, "no_iiif": 0}
+    while True:
+        q = {"query": "", "handler": "simple-all", "filter": 'type_content:"score"', "sortField": "scanDate", "sortOrder": "asc", "ocrContext": 0, "pageSize": 100, "startPage": st["page"]}
+        r = net.get("https://www.digitale-sammlungen.de/api/search?" + urlencode(q), "search").json()
+        for d in r["docs"]:
+            bsb = d["id"]
+            st["seen"] += 1
+            if item_complete(bsb):
+                continue
+            guard()
+            if not d.get("iiifAvailable"):
+                st["no_iiif"] += 1
+                continue
+            mu = f"https://api.digitale-sammlungen.de/iiif/presentation/v2/{bsb}/manifest"
+            m = net.get(mu, "manifest").json()
+            rights = flat(m.get("license"))
+            if classify_rights(rights) != "open":
+                st["skipped_rights"] += 1
+                skip("api.digitale-sammlungen.de", [], f"{bsb}: rights not open: {rights or 'none given'}", mu)
+                continue
+            try:
+                iiif_item(net, "api.digitale-sammlungen.de", mu, [], "", "full", done, item=bsb, m=m)
+                st["fetched"] += 1
+            except (polite.HostTripped, StopAll, ChallengeWall):
+                stp.write_text(json.dumps(st))
+                raise
+            except Exception as e:
+                skip("api.digitale-sammlungen.de", [], f"{bsb}: {type(e).__name__}: {e}"[:300], mu)
+        st["page"] += 1
+        stp.write_text(json.dumps(st))
+        if not r["docs"] or st["page"] * 100 >= r.get("numTotal", 0):
+            return
 
 
 # ---- driver -----------------------------------------------------------------------------------------------------
@@ -350,6 +541,10 @@ def run_host(name, net, links, done):
                 skip("www.digitale-sammlungen.de", [fid], f"{type(e).__name__}: {e}"[:300], d["lib_url"])
                 if isinstance(e, polite.HostTripped):
                     return
+    elif name == "widen-ia":
+        widen_ia(net, done)
+    elif name == "widen-bsb":
+        widen_bsb(net, done)
     elif name == "widen-blb":
         deadline = time.mktime(time.strptime(os.environ["T46_DEADLINE_UTC"], "%Y-%m-%dT%H:%M:%SZ")) - time.timezone
         try:
@@ -365,6 +560,18 @@ def run_host(name, net, links, done):
                 skip("libx.bsu.edu", [fid], f"{type(e).__name__}: {e}"[:300], d["lib_url"])
 
 
+def run_host_safe(name, net, links, done):
+    try:
+        run_host(name, net, links, done)
+    except StopAll as e:
+        note_state(f"{name} stopped: {e}")
+    except polite.HostTripped as e:
+        note_state(f"{name} stopped, host tripped: {e}")
+    except Exception as e:
+        skip(name, [], f"{name} stopped: {type(e).__name__}: {e}"[:300])
+        note_state(f"{name} stopped with error {type(e).__name__}: {str(e)[:150]}")
+
+
 NAMES = ["bonn", "karlsruhe", "kassel", "archive", "bsb", "bsu"]
 
 if __name__ == "__main__":
@@ -372,8 +579,11 @@ if __name__ == "__main__":
     names = sys.argv[1:] or NAMES
     links, done = load_links(), have_manifest_rows()
     net = Net()
-    threads = [threading.Thread(target=run_host, args=(n, net, links, done), name=n) for n in names]   # one thread per host: each host keeps its own pace
+    DEADLINE[0] = time.mktime(time.strptime(os.environ["T46_DEADLINE_UTC"], "%Y-%m-%dT%H:%M:%SZ")) - time.timezone if os.environ.get("T46_DEADLINE_UTC") else float("inf")
+    note_state(f"start {names}; NFS free {free_tb():.1f} TB; deadline {os.environ.get('T46_DEADLINE_UTC')}")
+    threads = [threading.Thread(target=run_host_safe, args=(n, net, links, done), name=n) for n in names]   # one thread per host: each host keeps its own pace
     for t in threads:
         t.start()
     for t in threads:
         t.join()
+    note_state(f"end; {FETCHED[0] / 1e9:.1f} GB fetched this run; NFS free {free_tb():.1f} TB")
