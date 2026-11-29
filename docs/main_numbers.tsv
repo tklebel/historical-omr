@@ -17,6 +17,7 @@ B	SMT with scan damage by the OLiMPiC paper's list of operations plus real paper
 B	SMT, 512,000 steps (S3)	beat1\.s512k	us	same	our code MIT	#42
 B	homr transformer retrained by us, epoch 6 of 35, all 1,396 lines, released staff and segmentation nets: not fully clean	homr-clean-s1-e6-full	us on homr code	transformer: no (our test works removed); staff nets released: not checked	AGPL-3.0 (built on homr)	#49
 B?	SMT 256,000 steps at picture height 384, clean rerun (S2), run beat1.h384d (job 231896, no damage; one start, 0.005 above the highest of the 3 control starts 0.2523 to 0.2617, so outside their spread; no claim)	beat1\.h384d(\.s[0-9])?	our code	same as the other SMT rows	code MIT	#42
+B?	SMT 256,000 steps with scan damage plus 8,000 rendered piano lines, round B, run beat2.agerender (job 232687; one start, 0.005 under homr 0.7.1, inside the 0.020 win margin; two more starts queued as beat3, no claim)	beat2\.agerender(\.s[0-9])?	our code	same as the other SMT rows; the 8,000 rendered lines passed the leak list (leak_check.json); sources per line not recorded	code MIT	#112
 B?	SMT control re-decoded with the current decoder path (3 starts)	smt\.matched\.lmx\.256k\.redecode	our code	same as the control	code MIT	#42
 IGNORE	bench-dec3-.*	decoder-path benchmark rows (issue #39), not a model
 IGNORE	diag\..*	diagnostic decode at another height, not a model row
