@@ -15,12 +15,11 @@ WHERE WE STAND (scores on the tuning part, n = number of random starts; source: 
 - homr transformer retrained by us: epoch 6 0.2159 (n=1, released staff nets); epoch 12 0.1737 with released staff nets (n=1, not clean) and 0.3520 with our clean staff nets (n=1, the only fully clean number; the clean nets are far worse, cause not found): docs/reviews/homr_clean_full_number.md.
 - No model of ours beats homr 0.7.1. We claim no win.
 
-RUNNING OR PENDING (all in the Linz idle queue, estimated starts re-read 2026-11-28 04:27Z, earlier than the 11-28 06:00Z read: epochs 7-12 18:00Z, segnet 21:00Z, SMT damage start 1 22:00Z, start 2 23:00Z, height-384 rerun 11-29 02:53Z; the damage starts end about 11-29 11:00Z and 12:00Z, the rerun about 17:00Z; the decodes follow; each job has a wait-job that wakes this session):
-- DONE 2026-11-28: 229205 segnet, 229208/229209 damage starts, 229899 control re-decode. DONE 2026-11-29: 231896 height-384 rerun scored 0.2665, n=1 (beat1.h384d). RUNNING: Budget recount: docs/reviews/gpu_hours_recount_1128.md (spent 382.8, remaining 100.9).
-- DONE 2026-11-29: round B beat2.agerender 0.1967, n=1 (issue #112; no claim). RUNNING: round C starts 1 and 2 (issue #114, Linz jobs 235165, 235166, estimated start 11-30 01:02Z).
+RUNNING OR PENDING (Linz idle queue; everything else listed below is done):
+- DONE 2026-11-28/29: 229205 segnet, 229208/229209 damage starts, 229899 control re-decode, 231896 height-384 rerun (0.2665, n=1, beat1.h384d). Budget recount: docs/reviews/gpu_hours_recount_1128.md (spent 382.8 before round B and C, remaining 100.9).
+- DONE 2026-11-29: round B beat2.agerender 0.1967, n=1 (issue #112; no claim). RUNNING: round C starts 1 and 2 (issue #114, Linz jobs 235165, 235166, started 11-29 18:09Z, expected end about 11-30 03:00Z).
 - DONE 2026-11-29: 228993/228994 homr transformer epochs 7 to 12 (stop step 93,456); decodes scored (T210 verdict written).
-- 229208, 229209 SMT damage, random starts 1 and 2. 231896 SMT height 384 rerun.
-- Budget: about 416 of 520 H100-hours with these approved runs.
+- Budget: 520 H100-hours in all; remaining about 77 after round C is paid (figure from the Manager, 11-29; recount method in docs/reviews/gpu_hours_recount_1128.md).
 
 ADDED 2026-11-27T20:00Z: 229899 re-decodes the three SMT control checkpoints with the current decoder path (old control scores carry 'older path, about 0.003'). Linz train/, eval/, ir/ equal commit 9fdb9144 (ops/sync_linz.sh, .synced_commit); manifests now carry code_md5. CI: pull request #61 (branch exp/60-ci), first enabled run green with status ci/tests 'failure' (1 test, fix e3c51e21 committed, not pushed, waits for Fable). Branch cleanup/root-and-docs: root files and docs to .internal/, Hugging Face links on external model names (open).
 ADDED 2026-11-28T19:30Z: experiment protocol adopted on Ruggero's word (docs/PROTOCOL.md, docs/RECIPE.md with win margin 0.020 against homr 0.7.1, templates; D-2026-11-28-m; steps 4-6 after 12-02). IMSLP (T46, D-2026-11-28-k): imslp.org robots disallows every scan route, nothing fetched there; a helper fetches scans from IMSLP-linked library hosts under each host's own robots (data/scans/imslp-library/, report docs/reviews/imslp_library_fetch_1128.md).
