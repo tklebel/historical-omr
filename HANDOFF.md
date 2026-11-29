@@ -3,7 +3,7 @@
 Written 2026-11-29 by the project session for whoever picks the work up. Read `README.md` first (what the project is, all scores); this file says what is running, where things are and what is open. Live plan: `STATE.md` top block. Every choice: `DECISIONS.md`. Every accepted weakness: `LIMITATIONS.md`.
 
 ## The one-paragraph state
-Goal: the best published result on old scans. The bar is homr 0.7.1 at OMR-NED 0.2016 on the OLiMPiC scanned tuning part (1,396 lines, n=1; lower is better). A win needs the mean of 3 random starts at 0.1816 or lower (docs/RECIPE.md, DECISIONS D-2026-11-29-aj). Nobody has won. Our best single start is 0.1967 (`beat2.agerender.s0`: our SMT, scan damage plus 8,000 rendered piano lines, n=1, no claim). Two more starts of that recipe are running on the cluster; their mean decides.
+Goal: the best published result on old scans. The bar is homr 0.7.1 at OMR-NED 0.2016 on the OLiMPiC scanned tuning part (1,396 lines, n=1; lower is better). A win needs the mean of 3 random starts at 0.1816 or lower (0.1816 = 0.2016 minus the margin 0.020; the three starts are `beat2.agerender.s0` from round B plus `beat3.agerender.s1` and `.s2` from round C) (docs/RECIPE.md, DECISIONS D-2026-11-29-aj). Nobody has won. Our best single start is 0.1967 (`beat2.agerender.s0`: our SMT, scan damage plus 8,000 rendered piano lines, n=1, no claim). Two more starts of that recipe are running on the cluster; their mean decides.
 
 ## What each number means (all on the tuning part, harness hash 47ede4e5f495926e)
 - 0.2016 homr 0.7.1, n=1: the program to beat.
@@ -33,6 +33,9 @@ No further job without a task row and the Manager's word.
 - After the freeze (12-02): T189 bar-sum rescoring, T147 per-source counts, T143/T144/T149 speed and workflow code, T24 leak list v1b switch, T47 matcher, T188 staff-space run, T191 ACCOUNT.json, T114 ratio ablation, T213 protocol steps 4-6. Rows at [verify] wait for the Manager.
 - Weights and runs on Linz that were erased as faulty under protocol 14: deletion needs Ruggero's word on an exact path list (not given).
 - Open hackathon tasks: GitHub issues labelled `hackathon` (#50 to #56, #58, #59).
+
+## Words
+"The Manager" is the coordinating Claude session that talks to Ruggero (the project owner) and approves jobs. A "task row" (T186 and so on) is a line of the plan in `supervisor/tasks/historical-omr.jsonl`; `[verify]` means its check passes and the Manager has not yet confirmed it. "Round A, B, C" are the "beat homr" experiment rounds in `docs/reviews/beat_homr_plan_1124.md`. "Clean" for homr means no part of the model was trained on data containing our test songs. "7B" is the 7-billion-parameter vision-language model (README). GPU budget: 520 H100-hours in all, about 77 left after round C (Manager's figure, 11-29).
 
 ## Rules that bind you here
 No Hugging Face upload. Databases read-only. GPUs 0-3 only on artemis. MUSICA only the idle queue, never a login node job. Commits as `ruggsea`, no AI or co-author lines, no weights or logs in git. Numbers go to Ruggero only by hand and through the Manager.
