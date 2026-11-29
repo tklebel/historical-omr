@@ -2,7 +2,8 @@
 # 1 H100 at Linz: does the decode batch size change the 7B predictions? Re-decode the 624 pages first predicted at batch 16 (rows 1-624 of the run's pred file, the narrowest images) at batch 4
 # into a copy of the run (checkpoint linked), then compare text by page id. usage: sbatch --export=ALL,CELL=vlm.a3.lmx.s0 jobs/musica/vlm_batchcheck.slurm
 #SBATCH -A p201276 -p zen4_0768_h100x4 --qos idle_zen4_0768_h100x4 --gres=gpu:1 -t 03:00:00
-#SBATCH -o /data/fs201045/rl41113/historical-omr/jobs/musica/vlmbc.%j.log
+#SBATCH -o /scratch/fs201276/rl41113/omr-runs/logs/vlmbc.%j.log
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR=/scratch/fs201276/rl41113/omr-runs/tmp; mkdir -p $TMPDIR
 source ~/musica-env.sh
 cd $MUSICA_ROOT/historical-omr
 source $MUSICA_ROOT/venvs/omr-vlm/bin/activate

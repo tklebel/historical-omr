@@ -2,7 +2,8 @@
 # one-off CPU job: add pytorch_lightning 2.6.6 and segmentation_models_pytorch 0.6.0 (the versions of the artemis smoke-test venv) to the homr-train venv on Linz.
 # Never install on the login node (24 GiB cap): this runs on a compute node. No torch change (uv resolves against what is installed; check the log for 'torch' lines).
 #SBATCH -A p201276 -p zen4_0768 --qos idle_zen4_0768 -N 1 -t 00:30:00
-#SBATCH -o /data/fs201045/rl41113/historical-omr/jobs/musica/homrdeps.%j.log
+#SBATCH -o /scratch/fs201276/rl41113/omr-runs/logs/homrdeps.%j.log
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR=/scratch/fs201276/rl41113/omr-runs/tmp; mkdir -p $TMPDIR
 source ~/musica-env.sh
 export UV_CACHE_DIR=$MUSICA_ROOT/uv-cache
 V=$MUSICA_ROOT/venvs/homr-train

@@ -3,7 +3,8 @@
 # The venv homr-train is built here (compute node, internet), never on the login node. Not a pre-registered arm: a cost measurement; ops/gpu_gate.py 42 train/prereg/beat_homr_roundA.json printed ok.
 # usage: sbatch -J homr-slice jobs/musica/homr_slice.slurm
 #SBATCH -A p201276 -p zen4_0768_h100x4 --qos idle_zen4_0768_h100x4 --gres=gpu:1 -t 02:00:00
-#SBATCH -o /data/fs201045/rl41113/historical-omr/jobs/musica/homrslice.%j.log
+#SBATCH -o /scratch/fs201276/rl41113/omr-runs/logs/homrslice.%j.log
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR=/scratch/fs201276/rl41113/omr-runs/tmp; mkdir -p $TMPDIR
 source ~/musica-env.sh
 export PYTHONUNBUFFERED=1 UV_CACHE_DIR=$MUSICA_ROOT/uv-cache OMP_NUM_THREADS=4 HF_HOME=$MUSICA_ROOT/hf-cache-homr
 V=$MUSICA_ROOT/venvs/homr-train

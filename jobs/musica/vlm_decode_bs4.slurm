@@ -2,7 +2,8 @@
 # 1 H100 at MUSICA Linz: fresh decode of tuning-dev for a finished 7B cell at the logged batch 4 (Manager 2026-11-09: seeds 1 and 2 rest on logged settings). Writes <cell>.bs4 with symlinks to the checkpoint; the original run dir is untouched.
 # usage: sbatch -J <name> --export=ALL,CELL=<run name> jobs/musica/vlm_decode_bs4.slurm
 #SBATCH -A p201276 -p zen4_0768_h100x4 --qos idle_zen4_0768_h100x4 --gres=gpu:1 -t 04:00:00
-#SBATCH -o /data/fs201045/rl41113/historical-omr/jobs/musica/vlmbs4.%j.log
+#SBATCH -o /scratch/fs201276/rl41113/omr-runs/logs/vlmbs4.%j.log
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR=/scratch/fs201276/rl41113/omr-runs/tmp; mkdir -p $TMPDIR
 source ~/musica-env.sh
 cd $MUSICA_ROOT/historical-omr
 source $MUSICA_ROOT/venvs/omr-vlm/bin/activate

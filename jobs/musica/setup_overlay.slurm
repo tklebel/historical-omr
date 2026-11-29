@@ -3,7 +3,8 @@
 # (PYTHONPATH, never into the shared venv), then check them by running what training runs: the SMT augment() on an
 # image and the SMT model import (an import of skimage alone missed its lazy scipy import, jobs 158904-6).
 #SBATCH -A p201276 -p zen4_0768 --qos idle_zen4_0768 -N 1 -t 00:30:00
-#SBATCH -J omr-overlay -o /data/fs201045/rl41113/historical-omr/jobs/musica/overlay.%j.log
+#SBATCH -J omr-overlay -o /scratch/fs201276/rl41113/omr-runs/logs/overlay.%j.log
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR=/scratch/fs201276/rl41113/omr-runs/tmp; mkdir -p $TMPDIR
 source ~/musica-env.sh && source $MUSICA_VENV/bin/activate
 cd /data/fs201045/rl41113/historical-omr
 O=$PWD/overlay

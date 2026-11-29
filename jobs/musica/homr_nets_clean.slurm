@@ -6,7 +6,8 @@
 # Each net saves its weights separately and is skipped if its final file exists. Segnet resumes from the newest Lightning checkpoint (rerun the same command, or --dependency=afterany:<id>);
 # the relation nets take minutes and restart from epoch 0 if killed. 1 GPU, idle QoS: pick-lane and ops/gpu_gate.py first (as homr_stage1c.slurm). Not a pre-registered arm.
 #SBATCH -A p201276 -p zen4_0768_h100x4 --qos idle_zen4_0768_h100x4 --gres=gpu:1 -t 24:00:00
-#SBATCH -o /data/fs201045/rl41113/historical-omr/jobs/musica/homrnets.%j.log
+#SBATCH -o /scratch/fs201276/rl41113/omr-runs/logs/homrnets.%j.log
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR=/scratch/fs201276/rl41113/omr-runs/tmp; mkdir -p $TMPDIR
 source ~/musica-env.sh
 export PYTHONUNBUFFERED=1 UV_CACHE_DIR=$MUSICA_ROOT/uv-cache OMP_NUM_THREADS=4 TORCH_HOME=$MUSICA_ROOT/torch-cache NO_ALBUMENTATIONS_UPDATE=1
 STAGE=${STAGE:-segnet}

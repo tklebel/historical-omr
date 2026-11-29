@@ -2,7 +2,8 @@
 # 1 H100 at MUSICA Linz: one 7B LoRA row (A3 / A3b of train/prereg/stage2_table.md), eager attention (D-2026-11-07-i: sdpa gives NaN gradients), then decode tuning-dev.
 # usage: sbatch -J <name> --export=ALL,CELL=<run name>,MODEL=<hf id>,TARGET=kern|lmx jobs/musica/vlm_cell.slurm ; re-submit to resume (last.pt on /scratch); the submitter runs ops/gpu_gate.py 34 first (A07).
 #SBATCH -A p201276 -p zen4_0768_h100x4 --qos idle_zen4_0768_h100x4 --gres=gpu:1 -t 08:00:00
-#SBATCH -o /data/fs201045/rl41113/historical-omr/jobs/musica/vlmcell.%j.log
+#SBATCH -o /scratch/fs201276/rl41113/omr-runs/logs/vlmcell.%j.log
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR=/scratch/fs201276/rl41113/omr-runs/tmp; mkdir -p $TMPDIR
 source ~/musica-env.sh
 cd $MUSICA_ROOT/historical-omr
 source $MUSICA_ROOT/venvs/omr-vlm/bin/activate
