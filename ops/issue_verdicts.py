@@ -23,7 +23,7 @@ close = {
  39: f"Written after the fact on 2026-11-27 from the ledger. Same 1,396 tuning lines, same model, three decode settings: old loop bf16 {stat('bench-dec3-oldbf16')}; new loop bf16 {stat('bench-dec3-newbf16')}; new loop fp32 {stat('bench-dec3-newfp32')}.\n- Verdict: the new decode changes the score by 0.0013 (bf16 against bf16) and fp32 by 0.0043 against it; scored decodes use fp32 from L-2026-11-18-a. Speed: see docs/SPEED_20261116.md. Not a token-by-token equality test on all lines.",
 }
 state = {
- 42: "State 2026-11-27: round A is scored except S4 (7B at height 512; decode resume job 228988 pending); S2 void; S1b starts 1 and 2 (jobs 229208, 229209) and the S2 rerun (229210) pending in the Linz idle queue. Numbers: docs/EXPERIMENTS.md and STATE.md top block. Stays open.",
+ 42: "State 2026-11-29: round A is scored except the height-384 rerun (job 231896, running); the 7B at height 512 is not run (decode fault, rerun not queued). Numbers: docs/EXPERIMENTS.md and STATE.md top block. Stays open.",
  28: "State 2026-11-27: no run named for this issue is in the score ledger or in data/runs today (ops/experiments_table.py). Related runs are in the rows of docs/EXPERIMENTS.md. Stays open as not finished; nobody is running it.",
  31: "State 2026-11-27: no run for this issue is in the score ledger or data/runs. Page-classifier files exist in data/pagecls. Stays open as planned; nobody is running it.",
  32: "State 2026-11-27: no run for this issue is in the score ledger or data/runs. Stays open as planned; nobody is running it.",

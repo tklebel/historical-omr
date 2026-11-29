@@ -38,3 +38,8 @@ So one figure with parts: height-384 step 17.4 (measured) + about 5 from the 7B 
 
 ## 6. Addition 2026-11-28 (Manager): script bug
 Job 230153 (S4 batch-1 check, my script took 52 lines instead of 50, the assert failed and the job decoded everything until the 1 h limit): 1.0 H100-h lost (sacct 01:00:17, one GPU). Corrected total of named lost work: 17.4 (height-384 step) + about 5 (7B tries and start failures, partly inferred) + 1.0 (script bug) = about 23.4 H100-h; the TIMEOUT loss since the last checkpoint is still unmeasured and not in it.
+
+## Runs erased under protocol 14 (2026-11-29, one line each; folders in /data/nfs/ruggsea/historical-omr-invalid/20261129, FAULT file there)
+- 229210, 5.8 H100-h: trained at height 256, not 384.
+- 7B height 512 (S4: 221593, 221662, 222180, 228988; about 20.75 h in manifest beat1.vlm512.s0, plus decode 228988 0.9 and check 230153 1.0): mixed-batch decode, 15 of 50 lines differ.
+- Stage 1b old-hash scores (decodes of 2026-11-0x, hours not itemised here): scored under superseded hash; the rescore (230159, about 2 h) replaces them.
