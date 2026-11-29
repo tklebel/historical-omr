@@ -333,7 +333,7 @@ When the recipe or a check changes, or a bug is found in a shared code path:
 
 - Reopen every issue closed on a result that is no longer valid, with a comment linking the verdict; add correction comments to issues and pull requests that claimed a result.
 
-- Rewrite the plan, the results ledger, TRIED and DECISIONS so invalid numbers are marked invalid and conclusions are narrowed to what still stands.
+- **Erase a faulty run, do not label it** (Ruggero, 2026-11-29: "wrong or otherwise faulty runs/results should be deleted/erased so future agents won't be confused about them or won't tell me to write about them in the paper ... revert things to open issues as if they never were conducted"). A run judged invalid (wrong setting, wrong data, wrong weights, broken decode, unproven code path, old scoring code) is removed from every place an agent reads: its rows leave the results ledger and the generated tables, its lines leave STATE, PAPER, EXPERIMENTS and the README, its run folder and weights are deleted from disk unless a live job still resumes from them. No "invalid", "qualified" or "supports nothing" rows stay behind. Two records keep the fact that it ran: one line in the GPU-hour recount (job id, hours, the fault in five words) and one DECISIONS entry naming the fault and the fix. The issue goes back to open with the comment "not run: <fault>; rerun queued" when the question is still worth the budget, and is closed "not run, dropped: <reason>" when it is not. Conclusions are narrowed to what still stands.
 
 - Queue the needed reruns; the judge orders them, cheap fixes and debugging of suspected broken variants first.
 
