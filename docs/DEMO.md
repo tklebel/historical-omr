@@ -13,7 +13,7 @@ Label on screen and in every handout: "Demo on tuning-dev scans (not new data, n
 `data/demo/fallback_run.txt` holds the recorded output of steps 3 and 4 (made 2026-11-29); `results/hackathon_failure_classes.md` is a plain file. The loose-image decode of 20 library-scan crops (job 232201, output in /scratch/fs201276/rl41113/omr-runs/demo_1129 and copied to data/demo when it ends) replaces step 2 when it has landed.
 
 ## Labels for the loose-image decode (job 232201), on every output and on the demo page
-'one start (start 2 of 3, median), not the mean of three'; 'crops of library scans, not eval data, not the pool'; 'a few crops cut a note head at the edge'; 'no score'. Show the first 5 of the 20 crops by file order (crop00 to crop04), unselected, whatever comes out.
+'one start (start 2 of 3, median), not the mean of three'; 'crops of library scans, not eval data, not the pool'; 'a few crops cut a note head at the edge'; 'no score'. Show the first 5 of the 20 crops by file order (crop00 to crop04), unselected, whatever comes out. Also SHOW the 5 crops that ran to the length limit (crop07, crop08, engraved Bavarian page; crop17, crop18, crop19, handwritten galoppade; 1,511 tokens, hit_max_len true), as they are, with the line on screen: 'the model did not finish these 5 of 20 crops (repeated output up to the length limit)'. Hiding them would claim more than the run did (Manager 11-29).
 
 ## Not to say
 Any 7B number without the batch note; any claim over homr; any score for the 20 crops (they have no ground truth).
