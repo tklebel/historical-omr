@@ -34,5 +34,9 @@ else
   dirs=$(ls -d $REL/*/ | tr '\n' ' ')
   [ -s $out/vertical/staff_relations_clean.pth ] || $V/bin/python -m training.staff_relations.train --kind vertical --epochs 5 --directories $dirs --cache $out/cache_vertical --output $out/vertical/staff_relations_clean.onnx >> $out/vertical.log 2>&1
   [ -s $out/horizontal/staff_pieces_clean.pth ] || $V/bin/python -m training.staff_relations.train --kind horizontal --directories $REL/staff_relations --cache $out/cache_horizontal --output $out/horizontal/staff_pieces_clean.onnx >> $out/horizontal.log 2>&1
-  tail -3 $out/vertical.log $out/horizontal.log | cut -c1-300
+  tail -n 3 $out/vertical.log $out/horizontal.log | cut -c1-300
+  # --- check_out begin (2026-11-29: the job used to end 0 when a net failed, because the last command was tail)
+  check_out() { local miss=0 f; for f in vertical/staff_relations_clean.pth vertical/staff_relations_clean.onnx horizontal/staff_pieces_clean.pth horizontal/staff_pieces_clean.onnx; do [ -s "$1/$f" ] || { echo "MISSING $1/$f"; miss=1; }; done; return $miss; }
+  # --- check_out end
+  check_out $out || { echo "RELATION NETS FAILED: outputs missing (2 .pth and 2 .onnx expected; export from a .pth: data/homr_clean/stage1/export_nets.py on a host with onnx)"; exit 5; }
 fi
