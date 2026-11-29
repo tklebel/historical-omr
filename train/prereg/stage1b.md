@@ -1,3 +1,5 @@
+*Names a run erased under protocol 14 on 2026-11-29 (see DECISIONS D-2026-11-29-p); dated record, not current state.*
+
 # Stage 1b: does more clean piano data help on real scanned lines?
 
 Written 2026-10-22T08:53:49Z, before any stage 1b run exists. Parents: #28 (stage 1 data recipe, same model and recipe), #27 (teacher numbers on the dev lines).

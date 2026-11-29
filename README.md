@@ -19,7 +19,7 @@ SMT is the Sheet Music Transformer, a small image-to-text model (10.9 million pa
 ## Where it stands (2026-11-27)
 
 No model of ours beats the best public comparison yet. Round A of the "beat homr" plan (five first training runs that each change one thing about the SMT:
-damage style, steps, picture height) is scored, except S4 (a 7B model at picture height 512), whose decode is still running; more runs are queued on a cluster
+damage style, steps, picture height) is scored, except the height-384 rerun (running); more runs are queued on a cluster
 (MUSICA, Linz site; plan in `train/prereg/beat_homr_roundA.json`). Live plan: `STATE.md` (top block). Every choice: `DECISIONS.md`.
 Every accepted weakness: `LIMITATIONS.md`. Public progress page (one page, kept current):
 https://claude.ai/artifact/NRZD5ycjMJrvM2CgXyeLEB
@@ -61,18 +61,16 @@ Linked names are models from other groups; links go to their Hugging Face page, 
 | SMT with scan damage by the OLiMPiC paper's list of operations plus real paper margins, as we implemented it (not the authors' code), runs beat1.agepaper s0, s1, s2 (n=3); starts 1 and 2 have a 'damage check: 32 of 32' line in their log, start 0 has none (damage applied per code evidence); start 0 decoder path inferred current; cold audit QUALIFIED 2026-11-28, docs/reviews/tuning_table_audit_20261111.md | 0.2344 (mean; range 0.2249 to 0.2405) | 3 | 47ede4e5 | same | our code MIT | #42 |
 | SMT, 512,000 steps (S3) | 0.2340 | 1 | 47ede4e5 | same | our code MIT | #42 |
 | homr transformer retrained by us, epoch 6 of 35, all 1,396 lines, released staff and segmentation nets: not fully clean | 0.2159 | 1 | 47ede4e5 | transformer: no (our test works removed); staff nets released: not checked | AGPL-3.0 (built on homr) | #49 |
-| our 7B vision-language model at picture height 512 (S4), decoded at mixed batch sizes (note 3) | 0.2177 | 1 | 47ede4e5 | same as the 7B row above | code MIT; base model Apache-2.0 (model card) | #42 |
-| SMT control retrained once more at start 0, picture height 256, no damage (job 229210, meant as the height-384 rerun but trained at 256: submit line lacked the height; D-2026-11-28-n) | 0.2575 | 1 | 47ede4e5 | same as the control | code MIT | #42 |
 | SMT control re-decoded with the current decoder path (3 starts) | 0.2566 (mean; range 0.2523 to 0.2617) | 3 | 47ede4e5 | same as the control | code MIT | #42 |
 | SMT trained on clean PDMX piano lines (kern target, 40,000 steps), decoded again with the current decoder path and scored under the current scoring code; 8 of 9 runs (n32000.s0 has no saved model); the 11-2x scores under the old hash are not comparable and not shown | 0.7949 (mean; range 0.7674 to 0.8421) | 8 | 47ede4e5 | not checked beside the PDMX list (see DATA.md) | code MIT; PDMX data CC0 per its card | #32 |
 
-The two `oracle` rows in the ledger are not models: they are the true answers written in a format, converted back and scored, so they show the floor the format alone costs (LMX 0.0318, kern 0.1062). Round A also holds a height-384 run that is void as run (training resumed at height 256), so it has no row.
+The two `oracle` rows in the ledger are not models: they are the true answers written in a format, converted back and scored, so they show the floor the format alone costs (LMX 0.0318, kern 0.1062).
 
 Status 2026-11-28: the three-start answer for scan damage is expected on 11-29 (jobs 229208 and 229209, shared queue); until then 0.2249 is one start and no claim rests on it.
 
 Notes. (1) Starts: every own row beyond the control is one start. The damage row 0.2249 (S1b, one start) lies below all three control starts (0.2419 to 0.2708) and 0.0299 below the control mean 0.2548; the other damage row, 0.2558 (S1), lies inside the control range. A lucky start cannot be excluded: re-decodes of the same three control checkpoints with a triplet rule give 0.2602, 0.2486 and 0.2254 (ledger rows `smt.matched.lmx.256k.tupfix`; another decoding rule, so not a like-for-like pair), so a control start reaches the 0.22s without any damage. We claim no win; the damage claim rests on the score difference alone, since training loss does not tell damaged from clean pictures.
 (2) The 200-line figure of the retrained homr (0.1438) is for an easy subset of 200 lines: on those lines homr 0.7.1 scores 0.1895, so never set it beside 0.2016.
-(3) 7B decode: the start-0 predictions are a mixed decode (the first 624 pages at batch 16, the other 772 at batch 4); its pure batch-4 re-decode (run `vlm.a3.lmx.s0.allbs4`) scored 0.2400 under the older scoring hash and is not in the row; the per-page results of the three 7B starts equal those of the earlier scoring of the same predictions under the name `vlm.a3.lmx.lenient`; the decode batch of starts 1 and 2 is not written in their decode logs. For start 0 a batch-4 re-decode changed 224 of 624 predictions and the score by 0.0015 (LIMITATIONS 2026-11-08). The 7B decode is NOT batch-invariant (the 224 of 624 above); give no 7B number without this note.
+(3) 7B decode: the start-0 predictions are a mixed decode (the first 624 pages at batch 16, the other 772 at batch 4); its pure batch-4 re-decode (run `vlm.a3.lmx.s0.allbs4`) scored 0.2400 under the older scoring hash and is not in the row; the per-page results of the three 7B starts equal those of the earlier scoring of the same predictions under the name `vlm.a3.lmx.lenient`; the decode batch of starts 1 and 2 is not written in their decode logs. For start 0 a batch-4 re-decode changed 224 of 624 predictions and the score by 0.0015 (LIMITATIONS 2026-11-08). The 7B decode is NOT batch-invariant: measured on start 0 only (224 of 624 predictions changed at batch 4), n=1 start, no claim beyond it; give no 7B number without this note.
 (4) Decoder path: the control was decoded with the older path (bf16, 11-10), the other own rows with the current one (fp32 KV cache). The shift between the two paths, about 0.003, was measured once, on one other checkpoint (n=1; LIMITATIONS L-2026-11-18-a). Job 229899 re-decodes the three control checkpoints with the current path and will measure it on them; this note is replaced then.
 
 **Not scored on this test set, and why:**
@@ -128,7 +126,7 @@ their predictions and scores are in `data/runs/beat1.*.s0` and `data/models/linz
 
 **2. Run one training job.** Real runs go to one H100 card on MUSICA through the free idle queue, one queue file per run:
 ```
-sbatch -J NAME -t 24:00:00 jobs/musica/queue3.slurm jobs/musica/queue_beat1_h384c.txt
+sbatch -J NAME -t 24:00:00 jobs/musica/queue3.slurm jobs/musica/queue_beat1_h384d.txt
 ```
 That file holds one line, the arguments of `train/train_smt.py`:
 `NAME --recipe olimpic-synthetic-lmx:1 --target lmx --lines 8000 --seed 0 --issue 42 --group beat1 --no-wandb --steps 256000`

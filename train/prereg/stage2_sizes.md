@@ -1,3 +1,5 @@
+*Names a run erased under protocol 14 on 2026-11-29 (see DECISIONS D-2026-11-29-p); dated record, not current state.*
+
 # Stage 2: the four target formats at 2,000 and 14,390 lines
 
 Written 2026-11-07T20:48:18Z, before any run of these arms exists. Issue #34. Manager 2026-11-03 via Ruggero: the format must be decided with robust ablations; plan G10: at least 3 data sizes per arm. The 8,000-line row of each format already exists (results/stage2_format_table.md).

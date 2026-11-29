@@ -1,3 +1,5 @@
+*Names a run erased under protocol 14 on 2026-11-29 (see DECISIONS D-2026-11-29-p); dated record, not current state.*
+
 # Stage 2: kern baseline under the 226-token vocabulary
 
 Written 2026-11-07T19:30:45Z, before any run of this arm exists. Issue #34. DECISIONS D-2026-11-07-k (Manager 2026-11-07: "Rerun the kern baseline with all 3 seeds under the new vocab ... so every Stage 2 cell compares like with like").

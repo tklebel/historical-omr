@@ -9,10 +9,9 @@ Share of all counted errors per kind. n = scored runs (random starts) of the row
 | our SMT control, current decoder path (`smt.matched.lmx.256k.redecode`) | 3 | 0.2566 | 507,666 | 67.5% | 15.9% | 5.3% | 1.7% | 2.1% | 1.8% | 5.7% |
 | our SMT with scan damage (`beat1.agepaper`) | 3 | 0.2344 | 457,688 | 70.9% | 10.8% | 5.9% | 1.7% | 2.2% | 2.0% | 6.4% |
 | our 7B (batch 4) (`vlm.a3.lmx.bs4`) | 3 | 0.2436 | 476,633 | 76.0% | 6.5% | 5.7% | 1.7% | 2.4% | 2.1% | 5.6% |
-| our 7B at height 512 (S4, mixed batch) (`beat1.vlm512`) | 1 | 0.2177 | 143,538 | 73.7% | 7.8% | 6.3% | 1.5% | 2.2% | 2.5% | 6.0% |
 
 Notes (written by hand in the generator, read before using any row):
-- The 7B rows: the 7B decode is not batch-invariant (15 of 50 sampled lines of the height-512 run changed between batch 4 and batch 1); the control (batch 4, n=3) and S4 (mixed batch, n=1) are not on a batch-invariant decode. S4 supports nothing.
+- The 7B row: its decode is not batch-invariant (224 of 624 predictions of start 0 changed between batch 16 and batch 4); give no 7B number without this note.
 - Scan damage row: n=3 against n=3 control on the same decoder path, difference 0.022, Welch p = 0.025, permutation p = 0.10 (cold audit QUALIFIED, docs/reviews/tuning_table_audit_20261111.md); start 0 has no damage-check log line and its decoder path is inferred. No claim over homr 0.7.1.
 - homr 0.7.1 and copista-28m: one scoring run each (a released program has no random start); tuning-dev only, no confirm or sealed look.
 - Error kinds are the scorer's own labels; the homr rows are dominated by wrong flag/beam, ours by wrong note and whole-measure insert/delete.

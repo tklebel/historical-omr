@@ -17,7 +17,7 @@ Written 2026-11-28 from what the runs in `docs/EXPERIMENTS.md` already used, bef
 | checkpoints | every 2,000 steps (temp file, rename); step-0 checkpoint is not yet saved | gap against section 8: to be added after the hackathon |
 
 ## Large models
-- Qwen2.5-VL-7B LoRA, LMX target, 2,000 steps, height 256 unless the row says (S4 uses 512, micro-batch 1 with accumulation; control mean 0.2436, n=3).
+- Qwen2.5-VL-7B LoRA, LMX target, 2,000 steps, height 256 unless the row says (control mean 0.2436, n=3).
 - homr transformer retrain: stage 1 with epochs 1-6, continuation to 12 of 35 planned; staff nets retrained clean (segnet done, relation nets running). Its own settings are in `jobs/musica/homr_stage1.slurm` and `homr_nets_clean.slurm`; the number is "clean" only after the relation nets and a full decode (never present epoch 6, n=1, as the clean number).
 
 ## Seeds

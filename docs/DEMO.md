@@ -16,4 +16,4 @@ Label on screen and in every handout: "Demo on tuning-dev scans (not new data, n
 'one start (start 2 of 3, median), not the mean of three'; 'crops of library scans, not eval data, not the pool'; 'a few crops cut a note head at the edge'; 'no score'. Show the first 5 of the 20 crops by file order (crop00 to crop04), unselected, whatever comes out. Also SHOW the 5 crops that ran to the length limit (crop07, crop08, engraved Bavarian page; crop17, crop18, crop19, handwritten galoppade; 1,511 tokens, hit_max_len true), as they are, with the line on screen: 'the model did not finish these 5 of 20 crops (repeated output up to the length limit)'. Hiding them would claim more than the run did (Manager 11-29).
 
 ## Not to say
-Any 7B number without the batch note; any claim over homr; any score for the 20 crops (they have no ground truth).
+Any 7B number without the batch note (not batch-invariant); any claim over homr; any score for the 20 crops (they have no ground truth).

@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MODELS = [("homr 0.7.1 (public program)", "homr-0.7.1"), ("copista-28m 1.3.4", "copista-28m-1.3.4"),
           ("our SMT control, current decoder path", "smt.matched.lmx.256k.redecode"), ("our SMT with scan damage", "beat1.agepaper"),
-          ("our 7B (batch 4)", "vlm.a3.lmx.bs4"), ("our 7B at height 512 (S4, mixed batch)", "beat1.vlm512")]
+          ("our 7B (batch 4)", "vlm.a3.lmx.bs4")]
 rows = []
 classes = collections.Counter()
 for label, name in MODELS:
@@ -33,7 +33,7 @@ for label, name, n, ned, lines, c in rows:
     share = [c[k] / tot for k in top]
     out.append(f"| {label} (`{name}`) | {n} | {ned:.4f} | {tot:,} | " + " | ".join(f"{s:.1%}" for s in share) + f" | {1 - sum(share):.1%} |")
 out += ["", "Notes (written by hand in the generator, read before using any row):",
-        "- The 7B rows: the 7B decode is not batch-invariant (15 of 50 sampled lines of the height-512 run changed between batch 4 and batch 1); the control (batch 4, n=3) and S4 (mixed batch, n=1) are not on a batch-invariant decode. S4 supports nothing.",
+        "- The 7B row: its decode is not batch-invariant (224 of 624 predictions of start 0 changed between batch 16 and batch 4); give no 7B number without this note.",
         "- Scan damage row: n=3 against n=3 control on the same decoder path, difference 0.022, Welch p = 0.025, permutation p = 0.10 (cold audit QUALIFIED, docs/reviews/tuning_table_audit_20261111.md); start 0 has no damage-check log line and its decoder path is inferred. No claim over homr 0.7.1.",
         "- homr 0.7.1 and copista-28m: one scoring run each (a released program has no random start); tuning-dev only, no confirm or sealed look.",
         "- Error kinds are the scorer's own labels; the homr rows are dominated by wrong flag/beam, ours by wrong note and whole-measure insert/delete."]

@@ -30,7 +30,7 @@ Linked names are models from other groups (links in `docs/links_checked.tsv`, ki
 
 Status of our best model (updated 2026-11-28): the three-start answer for scan damage (two more random starts, jobs 229208 and 229209) is expected the evening of 11-29, from the shared queue. Until it is in, the 0.2249 is one start and no claim depends on it.
 
-Note on our 7B run at height 512 (S4): when scored it is decoded at mixed batch sizes (first 1,136 lines batch 4, the rest batch 1); the 7B control was decoded at batch 4. The stage 1b scores (more-data question, hash a54b911a7e2d358b, no run folder here, not rescorable) are never compared with current scores.
+The 7B control (batch 4, n=3) comes from a decode that is not batch-invariant: give no 7B number without that note.
 
 ## Starting point
 Our best own model so far is the SMT trained with scan-style damage on the page list from a paper (a small image-to-text model, 10.9 million parameters), named `beat1.agepaper.s0`.
@@ -81,7 +81,7 @@ A pull request that says "Closes #N" and adds: the result files (a small table o
 
 ## What is in on 11-30, and what is not
 In (measured, tuning part of OLiMPiC scanned, n = random starts):
-- Round A: scan damage on all lines 0.2558 (n=1); damage with the paper's operations 0.2249 (n=1); 512k steps 0.2340 (n=1); height 384 void as run (the last 70,000 of 256,000 steps ran at height 256; guard added); 7B at height 512 only partly decoded (1,136 of 1,396 lines).
+- Round A: scan damage on all lines 0.2558 (n=1); damage with the paper's operations 0.2249 (n=1); 512k steps 0.2340 (n=1).
 - The homr transformer retrained by us, epoch 6 of 35 planned: 0.2159 (n=1, all 1,396 lines). It uses the released staff and segmentation nets, so it is **not fully clean** and is never to be shown as the clean number. Next to it: homr 0.7.1 0.2016, homr main 0.1274 (saw our songs).
 - The SMT damage row with n=3 (starts 1 and 2) only if the two 20-hour runs end in time: the cluster queue estimates their starts at 11-28 18:08Z and 19:00Z, so late evening 11-29 at best.
 Not in:

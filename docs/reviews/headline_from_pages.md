@@ -1,3 +1,5 @@
+*Names a run erased under protocol 14 on 2026-11-29 (see DECISIONS D-2026-11-29-p); dated record, not current state.*
+
 # The headline OMR-NED from the per-page columns (T214, 2026-11-29)
 
 FORMULA: omr_ned = sum over pages of `ed` / sum over pages of `numsyms`, where `numsyms` is the score file's column "total numsyms (in both scores)" (symbols of the true score plus symbols of the predicted score, eval/harness.py `_ned`, lines 488-491; the per-page values are filled at lines 485-486 from efficient-musicdiff's output).
