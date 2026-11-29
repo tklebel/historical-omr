@@ -1,3 +1,5 @@
+*Names a run erased under protocol 14 on 2026-11-29 (see DECISIONS D-2026-11-29-p); dated record, not current state.*
+
 # Stage 2 comparison table: which start point, which data mix (DRAFT, issue #34)
 
 Status: draft. No GPU job runs before the input audit, the degradation code with tests shown failing once, and the issue. Requested by Ruggero 2026-10-30 ~15:00Z via the manager: "leverage all of the cluster compute to get the ablation done asap to go towards a hero run with all the data when we get all of the data"; his questions: "also compare different ratios no?", "the ones without transcriptions, how are we leveraging those?", "have we thought about posttraining/cpt their models? like copista?", "also instead repurposing/retraining transcription models like surya qwen ocr olmo ocr".

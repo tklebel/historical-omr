@@ -1,7 +1,7 @@
 """Run before every sbatch of a queue file: python ops/submit_preflight.py <queue file> <the sbatch arguments as you will type them>
 Refuses (exit 1) when the queue file asks for a picture height other than 256 and the --export of the submit line does not set
 OMR_SMT_HEIGHT to that height. The height is read from a '#height=N' line in the queue file or from 'h<N>' in its file name.
-Why: 2026-11-28 job 229210 was meant to be the height-384 rerun; its submit line had no OMR_SMT_HEIGHT=384, so it trained at 256 (5.8 H100-h)."""
+Why: on 2026-11-28 a height-384 run was submitted without OMR_SMT_HEIGHT=384 and trained at 256 (D-2026-11-28-n)."""
 import re
 import sys
 from pathlib import Path

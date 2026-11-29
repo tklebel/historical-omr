@@ -1,3 +1,5 @@
+*Names a run erased under protocol 14 on 2026-11-29 (see DECISIONS D-2026-11-29-p); dated record, not current state.*
+
 # GPU-hour recount, 2026-11-28 20:10Z (updates docs/reviews/gpu_hours_plan_1127.md; same method)
 
 Method: SPENT = sacct of the project's Linz jobs (working directory /data/fs201045/rl41113/historical-omr, user rl41113, from 2026-10-01, one GPU = one H100, H100-h = GPUs x elapsed hours), read 2026-11-28 20:05Z. Cap 520 H100-h.

@@ -1,3 +1,5 @@
+*Names a run erased under protocol 14 on 2026-11-29 (see DECISIONS D-2026-11-29-p); dated record, not current state.*
+
 # Stage 2, part F, first runs: does the target format matter for SMT trained from scratch? (kern vs LMX)
 
 Written 2026-10-31T04:57:30Z, before any run exists. Issue #34 (table), Ruggero 2026-10-30 via the manager: "is kern to musicxml perfect? or does that carry risks of degradation", "or can we just train for musicxml? why not?". Parents: #33, #32. Code: `--target lmx` in train/train_smt.py and train/predict_smt.py (tests/test_target_lmx.py, 3 tests, each shown failing once on a deliberate break).

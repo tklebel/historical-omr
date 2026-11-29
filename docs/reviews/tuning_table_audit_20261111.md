@@ -1,3 +1,5 @@
+*Names a run erased under protocol 14 on 2026-11-29 (see DECISIONS D-2026-11-29-p); dated record, not current state.*
+
 # Tuning-dev table audit, re-check of 2026-11-28 (T2)
 
 Source of the re-check: the Manager's cold audit reviews/historical-omr-damage-numbers-audit-20261128.md (QUALIFIED, audited on sonnet) and the earlier table audit reviews/historical-omr-t2-tuning-tables-audit-20261128.md. All numbers are re-read from data/eval/tuning_ledger.jsonl (91 lines; 1,396 is the number of scored lines, n_pages, not the ledger length), scoring-code hash 47ede4e5f495926e, OLiMPiC scanned tuning-dev, OMR-NED, lower is better.

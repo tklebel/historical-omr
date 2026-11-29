@@ -1,3 +1,5 @@
+*Names a run erased under protocol 14 on 2026-11-29 (see DECISIONS D-2026-11-29-p); dated record, not current state.*
+
 # Stage 2, part F, arm (c) as the plan defines it: kern for 2/3 of the steps, then LMX (SMT from scratch)
 
 Written 2026-11-01T08:15:44Z, before any run of this arm exists. Issue #34. Definition from train/prereg/stage2_table.md:34 (Part F, format (c)): "kern, then LMX for the last third of the steps (same images, new targets; the output layer is extended for the small models, same total steps)". Ruggero 2026-10-30: "can we do pretraining in kern and postrain in musicxml? or lmx?". This replaces my earlier reading (kern + `<sep>` + LMX in one sequence, stage2_format_both.md), which the manager's plan-fidelity review of 2026-11-01 showed was not the plan's arm (c). That run stays in the table as an extra row, labelled so. I should have asked instead of reading the ambiguity myself.

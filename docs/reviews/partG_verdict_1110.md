@@ -1,3 +1,5 @@
+*Names a run erased under protocol 14 on 2026-11-29 (see DECISIONS D-2026-11-29-p); dated record, not current state.*
+
 # Part G verdict, SMT-256k (#35) vs 7B LoRA, tuning-dev (2026-11-10, unaudited)
 
 Code: eval/partg_verdict.py (tests/test_partg_rule.py, 58 test functions, 103 cases, written red first; docs/reviews/partG_mutate_1110.txt: survivors 0 of 154 mutants). Harness 47ede4e5f495926e, OLiMPiC scanned tuning-dev 1,396 lines, 100 songs, 3 seeds each (7B: model vlm.a3.lmx.bs4, seeds '', s1, s2, all whole decodes at batch 4), OMR-NED, lower is better. Pooled per line over seeds, song-level paired bootstrap.

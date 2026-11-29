@@ -13,7 +13,7 @@ def queue(tmp_path, name, rows="x.s0 --recipe r --steps 10\n"):
 
 def test_height_384_queue_without_export_is_refused(tmp_path):
     q = queue(tmp_path, "queue_beat1_h384d.txt")
-    assert check(q, ["-J", "beat1-h384d", "-t", "24:00:00", "jobs/musica/queue3.slurm", str(q)])   # the 11-28 miss: job 229210 ran at 256
+    assert check(q, ["-J", "beat1-h384d", "-t", "24:00:00", "jobs/musica/queue3.slurm", str(q)])   # the 11-28 miss: a 384 run trained at 256
 
 
 def test_height_384_queue_with_export_passes(tmp_path):

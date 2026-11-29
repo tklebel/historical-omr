@@ -81,7 +81,7 @@ A pull request that says "Closes #N" and adds: the result files (a small table o
 
 ## What is in on 11-30, and what is not
 In (measured, tuning part of OLiMPiC scanned, n = random starts):
-- Round A: scan damage on all lines 0.2558 (n=1); damage with the paper's operations 0.2249 (n=1); 512k steps 0.2340 (n=1); height 384 void as run (the last 70,000 of 256,000 steps ran at height 256; guard added).
+- Round A: scan damage on all lines 0.2558 (n=1); damage with the paper's operations 0.2249 (n=1); 512k steps 0.2340 (n=1).
 - The homr transformer retrained by us, epoch 6 of 35 planned: 0.2159 (n=1, all 1,396 lines). It uses the released staff and segmentation nets, so it is **not fully clean** and is never to be shown as the clean number. Next to it: homr 0.7.1 0.2016, homr main 0.1274 (saw our songs).
 - The SMT damage row with n=3 (starts 1 and 2) only if the two 20-hour runs end in time: the cluster queue estimates their starts at 11-28 18:08Z and 19:00Z, so late evening 11-29 at best.
 Not in:

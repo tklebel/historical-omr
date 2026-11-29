@@ -1,3 +1,5 @@
+*Names a run erased under protocol 14 on 2026-11-29 (see DECISIONS D-2026-11-29-p); dated record, not current state.*
+
 # Stage 1c: does making clean training lines look like scans lower the error on real scanned lines?
 
 Written 2026-10-30T12:53:59Z, before any stage 1c run exists. Issue #33. Parents: #32 (stage 1b, same model and recipe, 8,000-line arm is the baseline), #28, #27. Status: READY 2026-10-30 (issue #33, degradation code and tests, input audit train/prereg/stage1c_input_audit.md with outside reader done). Queues jobs/queue_stage1c.card0.txt (1c-a) and card1.txt (1c-b) on hel cards 0 and 1 from 18:00Z via jobs/hel_start_1c.sh; earliest other lane was MUSICA Linz 11-01 (pick-lane 2026-10-30T14:5xZ).
