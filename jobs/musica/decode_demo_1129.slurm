@@ -10,7 +10,7 @@ D=/scratch/fs201276/rl41113/omr-runs/demo_1129
 RUN=/scratch/fs201276/rl41113/omr-runs/beat1.agepaper.s2
 REPO=/data/fs201045/rl41113/historical-omr
 mkdir -p $D/tmp $D/xdg
-export TMPDIR=$D/tmp XDG_CACHE_HOME=$D/xdg PYTHONDONTWRITEBYTECODE=1 WANDB_MODE=disabled PYTHONUNBUFFERED=1 PYTHONPATH=$REPO:$REPO/overlay OMR_JOB=lnz-$SLURM_JOB_ID
+export TMPDIR=$D/tmp XDG_CACHE_HOME=$D/xdg PYTHONDONTWRITEBYTECODE=1 WANDB_MODE=disabled PYTHONUNBUFFERED=1 PYTHONPATH=$REPO:$REPO/train:$REPO/overlay OMR_JOB=lnz-$SLURM_JOB_ID
 echo "code commit on Linz: $(cat $REPO/.synced_commit); run $RUN; scoring-code hash: not computed here (no music21 on the GPU host), printed on artemis"
 md5=$(md5sum $RUN/last.pt | cut -c1-32); echo "last.pt md5 $md5"
 [ "$md5" = 0de1f0e625556f5fc44b995f13a04580 ] || { echo "MD5 MISMATCH: expected 0de1f0e6..."; exit 5; }
