@@ -1,0 +1,1 @@
+beat2.agerender.s0 --recipe olimpic-synthetic-lmx:1,rendered-128k-lmx:1 --target lmx --lines 16000 --seed 0 --issue 112 --group beat2 --no-wandb --steps 256000 --age olimpic --age-share 1.0
