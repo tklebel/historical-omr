@@ -16,6 +16,7 @@ WHERE WE STAND (scores on the tuning part, n = number of random starts; source: 
 
 RUNNING OR PENDING (all in the Linz idle queue, estimated starts re-read 2026-11-28 04:27Z, earlier than the 11-28 06:00Z read: epochs 7-12 18:00Z, segnet 21:00Z, SMT damage start 1 22:00Z, start 2 23:00Z, height-384 rerun 11-29 02:53Z; the damage starts end about 11-29 11:00Z and 12:00Z, the rerun about 17:00Z; the decodes follow; each job has a wait-job that wakes this session):
 - DONE 2026-11-28: 229205 segnet, 229208/229209 damage starts, 229899 control re-decode. DONE 2026-11-29: 231896 height-384 rerun scored 0.2665, n=1 (beat1.h384d). RUNNING: Budget recount: docs/reviews/gpu_hours_recount_1128.md (spent 382.8, remaining 100.9).
+- DONE 2026-11-29: round B beat2.agerender 0.1967, n=1 (issue #112; no claim). RUNNING: round C starts 1 and 2 (issue #114, Linz jobs 235091, 235092, estimated start 11-30 01:02Z).
 - 228993/228994 homr transformer epochs 7 to 12.
 - 229208, 229209 SMT damage, random starts 1 and 2. 231896 SMT height 384 rerun.
 - Budget: about 416 of 520 H100-hours with these approved runs.
