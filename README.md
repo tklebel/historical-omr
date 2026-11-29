@@ -12,16 +12,15 @@ SMT is the Sheet Music Transformer, a small image-to-text model (10.9 million pa
 
 ## Start here (new colleague)
 
+0. Read `HANDOFF.md` (running jobs, locations, open work).
 1. Read this file, then `docs/HACKATHON.md`: goal, starting model with its score and commands, seven tasks (GitHub issues labelled `hackathon`).
 2. Look up what was already tried in `docs/EXPERIMENTS.md` (one row per experiment, with its issue) and what data exists in `docs/DATA.md`.
 3. Take one issue, work on branch `exp/<issue>-<name>`, open a pull request ("How we work" below).
 
-## Where it stands (2026-11-27)
+## Where it stands (2026-11-30, hackathon start)
 
-No model of ours beats the best public comparison yet. Round A of the "beat homr" plan (five first training runs that each change one thing about the SMT:
-damage style, steps, picture height) is scored, including the height-384 rerun (0.2665, one start); more runs are queued on a cluster
-(MUSICA, Linz site; plan in `train/prereg/beat_homr_roundA.json`). Live plan: `STATE.md` (top block). Every choice: `DECISIONS.md`.
-Every accepted weakness: `LIMITATIONS.md`. Public progress page (one page, kept current):
+No model of ours has won: the bar is homr 0.7.1 at 0.2016 and a win needs the mean of 3 random starts at 0.1816 or lower (`docs/RECIPE.md`). Best own small model, one start: 0.1967 (`beat2.agerender`, scan damage plus 8,000 rendered lines, round B); two more starts of it are running on the cluster (round C, `HANDOFF.md`). The homr transformer we retrained (no test songs in its training) scores 0.1737 at epoch 12 with homr's released staff nets (one run, not clean), and 0.3520 with our own clean staff nets, the only fully clean number (`docs/reviews/homr_clean_full_number.md`); why our clean nets are so much worse is open.
+What is running, where things are and what is open: `HANDOFF.md`. Live plan: `STATE.md` (top block). Every choice: `DECISIONS.md`. Every accepted weakness: `LIMITATIONS.md`. Public progress page (one page, kept current):
 https://claude.ai/artifact/NRZD5ycjMJrvM2CgXyeLEB
 
 ## Main numbers
@@ -61,6 +60,8 @@ Linked names are models from other groups; links go to their Hugging Face page, 
 | SMT with scan damage by the OLiMPiC paper's list of operations plus real paper margins, as we implemented it (not the authors' code), runs beat1.agepaper s0, s1, s2 (n=3); starts 1 and 2 have a 'damage check: 32 of 32' line in their log, start 0 has none (damage applied per code evidence); start 0 decoder path inferred current; cold audit QUALIFIED 2026-11-28, docs/reviews/tuning_table_audit_20261111.md | 0.2344 (mean; range 0.2249 to 0.2405) | 3 | 47ede4e5 | same | our code MIT | #42 |
 | SMT, 512,000 steps (S3) | 0.2340 | 1 | 47ede4e5 | same | our code MIT | #42 |
 | homr transformer retrained by us, epoch 6 of 35, all 1,396 lines, released staff and segmentation nets: not fully clean | 0.2159 | 1 | 47ede4e5 | transformer: no (our test works removed); staff nets released: not checked | AGPL-3.0 (built on homr) | #49 |
+| homr transformer retrained by us, epoch 12 of 35, all 1,396 lines, released staff and segmentation nets: not fully clean (docs/reviews/homr_clean_full_number.md) | 0.1737 | 1 | 47ede4e5 | transformer: no (our test works removed); staff nets released: not checked | AGPL-3.0 (built on homr) | #49 |
+| homr transformer retrained by us, epoch 12 of 35, all 1,396 lines, with our clean segmentation and staff-relation nets: the only fully clean number; the clean nets are far worse than the released ones, cause not found | 0.3520 | 1 | 47ede4e5 | no (transformer and nets trained without our test works) | AGPL-3.0 (built on homr) | #49 |
 | SMT 256,000 steps at picture height 384, clean rerun (S2), run beat1.h384d (job 231896, no damage; one start, 0.005 above the highest of the 3 control starts 0.2523 to 0.2617, so outside their spread; no claim) | 0.2665 | 1 | 47ede4e5 | same as the other SMT rows | code MIT | #42 |
 | SMT 256,000 steps with scan damage plus 8,000 rendered piano lines, round B, run beat2.agerender (job 232687; one start, 0.005 under homr 0.7.1, inside the 0.020 win margin; two more starts queued as beat3, no claim) | 0.1967 | 1 | 47ede4e5 | same as the other SMT rows; the 8,000 rendered lines passed the leak list (leak_check.json); sources per line not recorded | code MIT | #112 |
 | SMT control re-decoded with the current decoder path (3 starts) | 0.2566 (mean; range 0.2523 to 0.2617) | 3 | 47ede4e5 | same as the control | code MIT | #42 |
