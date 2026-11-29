@@ -3,7 +3,8 @@
 # (n32000.s0 is missing). New run folders redecode.stage1b.*: manifest copy + symlink to last.pt; the old pred files stay untouched.
 # usage: sbatch --nice=100 --dependency=after:229208:229209:229899 -J stage1b-redecode jobs/musica/redecode_stage1b.slurm   (D-2026-11-27-aj)
 #SBATCH -A p201276 -p zen4_0768_h100x4 --qos idle_zen4_0768_h100x4 --gres=gpu:1 -t 03:00:00
-#SBATCH -o /data/fs201045/rl41113/historical-omr/jobs/musica/redecode_stage1b.%j.log
+#SBATCH -o /scratch/fs201276/rl41113/omr-runs/logs/redecode_stage1b.%j.log
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR=/scratch/fs201276/rl41113/omr-runs/tmp; mkdir -p $TMPDIR
 source ~/musica-env.sh && source $MUSICA_VENV/bin/activate
 cd /data/fs201045/rl41113/historical-omr
 export PYTHONUNBUFFERED=1 PYTHONPATH=$PWD/overlay WANDB_MODE=disabled OMR_JOB=lnz-$SLURM_JOB_ID

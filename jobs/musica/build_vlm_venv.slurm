@@ -2,8 +2,9 @@
 # CPU job at MUSICA Linz (no login-node builds): venv $MUSICA_ROOT/venvs/omr-vlm for train_vlm.py (same pins as jobs/gsc1/vlm_requirements.txt)
 # and the two 7B models in the site HF cache. Re-runnable. Read $MUSICA_ROOT/CACHE_COORDINATION.md before the download, write to it after.
 #SBATCH -A p201276 -p zen4_0768 --qos idle_zen4_0768 -N 1 -t 02:00:00
-#SBATCH -J omr-vlmvenv -o /data/fs201045/rl41113/historical-omr/jobs/musica/vlmvenv.%j.log
+#SBATCH -J omr-vlmvenv -o /scratch/fs201276/rl41113/omr-runs/logs/vlmvenv.%j.log
 set -euxo pipefail
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR=/scratch/fs201276/rl41113/omr-runs/tmp; mkdir -p $TMPDIR
 source ~/musica-env.sh
 V=$MUSICA_ROOT/venvs/omr-vlm
 cd $MUSICA_ROOT/historical-omr

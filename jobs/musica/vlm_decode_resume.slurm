@@ -2,7 +2,8 @@
 # 1 H100 at MUSICA Linz: RESUME a 7B decode that died (S4: OOM at batch 4 on a very wide height-512 line, 1,136 of 1,396 lines done). Lines already in pred/ are skipped; the rest run at --batch $B (default 1). Mixed batch sizes inside one decode are a limitation to state.
 # usage: sbatch -J <name> --export=ALL,RUNDIR=<run dir>,B=1 jobs/musica/vlm_decode_resume.slurm
 #SBATCH -A p201276 -p zen4_0768_h100x4 --qos idle_zen4_0768_h100x4 --gres=gpu:1 -t 04:00:00
-#SBATCH -o /data/fs201045/rl41113/historical-omr/jobs/musica/vlmresume.%j.log
+#SBATCH -o /scratch/fs201276/rl41113/omr-runs/logs/vlmresume.%j.log
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR=/scratch/fs201276/rl41113/omr-runs/tmp; mkdir -p $TMPDIR
 source ~/musica-env.sh
 cd $MUSICA_ROOT/historical-omr
 source $MUSICA_ROOT/venvs/omr-vlm/bin/activate

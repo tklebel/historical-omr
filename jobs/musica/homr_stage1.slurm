@@ -2,7 +2,8 @@
 # HOMRCLEAN stage 1 (Manager 11-25): 6 epochs of homr's transformer on the clean index (data/homr_clean/index_final_vocabok_c.txt), then stop; resumable: submit twice, the second with --dependency=afterany:<first>.
 # usage: sbatch -J homr-stage1 jobs/musica/homr_stage1.slurm   (pick-lane and ops/gpu_gate.py 42 first; not a pre-registered arm, a first look at a clean homr)
 #SBATCH -A p201276 -p zen4_0768_h100x4 --qos idle_zen4_0768_h100x4 --gres=gpu:1 -t 24:00:00
-#SBATCH -o /data/fs201045/rl41113/historical-omr/jobs/musica/homrstage1.%j.log
+#SBATCH -o /scratch/fs201276/rl41113/omr-runs/logs/homrstage1.%j.log
+export PYTHONDONTWRITEBYTECODE=1 TMPDIR=/scratch/fs201276/rl41113/omr-runs/tmp; mkdir -p $TMPDIR
 source ~/musica-env.sh
 export PYTHONUNBUFFERED=1 UV_CACHE_DIR=$MUSICA_ROOT/uv-cache OMP_NUM_THREADS=2 HF_HOME=$MUSICA_ROOT/hf-cache-homr
 V=$MUSICA_ROOT/venvs/homr-train
