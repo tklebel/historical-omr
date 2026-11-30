@@ -1,0 +1,19 @@
+{
+ "by_page_staff_count": {
+  "4+ staves": {
+   "n_pages": 82,
+   "n_with_prediction": 82,
+   "omr_ned_all_pages": 0.8622833765066863,
+   "omr_ned_pages_with_prediction": 0.8622833765066863
+  }
+ },
+ "manifest": "/data/nfs/ruggsea/historical-omr/data/eval/openscore-quartets-camera-dev/manifest.jsonl",
+ "pred_dir": "/tmp/claude-1004/-data-nfs-ruggsea-historical-omr/5a63dbab-6a9d-4e7a-9d6e-6b03501f8e05/scratchpad/pr/quartets/pred.beat2.agerender.s0",
+ "n_pages": 82,
+ "n_with_prediction": 82,
+ "n_placeholder": 0,
+ "omr_ned_all_pages": 0.8622833765066863,
+ "omr_ned_pages_with_prediction": 0.8622833765066863,
+ "harness_hash": "47ede4e5f495926e",
+ "note": "manifest scorer, no ledger row, not a result"
+}

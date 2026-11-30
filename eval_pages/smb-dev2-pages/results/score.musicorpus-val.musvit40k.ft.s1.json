@@ -1,0 +1,41 @@
+{
+ "by_page_staff_count": {
+  "1 staves": {
+   "n_pages": 150,
+   "n_with_prediction": 149,
+   "omr_ned_all_pages": 0.8795629901916183,
+   "omr_ned_pages_with_prediction": 0.8793203263892054
+  },
+  "2 staves": {
+   "n_pages": 18,
+   "n_with_prediction": 18,
+   "omr_ned_all_pages": 0.7024159089528361,
+   "omr_ned_pages_with_prediction": 0.7024159089528361
+  },
+  "3 staves": {
+   "n_pages": 6,
+   "n_with_prediction": 6,
+   "omr_ned_all_pages": 0.8100211928549803,
+   "omr_ned_pages_with_prediction": 0.8100211928549803
+  },
+  "4+ staves": {
+   "n_pages": 24,
+   "n_with_prediction": 24,
+   "omr_ned_all_pages": 0.9662099100627863,
+   "omr_ned_pages_with_prediction": 0.9662099100627863
+  }
+ },
+ "manifest": "/data/nfs/ruggsea/historical-omr/data/eval/musicorpus-val/manifest.jsonl",
+ "pred_dir": "/tmp/claude-1004/-data-nfs-ruggsea-historical-omr/5a63dbab-6a9d-4e7a-9d6e-6b03501f8e05/scratchpad/pr/mc/pred2.musvit40k.ft.s1",
+ "n_pages": 198,
+ "n_with_prediction": 197,
+ "n_placeholder": 1,
+ "n_scorer_crash": 1,
+ "scorer_crash_pages": [
+  "v169"
+ ],
+ "omr_ned_all_pages": 0.8694028152708329,
+ "omr_ned_pages_with_prediction": 0.869192327116725,
+ "harness_hash": "47ede4e5f495926e",
+ "note": "manifest scorer, no ledger row, not a result"
+}

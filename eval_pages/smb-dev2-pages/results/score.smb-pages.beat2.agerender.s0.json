@@ -1,11 +1,31 @@
 {
+ "by_page_staff_count": {
+  "1 staves": {
+   "n_pages": 1,
+   "n_with_prediction": 1,
+   "omr_ned_all_pages": 0.750088621056363,
+   "omr_ned_pages_with_prediction": 0.750088621056363
+  },
+  "2 staves": {
+   "n_pages": 219,
+   "n_with_prediction": 219,
+   "omr_ned_all_pages": 0.1652538750386353,
+   "omr_ned_pages_with_prediction": 0.1652538750386353
+  },
+  "3 staves": {
+   "n_pages": 1,
+   "n_with_prediction": 1,
+   "omr_ned_all_pages": 0.22564529558701082,
+   "omr_ned_pages_with_prediction": 0.22564529558701082
+  }
+ },
  "manifest": "eval_pages/smb-dev2-pages/manifest.jsonl",
- "pred_dir": "/tmp/claude-1004/-data-nfs-ruggsea-historical-omr/5a63dbab-6a9d-4e7a-9d6e-6b03501f8e05/scratchpad/pr/smb/pred.beat2.agerender.s0",
+ "pred_dir": "/tmp/claude-1004/-data-nfs-ruggsea-historical-omr/5a63dbab-6a9d-4e7a-9d6e-6b03501f8e05/scratchpad/pr/smb/pred2.beat2.agerender.s0",
  "n_pages": 221,
- "n_with_prediction": 218,
- "n_placeholder": 3,
- "omr_ned_all_pages": 0.1674374422740017,
- "omr_ned_pages_with_prediction": 0.1623480234994155,
+ "n_with_prediction": 221,
+ "n_placeholder": 0,
+ "omr_ned_all_pages": 0.1680669112194867,
+ "omr_ned_pages_with_prediction": 0.1680669112194867,
  "harness_hash": "47ede4e5f495926e",
  "note": "manifest scorer, no ledger row, not a result"
 }

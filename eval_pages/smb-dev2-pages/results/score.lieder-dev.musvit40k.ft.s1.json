@@ -1,0 +1,19 @@
+{
+ "by_page_staff_count": {
+  "2 staves": {
+   "n_pages": 24,
+   "n_with_prediction": 24,
+   "omr_ned_all_pages": 0.1275882332607418,
+   "omr_ned_pages_with_prediction": 0.1275882332607418
+  }
+ },
+ "manifest": "/data/nfs/ruggsea/historical-omr/data/eval/openscore-lieder-camera-dev/manifest.jsonl",
+ "pred_dir": "/tmp/claude-1004/-data-nfs-ruggsea-historical-omr/5a63dbab-6a9d-4e7a-9d6e-6b03501f8e05/scratchpad/pr/lieder/pred.musvit40k.ft.s1",
+ "n_pages": 24,
+ "n_with_prediction": 24,
+ "n_placeholder": 0,
+ "omr_ned_all_pages": 0.1275882332607418,
+ "omr_ned_pages_with_prediction": 0.1275882332607418,
+ "harness_hash": "47ede4e5f495926e",
+ "note": "manifest scorer, no ledger row, not a result"
+}

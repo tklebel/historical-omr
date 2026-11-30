@@ -1,17 +1,17 @@
 """Page reader: a system finder plus our line reader, so page-level sets can be scored (branch exp/page-reader).
 
-Our SMT model reads ONE system (a line of piano music, two staves) per image. The page-level sets (SMB pages, Lieder, Quartets, Polish, MusiCorpus,
-CollabScore) are whole pages. This script wraps the model for piano pages in five stages that run in three Python environments, passing files:
+Our SMT model reads ONE system (a line of music, trained on piano systems) per image. The page-level sets (SMB pages, Lieder, Quartets, Polish, MusiCorpus,
+CollabScore) are whole pages. This script wraps the model for whole pages in five stages that run in three Python environments, passing files:
 
   build-smb  (.venv)      SMB dev2 pages -> eval_pages/smb-dev2-pages/ (page images, page-level truth MusicXML, manifest, region boxes)
   find       (homr venv)  homr 0.7.1 staff detection (its own detect_staffs_in_image + repair_systems, used as a library) -> systems.json:
-                          per page the systems (boxes in page pixels, staves per system). A page whose systems are not all two-staff is "not_piano".
-  decode     (.venv-gpu)  crop every system of every piano page with a margin, read it with a run dir (manifest.json + last.pt) -> systems.<run>.jsonl
+                          per page the systems (boxes in page pixels, staves per system as homr groups them). Every system is cut whatever its staff count.
+  decode     (.venv-gpu)  crop every system of every page with a margin, read it with a run dir (manifest.json + last.pt) -> systems.<run>.jsonl
   join       (.venv)      per-system LMX -> MusicXML with the converter of train/predict_smt.py, systems joined in page order into one single-part
                           two-staff MusicXML per page: <out>/<page_id>.musicxml (the layout of ops/score_manifest.py). Later systems lose a clef/key/time
                           that repeats the running one, and their durations are rescaled when divisions differ.
   score      (.venv)      the comparison of ops/score_manifest.py (musicdiff, harness._parse_csv, harness._ned) over ALL pages of the manifest: a page with
-                          no prediction (not piano, nothing decoded) gets the harness placeholder = NED 1. Writes no ledger row; records harness_hash.
+                          no prediction (no system found, nothing decoded) gets the harness placeholder = NED 1. Writes no ledger row; records harness_hash; --systems adds a breakdown by the page's staff count per system. A page that crashes musicdiff counts as NED 1 and is listed.
   boxes      (any)        precision/recall of the found system boxes against the SMB region boxes (IoU > 0.5).
 
 eval/harness.py is imported read-only and never changed. Typical run (see the issue for the exact commands):
@@ -145,7 +145,7 @@ def find(a):
                 unit_in *= abs(to_input((0, 1))[1] - to_input((0, 0))[1])   # unit size back to input pixels (vertical scale of the mapping)
                 systems.append({"box": [x0, y0, x1, y1], "n_staves": n_staves, "unit": unit_in})
             systems.sort(key=lambda s: (s["box"][1], s["box"][0]))
-            status = "piano" if systems and all(s["n_staves"] == 2 for s in systems) else "not_piano"
+            status = "ok" if systems else "no_systems"   # every system is cut whatever its staff count (Ruggero 2026-11-30: the model is not piano only)
             done[pid] = {"status": status, "systems": systems}
         except Exception as e:  # noqa: BLE001  homr raises plain Exception("No staffs found") and similar: record the page as failed, keep going
             done[pid] = {"status": "finder_failed", "systems": [], "error": f"{type(e).__name__}: {str(e)[:120]}"}
@@ -165,7 +165,7 @@ def crops_of(manifest, systems, crop_dir: Path):
     import cv2
     for r in manifest:
         s = systems.get(r["page_id"])
-        if not s or s["status"] != "piano":
+        if not s or not s["systems"]:
             continue
         img = None
         for k, sy in enumerate(s["systems"]):
@@ -275,7 +275,7 @@ def join(a):
     how = convert_lines(target, {k.replace("#", "_"): r[key] for k, r in preds.items()}, xml_dir)
     stats = {"pages": 0, "joined": 0, "systems": 0, "systems_unconvertible": 0, "pages_no_system_converted": 0}
     for pid, s in systems.items():
-        if s["status"] != "piano":
+        if not s["systems"]:
             continue
         stats["pages"] += 1
         files = []
@@ -305,26 +305,61 @@ def score(a):
     from eval import harness
     rows = [r for r in read_jsonl(a.manifest) if r["tier"] == a.tier]
     pred = Path(a.pred_dir)
-    with tempfile.TemporaryDirectory() as w:
-        w = Path(w)
-        for sub in ("gt", "pred", "out"):
-            (w / sub).mkdir()
-        have = []
-        for i, r in enumerate(rows):
-            shutil.copy(r["gt"], w / "gt" / f"{i}.musicxml")
-            p = pred / f"{r['page_id']}.musicxml"
-            if p.exists() and p.stat().st_size:
-                shutil.copy(p, w / "pred" / f"{i}.musicxml")
-                have.append(i)
-            else:
-                (w / "pred" / f"{i}.musicxml").write_text(harness.PLACEHOLDER)
-        p = subprocess.run([sys.executable, "-m", "musicdiff", "--ml_training_evaluation", "--ground_truth_folder", "gt", "--predicted_folder", "pred",
-                            "--output_folder", "out"], cwd=w, capture_output=True, text=True)
-        assert p.returncode == 0, p.stderr[-500:]
-        pages = harness._parse_csv(w / "out" / "output.csv")
+    have = [i for i, r in enumerate(rows) if (pred / f"{r['page_id']}.musicxml").exists() and (pred / f"{r['page_id']}.musicxml").stat().st_size]
+    pages, crashed = {}, []
+
+    def run_batch(idx):
+        """musicdiff over the pages idx; if it crashes on one (e.g. an 'inexpressible' duration in a joined page), split until the page is alone, then count it as a
+        placeholder (NED 1) and list it in n_scorer_crash."""
+        with tempfile.TemporaryDirectory() as w:
+            w = Path(w)
+            for sub in ("gt", "pred", "out"):
+                (w / sub).mkdir()
+            for i in idx:
+                shutil.copy(rows[i]["gt"], w / "gt" / f"{i}.musicxml")
+                src = pred / f"{rows[i]['page_id']}.musicxml"
+                if i in have_set:
+                    shutil.copy(src, w / "pred" / f"{i}.musicxml")
+                else:
+                    (w / "pred" / f"{i}.musicxml").write_text(harness.PLACEHOLDER)
+            p = subprocess.run([sys.executable, "-m", "musicdiff", "--ml_training_evaluation", "--ground_truth_folder", "gt", "--predicted_folder", "pred",
+                                "--output_folder", "out"], cwd=w, capture_output=True, text=True)
+            if p.returncode == 0:
+                pages.update(harness._parse_csv(w / "out" / "output.csv"))
+                return
+        if len(idx) == 1:
+            assert idx[0] in have_set, "the scorer crashed on a placeholder: " + p.stderr[-300:]
+            crashed.append(rows[idx[0]]["page_id"])
+            have_set.discard(idx[0])
+            run_batch(idx)
+            return
+        h = len(idx) // 2
+        run_batch(idx[:h])
+        run_batch(idx[h:])
+
+    have_set = set(have)
+    run_batch(list(range(len(rows))))
+    have = sorted(have_set)
     allp = [pages[i] for i in range(len(rows))]
     hv = [pages[i] for i in have]
-    res = {"manifest": a.manifest, "pred_dir": str(pred), "n_pages": len(rows), "n_with_prediction": len(have), "n_placeholder": len(rows) - len(have),
+    by_staves = {}
+    if a.systems:   # break the score down by the page's most common staff count per system: 1, 2, 3, 4+; pages with no system found are their own group
+        systems = json.loads(Path(a.systems).read_text())
+        groups = {}
+        for i, r in enumerate(rows):
+            sy = systems.get(r["page_id"], {}).get("systems", [])
+            if not sy:
+                g = "no system found"
+            else:
+                counts = [x["n_staves"] for x in sy]
+                m = max(set(counts), key=counts.count)
+                g = f"{m} staves" if m <= 3 else "4+ staves"
+            groups.setdefault(g, []).append(i)
+        for g, idx in sorted(groups.items()):
+            hv_g = [pages[i] for i in idx if i in have]
+            by_staves[g] = {"n_pages": len(idx), "n_with_prediction": len(hv_g), "omr_ned_all_pages": harness._ned([pages[i] for i in idx]),
+                            "omr_ned_pages_with_prediction": harness._ned(hv_g) if hv_g else None}
+    res = {"by_page_staff_count": by_staves, "manifest": a.manifest, "pred_dir": str(pred), "n_pages": len(rows), "n_with_prediction": len(have), "n_placeholder": len(rows) - len(have), "n_scorer_crash": len(crashed), "scorer_crash_pages": crashed,
            "omr_ned_all_pages": harness._ned(allp), "omr_ned_pages_with_prediction": harness._ned(hv) if hv else None,
            "harness_hash": harness.harness_hash(), "note": "manifest scorer, no ledger row, not a result"}
     write_atomic(Path(a.out), json.dumps(res, indent=1))
@@ -382,7 +417,7 @@ def main():
     p = sp.add_parser("find"); p.add_argument("manifest"); p.add_argument("out"); p.add_argument("--shard"); p.set_defaults(f=find)
     p = sp.add_parser("decode"); p.add_argument("run"); p.add_argument("manifest"); p.add_argument("systems"); p.add_argument("crops"); p.add_argument("out"); p.set_defaults(f=decode)
     p = sp.add_parser("join"); p.add_argument("run"); p.add_argument("systems"); p.add_argument("preds"); p.add_argument("out"); p.set_defaults(f=join)
-    p = sp.add_parser("score"); p.add_argument("manifest"); p.add_argument("pred_dir"); p.add_argument("out"); p.add_argument("--tier", default="tuning"); p.set_defaults(f=score)
+    p = sp.add_parser("score"); p.add_argument("manifest"); p.add_argument("pred_dir"); p.add_argument("out"); p.add_argument("--tier", default="tuning"); p.add_argument("--systems"); p.set_defaults(f=score)
     p = sp.add_parser("boxes"); p.add_argument("systems"); p.add_argument("regions"); p.add_argument("--out"); p.add_argument("--kept-only", action="store_true")
     p.add_argument("--margin-v", type=float, default=MARGIN_V); p.add_argument("--margin-x", type=float, default=MARGIN_X); p.set_defaults(f=boxes)
     a = ap.parse_args()
