@@ -30,7 +30,7 @@ def draw_params(rng):
 
 def _smooth_noise(rng, h, w, cell):
     small = rng.random((max(2, h // cell + 2), max(2, w // cell + 2))).astype(np.float32)
-    return np.asarray(Image.fromarray((small * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC), np.float32) / 255
+    return np.asarray(Image.fromarray((small * 255).astype(np.uint8)).resize((w, h), Image.Resampling.BICUBIC), np.float32) / 255
 
 
 def place_words(h, w, content_top, content_bot, rng, edge=0):
@@ -94,7 +94,7 @@ def degrade(img, rng, mode):
     paper = p["paper_grey"] - p["stain"] * _smooth_noise(rng, h, w, 120)
     out = np.clip(paper * (1 - ink), 0, 1)
     out = Image.fromarray((out * 255).astype(np.uint8))
-    out = out.rotate(p["rotation_deg"], resample=Image.BICUBIC, fillcolor=int(255 * p["paper_grey"]))
+    out = out.rotate(p["rotation_deg"], resample=Image.Resampling.BICUBIC, fillcolor=int(255 * p["paper_grey"]))
     blur = p["blur_frac"] * h
     if blur > 0.05:
         out = out.filter(ImageFilter.GaussianBlur(blur))
@@ -133,8 +133,8 @@ def _paper_bg():
 def _shift_rotate(img, dx, dy, deg):
     pil = Image.fromarray(img)
     if deg:
-        pil = pil.rotate(deg, resample=Image.BICUBIC, fillcolor=255)
-    return np.asarray(pil.transform(pil.size, Image.AFFINE, (1, 0, -dx, 0, 1, -dy), resample=Image.BILINEAR, fillcolor=255))
+        pil = pil.rotate(deg, resample=Image.Resampling.BICUBIC, fillcolor=255)
+    return np.asarray(pil.transform(pil.size, Image.Transform.AFFINE, (1, 0, -dx, 0, 1, -dy), resample=Image.Resampling.BILINEAR, fillcolor=255))
 
 
 def paper_texture(img, rng, bg_files):
@@ -400,7 +400,8 @@ def degrade_v2(img: np.ndarray, rng: np.random.Generator, plan: dict | None = No
     _RECENT.append(cv2.resize(ink, (max(8, w // 2), max(8, h // 2)), interpolation=cv2.INTER_AREA))
     del _RECENT[:-16]
 
-    bridge = cv2.morphologyEx((ink_bin & ~lines).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((int(thick) + 2, 1), np.uint8))
+    sym_bin = (ink_bin & ~lines).astype(np.uint8)
+    bridge = np.maximum(cv2.morphologyEx(sym_bin, cv2.MORPH_CLOSE, np.ones(((int(thick) + 2) | 1, 1), np.uint8)), sym_bin)   # odd kernel, keeps every pixel
     n, lab, stats, _ = cv2.connectedComponentsWithStats(bridge, connectivity=8)
     lab = np.where(ink_bin, lab, 0)
     sym = ink * (lab > 0)
@@ -416,11 +417,15 @@ def degrade_v2(img: np.ndarray, rng: np.random.Generator, plan: dict | None = No
         mx, my = np.meshgrid(xs, np.arange(h, dtype=np.float32))
         line_ink = cv2.remap(line_ink, mx, my + dy[None, :], cv2.INTER_LINEAR)
     alpha = np.maximum(line_ink, sym)
-    if "neighbour_ink" in plan:
+    staff_rows = np.flatnonzero(lines.any(1))
+    if "neighbour_ink" in plan and len(staff_rows):
         sh = max(2, int(h * plan["neighbour_ink"]["height"]))
-        strip = alpha[h // 2 - sh // 2 : h // 2 - sh // 2 + sh]
-        alpha[:sh] = np.maximum(alpha[:sh], strip[::-1])
-        alpha[h - sh :] = np.maximum(alpha[h - sh :], strip)
+        top, bot = int(staff_rows.min()), int(staff_rows.max()) + 1
+        above = alpha[max(0, bot - sh) : bot]   # the system above leaves the bottom of its lower staff at our top edge
+        below = alpha[top : top + sh]           # the system below leaves the top of its upper staff at our bottom edge
+        alpha = np.concatenate([above, alpha, below])   # in new margin rows, so it never covers this line's own ink
+        lab = np.pad(lab, ((len(above), len(below)), (0, 0)))
+        h = alpha.shape[0]
 
     b = (alpha > 0.5).astype(np.uint8)
     if "ink_width" in plan or "blotch" in plan:

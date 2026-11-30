@@ -232,7 +232,7 @@ def test_v2_every_operation_runs_alone_and_changes_the_line():
     for op in D.V2:
         rng = np.random.default_rng(1)
         out = D.degrade_v2(img, rng, D.draw_v2(rng, off | {op: {k: hi for k, (lo, hi) in D.V2[op][1].items()}}))
-        assert out.shape == clean.shape and not np.array_equal(out, clean), op
+        assert (out.shape == clean.shape or op == "neighbour_ink") and not np.array_equal(out[: clean.shape[0]], clean), op
 
 
 def test_train_smt_age_v2_changes_pixels_and_keeps_model_height(tmp_path):
@@ -260,3 +260,35 @@ def test_v2_move_symbols_moves_every_pixel_of_a_symbol_together_and_refuses_coll
             dy, dx = ys1.min() - ys0.min(), xs1.min() - xs0.min()
             assert abs(dy) <= 2 and abs(dx) <= 4 and np.array_equal(ys1 - dy, ys0) and np.array_equal(xs1 - dx, xs0)
         assert out_lab[out > 0.5].min() > 0 and not ((out_lab == 1)[:, :-1] & (out_lab == 2)[:, 1:]).any(), "symbols touch"
+
+
+
+def test_v2_neighbour_ink_brings_staff_lines_not_only_barlines():
+    """Found in the viewer: the strip came from the middle of the line (between the staves), so the edges got barlines
+    without staff lines. Now the top edge carries the bottom of the lower staff and the bottom edge the top of the upper one."""
+    import cv2
+    img = np.full((360, 900), 255, np.uint8)
+    for top in (60, 240):                            # a grand staff: two staves with a wide gap, as in the real lines
+        for k in range(5):
+            img[top + 14 * k: top + 14 * k + 2, 20:880] = 0
+    img[60:298, 450:452] = 0                         # a barline through both staves and the gap between them
+    rng = np.random.default_rng(0)
+    plan = D.draw_v2(rng, dict.fromkeys(D.V2) | {"neighbour_ink": {"height": 0.12}})
+    out = D.degrade_v2(img, rng, plan)
+    sh = int(img.shape[0] * 0.12)
+    assert out.shape[0] == img.shape[0] + 2 * sh, "the neighbour strips go into new margin rows"
+    assert np.array_equal(out[sh:-sh] < 128, img < 128), "the line's own ink is not covered"
+    for edge in (out[:sh], out[-sh:]):
+        long_rows = cv2.morphologyEx((edge < 128).astype(np.uint8), cv2.MORPH_OPEN, np.ones((1, 301), np.uint8)).any(1)
+        assert long_rows.sum() >= 2, "no staff lines in the neighbour strip"
+
+
+def test_v2_empty_plan_keeps_every_ink_pixel():
+    """Found by the neighbour test: an even closing kernel dropped the top row of some symbol pieces in every call."""
+    img = np.full((360, 900), 255, np.uint8)
+    for top in (60, 240):
+        for k in range(5):
+            img[top + 14 * k: top + 14 * k + 2, 20:880] = 0
+    img[60:298, 450:452] = 0
+    for line in (img, v2_line()):
+        assert np.array_equal(D.degrade_v2(line, np.random.default_rng(0), {}) < 128, line < 128)

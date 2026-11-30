@@ -138,6 +138,8 @@ STAFF_PAD = {"pdmx-piano-norm": 1.4}
 
 def load_image(path: str, pad: float = 1.0, age: tuple = ("none", 0.0)) -> np.ndarray:
     img = cv2.imread(path, cv2.IMREAD_GRAYSCALE)
+    if img is None:
+        raise OSError(f"cannot read the line picture {path}")
     if pad > 1:
         extra = round(img.shape[0] * (pad - 1))
         img = np.pad(img, ((extra // 2, extra - extra // 2), (0, 0)), constant_values=255)
@@ -148,7 +150,7 @@ def load_image(path: str, pad: float = 1.0, age: tuple = ("none", 0.0)) -> np.nd
 
 
 def batch(rows: list[dict], w2i: dict, train: bool, age: tuple = ("none", 0.0), target: str = "kern"):
-    imgs = [augment(load_image(r["image"], STAFF_PAD.get(r.get("source"), 1.0), age)) if train
+    imgs = [augment(load_image(r["image"], STAFF_PAD.get(r.get("source", ""), 1.0), age)) if train
             else torch.from_numpy(load_image(r["image"]) / 255.0)[None].float()
             for r in rows]
     seqs = [[w2i["<bos>"]] + [w2i.get(t, w2i["<unk>"]) for t in row_tokens(r, target)] + [w2i["<eos>"]] for r in rows]
@@ -190,6 +192,8 @@ def kern_text(ekern: str) -> str:
 def transcoda_image(path: str, train: bool) -> tuple[torch.Tensor, int]:
     """Model-card preprocessing: width 1050 keeping aspect, top-crop or white-pad to 1485, RGB in [-1,1]. Returns (3,1485,1050), content height."""
     img = cv2.imread(path, cv2.IMREAD_GRAYSCALE)
+    if img is None:
+        raise OSError(f"cannot read the line picture {path}")
     img = cv2.resize(img, (TR_W, max(1, int(img.shape[0] * TR_W / img.shape[1]))), interpolation=cv2.INTER_LINEAR)[:TR_H]
     if train:
         img = (augment(img).squeeze(0).numpy() * 255).astype(np.uint8)[:TR_H]

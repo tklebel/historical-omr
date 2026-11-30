@@ -135,6 +135,8 @@ STAFF_PAD = {"pdmx-piano-norm": 1.4}
 
 def load_image(path: str, pad: float = 1.0, age: tuple = ("none", 0.0)) -> np.ndarray:
     img = cv2.imread(path, cv2.IMREAD_GRAYSCALE)
+    if img is None:
+        raise OSError(f"cannot read the line picture {path}")
     if pad > 1:
         extra = round(img.shape[0] * (pad - 1))
         img = np.pad(img, ((extra // 2, extra - extra // 2), (0, 0)), constant_values=255)
@@ -148,14 +150,14 @@ def damage_report(rows: list[dict], age: tuple, n: int = 32) -> tuple[int, int]:
     """How many of the first n training pictures differ from their clean version when load_image gets this --age setting
     (the proof line that train.log lacked for the round A damage runs, 2026-11-27). Uses the numpy global state, so call it before training seeds it."""
     np.random.seed(0)
-    changed = sum(not np.array_equal(load_image(r["image"], STAFF_PAD.get(r.get("source"), 1.0)), load_image(r["image"], STAFF_PAD.get(r.get("source"), 1.0), age)) for r in rows[:n])
+    changed = sum(not np.array_equal(load_image(r["image"], STAFF_PAD.get(r.get("source", ""), 1.0)), load_image(r["image"], STAFF_PAD.get(r.get("source", ""), 1.0), age)) for r in rows[:n])
     return changed, min(n, len(rows))
 
 
 def batch(rows: list[dict], w2i: dict, train: bool, age: tuple = ("none", 0.0), target: str = "kern"):
     imgs = [torch.from_numpy(load_image(r["image"]) / 255.0)[None].float() if not train
-            else torch.from_numpy(load_image(r["image"], STAFF_PAD.get(r.get("source"), 1.0), age) / 255.0)[None].float() if age[0] == "v2"
-            else augment(load_image(r["image"], STAFF_PAD.get(r.get("source"), 1.0), age))
+            else torch.from_numpy(load_image(r["image"], STAFF_PAD.get(r.get("source", ""), 1.0), age) / 255.0)[None].float() if age[0] == "v2"
+            else augment(load_image(r["image"], STAFF_PAD.get(r.get("source", ""), 1.0), age))
             for r in rows]
     seqs = [[w2i["<bos>"]] + [w2i.get(t, w2i["<unk>"]) for t in row_tokens(r, target)] + [w2i["<eos>"]] for r in rows]
     x = torch.ones(len(imgs), 1, HEIGHT, max(i.shape[2] for i in imgs))
