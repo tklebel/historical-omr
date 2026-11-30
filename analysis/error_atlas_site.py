@@ -21,6 +21,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from analysis.error_atlas import ELEMENTS, KINDS, MANIFEST, read  # noqa: E402
 
 CHUNK = 40
+def display_order():
+    """KINDS order with the kinds added later shown next to their relatives (the TSV keeps the KINDS order)."""
+    after = {"tuplet_lost": ["tuplet_lost_hidden", "tremolo_lost"], "note_extra": ["staff_swap"]}
+    moved = {k for v in after.values() for k in v}
+    order = []
+    for k in KINDS:
+        if k in moved:
+            continue
+        order.append(k)
+        order += [x for x in after.get(k, []) if x in KINDS]
+    return order
+
+
 def units(e):
     """Count of a record in its unit: marks for element records, true notes or rests when it names true ones, else predicted ones."""
     return e.get("n") or (len(e["g"]) if e["g"] else max(len(e["p"]), 1))
@@ -230,7 +243,7 @@ def main():
     for k in inst:
         for m in inst[k]:
             inst[k][m].sort(key=lambda x: -x[3])
-    summary = {"models": models, "labels": {m: label_of(m) for m in models}, "family": {m: family_of(m) for m in models}, "kinds": {k: {"cat": v[0], "label": v[1]} for k, v in KINDS.items()}, "elements": ELEMENTS,
+    summary = {"models": models, "labels": {m: label_of(m) for m in models}, "family": {m: family_of(m) for m in models}, "kinds": {k: {"cat": KINDS[k][0], "label": KINDS[k][1]} for k in display_order()}, "elements": ELEMENTS,
                "lines": line_meta, "inst": inst, "totals": totals, "el_tot": el_tot,
                "stats": {m: dict(v) for m, v in stats.items()}, "pooled_ned": pooled,
                "never": {m: [e for e in ELEMENTS if el_tot[e][m] == 0 and el_tot[e]["gt"] > 0] for m in models}, "bar_spans_found": bar_found, "n_lines": len(rows), "chunk_size": CHUNK,
