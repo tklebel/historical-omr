@@ -8,7 +8,8 @@ probability 1. ScriptedRng fails when degrade_olimpic draws in another order or 
 
 Usage, from the repository root (needs data/raw/git/smt and the paper patches in data/paper_bg or $OMR_PAPER_BG):
     python ops/damage_viewer.py          public build from samples/ only -> docs/damage_viewer.html
-    python ops/damage_viewer.py --lab    adds the lab training sets in data/datasets -> damage_viewer_lab.html (not in git)
+    python ops/damage_viewer.py --lab    adds the lab training sets in data/datasets -> damage_viewer_lab.html
+    python ops/damage_viewer.py --lab --lines 2 --out docs/damage_viewer_lab.html    the published copy (GitHub takes files < 100 MB)
 
 To try a new damage: write f(img, rng) -> img (uint8 grey line at its stored size, before the resize), add a Facet
 with group NEW to FACETS, rerun, and open the page.
