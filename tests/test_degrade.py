@@ -232,7 +232,7 @@ def test_v2_every_operation_runs_alone_and_changes_the_line():
     for op in D.V2:
         rng = np.random.default_rng(1)
         out = D.degrade_v2(img, rng, D.draw_v2(rng, off | {op: {k: hi for k, (lo, hi) in D.V2[op][1].items()}}))
-        assert out.shape == clean.shape and not np.array_equal(out, clean), op
+        assert (out.shape == clean.shape or op == "neighbour_ink") and not np.array_equal(out[: clean.shape[0]], clean), op
 
 
 def test_train_smt_age_v2_changes_pixels_and_keeps_model_height(tmp_path):
@@ -275,7 +275,9 @@ def test_v2_neighbour_ink_brings_staff_lines_not_only_barlines():
     rng = np.random.default_rng(0)
     plan = D.draw_v2(rng, dict.fromkeys(D.V2) | {"neighbour_ink": {"height": 0.12}})
     out = D.degrade_v2(img, rng, plan)
-    sh = int(out.shape[0] * 0.12)
+    sh = int(img.shape[0] * 0.12)
+    assert out.shape[0] == img.shape[0] + 2 * sh, "the neighbour strips go into new margin rows"
+    assert np.array_equal(out[sh:-sh] < 128, img < 128), "the line's own ink is not covered"
     for edge in (out[:sh], out[-sh:]):
         long_rows = cv2.morphologyEx((edge < 128).astype(np.uint8), cv2.MORPH_OPEN, np.ones((1, 301), np.uint8)).any(1)
         assert long_rows.sum() >= 2, "no staff lines in the neighbour strip"
@@ -289,3 +291,14 @@ def test_v2_operations_combine():
     ops = list(D.V2)
     missing = [(a, b) for i, a in enumerate(ops) for b in ops[i + 1:] if not any(a in p and b in p for p in plans)]
     assert not missing, missing
+
+
+def test_v2_empty_plan_keeps_every_ink_pixel():
+    """Found by the neighbour test: an even closing kernel dropped the top row of some symbol pieces in every call."""
+    img = np.full((360, 900), 255, np.uint8)
+    for top in (60, 240):
+        for k in range(5):
+            img[top + 14 * k: top + 14 * k + 2, 20:880] = 0
+    img[60:298, 450:452] = 0
+    for line in (img, v2_line()):
+        assert np.array_equal(D.degrade_v2(line, np.random.default_rng(0), {}) < 128, line < 128)

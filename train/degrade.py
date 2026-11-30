@@ -400,7 +400,8 @@ def degrade_v2(img: np.ndarray, rng: np.random.Generator, plan: dict | None = No
     _RECENT.append(cv2.resize(ink, (max(8, w // 2), max(8, h // 2)), interpolation=cv2.INTER_AREA))
     del _RECENT[:-16]
 
-    bridge = cv2.morphologyEx((ink_bin & ~lines).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((int(thick) + 2, 1), np.uint8))
+    sym_bin = (ink_bin & ~lines).astype(np.uint8)
+    bridge = cv2.morphologyEx(sym_bin, cv2.MORPH_CLOSE, np.ones(((int(thick) + 2) | 1, 1), np.uint8)) | sym_bin   # odd kernel, keeps every pixel
     n, lab, stats, _ = cv2.connectedComponentsWithStats(bridge, connectivity=8)
     lab = np.where(ink_bin, lab, 0)
     sym = ink * (lab > 0)
@@ -420,10 +421,11 @@ def degrade_v2(img: np.ndarray, rng: np.random.Generator, plan: dict | None = No
     if "neighbour_ink" in plan and len(staff_rows):
         sh = max(2, int(h * plan["neighbour_ink"]["height"]))
         top, bot = int(staff_rows.min()), int(staff_rows.max()) + 1
-        above = alpha[max(0, bot - sh) : bot].copy()   # the system above leaves the bottom of its lower staff at our top edge
-        below = alpha[top : top + sh].copy()           # the system below leaves the top of its upper staff at our bottom edge
-        alpha[: len(above)] = np.maximum(alpha[: len(above)], above)
-        alpha[h - len(below) :] = np.maximum(alpha[h - len(below) :], below)
+        above = alpha[max(0, bot - sh) : bot]   # the system above leaves the bottom of its lower staff at our top edge
+        below = alpha[top : top + sh]           # the system below leaves the top of its upper staff at our bottom edge
+        alpha = np.concatenate([above, alpha, below])   # in new margin rows, so it never covers this line's own ink
+        lab = np.pad(lab, ((len(above), len(below)), (0, 0)))
+        h = alpha.shape[0]
 
     b = (alpha > 0.5).astype(np.uint8)
     if "ink_width" in plan or "blotch" in plan:
