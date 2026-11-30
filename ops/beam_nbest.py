@@ -2,10 +2,12 @@
 usage: python ops/beam_nbest.py <run_dir> <eval_set> <tier> [beam=8]   -> <run_dir>/pred/<eval_set>.<tier>.nbest<beam>.jsonl, rows {"page_id","hyps":[{"lmx","logp","fin"}]} best first.
 Same model build, batching and max_len as train/predict_smt.decode; resumable; prints the decode wall time (model load excluded) to stderr."""
 import json, os, sys, time
+for v in ("OMP_NUM_THREADS", "MKL_NUM_THREADS"): os.environ.setdefault(v, "8")   # the beam search runs on the card; keep the host at 8 threads
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "train"))
 import torch
+torch.set_num_threads(8)
 from train.predict_smt import BATCH, run_dims, run_encoder, run_target, select_rows
 from train.train_smt import HEIGHT, MAX_LEN, load_image, model_for
 from train.height_guard import check_height

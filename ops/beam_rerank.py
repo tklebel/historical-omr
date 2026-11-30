@@ -59,6 +59,8 @@ if __name__ == "__main__":
     (dst / "pred").mkdir(parents=True, exist_ok=True)
     shutil.copy(run / "manifest.json", dst / "manifest.json")
     rows = [json.loads(l) for l in (run / "pred" / f"{eval_set}.{tier}.nbest{beam}.jsonl").read_text().splitlines()]
+    n_man = sum(1 for l in (ROOT / 'data' / 'eval' / eval_set / 'manifest.jsonl').read_text().splitlines() if json.loads(l)['tier'] == tier)
+    assert len(rows) == n_man, f'n-best file has {len(rows)} lines, manifest tier has {n_man}: decode did not finish'
     changed = 0
     with open(dst / "pred" / f"{eval_set}.{tier}.jsonl", "w") as f:
         for r in rows:
