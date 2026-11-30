@@ -147,11 +147,16 @@ def build(a):
     w2i = json.loads(T.VOCAB_LMX.read_text())["w2i"]
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    seqs, index, sources = bytearray(), [], []
+    seqs, index, sources, keys = bytearray(), [], [], []
     counts = {}
+    leak = json.loads(Path(a.exclude).read_text()) if a.exclude else {"scores": [], "lines": []}
+    drop_scores = set(leak["scores"])
 
     def add(source: str, key: str, toks: list[str]):
-        c = counts.setdefault(source, {"lines": 0, "tokens": 0, "heldout_lines": 0, "dropped_oov": 0, "dropped_long": 0})
+        c = counts.setdefault(source, {"lines": 0, "tokens": 0, "heldout_lines": 0, "dropped_oov": 0, "dropped_long": 0, "dropped_leak": 0})
+        if key in drop_scores and not source.endswith("-lmx") and ":heldout-only" not in source:   # image-set lines passed upstream's own chain
+            c["dropped_leak"] += 1
+            return
         if len(toks) + 2 > T.MAX_LEN:
             c["dropped_long"] += 1
             return
@@ -163,6 +168,7 @@ def build(a):
             sources.append(source)
         h = heldout(key)
         index.append((len(seqs), len(ids), int(h), sources.index(source)))
+        keys.append(key)
         seqs.extend(bytes(ids))
         c["lines"] += 1
         c["tokens"] += len(ids)
@@ -202,6 +208,9 @@ def build(a):
         train_src = {i for i, s in enumerate(sources) if not s.endswith(":heldout-only")}
         keep = np.array([(r[2] == 1) or (r[3] in train_src) for r in index])
         idx = idx[keep]
+    if a.arm == "16k":
+        keys = [k for k, m in zip(keys, keep) if m]
+    (out / "keys.txt").write_text("\n".join(keys) + "\n")
     np.save(out / "index.npy", idx)
     (out / "seqs.bin").write_bytes(bytes(seqs))
     meta = {"arm": a.arm, "sources": sources, "counts": counts, "lines": int(len(idx)),
@@ -211,6 +220,8 @@ def build(a):
             "corpus": str(CORPUS) if a.arm == "all" else None,
             "corpus_files": {f.name: f.stat().st_size for f in sorted(CORPUS.glob("*.jsonl.gz"))} if a.arm == "all" else None,
             "length_quantiles": {q: lengths[int(q * (len(lengths) - 1))] for q in (0.05, 0.25, 0.5, 0.75, 0.95)},
+            "exclude": {"file": a.exclude, "sha256": hashlib.sha256(Path(a.exclude).read_bytes()).hexdigest(), "scores": len(drop_scores),
+                        "rule": leak.get("rule")} if a.exclude else None,
             "commit": git_commit()}
     (out / "meta.json").write_text(json.dumps(meta, indent=1))
     print(json.dumps({k: meta[k] for k in ("arm", "lines", "train_lines", "heldout_lines", "train_tokens")}))
@@ -309,7 +320,7 @@ def train(a):
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1.0, (s + 1) / a.warmup) if a.warmup else 1.0)
     held = heldout_sets(lines, a.eval_lines)
     man = {"issue": 135, "arm": lines.meta["arm"], "data": str(a.data), "data_meta": lines.meta, "seed": a.seed,
-           "batch": a.batch, "lr": a.lr, "warmup": a.warmup, "dims": dims or "model_for defaults", "max_steps": a.steps, "patience": a.patience, "eval_every": a.eval_every,
+           "batch": a.batch, "lr": a.lr, "warmup": a.warmup, "dims": dims or "model_for defaults", "max_steps": a.steps, "patience": a.patience, "stop_on": a.stop_on, "eval_every": a.eval_every,
            "eval_lines": {k: len(v) for k, v in held.items()}, "trained_params": sum(p.numel() for p in params),
            "commit": git_commit(), "host": os.uname().nodename, "job": os.environ.get("ERIS_JOB"), "step": 0,
            "tokens": 0, "gpu_hours": 0.0, "evals": [], "status": "running"}
@@ -349,7 +360,7 @@ def train(a):
             man["evals"].append(ev)
             man["gpu_hours"] += (time.time() - t0) / 3600
             t0 = time.time()
-            score = ev.get("image", ev.get("corpus"))
+            score = ev.get(a.stop_on, ev.get("image", ev.get("corpus")))
             if score < best:
                 best, since = score, 0
                 man["best"] = ev
@@ -359,7 +370,7 @@ def train(a):
             print(json.dumps(ev), flush=True)
             T.save(out / "manifest.json", man)
             if since >= a.patience:
-                man["stopped"] = f"held-out image-line loss did not fall for {since} steps"
+                man["stopped"] = f"held-out {a.stop_on}-line loss did not fall for {since} steps"
                 break
     man["status"] = "done"
     checkpoint("last.pt")
@@ -372,6 +383,7 @@ def main():
     b = sub.add_parser("build")
     b.add_argument("--arm", choices=["all", "16k"], required=True)
     b.add_argument("--out", required=True)
+    b.add_argument("--exclude", default=None, help="leak file from train/textdec_leak.py: {scores: [score keys], rule}; every corpus line of those scores is dropped")
     t = sub.add_parser("train")
     t.add_argument("--data", required=True)
     t.add_argument("--out", required=True)
@@ -386,6 +398,7 @@ def main():
     t.add_argument("--layers", type=int, default=0, help="decoder layers; 0 = default (8)")
     t.add_argument("--heads", type=int, default=0, help="attention heads; 0 = default (4)")
     t.add_argument("--ff", type=int, default=0, help="feed-forward width; 0 = default (256)")
+    t.add_argument("--stop-on", choices=["image", "corpus"], default="image", help="held-out set the stop rule and best.pt read; corpus = text-only scores (bucket c in #135)")
     t.add_argument("--warmup", type=int, default=0, help="linear learning-rate warm-up steps; 0 = constant rate, as in the recipe")
     a = ap.parse_args()
     build(a) if a.cmd == "build" else train(a)
