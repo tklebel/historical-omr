@@ -168,3 +168,24 @@ def test_malformed_answers_get_minus_one():
     for bad in ("", "C4 quarter measure", "measure key:fifths:0 clef:G2 staff:1", CLEAN.replace("D4 quarter", "D4", 1)):
         assert not check(bad)["well_formed"], bad
         assert reward(bad, CLEAN)[0] == -1.0
+
+
+def test_lmx_plus_marks_and_their_staff_tokens_do_not_move_notes():
+    """In LMX-plus every dynamics/wedge/pedal mark is followed by its own staff token, which does not change the notes' staff (#131).
+    The rules must give the same result as on the plain LMX of the line."""
+    from lmx_rewards import parse, strip_directions
+    plain = line([bar(FULL), bar("F4 voice:1 quarter natural staff:1 D4 quarter E4 quarter F4 quarter"), bar(FULL), bar(FULL)], key=1)
+    plus = plain.replace("D4 quarter", "dynamics:p staff:2 D4 quarter wedge:crescendo staff:2", 1).replace("E4 quarter", "E4 quarter pedal:start staff:2", 1)
+    assert strip_directions(plus.split()) == plain.split()
+    assert check(plus) == check(plain)
+    right = [e for m in parse(strip_directions(plus.split())) for e in m["events"] if e["kind"] == "note" and e["voice"] == 1]
+    assert {e["staff"] for e in right} == {1}
+
+
+PLUS = ROOT / "data" / "datasets" / "olimpic-synthetic-lmxplus" / "train.jsonl"
+
+
+@pytest.mark.skipif(not PLUS.exists(), reason="shared data not linked")
+def test_rules_agree_on_lmx_and_lmx_plus_true_scores():
+    rows = [json.loads(l) for l in PLUS.open()]
+    assert all(check(r["lmx"]) == check(r["lmxplus"]) for r in rows)

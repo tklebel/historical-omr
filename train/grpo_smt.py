@@ -16,8 +16,13 @@ of every rule (penalised or not) on the samples, notes per answer against the tr
 of --heldout training lines that the start model never saw are scored the same way (kind "heldout"). Stops by itself when KL >
 --kill-kl; the other kill criteria of the issue are read from the log by a person.
 
-The output folder looks like a train_smt run (last.pt with model/opt/w2i/step, manifest.json with target lmx and height), so
-train/predict_smt.py decode/convert and ops/score_manifest.py work on it unchanged.
+Start models: any train_smt LMX or LMX-plus run. The model is rebuilt from the start run's manifest (fields encoder, d_model, dim_ff,
+as predict_smt.run_encoder/run_dims on hack/integration), so the hero runs (MuSViT encoder, LMX-plus, #140) load as well as round C.
+Those need hack/integration's train_smt (model_for(encoder=...), row_tokens("lmxplus")); on a tree without it the script refuses.
+--encoder-lr sets the encoder's learning rate apart from the decoder's (0 freezes the encoder).
+
+The output folder looks like a train_smt run (last.pt with model/opt/w2i/step, manifest.json with target, height, encoder, d_model,
+dim_ff), so train/predict_smt.py decode/convert and ops/score_manifest.py work on it unchanged.
 
 usage: python train/grpo_smt.py --init data/models/linz_runs/beat3.agerender.s1 --arm C --seed 1 --steps 2000 --out runs/hack.138.grpo.C.s1
 """
@@ -40,8 +45,28 @@ from lmx_rewards import PILOT_WEIGHTS, RULES, reward   # noqa: E402
 from sample_decode import sample   # noqa: E402
 
 ARMS = {"B": {}, "C": PILOT_WEIGHTS}
+TARGETS = {"lmx": "lmx", "lmxplus": "lmxplus"}   # target -> field of a data row holding its text
+
+
+def model_kwargs(man: dict) -> dict:
+    """train_smt.model_for arguments that rebuild a run's model from its manifest: nothing for a stock run (ConvNeXt, width 256), so
+    main's model_for works; encoder/pretrained/d_model/dim_ff for the hack/integration runs (pretrained=False: last.pt is loaded next)."""
+    kw = {}
+    if man.get("encoder", "convnext") != "convnext":
+        kw.update(encoder=man["encoder"], pretrained=False)
+    if man.get("d_model", 256) != 256 or man.get("dim_ff", 256) != 256:
+        kw.update(d_model=man.get("d_model", 256), dim_ff=man.get("dim_ff", 256))
+    return kw
+
+
+def build_model(model_for, w2i: dict, man: dict):
+    kw = model_kwargs(man)
+    try:
+        return model_for(w2i, **kw)
+    except TypeError as e:
+        sys.exit(f"this tree's train_smt.model_for cannot build the start model ({kw}): {e}. Run from a tree with hack/integration's train_smt.")
 CODE_FILES = ("train/grpo_smt.py", "train/lmx_rewards.py", "train/sample_decode.py", "train/fast_decode.py", "train/train_smt.py",
-              "train/degrade.py", "train/vocab_lmx.json", "eval/harness.py")
+              "train/degrade.py", "train/encoder_musvit.py", "train/vocab_lmx.json", "train/vocab_lmxplus.json", "eval/harness.py")
 
 
 def group_advantages(rewards: torch.Tensor, g: int, eps: float = 1e-4) -> torch.Tensor:
@@ -134,6 +159,7 @@ def main():
     ap.add_argument("--g", type=int, default=8, help="answers sampled per picture (G)")
     ap.add_argument("--temperature", type=float, default=1.0)
     ap.add_argument("--lr", type=float, default=3e-6)
+    ap.add_argument("--encoder-lr", type=float, default=None, help="learning rate of model.encoder (default: --lr; 0 freezes the encoder)")
     ap.add_argument("--beta", type=float, default=0.02, help="weight of the KL to the frozen start model")
     ap.add_argument("--alpha", type=float, default=0.5, help="weight of the supervised CE on the true score")
     ap.add_argument("--heldout", type=int, default=64)
@@ -156,18 +182,29 @@ def main():
 
     from train_smt import HEIGHT, MAX_LEN, WORKERS, StepBatches, load_image, model_for, row_tokens, save, select
     init_man = json.loads((a.init / "manifest.json").read_text())
-    if init_man.get("target") != "lmx" or int(init_man.get("height", 256)) != HEIGHT:
-        sys.exit(f"{a.init}: target {init_man.get('target')} height {init_man.get('height')}; GRPO needs an LMX model at height {HEIGHT}")
+    target = init_man.get("target")
+    if target not in TARGETS or int(init_man.get("height", 256)) != HEIGHT:
+        sys.exit(f"{a.init}: target {target} height {init_man.get('height')}; GRPO needs an LMX or LMX-plus model at height {HEIGHT}")
+    field = TARGETS[target]
     recipe, n_lines, age = init_man["recipe"], init_man["lines"], (init_man.get("age", "none"), init_man.get("age_share", 1.0) or 1.0)
-    rows = [r for r in select(recipe, n_lines) if len(row_tokens(r, "lmx")) + 2 <= MAX_LEN]
+    rows = [r for r in select(recipe, n_lines) if len(row_tokens(r, target)) + 2 <= MAX_LEN]
+    if row_tokens(rows[0], target) != rows[0][field].split():   # main's row_tokens has no lmxplus branch and would hand back LMX silently
+        sys.exit(f"this tree's train_smt.row_tokens does not read the {field} field; run from a tree with hack/integration's train_smt")
     data_sha = hashlib.sha256("\n".join(r["id"] for r in rows).encode()).hexdigest()
     if data_sha != init_man.get("data_ids_sha"):
         sys.exit(f"the lines selected now ({data_sha[:12]}) are not the start model's training lines ({str(init_man.get('data_ids_sha'))[:12]})")
     first = recipe.split(",")[0].split(":")[0]   # held-out: the next lines of the first source's seeded order, never trained on
     seen = {r["id"] for r in rows}
     n_first = sum(r["source"] == first for r in rows)
-    heldout = [r for r in select(f"{first}:1", n_first + a.heldout) if r["id"] not in seen
-               and len(row_tokens(r, "lmx")) + 2 <= MAX_LEN][: a.heldout]
+    try:
+        heldout = [r for r in select(f"{first}:1", n_first + a.heldout) if r["id"] not in seen
+                   and len(row_tokens(r, target)) + 2 <= MAX_LEN][: a.heldout]
+        heldout_kind = "unseen"
+    except SystemExit:   # the start model trained on every line of its first source (the hero runs use all lines): none is unseen
+        heldout = []
+    if len(heldout) < a.heldout:   # fall back to seen lines: still shows note-count drift and rule rates, not generalisation
+        heldout, heldout_kind = rows[-a.heldout:], "seen"
+    print(f"held-out check: {len(heldout)} {heldout_kind} training lines", flush=True)
 
     a.out.mkdir(parents=True, exist_ok=True)
     ck_path, man_path = a.out / "last.pt", a.out / "manifest.json"
@@ -176,12 +213,22 @@ def main():
     i2w = {i: t for t, i in w2i.items()}
     eos = w2i["<eos>"]
     torch.manual_seed(a.seed)
-    model = model_for(w2i).to(dev)
+    model = build_model(model_for, w2i, init_man).to(dev)
     model.load_state_dict(start["model"])
     ref = copy.deepcopy(model).eval().requires_grad_(False)
-    opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=0.0)
+    enc_lr = a.lr if a.encoder_lr is None else a.encoder_lr
+    enc_params = list(model.encoder.parameters())
+    enc_ids = {id(p) for p in enc_params}
+    groups = [{"params": [p for p in model.parameters() if id(p) not in enc_ids], "lr": a.lr}]
+    if enc_lr > 0:
+        groups.append({"params": enc_params, "lr": enc_lr})
+    else:   # frozen encoder: no gradient, no optimizer group
+        for p in enc_params:
+            p.requires_grad_(False)
+    opt = torch.optim.AdamW(groups, weight_decay=0.0)
     man = {"issue": a.issue, "kind": "grpo", "arm": a.arm, "weights": ARMS[a.arm], "init": str(a.init),
-           "init_md5": hashlib.md5((a.init / "last.pt").read_bytes()).hexdigest(), "recipe": recipe, "lines": n_lines, "target": "lmx",
+           "init_md5": hashlib.md5((a.init / "last.pt").read_bytes()).hexdigest(), "recipe": recipe, "lines": n_lines, "target": target,
+           **{k: init_man[k] for k in ("encoder", "d_model", "dim_ff") if k in init_man}, "encoder_lr": enc_lr, "heldout_kind": heldout_kind,
            "height": HEIGHT, "max_len": MAX_LEN, "age": age[0], "age_share": age[1], "data_ids_sha": data_sha, "seed": a.seed,
            "steps": a.steps, "pictures": a.pictures, "g": a.g, "temperature": a.temperature, "lr": a.lr, "beta": a.beta, "alpha": a.alpha,
            **code_identity(), "hardware": torch.cuda.get_device_name() if cuda else "cpu", "host": os.uname().nodename,
@@ -212,7 +259,7 @@ def main():
                     seq, fin, _ = sample(model, model.forward_encoder(x.to(dev)), w2i, MAX_LEN, temperature=0)
                 texts_out += texts(seq, i2w)
                 fins += fin.tolist()
-                truths += [r["lmx"] for r in chunk]
+                truths += [r[field] for r in chunk]
         _, infos = score_answers(texts_out, truths, fins, ARMS[a.arm])
         row = {"kind": "heldout", "step": step, "finished": float(np.mean(fins)), **summary(infos, truths, "heldout_")}
         log.write(json.dumps(row) + "\n")
@@ -222,7 +269,7 @@ def main():
     step = man["step"]
     if step == 0:
         heldout_eval(0)
-    loader = torch.utils.data.DataLoader(StepBatches(rows, w2i, a.seed, a.pictures, age, "lmx"), batch_size=None,
+    loader = torch.utils.data.DataLoader(StepBatches(rows, w2i, a.seed, a.pictures, age, target), batch_size=None,
                                          sampler=range(step, a.steps), num_workers=WORKERS, prefetch_factor=4, pin_memory=cuda)
     t0 = time.time()
     for x, di, y in loader:

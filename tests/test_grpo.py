@@ -80,3 +80,12 @@ def test_beam_candidates_first_row_is_the_beam_answer():
         n = cseq.shape[1]
         assert cseq[0].tolist() == seq[i, :n].tolist() and bool(cfin[0]) == bool(fin[i])
         assert float(cscore[0]) == pytest.approx(float(score[i]), abs=1e-4)
+
+
+def test_model_is_rebuilt_from_the_manifest():
+    """Stock runs pass nothing (main's model_for works); MuSViT and wider runs pass what predict_smt.run_encoder/run_dims read."""
+    from grpo_smt import model_kwargs
+    assert model_kwargs({"target": "lmx"}) == {}
+    assert model_kwargs({"encoder": "convnext", "d_model": 256, "dim_ff": 256}) == {}
+    assert model_kwargs({"encoder": "musvit"}) == {"encoder": "musvit", "pretrained": False}
+    assert model_kwargs({"encoder": "musvit", "d_model": 512}) == {"encoder": "musvit", "pretrained": False, "d_model": 512, "dim_ff": 256}

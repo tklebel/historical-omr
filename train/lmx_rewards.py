@@ -26,6 +26,7 @@ PITCH = re.compile(r"^[A-G][0-9]$")
 RATIO = re.compile(r"^(\d+)in(\d+)$")
 ACC = {"sharp", "flat", "natural", "double-sharp", "flat-flat", "natural-flat", "natural-sharp"}
 SHARP_ORDER, FLAT_ORDER = "FCGDAEB", "BEADGCF"
+DIRECTION_PREFIXES = ("dynamics:", "wedge:", "pedal:")   # LMX-plus marks (#131, train/lmxplus_target.py on hack/integration)
 RULES = ("bar_sum", "key_natural", "key_redundant", "tie_pitch", "slur_same")
 PILOT_WEIGHTS = {"bar_sum": 0.05, "tie_pitch": 0.05}   # lambda per rule in the pilot; absent rules are logged only
 
@@ -207,11 +208,27 @@ def well_formed(toks: list[str], ms: list[dict]) -> bool:
     return bool(events) and all(e["dur"] > 0 or e["grace"] or e.get("measure_rest") for e in events)
 
 
+def strip_directions(toks: list[str]) -> list[str]:
+    """LMX-plus -> LMX for the rules: drop every direction mark and the staff token that follows it. That staff token belongs to the
+    mark and does not change the staff of the notes around it (lmxplus_target.strip_plus does the same), so it must not reach parse()."""
+    out, skip_staff = [], False
+    for t in toks:
+        if t.startswith(DIRECTION_PREFIXES):
+            skip_staff = True
+            continue
+        if skip_staff and t.startswith("staff:"):
+            skip_staff = False
+            continue
+        skip_staff = False
+        out.append(t)
+    return out
+
+
 def check(tokens) -> dict:
     """All rules on one answer. bar_frac = share of inner bars broken (the rule-1 penalty). n_notes, n_rests, n_tuplets (tuplet ratio
     words such as 3in2) for the cheating guard: the cheapest way to fix a bar sum is to delete a note or insert a rest (#138 review).
-    Tokens the rules do not know (e.g. LMX-plus dynamics, #131) are ignored."""
-    toks = tokens.split() if isinstance(tokens, str) else list(tokens)
+    LMX-plus marks are removed first (strip_directions); other tokens the rules do not know are ignored."""
+    toks = strip_directions(tokens.split() if isinstance(tokens, str) else list(tokens))
     ms = parse(toks)
     nat, red = key_rules(ms)
     tie, slur = tie_slur(ms)

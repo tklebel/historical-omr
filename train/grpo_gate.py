@@ -53,14 +53,14 @@ def sample_cmd(run: Path, eval_set: str, tier: str, g: int, beam: int, temperatu
     from height_guard import check_height
     from predict_smt import run_target
     from sample_decode import sample
+    from grpo_smt import build_model
     from train_smt import HEIGHT, MAX_LEN, load_image, model_for
     check_height(run, HEIGHT)
-    if run_target(run) != "lmx":
-        sys.exit("the rules read LMX; this run's target is not lmx")
+    check_target(run_target(run))
     ck = torch.load(run / "last.pt", map_location=device, weights_only=False)
     w2i = ck["w2i"]
     i2w = {i: t for t, i in w2i.items()}
-    model = model_for(w2i).to(device).eval()
+    model = build_model(model_for, w2i, json.loads((run / "manifest.json").read_text())).to(device).eval()   # ConvNeXt or MuSViT, from the manifest
     model.load_state_dict(ck["model"])
     rows = [r for r in map(json.loads, (ROOT / "data" / "eval" / eval_set / "manifest.jsonl").read_text().splitlines()) if r["tier"] == tier]
     out = gate_path(run, eval_set, tier, g, beam)
@@ -101,6 +101,14 @@ def sample_cmd(run: Path, eval_set: str, tier: str, g: int, beam: int, temperatu
             print(f"{b + len(chunk)} / {len(rows)}", flush=True)
 
 
+def check_target(target: str):
+    """The rules read LMX and LMX-plus. LMX-plus answers need the LMX-plus converter (train/lmxplus_target.py, hack/integration)."""
+    if target not in ("lmx", "lmxplus"):
+        sys.exit(f"the rules read LMX or LMX-plus; this run's target is {target}")
+    if target == "lmxplus" and not (ROOT / "train" / "lmxplus_target.py").exists():
+        sys.exit("LMX-plus run, but this tree has no train/lmxplus_target.py: run from a tree with hack/integration")
+
+
 def violations(info: dict, weights: dict) -> float:
     return sum(w * (info["bar_frac"] if rule == "bar_sum" else float(bool(info[rule]))) for rule, w in weights.items())
 
@@ -112,7 +120,9 @@ def has_tuplets(gt_path: str) -> bool:
 def pick_cmd(run: Path, eval_set: str, tier: str, g: int, beam: int):
     from eval import harness
     from lmx_rewards import RULES, check
-    from predict_smt import convert_lines
+    from predict_smt import convert_lines, run_target
+    target = run_target(run)
+    check_target(target)
     rows = harness.load_manifest(eval_set, tier)
     gpath = gate_path(run, eval_set, tier, g, beam)
     lines = {r["page_id"]: r for r in map(json.loads, gpath.read_text().splitlines())}
@@ -122,7 +132,7 @@ def pick_cmd(run: Path, eval_set: str, tier: str, g: int, beam: int):
     texts = {f"{p}__{k}": c["lmx"] for p, line in lines.items() for k, c in enumerate(line["cands"])}
     xml_dir = gpath.with_suffix("")
     xml_dir.mkdir(exist_ok=True)
-    convert_lines("lmx", texts, xml_dir)
+    convert_lines(target, texts, xml_dir)
     keys = [(r, f"{r['page_id']}__{k}") for r in rows for k in range(len(lines[r["page_id"]]["cands"]))]
     with tempfile.TemporaryDirectory() as w:   # one musicdiff call over every candidate
         w = Path(w)
