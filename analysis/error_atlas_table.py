@@ -20,7 +20,7 @@ def main():
     if "--models" in args:
         i = args.index("--models"); keep = set(args[i + 1].split(",")); args = args[:i] + args[i + 2:]
     kinds = list(KINDS)
-    cols = ["set", "page_id", "song", "model", "omr_ned", "true_notes", "true_notes_wrong", "line_failed"] + kinds
+    cols = ["set", "page_id", "song", "model", "omr_ned", "true_notes", "true_notes_wrong", "no_output"] + kinds
     with open(out, "w") as f:
         f.write("\t".join(cols) + "\n")
         for spec in args:
@@ -35,7 +35,7 @@ def main():
                     continue
                 c = Counter()
                 for e in r["errors"]:
-                    c[e["k"]] += e.get("n") or max(len(e["g"]), len(e["p"]), 1)
+                    c[e["k"]] += e.get("n") or (len(e["g"]) if e["g"] else max(len(e["p"]), 1))
                 row = [name, r["page_id"], r.get("song") or "", m, ned[r["page_id"]].get(m), r.get("n_gt_notes", 0),
                        r["stats"].get("gt_notes_wrong", r.get("n_gt_notes", 0) if r.get("failed") else 0), int(bool(r.get("failed")))] + [c.get(k, 0) for k in kinds]
                 f.write("\t".join("" if v is None else str(v) for v in row) + "\n")

@@ -7,6 +7,7 @@ usage: python analysis/error_atlas_site.py BUILD_DIR SITE_DIR MODEL=PRED_DIR:RES
   RESULT_JSON the harness result file of the same predictions, for the per-line OMR-NED shown in the tool
 """
 import base64
+import re
 import io
 import json
 import sys
@@ -20,13 +21,20 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from analysis.error_atlas import ELEMENTS, KINDS, MANIFEST, read  # noqa: E402
 
 CHUNK = 40
+def units(e):
+    """Count of a record in its unit: marks for element records, true notes or rests when it names true ones, else predicted ones."""
+    return e.get("n") or (len(e["g"]) if e["g"] else max(len(e["p"]), 1))
+
+
 def label_of(m):
     """Short display name of a model id: homr-0.7.1 -> homr 0.7.1, smt-beat2.agerender.s0 -> round C s0, textmind40k.s1 -> textmind40k s1."""
     if m.startswith("homr"):
         return "homr " + m.split("-", 1)[1]
-    if m.startswith("smt-beat2.agerender"):
-        return "round C " + m.rsplit(".", 1)[1]
-    return m.replace(".s", " s")
+    m2 = re.sub(r"^smt-", "", m)
+    if m2.startswith(("beat2.agerender.", "beat3.agerender.")):
+        return "round C " + m2.rsplit(".", 1)[1]
+    m2 = re.sub(r"\.s(\d+)(?=$|\.)", r" s\1", m2)
+    return re.sub(r"\.step(\d+)$", lambda x: f" @{int(x.group(1)) // 1000}k", m2)
 
 
 def family_of(m):
@@ -34,7 +42,7 @@ def family_of(m):
         return "homr"
     if m.startswith("smt-beat") or m.startswith("beat"):
         return "roundc"
-    if "musvit" in m:
+    if any(x in m for x in ("musvit", "hero", "both40k", "combo40k")):
         return "musvit"
     return "convnext"
 
@@ -173,7 +181,7 @@ def main():
             wrong_ids[m] = {}          # true note id -> (kind, staff, bar)
             el_miss = {}
             for ei, e in enumerate(r["errors"]):
-                n = e.get("n") or max(len(e["g"]), len(e["p"]), 1)
+                n = units(e)
                 key = (e["k"], e["s"], e["b"])
                 if not groups[key][1]:
                     groups[key][1] = e["t"]
@@ -214,7 +222,7 @@ def main():
                 totals[key[0]]["both"] += n
         line_meta.append({"id": pid, "song": row.get("song"), "chunk": chunk_no, "notes": line["notes"],
                           "ned": line["ned"], "n_bars": G["n_bars"], "spans": spans is not None,
-                          "n_err": {m: sum(e.get("n") or max(len(e["g"]), len(e["p"]), 1) for e in line["err"][m] if not e["k"].startswith("el_")) for m in models}})
+                          "n_err": {m: sum(units(e) for e in line["err"][m] if not e["k"].startswith("el_")) for m in models}})
         chunk.append(line)
         if len(chunk) == CHUNK:
             flush()
