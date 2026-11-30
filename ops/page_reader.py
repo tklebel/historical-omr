@@ -366,6 +366,21 @@ def score(a):
     print(json.dumps(res))
 
 
+def score_harness(a):
+    """The frozen scorer itself (eval.harness.score, tuning tier, so no ledger look): writes data/eval/results/<model>/<eval_set>.tuning[.s<seed>].json.
+    A page with no prediction file, or listed in --crash-list (pages on which musicdiff crashes, from `score`), gets None = the harness placeholder = NED 1."""
+    from eval import harness
+    rows = harness.load_manifest(a.eval_set, "tuning")
+    crash = set(json.loads(Path(a.crash_list).read_text()).get("scorer_crash_pages", [])) if a.crash_list else set()
+    files = {}
+    for r in rows:
+        p = Path(a.pred_dir) / f"{r['page_id']}.musicxml"
+        files[r["page_id"]] = p if p.exists() and p.stat().st_size and r["page_id"] not in crash else None
+    res = harness.score(a.model, a.eval_set, "tuning", files, seed_label=f"s{a.seed}" if a.seed else "")
+    print(json.dumps({"model": a.model, "eval_set": a.eval_set, "seed": a.seed, "omr_ned": res["omr_ned"], "ci95": res["ci95"], "n_pages": res["n_pages"],
+                      "n_replaced_by_placeholder": res["n_replaced_by_placeholder"], "n_scorer_crash": len(crash)}))
+
+
 # ---------------------------------------------------------------- boxes
 def iou(a, b):
     ix = max(0, min(a[2], b[2]) - max(a[0], b[0]))
@@ -418,6 +433,8 @@ def main():
     p = sp.add_parser("decode"); p.add_argument("run"); p.add_argument("manifest"); p.add_argument("systems"); p.add_argument("crops"); p.add_argument("out"); p.set_defaults(f=decode)
     p = sp.add_parser("join"); p.add_argument("run"); p.add_argument("systems"); p.add_argument("preds"); p.add_argument("out"); p.set_defaults(f=join)
     p = sp.add_parser("score"); p.add_argument("manifest"); p.add_argument("pred_dir"); p.add_argument("out"); p.add_argument("--tier", default="tuning"); p.add_argument("--systems"); p.set_defaults(f=score)
+    p = sp.add_parser("score-harness"); p.add_argument("model"); p.add_argument("eval_set"); p.add_argument("seed", type=int); p.add_argument("pred_dir")
+    p.add_argument("--crash-list"); p.set_defaults(f=score_harness)
     p = sp.add_parser("boxes"); p.add_argument("systems"); p.add_argument("regions"); p.add_argument("--out"); p.add_argument("--kept-only", action="store_true")
     p.add_argument("--margin-v", type=float, default=MARGIN_V); p.add_argument("--margin-x", type=float, default=MARGIN_X); p.set_defaults(f=boxes)
     a = ap.parse_args()
