@@ -156,6 +156,9 @@ def pick_cmd(run: Path, eval_set: str, tier: str, g: int, beam: int, ckpt: str =
     scored = {cid: per[i] for i, (_, cid) in enumerate(keys)}
     info = {cid: check(t) for cid, t in texts.items()}
     tuplet = {r["page_id"]: has_tuplets(r["gt"]) for r in rows}
+    gpath.with_suffix(".cands.json").write_text(json.dumps({cid: {"ed": scored[cid]["ed"], "numsyms": scored[cid]["numsyms"], "tuplet": tuplet[cid.split("__")[0]],
+        "kind": lines[cid.split("__")[0]]["cands"][int(cid.split("__")[1])]["kind"],
+        **{k: bool(info[cid][k]) for k in RULES}, "bar_frac": info[cid]["bar_frac"], "n_notes": info[cid]["n_notes"]} for cid in scored}))   # per-candidate table for analysis (#138 gate 2)
 
     def line_ned(c):
         return scored[c]["ed"] / max(1, scored[c]["numsyms"])
