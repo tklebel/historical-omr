@@ -267,7 +267,11 @@ def ned_tok(pred, truth) -> float:
 def reward(pred, truth=None, finished: bool = True, weights: dict = PILOT_WEIGHTS) -> tuple[float, dict]:
     """GRPO reward of one sampled answer: -ned_tok to the truth (if given) minus the weighted rule penalties. An answer that never
     ended (hit the length limit) or is not well formed gets -1. Returns (reward, info) with every rule's result for logging."""
-    info = check(pred)
+    try:
+        info = check(pred)
+    except Exception as e:   # never let one odd answer stop a training job: it counts as not well formed
+        info = {"well_formed": False, "error": repr(e), "n_measures": 0, "n_notes": 0, "n_rests": 0, "n_tuplets": 0, "has_time": False,
+                "bar_frac": 0.0, **{k: [] for k in RULES}}
     info["ned_tok"] = ned_tok(pred, truth) if truth is not None else None
     if not finished or not info["well_formed"]:
         return -1.0, info

@@ -189,3 +189,13 @@ PLUS = ROOT / "data" / "datasets" / "olimpic-synthetic-lmxplus" / "train.jsonl"
 def test_rules_agree_on_lmx_and_lmx_plus_true_scores():
     rows = [json.loads(l) for l in PLUS.open()]
     assert all(check(r["lmx"]) == check(r["lmxplus"]) for r in rows)
+
+
+def test_an_answer_that_breaks_the_parser_gets_minus_one_instead_of_an_error(monkeypatch):
+    import lmx_rewards
+
+    def boom(_):
+        raise ValueError("odd token")
+    monkeypatch.setattr(lmx_rewards, "check", boom)
+    r, info = lmx_rewards.reward(CLEAN, CLEAN)
+    assert r == -1.0 and not info["well_formed"] and info["ned_tok"] == 0.0

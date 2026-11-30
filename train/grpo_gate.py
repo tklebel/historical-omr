@@ -21,8 +21,8 @@ Step 2 (CPU) `pick`: converts every candidate to MusicXML, scores every candidat
     changed against greedy, rule rates, and notes / rests / tuplet words against greedy (the cheating guard).
     Writes <gate file>.pick.json. Manifest scorer, no ledger row, not a result.
 
-usage: python train/grpo_gate.py sample RUN olimpic-scanned tuning [--g 8] [--beam 8] [--temperature 1.0] [--seed 0]
-       python train/grpo_gate.py pick   RUN olimpic-scanned tuning [--g 8] [--beam 8]
+usage: python train/grpo_gate.py sample RUN olimpic-scanned tuning [--g 8] [--beam 8] [--temperature 1.0] [--seed 0] [--ckpt step_256000.pt]
+       python train/grpo_gate.py pick   RUN olimpic-scanned tuning [--g 8] [--beam 8] [--ckpt step_256000.pt]
 """
 import argparse
 import json
@@ -42,11 +42,14 @@ RULE_SETS = {   # weights per rule: violations counted as in lmx_rewards.reward 
 }
 
 
-def gate_path(run: Path, eval_set: str, tier: str, g: int, beam: int = 0) -> Path:
-    return run / "pred" / f"{eval_set}.{tier}.gate{g}{f'.beam{beam}' if beam else ''}.jsonl"
+def gate_path(run: Path, eval_set: str, tier: str, g: int, beam: int = 0, ckpt: str = "last.pt") -> Path:
+    """The weights file is part of the name (unless last.pt), so two checkpoints of one run never share (or resume into) one file."""
+    tag = "" if ckpt == "last.pt" else f".{Path(ckpt).stem}"
+    return run / "pred" / f"{eval_set}.{tier}{tag}.gate{g}{f'.beam{beam}' if beam else ''}.jsonl"
 
 
-def sample_cmd(run: Path, eval_set: str, tier: str, g: int, beam: int, temperature: float, seed: int, device: str = "cuda", limit: int = 0):
+def sample_cmd(run: Path, eval_set: str, tier: str, g: int, beam: int, temperature: float, seed: int, device: str = "cuda", limit: int = 0,
+               ckpt: str = "last.pt"):
     import torch
     from beam_decode import beam_candidates
     from fast_decode import greedy
@@ -57,13 +60,14 @@ def sample_cmd(run: Path, eval_set: str, tier: str, g: int, beam: int, temperatu
     from train_smt import HEIGHT, MAX_LEN, load_image, model_for
     check_height(run, HEIGHT)
     check_target(run_target(run))
-    ck = torch.load(run / "last.pt", map_location=device, weights_only=False)
+    ck = torch.load(run / ckpt, map_location=device, weights_only=False)
+    print(f"weights {run / ckpt} (step {ck.get('step')})", flush=True)
     w2i = ck["w2i"]
     i2w = {i: t for t, i in w2i.items()}
     model = build_model(model_for, w2i, json.loads((run / "manifest.json").read_text())).to(device).eval()   # ConvNeXt or MuSViT, from the manifest
     model.load_state_dict(ck["model"])
     rows = [r for r in map(json.loads, (ROOT / "data" / "eval" / eval_set / "manifest.jsonl").read_text().splitlines()) if r["tier"] == tier]
-    out = gate_path(run, eval_set, tier, g, beam)
+    out = gate_path(run, eval_set, tier, g, beam, ckpt)
     out.parent.mkdir(exist_ok=True)   # a run folder copied from linz_runs has no pred/ yet
     done = {json.loads(l)["page_id"] for l in out.read_text().splitlines()} if out.exists() else set()
     rows = [r for r in rows if r["page_id"] not in done][: limit or None]   # --limit: smoke tests only; `pick` needs every line
@@ -117,14 +121,14 @@ def has_tuplets(gt_path: str) -> bool:
     return "<time-modification>" in Path(gt_path).read_text()
 
 
-def pick_cmd(run: Path, eval_set: str, tier: str, g: int, beam: int):
+def pick_cmd(run: Path, eval_set: str, tier: str, g: int, beam: int, ckpt: str = "last.pt"):
     from eval import harness
     from lmx_rewards import RULES, check
     from predict_smt import convert_lines, run_target
     target = run_target(run)
     check_target(target)
     rows = harness.load_manifest(eval_set, tier)
-    gpath = gate_path(run, eval_set, tier, g, beam)
+    gpath = gate_path(run, eval_set, tier, g, beam, ckpt)
     lines = {r["page_id"]: r for r in map(json.loads, gpath.read_text().splitlines())}
     missing = [r["page_id"] for r in rows if r["page_id"] not in lines]
     if missing:
@@ -180,7 +184,7 @@ def pick_cmd(run: Path, eval_set: str, tier: str, g: int, beam: int):
         return {"omr_ned": harness._ned(pages), "ci95": harness.bootstrap_ci(pages), "n_lines": len(pages)}
 
     greedy = choice["greedy"]
-    res = {"run": str(run), "eval_set": eval_set, "tier": tier, "g": g, "beam": beam, "n_lines": len(rows),
+    res = {"run": str(run), "ckpt": ckpt, "eval_set": eval_set, "tier": tier, "g": g, "beam": beam, "n_lines": len(rows),
            "note": "manifest scorer, no ledger row, not a result; oracle rows are ceilings that use the true score", "selections": {}}
     for name, ch in choice.items():
         counts = {k: sum(info[ch[p]][k] for p in ch) / max(1, sum(info[greedy[p]][k] for p in ch)) for k in ("n_notes", "n_rests", "n_tuplets")}
@@ -210,14 +214,15 @@ def main():
     ap.add_argument("--temperature", type=float, default=1.0)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--device", default="cuda", help="cpu only for a smoke test")
+    ap.add_argument("--ckpt", default="last.pt", help="weights file in RUN, e.g. step_256000.pt of a hero run; part of the output file name; give the same to pick")
     ap.add_argument("--limit", type=int, default=0, help="sample only the first N lines (smoke test; pick refuses an incomplete file)")
     a = ap.parse_args()
     if a.tier != "tuning":
         sys.exit("the gate looks at the tuning part only (confirm and sealed are opened once, for a final model)")
     if a.cmd == "sample":
-        sample_cmd(a.run, a.eval_set, a.tier, a.g, a.beam, a.temperature, a.seed, a.device, a.limit)
+        sample_cmd(a.run, a.eval_set, a.tier, a.g, a.beam, a.temperature, a.seed, a.device, a.limit, a.ckpt)
     else:
-        pick_cmd(a.run, a.eval_set, a.tier, a.g, a.beam)
+        pick_cmd(a.run, a.eval_set, a.tier, a.g, a.beam, a.ckpt)
 
 
 if __name__ == "__main__":

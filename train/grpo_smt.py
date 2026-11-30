@@ -25,10 +25,12 @@ The output folder looks like a train_smt run (last.pt with model/opt/w2i/step, m
 dim_ff), so train/predict_smt.py decode/convert and ops/score_manifest.py work on it unchanged.
 
 usage: python train/grpo_smt.py --init data/models/linz_runs/beat3.agerender.s1 --arm C --seed 1 --steps 2000 --out runs/hack.138.grpo.C.s1
+       python train/grpo_smt.py --init <hero run> --init-ckpt step_256000.pt --arm C --seed 0 ... (a hero start at its 256k weights)
 """
 import argparse
 import copy
 import hashlib
+import io
 import json
 import os
 import subprocess
@@ -150,7 +152,8 @@ def code_identity() -> dict:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--init", type=Path, required=True, help="saved SMT run folder (last.pt + manifest.json) to start from")
+    ap.add_argument("--init", type=Path, required=True, help="saved SMT run folder (manifest.json + weights) to start from")
+    ap.add_argument("--init-ckpt", default="last.pt", help="weights file inside --init, e.g. step_256000.pt of a hero run kept with --keep-every")
     ap.add_argument("--arm", choices=sorted(ARMS), required=True)
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--steps", type=int, required=True)
@@ -199,22 +202,27 @@ def main():
     try:
         heldout = [r for r in select(f"{first}:1", n_first + a.heldout) if r["id"] not in seen
                    and len(row_tokens(r, target)) + 2 <= MAX_LEN][: a.heldout]
-        heldout_kind = "unseen"
     except SystemExit:   # the start model trained on every line of its first source (the hero runs use all lines): none is unseen
         heldout = []
+    heldout_kind = "unseen"
     if len(heldout) < a.heldout:   # fall back to seen lines: still shows note-count drift and rule rates, not generalisation
         heldout, heldout_kind = rows[-a.heldout:], "seen"
     print(f"held-out check: {len(heldout)} {heldout_kind} training lines", flush=True)
 
     a.out.mkdir(parents=True, exist_ok=True)
     ck_path, man_path = a.out / "last.pt", a.out / "manifest.json"
-    start = torch.load(a.init / "last.pt", map_location=dev, weights_only=False)
+    start_bytes = (a.init / a.init_ckpt).read_bytes()   # read once: md5 and weights come from the same bytes even if a running job replaces the file
+    start = torch.load(io.BytesIO(start_bytes), map_location=dev, weights_only=False)
+    start_md5 = hashlib.md5(start_bytes).hexdigest()
+    del start_bytes
     w2i = start["w2i"]
     i2w = {i: t for t, i in w2i.items()}
     eos = w2i["<eos>"]
     torch.manual_seed(a.seed)
     model = build_model(model_for, w2i, init_man).to(dev)
     model.load_state_dict(start["model"])
+    init_step = start.get("step")
+    del start   # the start checkpoint also holds its optimizer state (about 1 GB for the 94M hero model): not needed on the card
     ref = copy.deepcopy(model).eval().requires_grad_(False)
     enc_lr = a.lr if a.encoder_lr is None else a.encoder_lr
     enc_params = list(model.encoder.parameters())
@@ -226,8 +234,8 @@ def main():
         for p in enc_params:
             p.requires_grad_(False)
     opt = torch.optim.AdamW(groups, weight_decay=0.0)
-    man = {"issue": a.issue, "kind": "grpo", "arm": a.arm, "weights": ARMS[a.arm], "init": str(a.init),
-           "init_md5": hashlib.md5((a.init / "last.pt").read_bytes()).hexdigest(), "recipe": recipe, "lines": n_lines, "target": target,
+    man = {"issue": a.issue, "kind": "grpo", "arm": a.arm, "weights": ARMS[a.arm], "init": str(a.init), "init_ckpt": a.init_ckpt, "init_step": init_step,
+           "init_md5": start_md5, "recipe": recipe, "lines": n_lines, "target": target,
            **{k: init_man[k] for k in ("encoder", "d_model", "dim_ff") if k in init_man}, "encoder_lr": enc_lr, "heldout_kind": heldout_kind,
            "height": HEIGHT, "max_len": MAX_LEN, "age": age[0], "age_share": age[1], "data_ids_sha": data_sha, "seed": a.seed,
            "steps": a.steps, "pictures": a.pictures, "g": a.g, "temperature": a.temperature, "lr": a.lr, "beta": a.beta, "alpha": a.alpha,
