@@ -862,3 +862,16 @@ Reset done (filled 2026-11-15T00:47Z from date -u): breaker reset 2026-11-15T00:
 - **Alternatives:** the 16,000-line round C recipe at 256k (measured 0.2043, no reason to repeat); waiting for GRPO before the hero (GRPO needs trained weights, so it cannot change the recipe).
 - **Change if:** a quick test shows a component is worse than its control (then that component is left out, per the tree page); the Linz idle queue cannot place 4 cards by 22:00Z (then 3 starts only).
 - **Evidence:** only measured direction for more lines: 8k to 128k improved by about 0.02 (round A/B rows); no run has used more than 128k lines, so the 178k recipe is an extrapolation checked by the quick tests.
+
+## D-2026-11-30-hack-c: what the 40k quick tests decided for the hero run (session historical-omr-dd, 2026-11-30 about 19:30Z; Ruggero's rules of 17:00Z apply)
+- **Read against the two controls** (round C recipe at 40k: 0.3643 / 0.3897; OMR-NED, 1,396 scanned tuning lines, greedy, hash 47ede4e5):
+  - LMX-plus (#131): 0.3502 / 0.3514 vs its 8k-line control 0.3637 / 0.3595, lower in both starts, mean gain 0.011. **In** (one hero start; the rendered set was re-labelled in LMX-plus, 156,233 lines, label equality checked on every row).
+  - MuSViT encoder frozen (#136): 0.4444 / 0.4776. **Out.**
+  - MuSViT encoder fine-tuned from step 0 at 2e-5 with our decoder (#136): **0.2096 / 0.1752**, non-tuplet lines 0.11, tuplet lines 0.34-0.46, no width effect, 6.8 steps/s. **The hero run is built on it** (three counted starts), pending the drawn-picture control and the weights-moved check (L-2026-11-30-musvit-contamination).
+  - Tuplet numbers hidden (#133): 0.5486 / 0.4887, runaway outputs (hit_max_len 74 / 23). **Out.**
+  - Kirill's new damage (#134): 0.3368 / 0.4153, mean equal to the control (0.376 vs 0.377), starts disagree by 0.05. **One hero start of its own** (hero1.musvitv2.s0); the counted starts keep the old damage because they must be the measured combination.
+  - Tuplet-heavy mix (#133): pending at the time of writing.
+- **Hero 1 design:** hero1.musvit.s0/s1/s2 (counted: MuSViT fine-tuned + LMX + old damage, all 136,790 usable lines, 256k steps, --keep-every 32000), hero1.musvitplus.s0 (LMX-plus, all 136,749 LMX-plus lines), hero1.musvitv2.s0 (Kirill's damage). Five cards on the Linz idle queue, sbatch -t 16:00:00. The small ConvNeXt model is not run again tonight: its 40k numbers are 0.15-0.2 behind at the same step.
+- **Alternatives:** the earlier plan (ConvNeXt, LMX-plus, 3 starts + wide decoder) is dropped on the 40k evidence; a wide decoder on MuSViT is untested and not run tonight.
+- **Change if:** the drawn-picture control shows no gain for the MuSViT model on pictures it cannot have seen (then the IMSLP familiarity caveat becomes the headline and the ConvNeXt LMX-plus plan is submitted instead), or the encoder weights did not move (then the result is invalid and the cell is rerun).
+- **Decided by:** the session under Ruggero's delegation of 2026-11-10; his words of 17:00Z: "use all the data we can with the augmentation all of it we can", "dont stop if 0.18 is reached".
