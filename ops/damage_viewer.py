@@ -819,7 +819,7 @@ function draw() {
     return;
   }
   const f = facets[S.f], p = pics(f); S.lv = Math.min(S.lv, p.length - 1);
-  $('title').textContent = S.clean ? 'clean line (c held)' : f.label + ' · ' + levelName(f, S.lv) + (f.mode ? (S.aug ? ' · with SMT augment, as the model saw it' : ' · damage only') : '');
+  $('title').textContent = S.clean ? 'clean line (c held)' : f.label + ' · ' + levelName(f, S.lv) + (f.mode ? (f.key === 'v2' ? ' · as the model saw it (v2 has no SMT augment)' : S.aug ? ' · with SMT augment, as the model saw it' : ' · damage only') : '');
   $('what').textContent = f.what;
   $('levels').replaceChildren(...p.map((_, i) => btn(levelName(f, i), i === S.lv, () => { S.lv = i; draw(); })));
   $('img').src = S.clean ? line().clean : p[S.lv];
