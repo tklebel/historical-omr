@@ -547,7 +547,8 @@ LAB_SETS = {
     "olimpic-synthetic-lmx": "OLiMPiC synthetic (CC BY-SA). In every SMT run: control, page, olimpic, beat2/beat3.",
     "rendered-128k-lmx": (
         "Our MuseScore and Verovio renders (lab only). In beat2.agerender and beat3.agerender with --age olimpic. "
-        "Render-time variety only (renderer, font, scale), no damage at render time."
+        "Render-time variety only (renderer, font, scale), no damage at render time. Lines chosen with the leak "
+        "list in rendered-128k-lmx; the copy the cluster runs read was not compared."
     ),
     "pdmx-piano-norm": "PDMX piano lines (lab only). Stage 1b (none) and stage 1c (page, page+text); padded 1.4x.",
     "grandstaff-norm": "GrandStaff (lab only). Stage 1n (none).",
@@ -568,16 +569,23 @@ def datasets(lab: bool, n_lines: int) -> list[dict]:
                 "rows": [(r["id"], str(SAMPLE_SYN / r["image"]), 1.0) for r in rows],
             }
         ]
-    return [
-        {
-            "name": name,
-            "note": note,
-            "rows": [
-                (r["id"], readable(r["image"]), T.STAFF_PAD.get(name, 1.0)) for r in T.select(f"{name}:1", n_lines)
-            ],
-        }
-        for name, note in LAB_SETS.items()
-    ]
+    excluded = T.excluded
+
+    def excluded_here(src: str) -> set[str]:
+        """The shared data folder keeps the rendered-128k leak list only under rendered-128k-lmx."""
+        return excluded(src if (T.DATASETS / src / "leak_check.json").exists() else f"{src}-lmx")
+
+    with mock.patch.object(T, "excluded", excluded_here):
+        return [
+            {
+                "name": name,
+                "note": note,
+                "rows": [
+                    (r["id"], readable(r["image"]), T.STAFF_PAD.get(name, 1.0)) for r in T.select(f"{name}:1", n_lines)
+                ],
+            }
+            for name, note in LAB_SETS.items()
+        ]
 
 
 def overview_html() -> str:
