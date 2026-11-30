@@ -110,3 +110,42 @@ It gains 0.0142 over musvit alone but is worse than choosing whole lines (0.1505
 - Tuning set, not a claim: selector scores are development numbers, not audited.
 
 VERDICT: yes, a selector is worth building. A no-training rule (bar-sum violations, ties to musvit) lifts musvit from 0.1752 to 0.1505 with homr (gain 0.0247, song-bootstrap interval 0.005 to 0.056) and to 0.1435 with homr and round C (gain 0.0317); adding a medoid tie-break gives 0.1326 (gain 0.0427). All clear the 0.010 bar; the other start of musvit gives larger gains. Confirm on OLiMPiC confirm before any claim.
+
+
+## Addendum (22:20Z): tuplet-based selectors, OLiMPiC (lead's request after Mathias's error atlas)
+Mathias's atlas (docs/reviews/error_atlas_lines_1130.tsv, branch exp/error-anatomy, on main): of musvit s0's wrong true notes on OLiMPiC 79% are right in homr, 6,005 of them lost tuplets. Check: its per-line OMR-NED matches the numbers I use for musvit s1, musvit s0, round C and homr within 0.00005 on all 1,396 lines.
+Rules (code ops/complement_tuplet.py; tuplet token = a ratio word such as 3in2 in the LMX): T1 take homr when its LMX has more tuplet tokens than musvit's (ties musvit); T2 take homr only when musvit has no tuplet token, homr has one, and homr's bar-sum violations are no more than musvit's; T2+bar-sum is T2, then the plain bar-sum rule on the other lines. Lines where musvit s1 has no tuplet token and homr does: 61 (60 of them true tuplet lines).
+Base musvit40k.ft.s1 (0.1752):
+```
+lines 1396 tuplet 314 | lines where musvit has no tuplet token but homr does: 61 | of those true tuplet lines: 60
+| selector | all | tuplet lines | other lines | picks musvit/roundC/homr |
+|---|---|---|---|---|
+| musvit | 0.1752 | 0.3402 | 0.1067 | 1396/0/0 |
+| round C alone | 0.1967 | 0.3340 | 0.1399 | 0/1396/0 |
+| homr alone | 0.2016 | 0.2785 | 0.1691 | 0/0/1396 |
+| bar-sum, musvit|homr | 0.1505 | 0.2667 | 0.1015 | 1237/0/159 |
+| bar-sum, all three | 0.1435 | 0.2517 | 0.0979 | 1200/128/68 |
+| T1 more tuplet tokens wins, musvit|homr | 0.1379 | 0.2101 | 0.1067 | 1315/0/81 |
+| T1 more tuplet tokens wins, all three (ties musvit) | 0.1452 | 0.2010 | 0.1210 | 1253/89/54 |
+| T2 homr if musvit has no tuplet, homr has, homr bar-sum <= musvit | 0.1388 | 0.2134 | 0.1067 | 1336/0/60 |
+| T2 incl. round C: first of roundC, homr with tuplet, bar-sum <= musvit | 0.1375 | 0.1982 | 0.1112 | 1319/40/37 |
+| T2 then bar-sum elsewhere | 0.1327 | 0.2056 | 0.1015 | 1204/0/192 |
+```
+Base musvit40k.ft.s0 (0.2096):
+```
+lines 1396 tuplet 314 | lines where musvit has no tuplet token but homr does: 115 | of those true tuplet lines: 114
+| selector | all | tuplet lines | other lines | picks musvit/roundC/homr |
+|---|---|---|---|---|
+| musvit | 0.2096 | 0.4567 | 0.1107 | 1396/0/0 |
+| round C alone | 0.1967 | 0.3340 | 0.1399 | 0/1396/0 |
+| homr alone | 0.2016 | 0.2785 | 0.1691 | 0/0/1396 |
+| bar-sum, musvit|homr | 0.1785 | 0.3563 | 0.1051 | 1248/0/148 |
+| bar-sum, all three | 0.1710 | 0.3303 | 0.1050 | 1187/149/60 |
+| T1 more tuplet tokens wins, musvit|homr | 0.1478 | 0.2348 | 0.1107 | 1249/0/147 |
+| T1 more tuplet tokens wins, all three (ties musvit) | 0.1505 | 0.2065 | 0.1266 | 1179/145/72 |
+| T2 homr if musvit has no tuplet, homr has, homr bar-sum <= musvit | 0.1506 | 0.2446 | 0.1107 | 1284/0/112 |
+| T2 incl. round C: first of roundC, homr with tuplet, bar-sum <= musvit | 0.1459 | 0.2161 | 0.1161 | 1262/87/47 |
+| T2 then bar-sum elsewhere | 0.1452 | 0.2391 | 0.1052 | 1178/0/218 |
+```
+Reading: the tuplet rule beats the bar-sum rule on OLiMPiC (0.1379 against 0.1505 with homr alone as the partner) and leaves non-tuplet lines at musvit's score; adding the bar-sum rule on top gives 0.1327. The gain is concentrated on tuplet lines (0.3402 to 0.2101). It is a rule that exploits the known OLiMPiC weakness of our models, so it needs the SMB check below.
+SMB dev2: NOT DONE. homr 0.7.1 predictions and its per-line result file for smb-dev2.tuning, and round C's SMB predictions, are not on any path I can read (runs/homr-0.7.1 holds only the OLiMPiC confirm part; data/eval/results/homr-0.7.1 has no smb file); asked Mathias and the lead for the paths. The same script runs on SMB once they exist: python ops/complement_tuplet.py data/eval/smb-dev2/manifest.jsonl <musvit result> <roundC result> <homr result> <musvit jsonl> <roundC jsonl> <homr LMX jsonl>.
