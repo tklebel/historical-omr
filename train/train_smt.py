@@ -33,7 +33,7 @@ sys.path.insert(0, str(ROOT / "data" / "raw" / "git" / "smt"))
 from data_augmentation.data_augmentation import augment  # noqa: E402
 from smt_model import SMTConfig, SMTModelForCausalLM  # noqa: E402
 import tracking  # noqa: E402  (train/ is on sys.path when run as a script)
-from degrade import maybe_degrade  # noqa: E402
+from degrade import maybe_degrade, paper_sources  # noqa: E402
 
 DATASETS = ROOT / "data" / "datasets"
 VOCAB = Path(os.environ.get("OMR_VOCAB", ROOT / "train" / "vocab_bekern.json"))   # override only for smoke tests
@@ -43,7 +43,7 @@ HEIGHT, MAX_W, MAX_LEN = 256, 4096, 1512
 HEIGHT = int(os.environ.get("OMR_SMT_HEIGHT", HEIGHT))   # plan round A run S2 (height 384); unset = 256; the manifest records it and predict_smt imports this same value
 SPECIAL = ["<pad>", "<bos>", "<eos>", "<unk>", "<b>", "<t>", "<s>"]
 FLOP_SAMPLE = 20
-WORKERS = 12
+WORKERS = int(os.environ.get("OMR_WORKERS", 12))   # data-loader processes; --age v2 needs more CPU per line
 
 
 def tokens(ekern: str) -> list[str]:
@@ -149,8 +149,9 @@ def damage_report(rows: list[dict], age: tuple, n: int = 32) -> tuple[int, int]:
 
 
 def batch(rows: list[dict], w2i: dict, train: bool, age: tuple = ("none", 0.0), target: str = "kern"):
-    imgs = [augment(load_image(r["image"], STAFF_PAD.get(r.get("source"), 1.0), age)) if train
-            else torch.from_numpy(load_image(r["image"]) / 255.0)[None].float()
+    imgs = [torch.from_numpy(load_image(r["image"]) / 255.0)[None].float() if not train
+            else torch.from_numpy(load_image(r["image"], STAFF_PAD.get(r.get("source"), 1.0), age) / 255.0)[None].float() if age[0] == "v2"
+            else augment(load_image(r["image"], STAFF_PAD.get(r.get("source"), 1.0), age))
             for r in rows]
     seqs = [[w2i["<bos>"]] + [w2i.get(t, w2i["<unk>"]) for t in row_tokens(r, target)] + [w2i["<eos>"]] for r in rows]
     x = torch.ones(len(imgs), 1, HEIGHT, max(i.shape[2] for i in imgs))
@@ -224,7 +225,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--issue", type=int, default=28)
     ap.add_argument("--group", default="stage1-data-recipe")
-    ap.add_argument("--age", default="none", choices=["none", "page", "page+text", "olimpic"], help="scan-style look of training images (train/degrade.py)")
+    ap.add_argument("--age", default="none", choices=["none", "page", "page+text", "olimpic", "v2"], help="scan-style look of training images (train/degrade.py); v2 replaces the SMT augment")
     ap.add_argument("--age-share", type=float, default=1.0, help="share of training images that get the look (stage 2 part B1)")
     ap.add_argument("--target", default="kern", choices=["kern", "lmx", "both", "kern-lmx"], help="kern-lmx: kern targets for the first --switch-frac of the steps, then LMX (vocab_both.json); lmx: LMX tokens from the lmx field (recipe source <source>-lmx, vocab_lmx.json); both: kern, <sep>, LMX (same recipe, vocab_both.json)")
     ap.add_argument("--switch-frac", type=float, default=2 / 3, help="kern-lmx only: share of the steps trained on kern targets")
@@ -242,6 +243,9 @@ def main():
     if a.age != "none":
         c, n = damage_report(rows, (a.age, a.age_share))
         print(f"damage check: --age {a.age} --age-share {a.age_share}: {c} of {n} sample pictures differ from clean (share {a.age_share} expects about {round(n * a.age_share)})", flush=True)
+        if a.age == "v2":
+            pages, patches = paper_sources()
+            print(f"damage check: v2 paper: {len(pages)} whole pages ($OMR_PAPER_PAGES), {len(patches)} margin patches ($OMR_PAPER_BG); none = procedural paper", flush=True)
     torch.manual_seed(a.seed)
     model = model_for(w2i).cuda()
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=0.01)
