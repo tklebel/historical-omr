@@ -1,0 +1,11 @@
+{
+ "manifest": "/tmp/claude-1004/-data-nfs-ruggsea-historical-omr/5a63dbab-6a9d-4e7a-9d6e-6b03501f8e05/scratchpad/pr/mc/m14.jsonl",
+ "pred_dir": "/tmp/claude-1004/-data-nfs-ruggsea-historical-omr/5a63dbab-6a9d-4e7a-9d6e-6b03501f8e05/scratchpad/pr/../integ/train/runs/musvit40k.ft.s1/pred/musicorpus-val.tuning",
+ "n_pages": 14,
+ "n_with_prediction": 14,
+ "n_placeholder": 0,
+ "omr_ned_all_pages": 0.9867967686828618,
+ "omr_ned_pages_with_prediction": 0.9867967686828618,
+ "harness_hash": "47ede4e5f495926e",
+ "note": "manifest scorer, no ledger row, not a result"
+}

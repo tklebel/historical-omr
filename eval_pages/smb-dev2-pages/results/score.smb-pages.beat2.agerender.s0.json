@@ -1,0 +1,11 @@
+{
+ "manifest": "eval_pages/smb-dev2-pages/manifest.jsonl",
+ "pred_dir": "/tmp/claude-1004/-data-nfs-ruggsea-historical-omr/5a63dbab-6a9d-4e7a-9d6e-6b03501f8e05/scratchpad/pr/smb/pred.beat2.agerender.s0",
+ "n_pages": 221,
+ "n_with_prediction": 218,
+ "n_placeholder": 3,
+ "omr_ned_all_pages": 0.1674374422740017,
+ "omr_ned_pages_with_prediction": 0.1623480234994155,
+ "harness_hash": "47ede4e5f495926e",
+ "note": "manifest scorer, no ledger row, not a result"
+}

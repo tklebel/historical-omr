@@ -1,0 +1,11 @@
+{
+ "manifest": "/data/nfs/ruggsea/historical-omr/data/eval/musicorpus-val/manifest.jsonl",
+ "pred_dir": "/tmp/claude-1004/-data-nfs-ruggsea-historical-omr/5a63dbab-6a9d-4e7a-9d6e-6b03501f8e05/scratchpad/pr/mc/pred.beat2.agerender.s0",
+ "n_pages": 198,
+ "n_with_prediction": 14,
+ "n_placeholder": 184,
+ "omr_ned_all_pages": 0.9498810358379538,
+ "omr_ned_pages_with_prediction": 0.7072255142245525,
+ "harness_hash": "47ede4e5f495926e",
+ "note": "manifest scorer, no ledger row, not a result"
+}

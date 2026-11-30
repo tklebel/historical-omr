@@ -33,6 +33,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MAIN = Path("/data/nfs/ruggsea/historical-omr")   # the main checkout holds data/ (untracked)
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "train"))   # train_smt imports tracking as a top-level module
 
 MARGIN_V = 3.0    # crop margin above and below the staff lines, in staff-line spacings (calibrated against the SMB region boxes, see boxes)
 MARGIN_X = 2.0    # left and right
@@ -196,10 +197,11 @@ def decode(a):
     done = {json.loads(l)["key"] for l in out.read_text().splitlines()} if out.exists() else set()
     jobs = [(k, p) for k, p in crops_of(manifest, systems, Path(a.crops)) if k not in done]
     print(f"{len(jobs)} systems to read, {len(done)} done", flush=True)
-    ck = torch.load(run / "last.pt", map_location="cuda", weights_only=False)
+    dev = "cuda" if torch.cuda.is_available() else "cpu"   # CPU is only for smoke tests
+    ck = torch.load(run / "last.pt", map_location=dev, weights_only=False)
     w2i = ck["w2i"]
     i2w = {i: t for t, i in w2i.items()}
-    model = model_for(w2i, encoder=run_encoder(run), pretrained=False, **run_dims(run)).cuda().eval()
+    model = model_for(w2i, encoder=run_encoder(run), pretrained=False, **run_dims(run)).to(dev).eval()
     model.load_state_dict(ck["model"])
     imgs = {k: load_image(p) for k, p in jobs}
     jobs.sort(key=lambda j: imgs[j[0]].shape[1])
@@ -210,7 +212,7 @@ def decode(a):
             for i, (k, _) in enumerate(chunk):
                 im = torch.from_numpy(imgs[k] / 255.0).float()
                 x[i, 0, :, : im.shape[1]] = im
-            seq, fin = greedy(model, model.forward_encoder(x.cuda()), w2i, MAX_LEN)
+            seq, fin = greedy(model, model.forward_encoder(x.to(dev)), w2i, MAX_LEN)
             for (k, _), s, fi in zip(chunk, seq.tolist(), fin.tolist()):
                 toks = [i2w[t] for t in s[1:]]
                 toks = toks[: toks.index("<eos>")] if "<eos>" in toks else toks
