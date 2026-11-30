@@ -4,7 +4,7 @@ Pure Python + numpy, no MusicXML and no music21, so a reward costs about a milli
 
 Rules (each check returns a list of violations; empty = pass). False-alarm rates measured 2026-11-30 on the 14,390 true scores of
 olimpic-synthetic-lmx (ops/lmx_rule_rates.py):
-  bar_sum       (rule 1)  3.6%  inner bars (not the first, not the last of the line): no voice overflows and EACH STAFF has a voice
+  bar_sum       (rule 1)  2.7%  inner bars (not the first, not the last of the line): no voice overflows and EACH STAFF has a voice
                                 that fills the bar (a full left hand must not hide a short right hand). Bar length = the time
                                 signature if the line has one, else the most common fullest-voice length of the inner bars. Other
                                 voices may be shorter (partial second voices are legal); a whole-bar rest fills the bar.
@@ -13,6 +13,14 @@ olimpic-synthetic-lmx (ops/lmx_rule_rates.py):
   tie_pitch     (rule 3a) 1.5%  a tied:stop must close an open tied:start of the same step+octave; ties may cross the line's edges.
   slur_same     (rule 3b) 8.2%  a slur over exactly two consecutive same-pitch notes of one voice ("should be a tie").
 In the pilot reward only rules 1 and 3a carry a penalty (issue #138, 2026-11-30); 2a, 2b, 3b are computed and logged.
+Durations: base x (2 - 1/2^dots) x tuplet ratio, whatever the order of the dot and ratio words (the true scores write "half 2in1 dot").
+
+What the rules cannot see (#145 review), so the truth-match term and the logged counts (check()) have to guard it:
+  - the first and last bar of a line are never checked (pickups, cut bars): an answer of 2 bars has no inner bar and no penalty;
+  - without a time signature in the line the bar length is the answer's own most common bar length: an answer short by the same
+    amount in every bar passes;
+  - a bar replaced by a whole-bar rest passes rule 1;
+  - an answer without one of the staves (no left hand at all) passes rules 1 and 3a; check()["staffs"] against the true score's shows it.
 """
 import re
 from collections import Counter, defaultdict
@@ -28,6 +36,7 @@ ACC = {"sharp", "flat", "natural", "double-sharp", "flat-flat", "natural-flat", 
 SHARP_ORDER, FLAT_ORDER = "FCGDAEB", "BEADGCF"
 DIRECTION_PREFIXES = ("dynamics:", "wedge:", "pedal:")   # LMX-plus marks (#131, train/lmxplus_target.py)
 RULES = ("bar_sum", "key_natural", "key_redundant", "tie_pitch", "slur_same")
+COUNTS = ("n_tokens", "n_measures", "n_notes", "n_rests", "n_measure_rests", "n_tuplets", "n_ties", "n_slurs", "n_accidentals")
 PILOT_WEIGHTS = {"bar_sum": 0.05, "tie_pitch": 0.05}   # lambda per rule in the pilot; absent rules are logged only
 
 
@@ -226,8 +235,10 @@ def strip_directions(toks: list[str]) -> list[str]:
 
 
 def check(tokens) -> dict:
-    """All rules on one answer. bar_frac = share of inner bars broken (the rule-1 penalty). n_notes, n_rests, n_tuplets (tuplet ratio
-    words such as 3in2) for the cheating guard: the cheapest way to fix a bar sum is to delete a note or insert a rest (#138 review).
+    """All rules on one answer. bar_frac = share of inner bars broken (the rule-1 penalty).
+    Counts for the cheating guard (#145 review): the cheapest way to satisfy the rules is to delete notes or ties, insert rests or
+    whole-bar rests, drop a staff or shorten the line, so the training log compares each count with the true score: n_tokens,
+    n_measures, n_notes, n_rests, n_measure_rests, n_tuplets (ratio words such as 3in2), n_ties, n_slurs, n_accidentals, staffs.
     LMX-plus marks are removed first (strip_directions); other tokens the rules do not know are ignored."""
     toks = strip_directions(tokens.split() if isinstance(tokens, str) else list(tokens))
     ms = parse(toks)
@@ -235,8 +246,13 @@ def check(tokens) -> dict:
     tie, slur = tie_slur(ms)
     bars = bar_sum(ms)
     n_inner = max(0, len(ms) - 2)
-    return {"well_formed": well_formed(toks, ms), "n_measures": len(ms), "n_notes": sum(e["kind"] == "note" and e["pitch"] is not None for m in ms for e in m["events"]),
-            "n_rests": sum(e["kind"] == "rest" for m in ms for e in m["events"]), "n_tuplets": sum(bool(RATIO.match(t)) for t in toks),
+    events = [e for m in ms for e in m["events"] if e["kind"] in ("note", "rest")]
+    notes = [e for e in events if e["kind"] == "note" and e["pitch"] is not None]
+    return {"well_formed": well_formed(toks, ms), "n_tokens": len(toks), "n_measures": len(ms), "n_notes": len(notes),
+            "n_rests": sum(e["kind"] == "rest" for e in events), "n_measure_rests": sum(bool(e.get("measure_rest")) for e in events),
+            "n_tuplets": sum(bool(RATIO.match(t)) for t in toks), "n_ties": sum(e["tie_start"] for e in notes),
+            "n_slurs": sum(e["slur_start"] for e in notes), "n_accidentals": sum(e["acc"] is not None for e in notes),
+            "staffs": sorted({e["staff"] for e in events}),
             "has_time": any(m["time"] is not None for m in ms), "bar_sum": bars, "bar_frac": len(bars) / n_inner if n_inner else 0.0,
             "key_natural": nat, "key_redundant": red, "tie_pitch": tie, "slur_same": slur}
 
@@ -271,8 +287,8 @@ def reward(pred, truth=None, finished: bool = True, weights: dict = PILOT_WEIGHT
     try:
         info = check(pred)
     except Exception as e:   # never let one odd answer stop a training job: it counts as not well formed
-        info = {"well_formed": False, "error": repr(e), "n_measures": 0, "n_notes": 0, "n_rests": 0, "n_tuplets": 0, "has_time": False,
-                "bar_frac": 0.0, **{k: [] for k in RULES}}
+        info = {"well_formed": False, "error": repr(e), **{k: 0 for k in COUNTS}, "staffs": [], "has_time": False, "bar_frac": 0.0,
+                **{k: [] for k in RULES}}
     info["ned_tok"] = ned_tok(pred, truth) if truth is not None else None
     if not finished or not info["well_formed"]:
         return -1.0, info

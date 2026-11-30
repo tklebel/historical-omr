@@ -8,6 +8,7 @@ import torch
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "train"), str(ROOT / "tests")]
+import train  # noqa: E402,F401  (this repo's train/ before any import puts the SMT checkout, which has a train.py, first on sys.path)
 
 
 # ---- sampling decoder and GRPO pieces ----------------------------------------------------------------------------------
@@ -60,7 +61,8 @@ def test_one_grpo_step_raises_the_better_answer():
     mask = answer_mask(seq, w2i["<eos>"])
     before = (token_logprobs(model, enc, seq).detach() * mask).sum(1)
     opt = torch.optim.SGD(model.parameters(), lr=1e-6)   # the random tiny model has gradient norm ~160
-    loss, _, kl = grpo_loss(model, ref, enc, enc, seq, torch.tensor([1.0, -1.0]), w2i["<eos>"], beta=0.02)
+    loss, _, kl, logp_update = grpo_loss(model, ref, enc, enc, seq, torch.tensor([1.0, -1.0]), w2i["<eos>"], beta=0.02)
+    assert torch.allclose(logp_update, before, atol=1e-4)   # the update's per-answer log-probability, logged against the sampler's
     assert float(kl) == pytest.approx(0.0, abs=1e-6)   # same weights as the reference before the step
     loss.backward()
     opt.step()
@@ -89,3 +91,30 @@ def test_model_is_rebuilt_from_the_manifest():
     assert model_kwargs({"encoder": "convnext", "d_model": 256, "dim_ff": 256}) == {}
     assert model_kwargs({"encoder": "musvit"}) == {"encoder": "musvit", "pretrained": False}
     assert model_kwargs({"encoder": "musvit", "d_model": 512}) == {"encoder": "musvit", "pretrained": False, "d_model": 512, "dim_ff": 256}
+
+
+
+def test_drift_stop_watches_held_out_counts_against_the_start():
+    from grpo_smt import drift
+    start = {"heldout_n_notes": 400, "heldout_n_rests": 60, "heldout_n_ties": 10}
+    assert drift(start, {"heldout_n_notes": 390, "heldout_n_rests": 58, "heldout_n_ties": 2}) == []   # 2.5%, 3.3%; ties too few to judge
+    assert drift(start, {"heldout_n_notes": 370, "heldout_n_rests": 66, "heldout_n_ties": 10}) == [("notes", 400, 370), ("rests", 60, 66)]
+
+
+def test_summary_compares_every_count_and_the_staves_with_the_truth():
+    from grpo_smt import summary
+    from lmx_rewards import reward
+    truth = "measure key:fifths:0 clef:G2 staff:1 clef:F4 staff:2 C4 voice:1 whole staff:1 backup whole C3 voice:5 whole staff:2"
+    no_left = "measure key:fifths:0 clef:G2 staff:1 C4 voice:1 whole staff:1"
+    infos = [reward(a, truth)[1] for a in (truth, no_left)]
+    row = summary(infos, [truth, truth])
+    assert row["staffs_mismatch"] == 0.5 and row["notes_ratio"] == 0.75 and row["n_notes"] == 3
+    assert row["ties_ratio"] is None   # the truth has no ties: no ratio rather than a misleading 0
+
+
+def test_arm_a_plan_matches_the_grpo_hours():
+    from grpo_arm_a import plan
+    start = {"step": 256000, "gpu_hours": 8.0}   # 32,000 supervised steps per GPU-hour
+    p = plan(start, 256000, [2.5, 2.0])
+    assert p["matched_gpu_hours"] == 2.5 and p["arm_a_steps"] == 256000 + 80000
+    assert plan(start, 256000, [2.5], keep_every=32000)["kept_checkpoint"] == "step_320000.pt"   # 336,000 -> nearest kept 320,000

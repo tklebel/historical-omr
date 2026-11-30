@@ -15,6 +15,10 @@ sys.path.insert(0, str(ROOT / "train"))
 # train_smt reads the image height when imported. Height 64 keeps this file fast, but it must stay private to this file: pytest imports
 # every test file before running any, so a leftover OMR_SMT_HEIGHT=64 (or this 64-high module left in sys.modules) made later tests build
 # 64-high models and feed them 256-high pictures (test_decode_kv, test_grpo, test_input_check failed in the full suite).
+# Bind "train" to this repository's train/ (a folder without __init__.py) before train_smt puts the SMT checkout first on sys.path:
+# that checkout has a train.py, which would otherwise answer every later "from train.<module> import" (No module named 'fire').
+sys.path.insert(0, str(ROOT))
+import train  # noqa: E402,F401
 _height, _cached = os.environ.get("OMR_SMT_HEIGHT"), sys.modules.pop("train_smt", None)
 os.environ["OMR_SMT_HEIGHT"] = "64"
 import train_smt as T  # noqa: E402

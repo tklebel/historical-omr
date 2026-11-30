@@ -9,12 +9,20 @@ log-probabilities of the update are those of the policy that sampled.
 Arms:  --arm B   reward = -ned_tok(answer, truth)                       (truth only)
        --arm C   reward = -ned_tok - 0.05 * bar_frac - 0.05 * [tie rule]  (lmx_rewards.PILOT_WEIGHTS)
 Arm A (the control) is the recipe itself continued: copy the start run folder and resume train/train_smt.py with more --steps,
-for the same GPU time as B and C.
+for the same GPU time as B and C: train/grpo_arm_a.py reads the GPU-hours of the finished B and C runs and the start run's own
+supervised step rate and prints the --steps and the command (and writes arm_a_plan.json into A's folder). For a hero start, A is
+the hero run's own kept checkpoint at the same GPU time (the same script names it). The second control is beam 8 + bar-sum
+reranking of the start model (train/grpo_gate.py, row beam:rules:bar): C has to beat both at greedy decode.
 
 Logged every step to <out>/metrics.jsonl: mean reward, ned_tok, finished share, share of groups with zero advantage, KL, CE, the rate
-of every rule (penalised or not) on the samples, notes per answer against the true score. Every --eval-every steps the greedy answers
-of --heldout training lines that the start model never saw are scored the same way (kind "heldout"). Stops by itself when KL >
---kill-kl; the other kill criteria of the issue are read from the log by a person.
+of every rule (penalised or not) on the samples, and every count of lmx_rewards.COUNTS (tokens, bars, notes, rests, whole-bar rests,
+tuplet words, ties, slurs, accidentals) of the answers against the true scores, plus the share of answers whose staves differ from
+the true score's; logp_gap = mean |log p at sampling - log p in the update| per token (bf16 KV-cache sampling against the
+teacher-forced pass; no importance ratio is applied). Every --eval-every steps the greedy answers of --heldout training lines are
+scored the same way (kind "heldout"; synthetic pictures: it shows drift and rule rates, never the verdict, which comes from the
+OLiMPiC scanned tuning decode only).
+Stops by itself when KL > --kill-kl, or when a held-out count of --drift-counts (notes, rests, ties) moves more than --max-drift
+(5%) away from its step-0 value (the start model), counts under --drift-min-count at step 0 excepted.
 
 Start models: any train_smt LMX or LMX-plus run. The model is rebuilt from the start run's manifest (fields encoder, d_model, dim_ff,
 as predict_smt.run_encoder/run_dims), so the hero runs (MuSViT encoder, LMX-plus, #140) load as well as round C.
@@ -43,7 +51,7 @@ import torch
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "train")]
-from lmx_rewards import PILOT_WEIGHTS, RULES, reward   # noqa: E402
+from lmx_rewards import COUNTS, PILOT_WEIGHTS, RULES, check, reward   # noqa: E402
 from sample_decode import sample   # noqa: E402
 
 ARMS = {"B": {}, "C": PILOT_WEIGHTS}
@@ -101,7 +109,7 @@ def grpo_loss(model, ref, enc, enc_ref, seq, adv, eos, beta):
     kl = (torch.exp(d) - d - 1) * mask   # k3 estimator, >= 0, unbiased for KL(model || ref) under the model's samples
     n = mask.sum().clamp(min=1)
     pg = -(adv[:, None] * lp * mask).sum() / n
-    return pg + beta * kl.sum() / n, pg.detach(), (kl.sum() / n).detach()
+    return pg + beta * kl.sum() / n, pg.detach(), (kl.sum() / n).detach(), (lp * mask).sum(1).detach()
 
 
 def texts(seq: torch.Tensor, i2w: dict) -> list[str]:
@@ -123,15 +131,28 @@ def score_answers(answers, truths, finished, weights):
 
 
 def summary(infos, truths, prefix=""):
-    """Rule rates, ned_tok, and notes / rests / tuplet words of the answers against the true scores: the cheapest way to fix a bar sum
-    is to delete a note or insert a rest, so these ratios moving away from their step-0 value (the start model, held-out row at step 0)
-    is the cheating signal (#138 review; kill if notes move more than 5%)."""
-    from lmx_rewards import check
+    """Rule rates, ned_tok, every count of lmx_rewards.COUNTS against the true scores (<name>_ratio, e.g. notes_ratio, ties_ratio,
+    tokens_ratio) and the share of answers whose set of staves differs from the true score's (staffs_mismatch). The cheapest way to
+    satisfy the rules is to delete notes or ties, add rests, drop a staff or shorten the line: these ratios moving away from their
+    step-0 value (the start model) is the cheating signal (#145 review)."""
     gt = [check(t) for t in truths]
     return {**{f"{prefix}rate_{k}": float(np.mean([bool(i[k]) for i in infos])) for k in RULES},
             f"{prefix}bar_frac": float(np.mean([i["bar_frac"] for i in infos])),
             f"{prefix}ned_tok": float(np.mean([i["ned_tok"] for i in infos])),
-            **{f"{prefix}{k[2:]}_ratio": ratio(sum(i[k] for i in infos), sum(x[k] for x in gt)) for k in ("n_notes", "n_rests", "n_tuplets")}}
+            f"{prefix}staffs_mismatch": float(np.mean([i["staffs"] != x["staffs"] for i, x in zip(infos, gt)])),
+            **{f"{prefix}{k[2:]}_ratio": ratio(sum(i[k] for i in infos), sum(x[k] for x in gt)) for k in COUNTS},
+            **{f"{prefix}{k}": int(sum(i[k] for i in infos)) for k in COUNTS}}
+
+
+def drift(start: dict, now: dict, counts=("notes", "rests", "ties"), max_drift: float = 0.05, min_count: int = 20, prefix: str = "heldout_"):
+    """Counts that moved more than max_drift (relative) from the start model's held-out answers: [(name, start, now)]. Counts under
+    min_count at the start are too small to judge and skipped."""
+    out = []
+    for c in counts:
+        a, b = start.get(f"{prefix}n_{c}"), now.get(f"{prefix}n_{c}")
+        if a is not None and b is not None and a >= min_count and abs(b - a) / a > max_drift:
+            out.append((c, a, b))
+    return out
 
 
 def ratio(a, b):
@@ -169,6 +190,9 @@ def main():
     ap.add_argument("--eval-every", type=int, default=100)
     ap.add_argument("--ckpt-every", type=int, default=200)
     ap.add_argument("--kill-kl", type=float, default=0.5)
+    ap.add_argument("--max-drift", type=float, default=0.05, help="stop when a held-out count moves more than this (relative) from step 0")
+    ap.add_argument("--drift-counts", default="notes,rests,ties", help="held-out counts watched by --max-drift")
+    ap.add_argument("--drift-min-count", type=int, default=20, help="counts smaller than this at step 0 are not watched")
     ap.add_argument("--max-gpu-hours", type=float, default=0.0, help="stop cleanly after this many GPU-hours (0 = no limit)")
     ap.add_argument("--issue", type=int, default=138)
     ap.add_argument("--device", default="cuda", help="cuda for runs; cpu only for a smoke test of the loop (no autocast, very slow)")
@@ -239,6 +263,7 @@ def main():
            **{k: init_man[k] for k in ("encoder", "d_model", "dim_ff") if k in init_man}, "encoder_lr": enc_lr, "heldout_kind": heldout_kind,
            "height": HEIGHT, "max_len": MAX_LEN, "age": age[0], "age_share": age[1], "data_ids_sha": data_sha, "seed": a.seed,
            "steps": a.steps, "pictures": a.pictures, "g": a.g, "temperature": a.temperature, "lr": a.lr, "beta": a.beta, "alpha": a.alpha,
+           "max_drift": a.max_drift, "drift_counts": a.drift_counts, "drift_min_count": a.drift_min_count,
            **code_identity(), "hardware": torch.cuda.get_device_name() if cuda else "cpu", "host": os.uname().nodename,
            "job": os.environ.get("SLURM_JOB_ID") or os.environ.get("OMR_JOB", ""), "step": 0, "gpu_hours": 0.0, "status": "running"}
     if ck_path.exists():
@@ -273,10 +298,16 @@ def main():
         log.write(json.dumps(row) + "\n")
         log.flush()
         print(json.dumps(row), flush=True)
+        return row
 
     step = man["step"]
     if step == 0:
-        heldout_eval(0)
+        man["heldout_start"] = heldout_eval(0)   # the start model's held-out answers: the reference of the drift stop (kept for resumes)
+    watched = [c.strip() for c in a.drift_counts.split(",") if c.strip()]
+
+    def drift_stop(row):
+        moved = drift(man["heldout_start"], row, watched, a.max_drift, a.drift_min_count)
+        return "; ".join(f"held-out {c} {x} -> {y}" for c, x, y in moved)
     loader = torch.utils.data.DataLoader(StepBatches(rows, w2i, a.seed, a.pictures, age, target), batch_size=None,
                                          sampler=range(step, a.steps), num_workers=WORKERS, prefetch_factor=4, pin_memory=cuda)
     t0 = time.time()
@@ -287,7 +318,7 @@ def main():
         gen.manual_seed(a.seed * 1_000_003 + step)
         with torch.no_grad(), amp():
             enc0 = model.forward_encoder(x)
-            seq, fin, _ = sample(model, enc0.repeat_interleave(a.g, 0), w2i, MAX_LEN, temperature=a.temperature, generator=gen)
+            seq, fin, logp_sample = sample(model, enc0.repeat_interleave(a.g, 0), w2i, MAX_LEN, temperature=a.temperature, generator=gen)
             enc_ref = ref.forward_encoder(x).repeat_interleave(a.g, 0)
         sync()
         t_sampled = time.time()
@@ -298,7 +329,7 @@ def main():
         adv = group_advantages(r, a.g)
         with amp():
             enc = model.forward_encoder(x)
-            loss, pg, kl = grpo_loss(model, ref, enc.repeat_interleave(a.g, 0), enc_ref, seq, adv, eos, a.beta)
+            loss, pg, kl, logp_update = grpo_loss(model, ref, enc.repeat_interleave(a.g, 0), enc_ref, seq, adv, eos, a.beta)
             ce = torch.nn.functional.cross_entropy(model.forward_decoder(enc, di).logits.float().permute(0, 2, 1), y, ignore_index=w2i["<pad>"])
             loss = loss + a.alpha * ce
         opt.zero_grad(set_to_none=True)
@@ -309,7 +340,8 @@ def main():
         step += 1
         man["step"] = step
         row = {"kind": "train", "step": step, "t": time.time(), "sec_sample": t_sampled - t_step, "sec_step": time.time() - t_step,
-               "answer_tokens": int(answer_mask(seq, eos).sum()), "reward": float(r.mean()), "pg": float(pg), "kl": float(kl), "ce": float(ce.detach()),
+               "answer_tokens": int(answer_mask(seq, eos).sum()),
+               "logp_gap": float(((logp_sample.float() - logp_update.float()).abs().sum() / answer_mask(seq, eos).sum().clamp(min=1))), "reward": float(r.mean()), "pg": float(pg), "kl": float(kl), "ce": float(ce.detach()),
                "finished": float(fin.float().mean()), "zero_adv_groups": float((adv.view(-1, a.g).abs().sum(1) == 0).float().mean()),
                **summary(infos, rep_truths)}
         log.write(json.dumps(row) + "\n")
@@ -317,17 +349,18 @@ def main():
             log.flush()
             print(f"step {step} {row['sec_step']:.1f}s (sampling {row['sec_sample']:.1f}s) reward {row['reward']:.4f} ned_tok {row['ned_tok']:.4f} "
                   f"kl {row['kl']:.4f} ce {row['ce']:.4f} bar {row['rate_bar_sum']:.3f} tie {row['rate_tie_pitch']:.3f} "
-                  f"notes {fmt(row['notes_ratio'])} rests {fmt(row['rests_ratio'])} tuplets {fmt(row['tuplets_ratio'])}", flush=True)
-        if step % a.eval_every == 0:
-            heldout_eval(step)
+                  f"notes {fmt(row['notes_ratio'])} rests {fmt(row['rests_ratio'])} ties {fmt(row['ties_ratio'])} tuplets {fmt(row['tuplets_ratio'])} "
+                  f"length {fmt(row['tokens_ratio'])} logp_gap {row['logp_gap']:.4f}", flush=True)
+        drifted = drift_stop(heldout_eval(step)) if step % a.eval_every == 0 else ""
         hours = man["gpu_hours"] + (time.time() - t0) / 3600
-        stop = row["kl"] > a.kill_kl or (a.max_gpu_hours and hours >= a.max_gpu_hours)
+        stop = row["kl"] > a.kill_kl or bool(drifted) or (a.max_gpu_hours and hours >= a.max_gpu_hours)
         if step % a.ckpt_every == 0 or step == a.steps or stop:
             man["gpu_hours"], t0 = hours, time.time()
             save(ck_path, {"model": model.state_dict(), "opt": opt.state_dict(), "w2i": w2i, "step": step})
             save(man_path, man)
         if stop:
-            man["status"] = f"stopped: kl {row['kl']:.3f} > {a.kill_kl}" if row["kl"] > a.kill_kl else f"stopped: {a.max_gpu_hours} GPU-hours"
+            man["status"] = (f"stopped: kl {row['kl']:.3f} > {a.kill_kl}" if row["kl"] > a.kill_kl
+                             else f"stopped: {drifted} (more than {a.max_drift:.0%})" if drifted else f"stopped: {a.max_gpu_hours} GPU-hours")
             save(man_path, man)
             print(man["status"], flush=True)
             return

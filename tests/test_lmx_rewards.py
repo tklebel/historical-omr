@@ -120,7 +120,9 @@ def test_unknown_tokens_are_ignored():
     """The rules read the token string only, so new words (LMX-plus dynamics, #131) or <unk> change nothing."""
     noisy = CLEAN.replace("D4 quarter", "dynamics:p D4 quarter wedge:crescendo").replace("E4 quarter", "E4 quarter fingering:3 <unk>")
     a, b = check(CLEAN), check(noisy)
-    assert {k: a[k] for k in a} == {k: b[k] for k in b}
+    extra = sum(t in ("fingering:3", "<unk>") for t in noisy.split())   # the LMX-plus marks are removed first, these two kinds stay
+    assert b["n_tokens"] == a["n_tokens"] + extra   # the answer's length counts every word (the length guard should see them)
+    assert {k: v for k, v in a.items() if k != "n_tokens"} == {k: v for k, v in b.items() if k != "n_tokens"}
 
 
 def test_counts_for_the_cheating_guard():
@@ -141,9 +143,9 @@ TRAIN = ROOT / "data" / "datasets" / "olimpic-synthetic-lmx" / "train.jsonl"
 
 @pytest.mark.skipif(not TRAIN.exists(), reason="shared data not linked")
 def test_penalised_rules_rarely_fire_on_true_scores():
-    """The two rules with a penalty in the pilot reject at most 5% of correct training scores (measured 2026-11-30: 3.8%, 1.5%)."""
+    """The two rules with a penalty in the pilot reject at most 3% of correct training scores (#145 review)."""
     rows = [json.loads(l)["lmx"] for l in TRAIN.open()]
-    for rule, limit in (("bar_sum", 0.05), ("tie_pitch", 0.05)):
+    for rule, limit in (("bar_sum", 0.03), ("tie_pitch", 0.03)):   # measured after the dotted-tuplet fix: 2.7% and 1.6%
         rate = sum(bool(check(t)[rule]) for t in rows) / len(rows)
         assert rate <= limit, (rule, rate)
 
@@ -205,3 +207,34 @@ def test_dotted_tuplet_notes_are_not_counted_too_long():
     """The true scores write the tuplet word before the dot ("half 2in1 dot"): 1.5 quarters each, not 2 (review of #145)."""
     dotted = "C4 voice:1 half 2in1 staff:1 dot D4 half 2in1 dot E4 quarter"
     assert not check(line([bar(FULL), bar(dotted), bar(FULL), bar(FULL)]))["bar_sum"]
+
+
+
+def test_a_chord_inside_a_tuplet_counts_once():
+    """Chord notes share the duration of the first note: a triplet of chords fills one quarter, not three."""
+    trip = ("C4 voice:1 eighth 3in2 staff:1 chord E4 eighth 3in2 D4 eighth 3in2 chord F4 eighth 3in2 E4 eighth 3in2 chord G4 eighth 3in2 "
+            "F4 quarter G4 half")
+    assert not check(line([bar(FULL), bar(trip), bar(FULL), bar(FULL)]))["bar_sum"]
+
+
+def test_a_tie_across_staves_on_the_same_pitch_is_legal():
+    """Cross-staff writing: the tie starts on staff 1 and ends on staff 2, same pitch."""
+    rh = "C4 voice:1 half staff:1 D4 half tied:start"
+    lh = "D4 voice:5 half staff:2 tied:stop C3 half"
+    assert not check(line([bar(FULL), bar(rh, lh), bar(FULL), bar(FULL)]))["tie_pitch"]
+
+
+def test_a_missing_left_hand_passes_the_rules_but_shows_in_staffs():
+    """The rules cannot see a staff that is not there (#145 review); check()["staffs"] against the true score's can."""
+    no_left = HEAD.format(key=0) + " measure ".join([FULL] * 4)
+    c = check(no_left)
+    assert not c["bar_sum"] and not c["tie_pitch"] and c["well_formed"]
+    assert c["staffs"] == [1] and check(CLEAN)["staffs"] == [1, 2]
+
+
+def test_counts_for_ties_slurs_accidentals_and_whole_bar_rests():
+    b1 = "C4 voice:1 half staff:1 tied:start slur:start C4 half tied:stop sharp"
+    mrest = "rest voice:1 rest:measure staff:1"
+    c = check(line([bar(FULL), bar(b1), bar(mrest), bar(FULL)]))
+    assert (c["n_ties"], c["n_slurs"], c["n_accidentals"], c["n_measure_rests"], c["n_measures"]) == (1, 1, 1, 1, 4)
+    assert c["n_tokens"] == len(line([bar(FULL), bar(b1), bar(mrest), bar(FULL)]).split())
