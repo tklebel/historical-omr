@@ -26,7 +26,7 @@ PITCH = re.compile(r"^[A-G][0-9]$")
 RATIO = re.compile(r"^(\d+)in(\d+)$")
 ACC = {"sharp", "flat", "natural", "double-sharp", "flat-flat", "natural-flat", "natural-sharp"}
 SHARP_ORDER, FLAT_ORDER = "FCGDAEB", "BEADGCF"
-DIRECTION_PREFIXES = ("dynamics:", "wedge:", "pedal:")   # LMX-plus marks (#131, train/lmxplus_target.py on hack/integration)
+DIRECTION_PREFIXES = ("dynamics:", "wedge:", "pedal:")   # LMX-plus marks (#131, train/lmxplus_target.py)
 RULES = ("bar_sum", "key_natural", "key_redundant", "tie_pitch", "slur_same")
 PILOT_WEIGHTS = {"bar_sum": 0.05, "tie_pitch": 0.05}   # lambda per rule in the pilot; absent rules are logged only
 

@@ -17,8 +17,8 @@ of --heldout training lines that the start model never saw are scored the same w
 --kill-kl; the other kill criteria of the issue are read from the log by a person.
 
 Start models: any train_smt LMX or LMX-plus run. The model is rebuilt from the start run's manifest (fields encoder, d_model, dim_ff,
-as predict_smt.run_encoder/run_dims on hack/integration), so the hero runs (MuSViT encoder, LMX-plus, #140) load as well as round C.
-Those need hack/integration's train_smt (model_for(encoder=...), row_tokens("lmxplus")); on a tree without it the script refuses.
+as predict_smt.run_encoder/run_dims), so the hero runs (MuSViT encoder, LMX-plus, #140) load as well as round C.
+Those need main from PR #139 on (model_for(encoder=...), row_tokens("lmxplus")); on an older tree the script refuses.
 --encoder-lr sets the encoder's learning rate apart from the decoder's (0 freezes the encoder).
 
 The output folder looks like a train_smt run (last.pt with model/opt/w2i/step, manifest.json with target, height, encoder, d_model,
@@ -52,7 +52,7 @@ TARGETS = {"lmx": "lmx", "lmxplus": "lmxplus"}   # target -> field of a data row
 
 def model_kwargs(man: dict) -> dict:
     """train_smt.model_for arguments that rebuild a run's model from its manifest: nothing for a stock run (ConvNeXt, width 256), so
-    main's model_for works; encoder/pretrained/d_model/dim_ff for the hack/integration runs (pretrained=False: last.pt is loaded next)."""
+    main's model_for works; encoder/pretrained/d_model/dim_ff for MuSViT and wider runs (pretrained=False: the weights are loaded next)."""
     kw = {}
     if man.get("encoder", "convnext") != "convnext":
         kw.update(encoder=man["encoder"], pretrained=False)
@@ -66,7 +66,7 @@ def build_model(model_for, w2i: dict, man: dict):
     try:
         return model_for(w2i, **kw)
     except TypeError as e:
-        sys.exit(f"this tree's train_smt.model_for cannot build the start model ({kw}): {e}. Run from a tree with hack/integration's train_smt.")
+        sys.exit(f"this tree's train_smt.model_for cannot build the start model ({kw}): {e}. Run from main with PR #139 (MuSViT, --d-model) or later.")
 CODE_FILES = ("train/grpo_smt.py", "train/lmx_rewards.py", "train/sample_decode.py", "train/fast_decode.py", "train/train_smt.py",
               "train/degrade.py", "train/encoder_musvit.py", "train/vocab_lmx.json", "train/vocab_lmxplus.json", "eval/harness.py")
 
@@ -192,7 +192,7 @@ def main():
     recipe, n_lines, age = init_man["recipe"], init_man["lines"], (init_man.get("age", "none"), init_man.get("age_share", 1.0) or 1.0)
     rows = [r for r in select(recipe, n_lines) if len(row_tokens(r, target)) + 2 <= MAX_LEN]
     if row_tokens(rows[0], target) != rows[0][field].split():   # main's row_tokens has no lmxplus branch and would hand back LMX silently
-        sys.exit(f"this tree's train_smt.row_tokens does not read the {field} field; run from a tree with hack/integration's train_smt")
+        sys.exit(f"this tree's train_smt.row_tokens does not read the {field} field; run from main with PR #139 (LMX-plus) or later")
     data_sha = hashlib.sha256("\n".join(r["id"] for r in rows).encode()).hexdigest()
     if data_sha != init_man.get("data_ids_sha"):
         sys.exit(f"the lines selected now ({data_sha[:12]}) are not the start model's training lines ({str(init_man.get('data_ids_sha'))[:12]})")

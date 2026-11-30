@@ -106,11 +106,11 @@ def sample_cmd(run: Path, eval_set: str, tier: str, g: int, beam: int, temperatu
 
 
 def check_target(target: str):
-    """The rules read LMX and LMX-plus. LMX-plus answers need the LMX-plus converter (train/lmxplus_target.py, hack/integration)."""
+    """The rules read LMX and LMX-plus. LMX-plus answers need the LMX-plus converter (train/lmxplus_target.py, main from PR #139)."""
     if target not in ("lmx", "lmxplus"):
         sys.exit(f"the rules read LMX or LMX-plus; this run's target is {target}")
     if target == "lmxplus" and not (ROOT / "train" / "lmxplus_target.py").exists():
-        sys.exit("LMX-plus run, but this tree has no train/lmxplus_target.py: run from a tree with hack/integration")
+        sys.exit("LMX-plus run, but this tree has no train/lmxplus_target.py: run from main with PR #139 or later")
 
 
 def violations(info: dict, weights: dict) -> float:
