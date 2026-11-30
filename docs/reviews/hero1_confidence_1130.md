@@ -1,6 +1,6 @@
 # Confidence note before submit: hero 1 (2026-11-30, written before any 256k job is submitted)
 
-Code: hack/integration 9bd83692 (synced to Linz, .synced_commit equal). Queue files: jobs/musica/queue_hero1_*.txt (7). Submission: sbatch -t 16:00:00 --export=ALL,OMR_SMT_HEIGHT=256 jobs/musica/queue3.slurm <queue>, Linz idle queue; pick-lane run before. Dev-slice numbers (Lieder/Quartets dev thirds, MusiCorpus val, Polish val) are appended below as they land; the decision rule is D-2026-11-30-hack-g.
+Code: hack/integration 9bd83692 (synced to Linz, .synced_commit equal). Queue files: jobs/musica/queue_hero1_*.txt (9). Submission: sbatch -t 16:00:00 --export=ALL,OMR_SMT_HEIGHT=256 jobs/musica/queue3.slurm <queue>, Linz idle queue; pick-lane run before. Dev-slice numbers (Lieder/Quartets dev thirds, MusiCorpus val, Polish val) are appended below as they land; the decision rule is D-2026-11-30-hack-g.
 
 # EXP: hero run 1: MuSViT eyes fine-tuned with our decoder, every line we have, LMX-plus, 3 counted starts x 512k (+ plain-LMX safety start, + Kirill's damage start)
 
@@ -38,7 +38,7 @@ Measured: 6.8 steps/s (musvit40k.ft on a Linz H100) -> about 10.5 h per 256k sta
 #114 (round C), #136 (MuSViT quick test, passed), #131 (LMX-plus, passed), #133 / #134 (quick tests), #129 (anatomy). All under the current recipe.
 
 ## Run ids
-hero1.musvitplus.s0, .s1, .s2 (counted), hero1.musvitlmx.s0, hero1.musvitv2.s0. Group hero1. Code hack/integration <commit>.
+hero1.musvitplus.s0, .s1, .s2 (counted), hero1.musvitlmx.s0 (plain LMX safety), hero1.musvitv2.s0 (Kirill's damage), hero1.musvitwide.s0, .s1, .s2 (d_model 512, three starts), hero1.musvitboth.s0 (Hussam's text-trained decoder as the start). Nine Linz jobs. Group hero1. Code hack/integration <commit>.
 
 ## After the weights (tomorrow, not part of this verdict)
 Alina's GRPO stage (#138) on the three counted starts; beam 8 + bar-sum rerank as the free comparison; the win rule met is not a stop (D-2026-11-30-hack-b).
