@@ -33,6 +33,18 @@ Share of true notes read right, and the split of note mistakes (added notes incl
 2. On SMB dev2 MuSViT s0 reads the most notes right of all models (92.4 %).
 3. homr 0.7.1 writes no beams, hairpins, words, pedal or octave lines, and only 42 % of the ties on OLiMPiC; 38 % of its OMR-NED edits on OLiMPiC and 43 % on SMB are "wrong flag/beam".
 
+## Where homr is right and we are wrong (true notes, homr 0.7.1 against each model, lines where both gave output)
+| set | model | its wrong true notes | of them right in homr | largest kinds among those (the model's kind) | homr wrong, model right |
+|---|---|---|---|---|---|
+| OLiMPiC | round C s0 | 11,780 | 8,731 (74 %) | tuplet lost 3,138, tuplet added 1,006, chord tone missing 689, accidental 598, wrong beat 522, note missing 474, rest missing 426, rest length 378 | 2,481 |
+| OLiMPiC | musvit40k.ft s0 | 13,514 | 10,696 (79 %) | tuplet lost 6,005, one staff step 755, accidental 732, chord tone missing 699, note missing 651, wrong beat 354 | 2,712 |
+| SMB dev2 | round C s0 | 6,073 | 3,618 (60 %) | tuplet added 792, tuplet lost 639, note missing 334, half or double 318, chord tone missing 316 | 4,019 |
+| SMB dev2 | musvit40k.ft s0 | 4,826 | 2,693 (56 %) | tuplet lost 683, note missing 318, half or double 293, one staff step 254, accidental 239 | 4,341 |
+
+On OLiMPiC homr is right on three quarters of the notes our models get wrong, and lost tuplets are the largest block by far (6,005 of MuSViT s0's 7,498). Where homr is wrong and we are right, the largest kinds are again tuplets (755 and 664) and accidentals from a misread key (369 and 402). On SMB the overlap is smaller and homr's own tuplet mistake goes the other way (it adds tuplets: 2,557 of its wrong notes are right in MuSViT s0). Ties are not a homr strength: homr writes only 42 % of the true ties on OLiMPiC.
+
+Per-line numbers: docs/reviews/error_atlas_lines_1130.tsv, one row per set, line and model (OMR-NED of the result file, printed true notes, true notes wrong, line failed, then the count of every kind in its unit), written by analysis/error_atlas_table.py. The tool with its data: /data/nfs/datasets/historical-omr/shared/error_atlas_1130/index.html (open locally, needs internet once for Verovio).
+
 ## Limits
 - The kinds are a heuristic alignment, not the scorer. Voices are ignored.
 - Some marks of the OLiMPiC truth are not printed in the scans (about 15 % of bars with dynamics in a sample, tuplet numbers often).
