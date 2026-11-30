@@ -4,7 +4,7 @@ What it does (no change to eval/harness.py, OMR-NED stays the project's score):
 1. Reads MusicXML directly (own reader, not music21) and gives every <note> element an id (n1, n2, ... in file order),
    so the tool can colour exactly the notes involved in a mistake.
 2. Per staff and bar (bars aligned by position in the line) it aligns the onset groups of the true score and the
-   prediction as sequences (edit distance), as analysis/error_taxonomy.py seq mode does, so one wrong length is one
+   prediction as sequences (edit distance), as an earlier sequence-mode taxonomy did, so one wrong length is one
    mistake and not a shift of every later note. Inside aligned groups notes pair by exact pitch, then by nearest
    staff position. Every pair or unpaired note gets a kind (taxonomy below).
 3. Counts notation elements per bar (Thomas Klebel's table: dynamics, hairpins, text, tuplet marks, slurs, beams,
@@ -72,6 +72,13 @@ for _e in ELEMENTS:
     KINDS[f"el_missing:{_e}"] = ("Notation elements", f"{_e[0].upper() + _e[1:]} missing")
     KINDS[f"el_extra:{_e}"] = ("Notation elements", f"{_e[0].upper() + _e[1:]} added")
 
+# added 2026-12-01 after the stickler review; appended so the per-line TSV keeps its earlier columns in place
+KINDS["tuplet_lost_hidden"] = ("Timing", "Tuplet without a number in the true score read as plain notes")
+KINDS["staff_swap"] = ("Missing or extra", "Right note written on the other staff")
+TYPE_Q = {"maxima": Fraction(32), "long": Fraction(16), "breve": Fraction(8), "whole": Fraction(4), "half": Fraction(2), "quarter": Fraction(1),
+          "eighth": Fraction(1, 2), "16th": Fraction(1, 4), "32nd": Fraction(1, 8), "64th": Fraction(1, 16), "128th": Fraction(1, 32),
+          "256th": Fraction(1, 64)}
+
 TYPE_NAME = {"whole": "whole", "half": "half", "quarter": "quarter", "eighth": "8th", "16th": "16th", "32nd": "32nd",
              "64th": "64th", "128th": "128th", "breve": "breve"}
 
@@ -130,6 +137,8 @@ def read(path: Path) -> dict:
     elements = []
     n_staves = 1
     shift = defaultdict(int)     # active octave line per staff
+    open_tup, stop_tup = {}, set()   # (staff, voice) -> the open tuplet prints its number; groups whose stop was seen
+    fs_clef, fs_key = {}, {}     # clef and key of each staff at its first note or rest of bar 1 (the line's head)
     for mi, meas in enumerate(part.findall("measure")):
         pos = Fraction(0)
         last_on = Fraction(0)
@@ -188,6 +197,13 @@ def read(path: Path) -> dict:
                 grace = child.find("grace") is not None
                 chord = child.find("chord") is not None
                 dur = Fraction(_t(child, "duration", "0")) / divs.get(child.get("_src", "0"), Fraction(1))
+                tmod = child.find("time-modification")
+                tup = (int(_t(tmod, "actual-notes", "1")), int(_t(tmod, "normal-notes", "1"))) if tmod is not None else None
+                ty = _t(child, "type")
+                if tup and ty in TYPE_Q and tup[0]:   # tuplet lengths rounded by the divisions (e.g. 9:8 32nds as 53/480): use the exact value
+                    nominal = TYPE_Q[ty] * (2 - Fraction(1, 2 ** len(child.findall("dot")))) * tup[1] / tup[0]
+                    if abs(dur - nominal) < Fraction(1, 64):
+                        dur = nominal
                 on = last_on if chord else pos
                 if not chord and not grace:
                     last_on = pos
@@ -196,6 +212,18 @@ def read(path: Path) -> dict:
                 staff = int(_t(child, "staff", "1"))
                 voice = _t(child, "voice", "1")
                 nots = child.find("notations")
+                if mi == 0 and staff not in fs_clef:
+                    fs_clef[staff], fs_key[staff] = cur["clef"].get(staff), cur["key"].get(staff)
+                tkey = (staff, voice)
+                if not grace:
+                    if not chord and tkey in stop_tup:       # the group ended at the previous chord
+                        open_tup.pop(tkey, None); stop_tup.discard(tkey)
+                    for tp in (nots.findall("tuplet") if nots is not None else []):
+                        if tp.get("type") == "start":
+                            open_tup[tkey] = tp.get("show-number") != "none"
+                        elif tp.get("type") == "stop":
+                            stop_tup.add(tkey)
+                tup_shown = open_tup.get(tkey, False) if tup else None
                 if nots is not None:      # one mark per printed sign: chord notes that repeat a sign add nothing
                     sv = (staff, _t(child, "voice", "1"), on)
                     for tp in nots.findall("tuplet"):
@@ -228,10 +256,8 @@ def read(path: Path) -> dict:
                     continue                     # grace notes: counted as an element, not as timed notes
                 if child.get("print-object") == "no":
                     continue                     # not printed (filler rests and notes): time advances, nothing to read
-                tmod = child.find("time-modification")
-                tup = (int(_t(tmod, "actual-notes", "1")), int(_t(tmod, "normal-notes", "1"))) if tmod is not None else None
                 info = {"id": child.get("id"), "on": on, "dur": dur, "staff": staff, "voice": voice,
-                        "type": _t(child, "type"), "dots": len(child.findall("dot")), "tup": tup, "shift": shift[staff]}
+                        "type": ty, "dots": len(child.findall("dot")), "tup": tup, "tup_shown": tup_shown, "shift": shift[staff]}
                 ends[(staff, voice)] = max(ends[(staff, voice)], on + dur)
                 if child.find("rest") is not None:
                     rests.append(info)
@@ -249,8 +275,14 @@ def read(path: Path) -> dict:
             el[kind_] += 1
         if head is None:
             head = {"key": dict(cur["key"]), "time": cur["time"], "clef": dict(cur["clef"])}
-        elif mi == 0:   # staves whose clef or key only comes later in bar 1 (merged multi-part files): take them from bar 1
-            for s_, c_ in cur["clef"].items():
+        elif mi == 0:   # each staff's own head: its clef and key at its first note or rest; a clef change later in bar 1 is not the head
+            for s_, c_ in fs_clef.items():
+                if c_ is not None:
+                    head["clef"][s_] = c_
+            for s_, k_ in fs_key.items():
+                if k_ is not None:
+                    head["key"][s_] = k_
+            for s_, c_ in cur["clef"].items():      # staves with no note or rest in bar 1 (or a clef only after the first note)
                 head["clef"].setdefault(s_, c_)
             for s_, k_ in cur["key"].items():
                 head["key"].setdefault(s_, k_)
@@ -312,7 +344,9 @@ def gcost(a, b):
 def length_kind(a, b):
     """kind for two notes or rests of the same pitch whose lengths differ."""
     if (a["tup"] is None) != (b["tup"] is None):
-        return "tuplet_lost" if a["tup"] else "tuplet_added"
+        if a["tup"]:
+            return "tuplet_lost" if a.get("tup_shown", True) else "tuplet_lost_hidden"
+        return "tuplet_added"
     if a["tup"] and b["tup"] and a["tup"] != b["tup"]:
         return "tuplet_other"
     r = b["dur"] / a["dur"] if a["dur"] else None
@@ -592,8 +626,46 @@ def compare(gt_path, pred_path):
             if v and e in ELEMENTS:
                 out.append({"k": f"el_extra:{e}", "s": 0, "b": bi, "g": [], "p": [], "n": v, "pb": j,
                             "t": f"{e}: {v} in a bar the true score does not have"})
+    staff_swaps(G, P, out)
     stats["n_bars_pred"] = P["n_bars"]
     return {**base, "errors": out, "stats": dict(stats), "pred_elements": [dict(c) for c in P["elements"]], "bar_map": bmap}
+
+
+def staff_swaps(G, P, out):
+    """A true note missing on one staff and the same pitch added at the same beat of the same bar on the other staff is one
+    mistake: the right note on the other staff (cross-staff passages, hand-based staves). Changes out in place."""
+    gnote = {n["id"]: n for b in G["bars"] for n in b["notes"]}
+    pnote = {n["id"]: n for b in P["bars"] for n in b["notes"]}
+    cand = defaultdict(list)
+    for e in out:
+        if e["k"] in ("note_extra", "chord_extra"):
+            for pid in e["p"]:
+                n = pnote.get(pid)
+                if n:
+                    cand[(e["b"], n["midi"], n["on"])].append((e, pid, n["staff"]))
+    swaps, touched = [], set()
+    for e in out:
+        if e["k"] not in ("note_missed", "chord_missed"):
+            continue
+        for gid in list(e["g"]):
+            g = gnote.get(gid)
+            if not g:
+                continue
+            for c in cand.get((e["b"], g["midi"], g["on"]), []):
+                e2, pid, st = c
+                if st != g["staff"] and pid in e2["p"]:
+                    e["g"].remove(gid); e2["p"].remove(pid); touched.update((id(e), id(e2)))
+                    swaps.append({"k": "staff_swap", "s": g["staff"], "b": e["b"], "g": [gid], "p": [pid],
+                                  "t": f"beat {float(g['on']) + 1:g}: {pname(g)} written on the {'upper' if st == 1 else 'lower'} staff"})
+                    break
+    kept = []
+    for e in out:
+        if id(e) in touched:
+            if not e["g"] and not e["p"]:
+                continue
+            e["t"] += " (other notes of this group are on the other staff)"
+        kept.append(e)
+    out[:] = kept + swaps
 
 
 def bar_map(G, P):
