@@ -4,6 +4,11 @@
 rectangle that touches the border (inset 2% so scan edges and shadows stay out). Up to 500 patches ->
 data/paper_bg/<sha8>_<side>.png + data/paper_bg/manifest.jsonl {sha, library, item_id, page_index, side, box, file}.
 Idempotent: a patch that exists is not rewritten. usage: python ops/paper_backgrounds.py [--pages 200] [--max 500]
+
+--whole-pages DIR (issue #132, --age v2): whole blank pages instead of margins, so the paper needs no tiling. Pages that the page
+classifier labelled blank_or_cover (data/pagecls/labels/bsb*.jsonl), Public Domain Mark, full resolution from the store; the
+interior (inset 8%) is kept when it is light, even and free of ink (covers, stickers and colour charts fail), scaled to
+PAGE_LONG px on the long side and saved as DIR/<sha8>.npy (uint8) + DIR/manifest.jsonl. Training reads DIR from $OMR_PAPER_PAGES.
 """
 import argparse
 import json
@@ -23,6 +28,9 @@ INK_FRAC = 0.70        # a pixel darker than this share of the paper level count
 INSET = 0.02           # share of the page size skipped at every edge
 MIN_STD, MAX_MEAN = 1.5, 250   # flat white (scan outside the sheet, or a cleaned page) carries no texture
 MAX_DARK_EDGE = 0.6    # a patch whose mean is below this share of the paper level is a shadow, not paper
+PAGE_LONG = 2400       # px, long side of a stored whole page: about 7 px per mm on a 33 cm page, near train/degrade.py WORK_SP
+PAGE_INSET = 0.08      # share of the page size cut at every edge (scan background, book edge, ruler)
+MAX_INK_SHARE = 0.002  # a whole page with more ink-dark pixels than this share is a cover, sticker or chart
 
 
 def longest_run(ok):
@@ -71,11 +79,53 @@ def patches(img):
         yield side, box
 
 
+def whole_page(img: Image.Image) -> np.ndarray | None:
+    """Interior of a blank page at PAGE_LONG px on the long side (uint8), or None for a dark, uneven or inked page."""
+    g = np.asarray(img.convert("L"))
+    h, w = g.shape
+    i = int(PAGE_INSET * min(h, w))
+    g = g[i : h - i, i : w - i]
+    f = PAGE_LONG / max(g.shape)
+    g = np.asarray(Image.fromarray(g).resize((round(g.shape[1] * f), round(g.shape[0] * f)), Image.Resampling.LANCZOS))
+    paper = float(np.percentile(g, 90))
+    if paper < 150 or (g < INK_FRAC * paper).mean() > MAX_INK_SHARE or g.mean() < 0.85 * paper:
+        return None
+    return g
+
+
+def save_whole_pages(out: Path, limit: int) -> None:
+    labels = [json.loads(line) for f in sorted((ROOT / "data/pagecls/labels").glob("bsb*.jsonl")) for line in open(f)]
+    blank = {(item, int(idx)) for item, idx in (r["item"].split("#") for r in labels if r.get("label") == "blank_or_cover") if idx.isdigit()}
+    rows = [r for r in map(json.loads, open(ROOT / "data/pools/scans.jsonl"))
+            if r["library"] == "bsb_mdz" and "publicdomain" in r["rights"] and (r["item_id"], r["page_index"]) in blank]
+    out.mkdir(parents=True, exist_ok=True)
+    manifest, read = [], 0
+    for r in rows:
+        if len(manifest) >= limit:
+            break
+        read += 1
+        g = whole_page(Image.open(path_for(r["sha"])))
+        if g is None:
+            continue
+        f = out / f"{r['sha'][:8]}.npy"
+        if not f.exists():
+            np.save(f, g)
+        manifest.append({"sha": r["sha"], "library": r["library"], "item_id": r["item_id"], "page_index": r["page_index"],
+                         "file": f.name, "shape": list(g.shape), "rights": r["rights"]})
+    tmp = out / "manifest.jsonl.tmp"
+    tmp.write_text("".join(json.dumps(m) + "\n" for m in manifest))
+    tmp.replace(out / "manifest.jsonl")
+    print(f"{len(manifest)} whole pages kept of {read} read ({len(rows)} public-domain blank_or_cover pages in the pool)")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--pages", type=int, default=200)
     ap.add_argument("--max", type=int, default=500)
+    ap.add_argument("--whole-pages", type=Path, help="write whole blank pages here instead of margin patches")
     a = ap.parse_args()
+    if a.whole_pages:
+        return save_whole_pages(a.whole_pages, a.max)
     out = ROOT / "data" / "paper_bg"
     out.mkdir(parents=True, exist_ok=True)
     rows = [json.loads(l) for l in open(ROOT / "data/pools/scans.jsonl")]
