@@ -136,12 +136,17 @@ def _convert_one(job):
     target, text, path = job
     from train.kern_target import ekern_to_musicxml
     from train.lmx_target import lmx_to_musicxml
+    if target == "lmxplus":   # LMX-plus (train/lmxplus_target.py): the decoded text sits in the "lmx" key like every non-kern target
+        from train.lmxplus_target import lmxplus_to_musicxml
+        return lmxplus_to_musicxml(text, path)
     return (ekern_to_musicxml if target == "kern" else lmx_to_musicxml)(text, path)
 
 
 def _converter_hash(target: str) -> str:
     """Changes when the converter code changes (a rule change such as LMX_STRICT must reconvert); the external hum2xml binary is not hashed."""
     files = ["train/kern_target.py", "eval/convert_kern.py"] if target == "kern" else ["train/lmx_target.py"]
+    if target == "lmxplus":
+        files = ["train/lmx_target.py", "train/lmxplus_target.py"]
     return hashlib.sha256(b"".join((ROOT / f).read_bytes() for f in files)).hexdigest()[:16]
 
 

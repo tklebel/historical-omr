@@ -39,6 +39,7 @@ DATASETS = ROOT / "data" / "datasets"
 VOCAB = Path(os.environ.get("OMR_VOCAB", ROOT / "train" / "vocab_bekern.json"))   # override only for smoke tests
 VOCAB_LMX = ROOT / "train" / "vocab_lmx.json"
 VOCAB_BOTH = ROOT / "train" / "vocab_both.json"
+VOCAB_LMXPLUS = ROOT / "train" / "vocab_lmxplus.json"   # LMX-plus (train/lmxplus_target.py): LMX plus dynamics, hairpin and pedal tokens
 HEIGHT, MAX_W, MAX_LEN = 256, 4096, 1512
 HEIGHT = int(os.environ.get("OMR_SMT_HEIGHT", HEIGHT))   # plan round A run S2 (height 384); unset = 256; the manifest records it and predict_smt imports this same value
 SPECIAL = ["<pad>", "<bos>", "<eos>", "<unk>", "<b>", "<t>", "<s>"]
@@ -69,6 +70,8 @@ def tokens(ekern: str) -> list[str]:
 
 def row_tokens(row: dict, target: str = "kern") -> list[str]:
     """Target tokens of one row: bekern tokens of its ekern, or the space-separated LMX tokens of its lmx field (train/lmx_target.py)."""
+    if target == "lmxplus":   # LMX-plus tokens from the lmxplus field (train/lmxplus_target.py)
+        return row["lmxplus"].split()
     if target == "both":   # kern tokens, <sep>, LMX tokens: the model writes kern first, then LMX; scoring reads the LMX part
         return tokens(row["ekern"]) + ["<sep>"] + row["lmx"].split()
     return tokens(row["ekern"]) if target == "kern" else row["lmx"].split()
@@ -226,13 +229,13 @@ def main():
     ap.add_argument("--group", default="stage1-data-recipe")
     ap.add_argument("--age", default="none", choices=["none", "page", "page+text", "olimpic"], help="scan-style look of training images (train/degrade.py)")
     ap.add_argument("--age-share", type=float, default=1.0, help="share of training images that get the look (stage 2 part B1)")
-    ap.add_argument("--target", default="kern", choices=["kern", "lmx", "both", "kern-lmx"], help="kern-lmx: kern targets for the first --switch-frac of the steps, then LMX (vocab_both.json); lmx: LMX tokens from the lmx field (recipe source <source>-lmx, vocab_lmx.json); both: kern, <sep>, LMX (same recipe, vocab_both.json)")
+    ap.add_argument("--target", default="kern", choices=["kern", "lmx", "both", "kern-lmx", "lmxplus"], help="lmxplus: LMX-plus tokens from the lmxplus field (vocab_lmxplus.json); kern-lmx: kern targets for the first --switch-frac of the steps, then LMX (vocab_both.json); lmx: LMX tokens from the lmx field (recipe source <source>-lmx, vocab_lmx.json); both: kern, <sep>, LMX (same recipe, vocab_both.json)")
     ap.add_argument("--switch-frac", type=float, default=2 / 3, help="kern-lmx only: share of the steps trained on kern targets")
     ap.add_argument("--no-wandb", action="store_true", help="log to files only; recorded in the manifest")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    w2i = json.loads({"kern": VOCAB, "lmx": VOCAB_LMX, "both": VOCAB_BOTH, "kern-lmx": VOCAB_BOTH}[a.target].read_text())["w2i"]
+    w2i = json.loads({"kern": VOCAB, "lmx": VOCAB_LMX, "both": VOCAB_BOTH, "kern-lmx": VOCAB_BOTH, "lmxplus": VOCAB_LMXPLUS}[a.target].read_text())["w2i"]
     selected = select(a.recipe, a.lines)
     needs = ("kern", "lmx") if a.target == "kern-lmx" else (a.target,)   # kern-lmx trains on both, so a line must fit both
     rows = [r for r in selected if all(len(row_tokens(r, t)) + 2 <= MAX_LEN for t in needs)]

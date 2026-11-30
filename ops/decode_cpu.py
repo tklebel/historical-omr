@@ -19,7 +19,7 @@ run, eval_set, tier = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
 limit = int(sys.argv[4]) if len(sys.argv) > 4 else 0
 torch.set_num_threads(int(sys.argv[5]) if len(sys.argv) > 5 else 32)
 check_height(run, HEIGHT)
-assert run_target(run) == "lmx", run_target(run)
+assert run_target(run) in ("lmx", "lmxplus"), run_target(run)   # lmxplus: same "lmx" key in the decoded rows (train/predict_smt.py)
 
 ck = torch.load(run / "last.pt", map_location="cpu", weights_only=False)
 w2i = ck["w2i"]; i2w = {i: t for t, i in w2i.items()}
