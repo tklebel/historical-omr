@@ -17,7 +17,7 @@ dir=$ROOT/runs/$RUN
 [ -f "$dir/last.pt" ] && [ -f "$dir/manifest.json" ] || { echo "no last.pt + manifest.json in $dir"; exit 2; }
 source $BASE/.venv/bin/activate
 cd $ROOT
-export PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 WANDB_MODE=disabled HF_HUB_OFFLINE=1 OMR_JOB=gsc1-$SLURM_JOB_ID
+export PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 WANDB_MODE=disabled HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 OMR_JOB=gsc1-$SLURM_JOB_ID
 export OMR_SMT_HEIGHT=$(python3 -c "import json,sys;print(int(json.load(open(sys.argv[1])).get('height',256)))" "$dir/manifest.json")   # decode height = manifest height (the guard refuses a mismatch)
 nvidia-smi -L | head -1
 for set in $SETS; do
