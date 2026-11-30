@@ -18,6 +18,7 @@ import argparse
 import json
 import os
 import random
+import shutil
 import subprocess
 import sys
 import time
@@ -185,6 +186,16 @@ class StepBatches(torch.utils.data.Dataset):
         return batch([self.rows[i] for i in order[pos * self.bs:(pos + 1) * self.bs]], self.w2i, train=True, age=self.age, target=self.target_for(step))
 
 
+class WidenedConvNext(torch.nn.Module):
+    """ConvNeXt of the vendored SMT (data/raw/git/smt, left untouched) ends in 256 channels. For --d-model 384 or 512 a 1x1 convolution maps them to d_model."""
+    def __init__(self, convnext, d_model: int):
+        super().__init__()
+        self.convnext, self.proj = convnext, torch.nn.Conv2d(256, d_model, 1)
+
+    def forward(self, pixel_values):
+        return __import__("types").SimpleNamespace(last_hidden_state=self.proj(self.convnext(pixel_values=pixel_values).last_hidden_state))
+
+
 def model_for(w2i: dict, encoder: str = "convnext", pretrained: bool = True, **dims) -> SMTModelForCausalLM:
     """The model of every run. dims overrides the sizes only for the CI tests (tests/test_ci_pipeline.py builds a tiny one on CPU); runs pass none.
     encoder "musvit" (--encoder musvit, manifest field `encoder`) swaps the ConvNeXt for the pretrained MuSViT ViT (train/encoder_musvit.py);
@@ -196,6 +207,8 @@ def model_for(w2i: dict, encoder: str = "convnext", pretrained: bool = True, **d
     if encoder == "musvit":
         from encoder_musvit import swap_in_musvit
         swap_in_musvit(model, pretrained=pretrained)
+    elif cfg.d_model != 256:
+        model.encoder = WidenedConvNext(model.encoder, cfg.d_model)
     return model
 
 
@@ -267,6 +280,9 @@ def main():
     ap.add_argument("--init-decoder", default=None, help="path to a .pt whose decoder.* tensors initialise the decoder (issue #136); manifest field init_decoder (path, sha256)")
     ap.add_argument("--log-every", type=int, default=100, help="steps between metrics.jsonl rows (100 in every real run; smaller only for smoke tests)")
     ap.add_argument("--ckpt-every", type=int, default=2000)
+    ap.add_argument("--keep-every", type=int, default=0, help="N > 0: every N steps copy the fresh last.pt to step_<step>.pt in the run folder (temp + rename); 0 = keep only last.pt. Resume still reads last.pt")
+    ap.add_argument("--d-model", type=int, default=256, choices=[256, 384, 512], help="width of encoder output, decoder and pos2D; the manifest records d_model and dim_ff when not 256/256, and predict_smt and ops/decode_cpu.py rebuild the model from them")
+    ap.add_argument("--dim-ff", type=int, default=None, help="decoder feed-forward width; default = --d-model")
     ap.add_argument("--out", required=True)
     ap.add_argument("--issue", type=int, default=28)
     ap.add_argument("--group", default="stage1-data-recipe")
@@ -292,13 +308,15 @@ def main():
             pages, patches = paper_sources()
             print(f"damage check: v2 paper: {len(pages)} whole pages ($OMR_PAPER_PAGES), {len(patches)} margin patches ($OMR_PAPER_BG); none = procedural paper", flush=True)
     torch.manual_seed(a.seed)
-    model = model_for(w2i, encoder=a.encoder).cuda()
+    dims = {"d_model": a.d_model, "dim_ff": a.dim_ff or a.d_model}
+    model = model_for(w2i, encoder=a.encoder, **dims).cuda()
     init_dec = init_decoder(model, a.init_decoder) if a.init_decoder else None
     opt = torch.optim.AdamW(musvit_param_groups(model, a.lr, a.encoder_lr) if a.encoder == "musvit" else model.parameters(), lr=a.lr, weight_decay=0.01)
     man_path, ck_path = out / "manifest.json", out / "last.pt"
     man = {"issue": a.issue, "recipe": a.recipe, "lines": a.lines, "lines_used": len(rows), "target": a.target, "switch_step": round(a.steps * a.switch_frac) if a.target == "kern-lmx" else None, "seed": a.seed,
            "steps": a.steps, "batch": a.batch, "lr": a.lr, "encoder": a.encoder, "encoder_lr": a.encoder_lr if a.encoder == "musvit" else None, "encoder_frozen": a.encoder == "musvit" and a.encoder_lr == 0, "init_decoder": init_dec, "height": HEIGHT, "max_len": MAX_LEN,
            "params": sum(p.numel() for p in model.parameters()),
+           **(dims if dims != {"d_model": 256, "dim_ff": 256} else {}),   # absent = 256/256 (every run before 2026-11-30)
            **code_identity(), "smt_commit": "20d8240",
             "hardware": torch.cuda.get_device_name(), "host": os.uname().nodename,
            "job": os.environ.get("SLURM_JOB_ID") or os.environ.get("OMR_JOB", ""),
@@ -351,6 +369,10 @@ def main():
             man["flops_method"] = f"FlopCounterMode fwd+bwd on the first {FLOP_SAMPLE} steps, per target token, x all target tokens"
             save(ck_path, {"model": model.state_dict(), "opt": opt.state_dict(), "w2i": w2i, "step": step})
             save(man_path, man)
+            if a.keep_every and step % a.keep_every == 0:
+                tmp = out / f".step_{step}.pt.tmp"
+                shutil.copyfile(ck_path, tmp)
+                os.replace(tmp, out / f"step_{step}.pt")
             print(f"step {step} loss {loss.item():.4f} gpu_h {man['gpu_hours']:.3f} peak_gpu_gb {torch.cuda.max_memory_allocated() / 2**30:.2f}", flush=True)
     man["status"] = "done"
     save(man_path, man)
