@@ -40,8 +40,9 @@ import train_smt as T
 from data_augmentation import transforms_custom as TC
 from torchvision import transforms
 
-AS_TRAINED, OLIMPIC, PAGE, SMT, NEW = (
+AS_TRAINED, V2, OLIMPIC, PAGE, SMT, NEW = (
     "As trained (load_image + SMT augment)",
+    "--age v2, one operation",
     "--age olimpic, one operation",
     "--age page, one setting",
     "SMT augment, one transform",
@@ -219,6 +220,46 @@ MODES = {
             "beat2.agerender.s0, beat3.agerender.s1-s2 (plus rendered-128k-lmx, 16,000 lines): 0.2043 (n=3)."
         ),
     ),
+    "v2": (
+        "--age v2",
+        (
+            "Every operation of the '--age v2' group, each with its own chance, sizes in staff spaces: per-symbol shifts and "
+            "ink width, swelling, fading, fibre bleed, show-through, whole-page or stochastically tiled paper, stains, "
+            "foxing, crumple, fold, light, page curl, rotation, shift, perspective, blur, noise, bitonal, pixel flips, "
+            "contrast, JPEG. Training with v2 turns the SMT augment off, so both views show the same picture."
+        ),
+        "Not trained yet: issue #132 proposes the beat2 recipe (16,000 lines, 256,000 steps) with --age v2.",
+    ),
+}
+V2_WHAT = {
+    "symbol_shift": "Each symbol moves by its own offset, up to dy staff spaces up or down (a pitch step is 0.5) and dx sideways; "
+    "a move that would touch another symbol is dropped. Uneven gaps, same notes.",
+    "staff_wave": "Staff lines bend by up to amp staff spaces along a wave of the given period (staff spaces).",
+    "ink_width": "Stroke width changes by mean, plus a different amount per symbol and along each stroke (quill pressure); "
+    "strokes keep a core, so nothing vanishes. Staff lines get half the per-symbol change.",
+    "blotch": "Ink pools: strokes of symbols swell locally (rate per 10 staff spaces, swell in staff spaces); no new marks.",
+    "ink_tone": "Ink is grey instead of black (grey) and its density varies in small patches (mottle).",
+    "broken_ink": "A share of the ink fades to a third, as with too little ink on the plate.",
+    "bleed": "Ink feathers into the paper along random fibres near each stroke (reach in staff spaces); not a blur.",
+    "show_through": "A mirrored, blurred line from the back of the page (another recent training line) shows through.",
+    "neighbour_ink": "Cut-off ink of the systems above and below at the top and bottom edge (height: share of the line).",
+    "paper": "Real paper: a crop of a whole blank page, or a margin patch tiled without repeats (variance-preserving "
+    "stochastic tiling); level, contrast and zoom vary.",
+    "stain": "Soft water or dirt stains with a slightly darker rim, size in staff spaces.",
+    "foxing": "Small soft brownish spots (rate per 10 staff spaces).",
+    "crumple": "Crumpled paper: facets from random creases shade the page and shift it slightly.",
+    "fold": "One fold across the line: a light and a dark band along the crease.",
+    "light": "Uneven light across the scan.",
+    "page_curl": "The page bows near the binding: the line bends by up to amp staff spaces.",
+    "rotation": "Rotation in degrees.",
+    "shift": "Shift in staff spaces.",
+    "perspective": "Corners move by up to amount x line height (camera or scanner skew).",
+    "scan_blur": "Scan blur, sigma in staff spaces.",
+    "noise": "Sensor noise (SD on the 0-1 scale).",
+    "bitonal": "Black-and-white scan: everything darker than threshold x paper level becomes black.",
+    "pixel_flip": "OLiMPiC local and global negation: edge pixels and any pixels flip.",
+    "contrast": "Gamma and contrast change.",
+    "jpeg": "JPEG compression at the given quality.",
 }
 AUGMENT_ROW = (
     "SMT augment (every training line of every look, after the resize)",
@@ -241,6 +282,24 @@ def paper_levels() -> dict[str, Callable]:
         "darkest": order[0],
     }
     return {f"{name} ({Path(files[i]).name})": paper_only(int(i)) for name, i in picks.items()}
+
+
+def v2_one(op: str, sizes: dict) -> Callable:
+    """degrade_v2 with only `op` on, at `sizes`."""
+    off = dict.fromkeys(D.V2)
+    return lambda img, rng: D.degrade_v2(img, rng, D.draw_v2(rng, off | {op: sizes}))
+
+
+def v2_facets() -> list[Facet]:
+    """Each v2 operation alone at a third, two thirds and all of each size range."""
+    out = []
+    for op, (chance, ranges) in D.V2.items():
+        levels = {}
+        for q in (1 / 3, 2 / 3, 1.0):
+            sizes = {k: round(lo + (hi - lo) * q, 4) for k, (lo, hi) in ranges.items()}
+            levels[", ".join(f"{k} {v:g}" for k, v in sizes.items())] = v2_one(op, sizes)
+        out.append(Facet(f"v_{op}", V2, op.replace("_", " "), f"{V2_WHAT[op]} Chance {chance:.0%}.", levels))
+    return out
 
 
 def build_facets() -> list[Facet]:
@@ -532,7 +591,8 @@ def render_line(path: str, pad: float, facets: list[Facet], draws: int) -> dict:
     for mode in MODES:
         plain = [picture(path, pad, s, mode) for s in range(draws)] if mode != "none" else [clean]
         out["img"][mode] = [uri(x) for x in plain]
-        out["aug"][mode] = [uri(picture(path, pad, s, mode, after=augment)) for s in range(draws)]
+        after = None if mode == "v2" else augment  # train_smt.py turns the SMT augment off for --age v2
+        out["aug"][mode] = [uri(picture(path, pad, s, mode, after=after)) for s in range(draws)]
     for f in facets:
         out["img"][f.key] = [
             uri(picture(path, pad, i, after=fn) if f.after_resize else picture(path, pad, i, damage=fn))
@@ -627,7 +687,7 @@ def main() -> None:
     a = ap.parse_args()
     n_lines, draws = a.lines or (3 if a.lab else 1), a.draws or (6 if a.lab else 3)
     out = a.out or (ROOT / "damage_viewer_lab.html" if a.lab else ROOT / "docs" / "damage_viewer.html")
-    facets = build_facets()
+    facets = v2_facets() + build_facets()
     data = {
         "modes": [{"key": k, "label": lb, "what": f"{w} Runs: {r}"} for k, (lb, w, r) in MODES.items()],
         "facets": [
@@ -640,7 +700,7 @@ def main() -> None:
             }
             for f in facets
         ],
-        "groups": [AS_TRAINED, OLIMPIC, PAGE, SMT, NEW],
+        "groups": [AS_TRAINED, V2, OLIMPIC, PAGE, SMT, NEW],
         "datasets": [],
         "refs": [],
     }
