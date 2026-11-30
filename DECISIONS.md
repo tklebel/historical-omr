@@ -848,3 +848,10 @@ Reset done (filled 2026-11-15T00:47Z from date -u): breaker reset 2026-11-15T00:
 - Fixed: the generator's own note text carried a stale line ("Status 2026-11-28: ... expected on 11-29"); a regeneration reset the hand fix. The line in the script now reads "Status 2026-11-29: the three-start scan-damage answer is in (0.2344, n=3; the table above)". A regeneration no longer undoes it.
 - Why a code change two days before the hackathon: one path and one text line in a documentation generator, no code that a job runs; the Manager asked for the fix (11-29 late). Decided by: session, on the Manager's message.
 - Change if: the generated block should live in the README again (then point `_inject` back); the status line is stale again (edit the script, not the output).
+
+## D-2026-11-30-hack-a: licences are parked until the end of the hackathon
+- Chosen: during the hackathon (2026-11-30 to 2026-12-01) experiments may use any weights or data regardless of licence (MuSViT CC BY-NC-SA, SMB non-commercial, third-party checkpoints); what is released afterwards is decided at the end of the hackathon, nothing non-commercial is released by this decision.
+- Alternatives: keep T54/T78 licence rulings as blockers (rejected for the hackathon window only).
+- Why: speed; the question tonight is which model reads old scans best.
+- Decided by: Ruggero, 2026-11-30, verbatim: "for the hackaton do not care abotu licences at all, we can think about the licences at the end of the chackton" and "can u just test the best version of musvit to do geenral omr?"
+- Change if: Ruggero says otherwise, or at the end of the hackathon when releases are decided. Evidence: this chat; LIMITATIONS L-2026-11-10-g (MuSViT licence) still stands as a limit on release.
