@@ -23,7 +23,13 @@ Cold audit: opus-auditor on the numbers that go on the slide (12:30Z-13:00Z); th
 homr 0.7.1 0.2016 (n=1) | round C 0.2043 (n=3) | hero pick greedy | + decode path | + RL | SMB dev2 column (copista-28m 0.1518, round C 0.1641) | drawn twins | scope line: "scanned piano music, one system at a time; multi-part format measured, next".
 
 ## 5. Demo (13:00Z)   [filled by worker demo, section 5]
-    docs/demo_1201/REBUILD.sh <run_dir>   (regenerates page + offline fallback for the pick in under 10 minutes)
+    cd /data/nfs/ruggsea/wt-demo-1201   # branch exp/demo-1201 (or main after the merge); needs the data symlink, REBUILD.sh makes it
+    docs/demo_1201/REBUILD.sh <run_dir>   # run folder with manifest.json + last.pt, LMX or LMX-plus; decode on one free card (>= 12 GB, under flock), waits up to 15 min
+  Measured 2026-11-30 with musvit40k.ft.s1 (94 M parameters): 46 to 50 s end to end, 18 pictures; two fresh decodes gave byte-identical output. Use a new work dir
+  (second argument) only to force a re-decode; the default work dir /data/nfs/datasets/historical-omr/shared/demo_1201/work/<run name> reuses decoded.jsonl.
+  Output: docs/demo_1201/page/page.html (public), docs/demo_1201/fallback/printable.html (offline, one file) and fallback/panels/*.png; private bundle with the 3 SMB
+  panels (CC-BY-NC, not for git): /data/nfs/datasets/historical-omr/shared/demo_1201/full/page_inline.html. Then fill the last table row of docs/demo_1201/SCRIPT.md
+  from the result files by hand and re-check the numbers quoted in its spoken text; commit and push docs/demo_1201/ and results_public.json.
 
 ## 6. Hussam's decoder (not applicable to a trained checkpoint)
 The three-arm test on #142 (his cards, tonight) decides whether the final run after the talk starts from his LMX-plus text-pretrained decoder; the morning report carries the verdict. Nothing to run here.
