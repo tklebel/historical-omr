@@ -50,6 +50,7 @@ import train_smt as T  # noqa: E402  (the model, the vocabulary path, select() a
 CORPUS = Path(os.environ.get("OMR_LMX_CORPUS", "/data/nfs/hussam/lmx-corpus/corpus"))
 IMAGE_SETS = ["olimpic-synthetic-lmx", "rendered-128k-lmx"]
 RECIPE_16K = "olimpic-synthetic-lmx:1,rendered-128k-lmx:1"
+SET_A = ["rendered-plus-verovio-lmx", "rendered-plus-musescore-lmx"]   # issue #142 arm 1: set A, LMX-plus labels (field "lmxplus")
 HELDOUT_PCT = 2
 LEN_SEED = 20261130
 
@@ -143,8 +144,13 @@ def cut_part(toks: list[str], bar_starts: list[int], staves: int, rng: random.Ra
     return out
 
 
+def vocab_path(name: str) -> Path:
+    return T.ROOT / "train" / f"vocab_{name}.json"
+
+
 def build(a):
-    w2i = json.loads(T.VOCAB_LMX.read_text())["w2i"]
+    vocab = vocab_path("lmxplus" if a.arm == "setA" else "lmx")
+    w2i = json.loads(vocab.read_text())["w2i"]
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     seqs, index, sources, keys = bytearray(), [], [], []
@@ -174,7 +180,11 @@ def build(a):
         c["tokens"] += len(ids)
         c["heldout_lines"] += h
 
-    if a.arm == "16k":   # held-out lines of the 16k choice are added once, by the loop below
+    if a.arm == "setA":   # #142: every usable line of set A as text; held-out = 2% of its scores by hash (a score's two renders fall together)
+        for src in SET_A:
+            for r in image_set_rows(src):
+                add(src, score_key(src, r["score"]), r["lmxplus"].split())
+    elif a.arm == "16k":   # held-out lines of the 16k choice are added once, by the loop below
         for r in T.select(RECIPE_16K, 16000):
             k = score_key(r["source"], r["score"])
             if not heldout(k):
@@ -190,7 +200,7 @@ def build(a):
                 k = score_key(src, r["score"])
                 if heldout(k):
                     add(src + ":heldout-only", k, r["lmx"].split())
-    lengths = sorted(r["lmx_tokens"] for src in IMAGE_SETS for r in image_set_rows(src))
+    lengths = sorted(r["lmx_tokens"] for src in IMAGE_SETS for r in image_set_rows(src)) if a.arm != "setA" else [0]
     if a.arm == "all":
         rng = random.Random(LEN_SEED)
         files = sorted(CORPUS.glob("*.jsonl.gz"))
@@ -216,7 +226,7 @@ def build(a):
     meta = {"arm": a.arm, "sources": sources, "counts": counts, "lines": int(len(idx)),
             "train_lines": int((idx[:, 2] == 0).sum()), "heldout_lines": int((idx[:, 2] == 1).sum()),
             "train_tokens": int(idx[idx[:, 2] == 0, 1].sum()), "heldout_pct": HELDOUT_PCT, "len_seed": LEN_SEED,
-            "recipe_16k": RECIPE_16K if a.arm == "16k" else None, "vocab": str(T.VOCAB_LMX), "vocab_size": len(w2i),
+            "recipe_16k": RECIPE_16K if a.arm == "16k" else None, "set_a": SET_A if a.arm == "setA" else None, "vocab": str(vocab), "vocab_sha256": hashlib.sha256(vocab.read_bytes()).hexdigest(), "vocab_size": len(w2i),
             "corpus": str(CORPUS) if a.arm == "all" else None,
             "corpus_files": {f.name: f.stat().st_size for f in sorted(CORPUS.glob("*.jsonl.gz"))} if a.arm == "all" else None,
             "length_quantiles": {q: lengths[int(q * (len(lengths) - 1))] for q in (0.05, 0.25, 0.5, 0.75, 0.95)},
@@ -301,7 +311,8 @@ def evaluate(model, lines: Lines, rows: list, bs: int = 32) -> float:
 
 
 def train(a):
-    w2i = json.loads(T.VOCAB_LMX.read_text())["w2i"]
+    meta = json.loads((Path(a.data) / "meta.json").read_text())
+    w2i = json.loads(vocab_path("lmxplus" if meta["arm"] == "setA" else "lmx").read_text())["w2i"]
     lines = Lines(Path(a.data), w2i)
     if lines.meta["vocab_size"] != len(w2i):
         sys.exit("data folder was built with another vocabulary")
@@ -319,7 +330,7 @@ def train(a):
     opt = torch.optim.AdamW(params, lr=a.lr, weight_decay=0.01)
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1.0, (s + 1) / a.warmup) if a.warmup else 1.0)
     held = heldout_sets(lines, a.eval_lines)
-    man = {"issue": 135, "arm": lines.meta["arm"], "data": str(a.data), "data_meta": lines.meta, "seed": a.seed,
+    man = {"issue": 142 if lines.meta["arm"] == "setA" else 135, "arm": lines.meta["arm"], "data": str(a.data), "data_meta": lines.meta, "seed": a.seed,
            "batch": a.batch, "lr": a.lr, "warmup": a.warmup, "dims": dims or "model_for defaults", "max_steps": a.steps, "patience": a.patience, "stop_on": a.stop_on, "eval_every": a.eval_every,
            "eval_lines": {k: len(v) for k, v in held.items()}, "trained_params": sum(p.numel() for p in params),
            "commit": git_commit(), "host": os.uname().nodename, "job": os.environ.get("ERIS_JOB"), "step": 0,
@@ -381,7 +392,7 @@ def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("build")
-    b.add_argument("--arm", choices=["all", "16k"], required=True)
+    b.add_argument("--arm", choices=["all", "16k", "setA"], required=True, help="setA: issue #142 arm 1, the LMX-plus text of the rendered-plus sets")
     b.add_argument("--out", required=True)
     b.add_argument("--exclude", default=None, help="leak file from train/textdec_leak.py: {scores: [score keys], rule}; every corpus line of those scores is dropped")
     t = sub.add_parser("train")
