@@ -2,7 +2,7 @@
 
 Code: hack/integration 9bd83692 (synced to Linz, .synced_commit equal). Queue files: jobs/musica/queue_hero1_*.txt (9). Submission: sbatch -t 16:00:00 --export=ALL,OMR_SMT_HEIGHT=256 jobs/musica/queue3.slurm <queue>, Linz idle queue; pick-lane run before. Dev-slice numbers (Lieder/Quartets dev thirds, MusiCorpus val, Polish val) are appended below as they land; the decision rule is D-2026-11-30-hack-g.
 
-# EXP: hero run 1: MuSViT eyes fine-tuned with our decoder, every line we have, LMX-plus, 3 counted starts x 512k (+ plain-LMX safety start, + Kirill's damage start)
+# EXP: hero run 1: MuSViT eyes fine-tuned with our decoder, every line we have, LMX-plus, 3 counted starts x up to 1M steps (+ plain-LMX safety start, + Kirill's damage start)
 
 ## Hypothesis
 Training the MuSViT encoder (fine-tuned at 2e-5 from step 0) with our 8-layer decoder on every usable rendered and OLiMPiC line (136,749 lines after the leak lists, 8.5x round C) with the LMX-plus output format and the old scan damage lowers OMR-NED on OLiMPiC scanned tuning to at most 0.1816 (win rule: mean of 3 starts <= 0.1816, every start < 0.2016; homr 0.7.1 = 0.2016). Round C (ConvNeXt from scratch) mean 0.2043.
@@ -18,7 +18,7 @@ OMR-NED (eval/harness.py, hash 47ede4e5), greedy decode, 1,396 tuning lines; als
 | output format | LMX | LMX-plus | 0.3502 / 0.3514 vs 0.3637 / 0.3595 (#131), -0.011 |
 | scan damage | --age olimpic | same | Kirill's v2 0.3368 / 0.4153: a coin flip (#134), gets its own start |
 | tuplets | as is | as is | hidden numbers 0.5486 / 0.4887 (out, #133); tuplet-heavy mix: PENDING |
-| steps, batch, lr, height | 256k, 16, 1e-4, 256 | 512k steps, same batch, lr, height | more lines: 60 views per line at 512k against 1,000 at the old 8k recipe (D-2026-11-30-hack-c steps addendum) |
+| steps, batch, lr, height | 256k, 16, 1e-4, 256 | up to 1M steps (stopped when the tuning curve is flat for 128k), same batch, lr, height | more lines: 60 views per line at 512k against 1,000 at the old 8k recipe (D-2026-11-30-hack-c steps addendum) |
 | checkpoints | last only | step_32000.pt ... kept (--keep-every 32000) | new flag, CPU-tested |
 Extra starts, one change each from the counted ones: hero1.musvitlmx.s0 (plain LMX: the exact measured combination, the safety), hero1.musvitv2.s0 (Kirill's damage).
 
