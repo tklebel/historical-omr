@@ -1,0 +1,71 @@
+"""--init-decoder with a larger vocabulary (train/train_smt.py init_decoder): a model whose vocabulary extends the file's (LMX 184 ids -> LMX-plus 205 ids,
+the first 184 ids the same tokens) copies the vocabulary rows of the file for those ids and keeps fresh rows for the rest. Needs .venv-gpu and the SMT checkout.
+Run: CUDA_VISIBLE_DEVICES= .venv-gpu/bin/python -m pytest tests/test_init_decoder_partial.py"""
+import json
+import os
+import sys
+from pathlib import Path
+
+import pytest
+import torch
+
+os.environ.setdefault("OMR_SMT_HEIGHT", "64")   # train_smt reads the image height when imported
+ROOT = Path(__file__).resolve().parent.parent
+pytestmark = pytest.mark.skipif(not (ROOT / "data/raw/git/smt/smt_model").exists(), reason="needs the SMT code checkout in data/raw/git/smt")
+sys.path.insert(0, str(ROOT / "train"))
+import train_smt as T  # noqa: E402
+
+TINY = dict(d_model=32, dim_ff=64, num_dec_layers=1, attn_heads=2)
+LMX = json.load(open(ROOT / "train/vocab_lmx.json"))["w2i"]
+PLUS = json.load(open(ROOT / "train/vocab_lmxplus.json"))["w2i"]
+VOCAB_KEYS = ("embedding.weight", "vocab_projection.weight", "vocab_projection.bias")
+
+
+def fake_init_file(tmp_path, w2i):
+    torch.manual_seed(1)
+    src = T.model_for(w2i, pretrained=False, **TINY)
+    path = tmp_path / "textdec.pt"
+    torch.save({"model": src.state_dict(), "w2i": w2i, "manifest": {}}, path)
+    return src.decoder.state_dict(), path
+
+
+def test_larger_vocabulary_copies_the_first_rows_and_keeps_the_new_ones_fresh(tmp_path):
+    n = len(LMX)
+    assert (n, len(PLUS)) == (184, 205)
+    src, path = fake_init_file(tmp_path, LMX)
+    torch.manual_seed(2)
+    model = T.model_for(PLUS, pretrained=False, **TINY)
+    fresh = {k: v.clone() for k, v in model.decoder.state_dict().items()}
+    rec = T.init_decoder(model, str(path))
+    got = model.decoder.state_dict()
+    for k in VOCAB_KEYS:
+        assert torch.equal(got[k][:n], src[k]), k
+        assert torch.equal(got[k][n:], fresh[k][n:]), k
+    for k in src:
+        if k not in VOCAB_KEYS:
+            assert torch.equal(got[k], src[k]), k
+    assert (rec["vocab_rows_copied"], rec["vocab_rows_new"]) == (184, 21)
+
+
+def test_same_vocabulary_still_loads_whole(tmp_path):
+    src, path = fake_init_file(tmp_path, LMX)
+    model = T.model_for(LMX, pretrained=False, **TINY)
+    T.init_decoder(model, str(path))
+    assert all(torch.equal(model.decoder.state_dict()[k], v) for k, v in src.items())
+
+
+def test_shuffled_w2i_in_the_file_is_refused(tmp_path):
+    _, path = fake_init_file(tmp_path, LMX)
+    ck = torch.load(path, weights_only=False)
+    toks = list(LMX)
+    toks[10], toks[11] = toks[11], toks[10]
+    ck["w2i"] = {t: i for i, t in enumerate(toks)}
+    torch.save(ck, path)
+    with pytest.raises(SystemExit, match="refusing"):
+        T.init_decoder(T.model_for(PLUS, pretrained=False, **TINY), str(path))
+
+
+def test_smaller_model_vocabulary_is_refused(tmp_path):
+    _, path = fake_init_file(tmp_path, PLUS)
+    with pytest.raises(SystemExit, match="refusing"):
+        T.init_decoder(T.model_for(LMX, pretrained=False, **TINY), str(path))

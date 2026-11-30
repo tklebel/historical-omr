@@ -18,6 +18,7 @@ import argparse
 import json
 import os
 import random
+import shutil
 import subprocess
 import sys
 import time
@@ -33,17 +34,18 @@ sys.path.insert(0, str(ROOT / "data" / "raw" / "git" / "smt"))
 from data_augmentation.data_augmentation import augment  # noqa: E402
 from smt_model import SMTConfig, SMTModelForCausalLM  # noqa: E402
 import tracking  # noqa: E402  (train/ is on sys.path when run as a script)
-from degrade import maybe_degrade  # noqa: E402
+from degrade import maybe_degrade, paper_sources  # noqa: E402
 
 DATASETS = ROOT / "data" / "datasets"
 VOCAB = Path(os.environ.get("OMR_VOCAB", ROOT / "train" / "vocab_bekern.json"))   # override only for smoke tests
 VOCAB_LMX = ROOT / "train" / "vocab_lmx.json"
 VOCAB_BOTH = ROOT / "train" / "vocab_both.json"
+VOCAB_LMXPLUS = ROOT / "train" / "vocab_lmxplus.json"   # LMX-plus (train/lmxplus_target.py): LMX plus dynamics, hairpin and pedal tokens
 HEIGHT, MAX_W, MAX_LEN = 256, 4096, 1512
 HEIGHT = int(os.environ.get("OMR_SMT_HEIGHT", HEIGHT))   # plan round A run S2 (height 384); unset = 256; the manifest records it and predict_smt imports this same value
 SPECIAL = ["<pad>", "<bos>", "<eos>", "<unk>", "<b>", "<t>", "<s>"]
 FLOP_SAMPLE = 20
-WORKERS = 12
+WORKERS = int(os.environ.get("OMR_WORKERS", 12))   # data-loader processes; --age v2 needs more CPU per line
 
 
 def tokens(ekern: str) -> list[str]:
@@ -69,6 +71,8 @@ def tokens(ekern: str) -> list[str]:
 
 def row_tokens(row: dict, target: str = "kern") -> list[str]:
     """Target tokens of one row: bekern tokens of its ekern, or the space-separated LMX tokens of its lmx field (train/lmx_target.py)."""
+    if target == "lmxplus":   # LMX-plus tokens from the lmxplus field (train/lmxplus_target.py)
+        return row["lmxplus"].split()
     if target == "both":   # kern tokens, <sep>, LMX tokens: the model writes kern first, then LMX; scoring reads the LMX part
         return tokens(row["ekern"]) + ["<sep>"] + row["lmx"].split()
     return tokens(row["ekern"]) if target == "kern" else row["lmx"].split()
@@ -131,6 +135,8 @@ STAFF_PAD = {"pdmx-piano-norm": 1.4}
 
 def load_image(path: str, pad: float = 1.0, age: tuple = ("none", 0.0)) -> np.ndarray:
     img = cv2.imread(path, cv2.IMREAD_GRAYSCALE)
+    if img is None:
+        raise OSError(f"cannot read the line picture {path}")
     if pad > 1:
         extra = round(img.shape[0] * (pad - 1))
         img = np.pad(img, ((extra // 2, extra - extra // 2), (0, 0)), constant_values=255)
@@ -144,13 +150,14 @@ def damage_report(rows: list[dict], age: tuple, n: int = 32) -> tuple[int, int]:
     """How many of the first n training pictures differ from their clean version when load_image gets this --age setting
     (the proof line that train.log lacked for the round A damage runs, 2026-11-27). Uses the numpy global state, so call it before training seeds it."""
     np.random.seed(0)
-    changed = sum(not np.array_equal(load_image(r["image"], STAFF_PAD.get(r.get("source"), 1.0)), load_image(r["image"], STAFF_PAD.get(r.get("source"), 1.0), age)) for r in rows[:n])
+    changed = sum(not np.array_equal(load_image(r["image"], STAFF_PAD.get(r.get("source", ""), 1.0)), load_image(r["image"], STAFF_PAD.get(r.get("source", ""), 1.0), age)) for r in rows[:n])
     return changed, min(n, len(rows))
 
 
 def batch(rows: list[dict], w2i: dict, train: bool, age: tuple = ("none", 0.0), target: str = "kern"):
-    imgs = [augment(load_image(r["image"], STAFF_PAD.get(r.get("source"), 1.0), age)) if train
-            else torch.from_numpy(load_image(r["image"]) / 255.0)[None].float()
+    imgs = [torch.from_numpy(load_image(r["image"]) / 255.0)[None].float() if not train
+            else torch.from_numpy(load_image(r["image"], STAFF_PAD.get(r.get("source", ""), 1.0), age) / 255.0)[None].float() if age[0] == "v2"
+            else augment(load_image(r["image"], STAFF_PAD.get(r.get("source", ""), 1.0), age))
             for r in rows]
     seqs = [[w2i["<bos>"]] + [w2i.get(t, w2i["<unk>"]) for t in row_tokens(r, target)] + [w2i["<eos>"]] for r in rows]
     x = torch.ones(len(imgs), 1, HEIGHT, max(i.shape[2] for i in imgs))
@@ -181,12 +188,78 @@ class StepBatches(torch.utils.data.Dataset):
         return batch([self.rows[i] for i in order[pos * self.bs:(pos + 1) * self.bs]], self.w2i, train=True, age=self.age, target=self.target_for(step))
 
 
-def model_for(w2i: dict, **dims) -> SMTModelForCausalLM:
-    """The model of every run. dims overrides the sizes only for the CI tests (tests/test_ci_pipeline.py builds a tiny one on CPU); runs pass none."""
+class WidenedConvNext(torch.nn.Module):
+    """ConvNeXt of the vendored SMT (data/raw/git/smt, left untouched) ends in 256 channels. For --d-model 384 or 512 a 1x1 convolution maps them to d_model."""
+    def __init__(self, convnext, d_model: int):
+        super().__init__()
+        self.convnext, self.proj = convnext, torch.nn.Conv2d(256, d_model, 1)
+
+    def forward(self, pixel_values):
+        return __import__("types").SimpleNamespace(last_hidden_state=self.proj(self.convnext(pixel_values=pixel_values).last_hidden_state))
+
+
+def model_for(w2i: dict, encoder: str = "convnext", pretrained: bool = True, **dims) -> SMTModelForCausalLM:
+    """The model of every run. dims overrides the sizes only for the CI tests (tests/test_ci_pipeline.py builds a tiny one on CPU); runs pass none.
+    encoder "musvit" (--encoder musvit, manifest field `encoder`) swaps the ConvNeXt for the pretrained MuSViT ViT (train/encoder_musvit.py);
+    pretrained=False builds it with random weights for a decode that loads last.pt next."""
     i2w = {i: t for t, i in w2i.items()}
     cfg = SMTConfig(maxh=HEIGHT, maxw=MAX_W, maxlen=MAX_LEN, out_categories=len(w2i), padding_token=w2i["<pad>"],
                     in_channels=1, w2i=w2i, i2w=i2w, **{"d_model": 256, "dim_ff": 256, "num_dec_layers": 8, "attn_heads": 4, "use_flash_attn": True, **dims})
-    return SMTModelForCausalLM(cfg)
+    model = SMTModelForCausalLM(cfg)
+    if encoder == "musvit":
+        from encoder_musvit import swap_in_musvit
+        swap_in_musvit(model, pretrained=pretrained)
+    elif cfg.d_model != 256:
+        model.encoder = WidenedConvNext(model.encoder, cfg.d_model)
+    return model
+
+
+def musvit_param_groups(model, lr: float, encoder_lr: float) -> list:
+    """--encoder musvit: the pretrained ViT at encoder_lr (small, so the pretrained weights are not wiped out in the first steps), everything else
+    (decoder, pos2D, the 768 -> 256 projection) at lr. encoder_lr 0 freezes the ViT: requires_grad off, no optimizer group (the projection still
+    trains). The convnext path keeps its single group."""
+    enc = list(model.encoder.vit.parameters())
+    enc_ids = {id(p) for p in enc}
+    rest = [{"params": [p for p in model.parameters() if id(p) not in enc_ids], "lr": lr}]
+    if encoder_lr == 0:
+        for p in enc:
+            p.requires_grad_(False)
+        return rest
+    return rest + [{"params": enc, "lr": encoder_lr}]
+
+
+def init_decoder(model, path: str) -> dict:
+    """--init-decoder <.pt>: load the decoder tensors of a saved state dict (a train_smt last.pt, or a bare state dict) by name into model.decoder
+    (issue #136: a decoder trained on text alone, issue #135, under the encoders). Names present must match in shape (load_state_dict raises
+    otherwise); missing and unexpected names are printed; a different vocabulary size is refused, except a larger model vocabulary whose first N tokens are the file's (N = file size, checked with both w2i): those N rows are copied. Returns the manifest record."""
+    ck = torch.load(path, map_location="cpu", weights_only=False)
+    sd = ck["model"] if isinstance(ck, dict) and "model" in ck else ck
+    dec = {k.removeprefix("decoder."): v for k, v in sd.items() if k.startswith("decoder.")}
+    if not dec:
+        sys.exit(f"--init-decoder {path}: no tensor named decoder.* in it")
+    want, have = model.decoder.vocab_projection.weight.shape[0], dec["vocab_projection.weight"].shape[0]
+    rows = {}
+    if want != have:
+        file_w2i = ck.get("w2i") if isinstance(ck, dict) else None
+        model_w2i = model.config.w2i
+        extends = (want > have and file_w2i is not None and len(file_w2i) == have
+                   and all(model_w2i.get(t) == i for t, i in file_w2i.items()))
+        if not extends:
+            sys.exit(f"--init-decoder {path}: vocabulary size {have} differs from this run's {want}, and the first {have} tokens of this run's vocabulary are not the file's; refusing")
+        # the vocabulary rows (embedding, vocab_projection weight and bias) of the first `have` ids come from the file, the other rows stay fresh
+        own = model.decoder.state_dict()
+        for k, v in dec.items():
+            if k.split(".")[0] in ("embedding", "vocab_projection") and v.shape[0] == have:
+                full = own[k].clone()
+                full[:have] = v
+                dec[k] = full
+        rows = {"vocab_rows_copied": have, "vocab_rows_new": want - have}
+    res = model.decoder.load_state_dict(dec, strict=False)
+    print(f"init-decoder: {len(dec) - len(res.unexpected_keys)} tensors loaded from {path}; missing {sorted(res.missing_keys)}; unexpected {sorted(res.unexpected_keys)}", flush=True)
+    if rows:
+        print(f"init-decoder: vocabulary rows copied {have}, new rows left fresh {want - have}", flush=True)
+    return {"path": path, "sha256": __import__("hashlib").sha256(Path(path).read_bytes()).hexdigest(), "loaded": len(dec) - len(res.unexpected_keys),
+            "missing": sorted(res.missing_keys), "unexpected": sorted(res.unexpected_keys), **rows}
 
 
 def save(path: Path, obj):
@@ -198,7 +271,7 @@ def save(path: Path, obj):
 # Every code file a training run reads, in one place. The manifest records the md5 of each, the commit that was really synced to the machine
 # (file .synced_commit written by ops/sync_linz.sh from `git archive`; else git HEAD) and whether the tree differs from that commit.
 CODE_FILES = ("train/train_smt.py", "train/degrade.py", "train/tracking.py", "train/height_guard.py", "train/kern_target.py", "train/lmx_target.py",
-              "train/vocab_bekern.json", "train/vocab_lmx.json", "train/vocab_both.json", "eval/harness.py")
+              "train/encoder_musvit.py", "train/vocab_bekern.json", "train/vocab_lmx.json", "train/vocab_both.json", "eval/harness.py")
 
 
 def code_identity() -> dict:
@@ -220,19 +293,26 @@ def main():
     ap.add_argument("--steps", type=int, required=True)
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--lr", type=float, default=1e-4)
+    ap.add_argument("--encoder", default="convnext", choices=["convnext", "musvit"], help="musvit: the pretrained MuSViT ViT-B/16 (data/external/musvit, train/encoder_musvit.py) in place of the ConvNeXt from scratch")
+    ap.add_argument("--encoder-lr", type=float, default=2e-5, help="musvit only: learning rate of the pretrained encoder (second parameter group); the rest trains at --lr")
+    ap.add_argument("--init-decoder", default=None, help="path to a .pt whose decoder.* tensors initialise the decoder (issue #136); manifest field init_decoder (path, sha256)")
+    ap.add_argument("--log-every", type=int, default=100, help="steps between metrics.jsonl rows (100 in every real run; smaller only for smoke tests)")
     ap.add_argument("--ckpt-every", type=int, default=2000)
+    ap.add_argument("--keep-every", type=int, default=0, help="N > 0: every N steps copy the fresh last.pt to step_<step>.pt in the run folder (temp + rename); 0 = keep only last.pt. Resume still reads last.pt")
+    ap.add_argument("--d-model", type=int, default=256, choices=[256, 384, 512], help="width of encoder output, decoder and pos2D; the manifest records d_model and dim_ff when not 256/256, and predict_smt and ops/decode_cpu.py rebuild the model from them")
+    ap.add_argument("--dim-ff", type=int, default=None, help="decoder feed-forward width; default = --d-model")
     ap.add_argument("--out", required=True)
     ap.add_argument("--issue", type=int, default=28)
     ap.add_argument("--group", default="stage1-data-recipe")
-    ap.add_argument("--age", default="none", choices=["none", "page", "page+text", "olimpic"], help="scan-style look of training images (train/degrade.py)")
+    ap.add_argument("--age", default="none", choices=["none", "page", "page+text", "olimpic", "v2"], help="scan-style look of training images (train/degrade.py); v2 replaces the SMT augment")
     ap.add_argument("--age-share", type=float, default=1.0, help="share of training images that get the look (stage 2 part B1)")
-    ap.add_argument("--target", default="kern", choices=["kern", "lmx", "both", "kern-lmx"], help="kern-lmx: kern targets for the first --switch-frac of the steps, then LMX (vocab_both.json); lmx: LMX tokens from the lmx field (recipe source <source>-lmx, vocab_lmx.json); both: kern, <sep>, LMX (same recipe, vocab_both.json)")
+    ap.add_argument("--target", default="kern", choices=["kern", "lmx", "both", "kern-lmx", "lmxplus"], help="lmxplus: LMX-plus tokens from the lmxplus field (vocab_lmxplus.json); kern-lmx: kern targets for the first --switch-frac of the steps, then LMX (vocab_both.json); lmx: LMX tokens from the lmx field (recipe source <source>-lmx, vocab_lmx.json); both: kern, <sep>, LMX (same recipe, vocab_both.json)")
     ap.add_argument("--switch-frac", type=float, default=2 / 3, help="kern-lmx only: share of the steps trained on kern targets")
     ap.add_argument("--no-wandb", action="store_true", help="log to files only; recorded in the manifest")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    w2i = json.loads({"kern": VOCAB, "lmx": VOCAB_LMX, "both": VOCAB_BOTH, "kern-lmx": VOCAB_BOTH}[a.target].read_text())["w2i"]
+    w2i = json.loads({"kern": VOCAB, "lmx": VOCAB_LMX, "both": VOCAB_BOTH, "kern-lmx": VOCAB_BOTH, "lmxplus": VOCAB_LMXPLUS}[a.target].read_text())["w2i"]
     selected = select(a.recipe, a.lines)
     needs = ("kern", "lmx") if a.target == "kern-lmx" else (a.target,)   # kern-lmx trains on both, so a line must fit both
     rows = [r for r in selected if all(len(row_tokens(r, t)) + 2 <= MAX_LEN for t in needs)]
@@ -242,13 +322,19 @@ def main():
     if a.age != "none":
         c, n = damage_report(rows, (a.age, a.age_share))
         print(f"damage check: --age {a.age} --age-share {a.age_share}: {c} of {n} sample pictures differ from clean (share {a.age_share} expects about {round(n * a.age_share)})", flush=True)
+        if a.age == "v2":
+            pages, patches = paper_sources()
+            print(f"damage check: v2 paper: {len(pages)} whole pages ($OMR_PAPER_PAGES), {len(patches)} margin patches ($OMR_PAPER_BG); none = procedural paper", flush=True)
     torch.manual_seed(a.seed)
-    model = model_for(w2i).cuda()
-    opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=0.01)
+    dims = {"d_model": a.d_model, "dim_ff": a.dim_ff or a.d_model}
+    model = model_for(w2i, encoder=a.encoder, **dims).cuda()
+    init_dec = init_decoder(model, a.init_decoder) if a.init_decoder else None
+    opt = torch.optim.AdamW(musvit_param_groups(model, a.lr, a.encoder_lr) if a.encoder == "musvit" else model.parameters(), lr=a.lr, weight_decay=0.01)
     man_path, ck_path = out / "manifest.json", out / "last.pt"
     man = {"issue": a.issue, "recipe": a.recipe, "lines": a.lines, "lines_used": len(rows), "target": a.target, "switch_step": round(a.steps * a.switch_frac) if a.target == "kern-lmx" else None, "seed": a.seed,
-           "steps": a.steps, "batch": a.batch, "lr": a.lr, "height": HEIGHT, "max_len": MAX_LEN,
+           "steps": a.steps, "batch": a.batch, "lr": a.lr, "encoder": a.encoder, "encoder_lr": a.encoder_lr if a.encoder == "musvit" else None, "encoder_frozen": a.encoder == "musvit" and a.encoder_lr == 0, "init_decoder": init_dec, "height": HEIGHT, "max_len": MAX_LEN,
            "params": sum(p.numel() for p in model.parameters()),
+           **(dims if dims != {"d_model": 256, "dim_ff": 256} else {}),   # absent = 256/256 (every run before 2026-11-30)
            **code_identity(), "smt_commit": "20d8240",
             "hardware": torch.cuda.get_device_name(), "host": os.uname().nodename,
            "job": os.environ.get("SLURM_JOB_ID") or os.environ.get("OMR_JOB", ""),
@@ -289,7 +375,7 @@ def main():
             man["flop_sample"].append([fc.get_total_flops(), ntok])
         step += 1
         man["step"], man["target_tokens"], man["images"] = step, man["target_tokens"] + ntok, man["images"] + len(x)
-        if step % 100 == 0:
+        if step % a.log_every == 0:
             log.write(json.dumps({"step": step, "loss": loss.item(), "t": time.time()}) + "\n")
             log.flush()
             track.log(step, loss=loss.item(), target_tokens=man["target_tokens"], images=man["images"])
@@ -301,7 +387,11 @@ def main():
             man["flops_method"] = f"FlopCounterMode fwd+bwd on the first {FLOP_SAMPLE} steps, per target token, x all target tokens"
             save(ck_path, {"model": model.state_dict(), "opt": opt.state_dict(), "w2i": w2i, "step": step})
             save(man_path, man)
-            print(f"step {step} loss {loss.item():.4f} gpu_h {man['gpu_hours']:.3f}", flush=True)
+            if a.keep_every and step % a.keep_every == 0:
+                tmp = out / f".step_{step}.pt.tmp"
+                shutil.copyfile(ck_path, tmp)
+                os.replace(tmp, out / f"step_{step}.pt")
+            print(f"step {step} loss {loss.item():.4f} gpu_h {man['gpu_hours']:.3f} peak_gpu_gb {torch.cuda.max_memory_allocated() / 2**30:.2f}", flush=True)
     man["status"] = "done"
     save(man_path, man)
     track.finish()
