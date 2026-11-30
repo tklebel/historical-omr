@@ -27,7 +27,7 @@ def blocked_tokens(seq: list[int], n: int = 8, max_repeats: int = 2) -> set[int]
 
 
 @torch.no_grad()
-def _beam_one(model, enc, w2i, max_len, beam, length_penalty, repeat_guard):
+def _beam_one(model, enc, w2i, max_len, beam, length_penalty, repeat_guard, all_hyps=False):
     device = enc.device
     pad, eos, bos = w2i["<pad>"], w2i["<eos>"], w2i["<bos>"]
     layers = model.decoder.decoder.layers
@@ -69,6 +69,9 @@ def _beam_one(model, enc, w2i, max_len, beam, length_penalty, repeat_guard):
         if fin.all():
             break
     final = scores / length.clamp(min=1) ** length_penalty
+    if all_hyps:   # every hypothesis of the final beam, best first (issue #138: reranking control)
+        order = final.argsort(descending=True)
+        return out[order, :last + 1], fin[order], scores[order]
     best = int(final.argmax())
     return out[best, :last + 1], bool(fin[best]), float(scores[best])
 
@@ -86,3 +89,10 @@ def beam_decode(model, enc, w2i, max_len, beam=4, length_penalty=0.0, repeat_gua
     if return_scores:
         return seq, finished, torch.tensor([r[2] for r in rows])
     return seq, finished
+
+
+@torch.no_grad()
+def beam_candidates(model, enc, w2i, max_len, beam=8, length_penalty=0.0, repeat_guard=False):
+    """All `beam` final hypotheses of every page, for reranking (issue #138): a list over pages of (seq (beam, T), finished (beam,),
+    summed log-probability (beam,)), best beam score first. Row 0 is what beam_decode returns for the page."""
+    return [_beam_one(model, enc[i:i + 1], w2i, max_len, beam, length_penalty, repeat_guard, all_hyps=True) for i in range(enc.shape[0])]
