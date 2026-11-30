@@ -1,0 +1,20 @@
+<section id="opp1" class="dark" data-transition="fade">
+<div class="topline"><span class="idx">10/17</span><span class="eyebrow">Our opponents</span></div>
+<h2 style="margin-top:12px">Step by step: homr and copista</h2>
+<div class="row" style="margin-top:56px;gap:48px">
+<div class="card rise" style="--i:0;width:800px;gap:24px">
+<h3>homr 0.7.1: the score to beat</h3>
+<p class="txt">Finds staves and symbols with small networks, then a transformer reads each staff.</p>
+<p class="mid">0.2016</p>
+<p class="small">our scoring, 1 run, not audited</p>
+</div>
+<div class="card rise" style="--i:1;width:800px;gap:24px">
+<h3>copista</h3>
+<p class="txt">Detects 270 kinds of symbol on the page, then a small transformer decides what each means.</p>
+<p class="mid">0.2841</p>
+<p class="small">copista-28m, our scoring, 1 run, not audited</p>
+</div>
+</div>
+<p class="small rise" style="--i:3;margin-top:36px;font-size:28px"><b>Also scored:</b> Audiveris 5.9.0, a classic program: 0.7315 (1 run, our scoring, not audited). <b>SMT++:</b> running, not scored yet.</p>
+<aside>Audiveris 5.9.0 on our 1,396 lines: OMR-NED 0.7315 (ci95 0.703 to 0.759, by song), 1 run, 307 of 1,396 lines gave no score and count 1.0; our run, not audited; run with its own settings, 12 workers; it is built for whole pages. SMT++ fp-grandstaff: decoder still being fixed, 5 of 1,396 lines decoded; not scored. homr: symbol net, relation nets, then a transformer, then MusicXML. Trained on OpenScore Lieder and Quartets, GrandStaff, part of PDMX. Its transformer has 8 layers, width 512, and reads a 256 by 1280 picture. copista: page, symbol detector, small transformer, MusicXML. Trained on pages drawn from 28,000 PDMX scores. Detector sizes: 28.7M or 1.94M parameters. Licences: homr AGPL-3.0, copista Apache-2.0. copista's detector training pages: "87K", source not stated.</aside>
+</section>

@@ -1,0 +1,4 @@
+JobID|JobName|State|Elapsed|AllocTRES|Submit|Start|End
+232687|beat2-agerender|COMPLETED|08:28:10|billing=44,cpu=44,gres/gpu:h100=1,gres/gpu=1,gres/np_zen4_0768_h100x4=25,mem=190750M,node=1|2026-11-29T09:30:39|2026-11-29T09:30:39|2026-11-29T17:58:49
+235165|queue3.slurm|COMPLETED|08:29:11|billing=44,cpu=44,gres/gpu:h100=1,gres/gpu=1,gres/np_zen4_0768_h100x4=25,mem=190750M,node=1|2026-11-29T18:09:21|2026-11-29T18:09:34|2026-11-30T02:38:45
+235166|queue3.slurm|COMPLETED|08:29:10|billing=44,cpu=44,gres/gpu:h100=1,gres/gpu=1,gres/np_zen4_0768_h100x4=25,mem=190750M,node=1|2026-11-29T18:09:21|2026-11-29T18:09:34|2026-11-30T02:38:44

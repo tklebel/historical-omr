@@ -1,6 +1,6 @@
 """SMB (PRAIG Sheet Music Benchmark, pianoform pages) -> single-system line sets in our training format (T201, D-2026-11-24-ak).
 
-Split: docs/reviews/smb_split_1124.json (ft_pages / dev2_pages, by work group; read, never written; its sha256 is checked).
+Split: data/firewall/smb_split_1124.json (ft_pages / dev2_pages, by work group; read, never written; its sha256 is checked).
 Parquet = one row per PAGE (page image + regions[{bbox in percent of the page, raw, kern, ekern}]); one region = one system.
 Per region: image = page crop by bbox; label = region kern -> hum2xml -> one piano part with two staves (as kern_target.ekern_to_musicxml)
 -> ekern (ops/convert_multipart.to_kern_mp, the path of every rendered set) and LMX (convert_multipart.LmxClient). Same drop rules as the
@@ -33,7 +33,7 @@ import convert_multipart as cm  # noqa: E402
 import build_pdmx_lines as pdmx  # noqa: E402
 
 SRC = ROOT / "data/raw/hf/PRAIG__SMB@1b75cc87bb47-bccfbc8f"
-SPLIT = ROOT / "docs/reviews/smb_split_1124.json"
+SPLIT = ROOT / "data/firewall/smb_split_1124.json"
 LMX_VOCAB = set(json.loads((ROOT / "train/vocab_lmx.json").read_text())["w2i"])
 MAX_EKERN_TOKENS, MAX_LMX_TOKENS, MAX_ASPECT = 1400, 1510, 16
 LICENCE = ("Source: PRAIG/SMB (Sheet Music Benchmark, https://huggingface.co/datasets/PRAIG/SMB, arXiv 2506.10488), licence cc-by-nc-4.0 "

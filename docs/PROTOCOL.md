@@ -2,7 +2,7 @@ adopted 2026-11-28 on Ruggero's word; the lab copy is rules/experiment-protocol.
 
 # ML experiment protocol (draft of 2026-11-28, adopted first on historical-omr on Ruggero's word)
 
-Merged by rex-b0 (the pi-team supervisor on Ruggero's laptop) from our rules (research-process, research-results, coding-style, project-records), the adopted parts of Salt's "how we work together" and repo guidelines, the data-repo review of 11-24 and the persona-vector re-audit of 11-28. Reviewed once by the Fable consultant; the fixes of that review are applied here. Page: https://claude.ai/artifact/9Q7x4e4mrR6WMtauT8r6wj. Roles are jobs, not programs. When this file and `research-process.md` disagree, this file wins for projects that train models; data and fleet rules stay in their own files.
+Merged by rex-b0 (the pi-team supervisor on Ruggero's laptop) from our rules (research-process, research-results, coding-style, project-records), the adopted parts of Salt's "how we work together" and repo guidelines, the data-repo review of 11-24 and the persona-vector re-audit of 11-28. Reviewed once by the Fable consultant; the fixes of that review are applied here. Page: a private deck; ask Ruggero. Roles are jobs, not programs. When this file and `research-process.md` disagree, this file wins for projects that train models; data and fleet rules stay in their own files.
 
 The text below is the single source, identical to the page (version 4) and to docs/PROTOCOL.md in persona-vector and nidhogg-pau.
 

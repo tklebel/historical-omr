@@ -1,0 +1,69 @@
+/* Identity: "engraver's proof". Aged music paper, iron-gall ink, rubric red, gold leaf, verdigris.
+   Motifs: five staff lines at the foot, one note, a double barline closing the top rule. */
+:root{--paper:#EFE4C9;--paper2:#E2D3AB;--card:rgba(250,243,226,.96);--ink:#2B2118;--ink2:#2B2118;--muted:#5E4D3B;--line:#B9A67C;--accent:#A93426;--teal:#2F6F62;--gold:#B07D1E;--onaccent:#F8EFD9;--idxc:#8A2A1E;
+--display:'Cormorant Garamond','Palatino Linotype',Georgia,serif;--body:'Spectral',Georgia,'Times New Roman',serif;--label:'IM Fell English SC','Palatino Linotype',Georgia,serif;
+--noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .30 0 0 0 0 .12 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+body{font-family:var(--body)}
+section{position:relative;overflow:hidden;padding:128px;box-sizing:border-box;font-family:var(--body)}
+section.light{color:var(--ink);background:radial-gradient(ellipse 75% 70% at 50% 45%,transparent 50%,rgba(130,90,30,.22) 100%),var(--noise),var(--paper)}
+section.dark{--paper:#241A13;--paper2:#33261C;--card:rgba(255,240,205,.07);--ink:#F6EDD6;--ink2:#33261C;--muted:#CDBE9C;--line:#6E5C45;--accent:#E3A93B;--teal:#86C4B1;--onaccent:#241A13;--idxc:#E3A93B;
+ color:var(--ink);background:radial-gradient(ellipse 75% 70% at 50% 45%,transparent 45%,rgba(0,0,0,.35) 100%),var(--noise),#241A13}
+
+/* foot: five staff lines and one note */
+section>*{position:relative;z-index:1}
+section::after{content:'';position:absolute;left:128px;right:128px;bottom:20px;height:58px;pointer-events:none;
+ background:
+ linear-gradient(var(--line),var(--line)) 0 0/100% 2px no-repeat,
+ linear-gradient(var(--line),var(--line)) 0 14px/100% 2px no-repeat,
+ linear-gradient(var(--line),var(--line)) 0 28px/100% 2px no-repeat,
+ linear-gradient(var(--line),var(--line)) 0 42px/100% 2px no-repeat,
+ linear-gradient(var(--line),var(--line)) 0 56px/100% 2px no-repeat;animation:fadein 900ms 300ms both}
+section::before{content:'';position:absolute;right:200px;bottom:28px;width:32px;height:72px;pointer-events:none;
+ background:linear-gradient(var(--accent),var(--accent)) 27px 0/4px 58px no-repeat,radial-gradient(ellipse 16px 11px at 16px 60px,var(--accent) 96%,transparent 100%);animation:fadein 900ms 600ms both}
+
+h1,h2,h3{font-family:var(--display);letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:124px;font-weight:700;line-height:1}
+h2{font-size:80px;font-weight:700;line-height:1.12}
+h3{font-size:46px;font-weight:700;line-height:1.1}
+
+.topline{display:flex;align-items:center;gap:22px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.topline::after{content:'';margin-left:auto;width:16px;height:30px;background:linear-gradient(var(--ink),var(--ink)) 0 0/2px 100% no-repeat,linear-gradient(var(--ink),var(--ink)) 8px 0/8px 100% no-repeat}
+.idx{font:600 26px var(--body);color:var(--idxc);letter-spacing:.08em}
+.eyebrow{font:700 30px var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--ink)}
+.eyebrow::before{content:'';display:inline-block;width:13px;height:13px;background:var(--accent);transform:rotate(45deg);margin-right:18px;vertical-align:2px}
+.lead{font:400 40px/1.3 var(--body);font-style:normal;color:var(--ink)}
+.txt{font-size:32px;line-height:1.35}
+.small{font:600 28px/1.35 var(--body);font-style:normal;color:var(--ink2)}
+section.dark .small{color:var(--ink)}
+.row{display:flex;flex-direction:row;gap:48px;align-items:stretch}
+.col{display:flex;flex-direction:column;gap:20px;min-width:0}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:0;padding:36px;display:flex;flex-direction:column;gap:16px;min-width:0;color:var(--ink);box-shadow:6px 6px 0 var(--paper2)}
+.imgbox{display:flex;align-items:center;justify-content:center;height:400px}
+section img{border:1px solid var(--ink);background:#fff;box-shadow:8px 8px 0 var(--paper2)}
+.chain{display:flex;flex-direction:row;align-items:stretch;gap:20px}
+x-shape{flex:none;align-self:center;background:var(--accent)!important;clip-path:polygon(0 36%,64% 36%,64% 0,100% 50%,64% 100%,64% 64%,0 64%);transform-origin:left center;animation:draw 700ms both;animation-delay:calc(var(--i,3) * 140ms + 300ms)}
+.box{flex:none;box-sizing:border-box;background:var(--card);border:2px solid var(--ink);border-radius:0;padding:14px 10px;font-size:30px;line-height:1.2;text-align:center;color:var(--ink);box-shadow:4px 4px 0 var(--paper2)}
+.box.hot{background:var(--accent);border-color:var(--accent);color:var(--onaccent);font-weight:600}
+.arrow{width:56px;height:28px;background:var(--accent)}
+.big{font:600 210px/1.12 var(--body);letter-spacing:-.03em;color:var(--accent)}
+.mid{font:600 104px/1.12 var(--body);letter-spacing:-.03em;color:var(--accent)}
+.pill{background:var(--accent);color:var(--onaccent);border-radius:0;padding:6px 20px;font:600 26px var(--body);letter-spacing:.1em}
+.bar{height:44px;border-radius:0;background:var(--teal)}
+.bar.ours{background:var(--accent)}
+.bar.bad{background:var(--muted)}
+table{border-collapse:collapse}
+th{text-align:left;font:700 26px var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--ink);border-bottom:2px solid var(--ink)}
+td{border-bottom:1px solid var(--line)}
+.rise{animation:rise 600ms both;animation-delay:calc(var(--i) * 140ms)}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+.grow{animation:grow 900ms both;animation-delay:calc(var(--i) * 100ms);transform-origin:left center}
+@keyframes grow{from{opacity:0;transform:scaleX(0.05)}to{opacity:1;transform:scaleX(1)}}
+@keyframes draw{from{opacity:0;transform:scaleX(0.05)}to{opacity:1;transform:scaleX(1)}}
+@keyframes fadein{from{opacity:0}to{opacity:.85}}
+@media (prefers-reduced-motion:reduce){.rise,.grow,x-shape,section::after,section::before{animation:none}}
+#data h3{min-height:2.24em}
+#data .box{min-height:118px}
+h1,h2,h3{font-variant-numeric:lining-nums;font-feature-settings:'lnum' 1}
+#cost td,#cost th{padding:6px 14px!important}
+#cost p.txt{max-width:1500px}
+#opp2 .mid{font-size:72px;white-space:nowrap}

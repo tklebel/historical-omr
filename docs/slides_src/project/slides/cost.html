@@ -1,0 +1,16 @@
+<section id="cost" class="light" data-transition="fade">
+<div class="topline"><span class="idx">13/17</span><span class="eyebrow">What an experiment costs</span></div>
+<h2 style="margin-top:12px">Hours on one H100 card</h2>
+<p class="small" style="margin-top:8px">Our runs, measured, not audited. A step is one training update on 16 lines.</p>
+<table style="margin-top:24px;font-size:32px;width:1664px;border-collapse:collapse;text-align:left" class="ct"><style>.ct th,.ct td{padding:10px 14px;text-align:left}.ct td+td,.ct th+th{text-align:right}</style>
+<tr><th style="width:46%">Kind of run</th><th style="width:16%">Steps</th><th style="width:16%">H100-hours</th><th style="width:22%;white-space:nowrap">Per 1,000 steps</th></tr>
+<tr><td>Short test, no damage</td><td>40,000</td><td>about 1.0</td><td>0.025</td></tr>
+<tr><td>Control, no damage</td><td>256,000</td><td>6.1</td><td>0.024</td></tr>
+<tr><td>Scan damage</td><td>256,000</td><td>7.8</td><td>0.030</td></tr>
+<tr><td>Damage plus 8,000 drawn lines</td><td>256,000</td><td>8.4</td><td>0.033</td></tr>
+<tr><td>Taller picture (384), no damage</td><td>256,000</td><td>11.3</td><td>0.044</td></tr>
+</table>
+<p class="txt rise" style="--i:0;margin-top:36px"><b>Example:</b> 3 starts of the 8.4-hour recipe cost about 25 H100-hours, or about 8.5 hours on 3 cards, plus queue time.</p>
+<p class="small" style="font-size:28px;font-weight:600;margin-top:20px"><b>Other models:</b> homr transformer about 0.8 H100-hours per 1,000 steps; our 7B model 6.4 H100-hours for 2,000 steps.</p>
+<aside>An H100-hour is one H100 card busy for an hour; time-limit stops and re-runs are not counted. Queue time seen: 0 to 22 hours. Measured from the run manifests and Slurm accounting; one card per run; training plus the decode of the test lines. One step is 16 lines; one pass over 8,000 lines is 500 steps. Details and job ids: docs/COST_OF_RUNS.md. Scan damage start 0 took 16.9 H100-hours in its manifest and is not used here. Queue wait: four recent jobs started within a minute; two waited 22 hours.</aside>
+</section>

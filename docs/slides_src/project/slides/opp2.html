@@ -1,0 +1,25 @@
+<section id="opp2" class="dark" data-transition="fade">
+<div class="topline"><span class="idx">11/17</span><span class="eyebrow">Our opponents</span></div>
+<h2 style="margin-top:12px">One network: Zeus, Transcoda, Legato</h2>
+<div class="row" style="margin-top:56px;gap:32px">
+<div class="card rise" style="--i:0;width:536px;gap:24px">
+<h3>Zeus</h3>
+<p class="txt">Made by the authors of the OLiMPiC data.</p>
+<p class="mid">0.2494</p>
+<p class="small">our scoring, 1 run, not audited</p>
+</div>
+<div class="card rise" style="--i:1;width:536px;gap:24px">
+<h3>Transcoda</h3>
+<p class="txt">Reads a whole page; we gave it one line.</p>
+<p class="mid">0.4991</p>
+<p class="small">our scoring, 1 run, not audited</p>
+</div>
+<div class="card rise" style="--i:2;width:536px;gap:24px">
+<h3>Legato</h3>
+<p class="txt">Needs a Meta model we cannot get in the EU.</p>
+<p class="mid">not scored</p>
+<p class="small">on our test</p>
+</div>
+</div>
+<aside>Zeus: line in, network, LMX out; trained on 15,014 drawn systems; eight simple picture changes, 500 epochs on one A100, CC BY-SA; its inside is not read by us. Transcoda: scored 0.4991 on our 1,396 lines with greedy decoding (1 run; 4 outputs could not be converted and count 1.0; our run, not audited; it is built for whole pages, we gave it one line each, so this may understate it); page in, network, kern out; trained on OpenScore Lieder and Quartets; page resized to 1485 by 1050, 59M parameters, weights CC BY 4.0. Legato: pieces in, Llama 3.2, ABC out; an image-and-text model. Legato 2: weights gated. Numbers in these papers use other test sets and are not comparable with ours. SMT++ is the page-level successor of our own model family.</aside>
+</section>

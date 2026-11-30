@@ -7,7 +7,7 @@ Goal: the best published result on old scans. The bar is homr 0.7.1 at OMR-NED 0
 
 ## What each number means (all on the tuning part, harness hash 47ede4e5f495926e)
 - 0.2016 homr 0.7.1, n=1: the program to beat.
-- 0.2566 SMT control (no damage), mean of 3 starts. 0.2344 SMT with scan damage, mean of 3 (SD 0.0083). 0.1967 same plus rendered lines, n=1.
+- 0.2566 SMT control (no damage), mean of 3 starts. 0.2344 SMT with scan damage, mean of 3 (SD 0.0083). 0.2043 same plus rendered lines, mean of 3 (runs 0.1967, 0.1998, 0.2164; SD 0.0106; not a win; 16,000 training lines against 8,000 in the damage-only runs, so not a clean ablation: docs/reviews/round_c_notes.md).
 - homr transformer retrained by us (no test songs in its training): epoch 6 0.2159 (n=1, released staff nets); epoch 12 results in README table B (decode numbers there carry n and which nets).
 - A score without its n is not a result. The confirm part (1,076 lines) and the sealed part are looked at once, for a final candidate only.
 
@@ -39,3 +39,10 @@ No further job without a task row and the Manager's word.
 
 ## Rules that bind you here
 No Hugging Face upload. Databases read-only. GPUs 0-3 only on artemis. MUSICA only the idle queue, never a login node job. Commits as `ruggsea`, no AI or co-author lines, no weights or logs in git. Numbers go to Ruggero only by hand and through the Manager.
+
+## Where each count on the data slides (4 to 6) comes from
+Measured by our session on 2026-11-30, not audited. Re-run to check. Details: docs/reviews/opp_scores_1130.md.
+- Lines in data/datasets/<set>/train.jsonl, `wc -l`: olimpic-synthetic-lmx 14,390; grandstaff 41,598; rendered-128k-lmx 156,290 (128,571 after the leak check, not reconciled, L-2026-11-11-a); pdmx-piano 80,002; the 23 `src-*` sets 224,859 together; smb-dev2-lmx 915; smb-ft-lmx 950.
+- Scores with no scan, 253,661 (floor): 254,035 `.mxl` files from `tar tzf data/raw/zenodo.org/15571083@r4/mxl.tar.gz | grep -c '\.mxl$'`, minus 416 test-set works = rows in data/pools/pdmx.jsonl.
+- Old scans, 332,788 pages: rows in data/pools/scans.jsonl (listed, not all downloaded). Paper patches 449 from 141 pages: data/paper_bg.
+- Test and sealed pages, `wc -l` of data/eval/<set>/manifest.jsonl: olimpic-scanned 2,472 (1,396 tuning + 1,076 confirm); Lieder 64; Quartets 252; Polish 112; MusiCorpus 309; CollabScore 172.

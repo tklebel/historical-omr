@@ -1,217 +1,117 @@
 # historical-omr
 
-For members of the lab with an account on the lab machines and unix group cs2 (check with `id`; without cs2, only the 20-line sample and the tests run). Nobody works in `/data/nfs/ruggsea/historical-omr`: that is the owner's checkout, where the cluster jobs run. Work in your own clone ("Set up your own copy" below).
+Reading old sheet music with a computer. Hackathon: 2026-11-30 to 2026-12-01. Owner: Ruggero (GitHub `ruggsea`); ask him or write in your GitHub issue. Intro slides: a private deck; ask Ruggero for the link.
 
-Optical music recognition (OMR): a program that reads a picture of printed sheet music and writes the score as a
-computer file (MusicXML). This project aims at old, damaged scans, and trains its models without new human labels:
-the training pictures are made by rendering existing digital scores and then making them look like old scans.
-Goal, set on 2026-11-24: the best published result on old scans. Hackathon: 2026-11-30 to 2026-12-01.
-homr is the best public open-source OMR program (a staff finder plus a transformer); it is the program to beat.
-SMT is the Sheet Music Transformer, a small image-to-text model (10.9 million parameters) that we train from scratch.
-"7B" is a 7-billion-parameter vision-language model that we fine-tune on the same lines.
+STATE.md, DECISIONS.md and HANDOFF.md are our lab working notes; paths in them are lab-internal.
 
-## Start here (new colleague)
+**Status.** The program to beat is homr 0.7.1: 0.2016 on our main test (lower is better, one run). No model of ours has shown it beats that. Our best repeated result is 0.2043 (mean of 3 runs, 0.1967 to 0.2164, of the recipe scan damage plus 8,000 extra lines drawn by us; our run, not audited). It is not a win: the mean is above 0.1816 and one of the three runs is above 0.2016. The 0.0301 gain over scan damage alone (0.2344) is not a clean test of the drawn lines: these runs trained on 16,000 lines (8,000 OLiMPiC + 8,000 drawn), the others on 8,000, so it mixes more lines with drawn lines (notes: docs/reviews/round_c_notes.md). Our test set is scans of printed scores; no test of truly old prints with true scores exists yet.
 
-0. Read `HANDOFF.md` (running jobs, locations, open work).
-1. Read this file, then `docs/HACKATHON.md`: goal, starting model with its score and commands, seven tasks (GitHub issues labelled `hackathon`).
-2. Look up what was already tried in `docs/EXPERIMENTS.md` (one row per experiment, with its issue) and what data exists in `docs/DATA.md`.
-3. Take one issue, work on branch `exp/<issue>-<name>`, open a pull request ("How we work" below).
+## 1. The task
 
-## Where it stands (2026-11-30, hackathon start)
+Optical music recognition (OMR): a program reads a picture of printed sheet music and writes the score as a computer file (MusicXML). Old scans are hard: yellow paper, uneven ink, tilted pages, old printing styles. Our main test is the OLiMPiC scanned set: one system of piano music per picture (a line across the page with two staves; a staff is the five lines the notes sit on).
 
-No model of ours has won: the bar is homr 0.7.1 at 0.2016 and a win needs the mean of 3 random starts at 0.1816 or lower (`docs/RECIPE.md`). Best own small model, one start: 0.1967 (`beat2.agerender`, scan damage plus 8,000 rendered lines, round B); two more starts of it are running on the cluster (round C, `HANDOFF.md`). The homr transformer we retrained (no test songs in its training) scores 0.1737 at epoch 12 with homr's released staff nets (one run, not clean), and 0.3520 with our own clean staff nets, the only fully clean number (`docs/reviews/homr_clean_full_number.md`); why our clean nets are so much worse is open.
-What is running, where things are and what is open: `HANDOFF.md`. Live plan: `STATE.md` (top block). Every choice: `DECISIONS.md`. Every accepted weakness: `LIMITATIONS.md`. Public progress page (one page, kept current):
-https://claude.ai/artifact/NRZD5ycjMJrvM2CgXyeLEB
+<img src="docs/img/olimpic_scanned_line.png" width="520" alt="Scanned line of piano music: flats in the key signature, a right-hand melody with beams and a slur, bass chords, a line of song text above"> <img src="docs/img/bsb_pool_page.jpg" width="330" alt="Old keyboard score page, grey scan with bound margin">
 
-## Main numbers
+Left: a test picture (OLiMPiC scanned, CC BY-SA, UFAL Charles University); the model must write it as a score. Right: a real old page (Bavarian State Library, Public Domain Mark), which has no true score. Sources: note N8 in [docs/RESULTS_AND_RUNBOOK.md](docs/RESULTS_AND_RUNBOOK.md).
 
-Test: OLiMPiC scanned set, "tuning" part, 1,396 single piano lines (one line per picture). Score: OMR-NED, the
-edit distance between predicted and true score, 0 is perfect, lower is better. Every score has n = number of
-training runs behind it. The "tuning" part is for choosing models; a second part ("confirm", 1,076 lines) is looked at once
-for a final model; a third part (a different set, sealed) is opened once at the end. All rows below are in `data/eval/tuning_ledger.jsonl` (not in git).
+## 2. What we are doing
 
-<!-- GEN:numbers -->
-Same test for every row: OLiMPiC scanned, tuning part, 1,396 piano lines. Score OMR-NED (edit distance to the true score; 0 is perfect, lower is better). n = scored runs behind the row. Generated by `python ops/experiments_table.py` from `data/eval/tuning_ledger.jsonl`; do not edit by hand.
+Goal: the best published result on old scans. The best released program we know is homr 0.7.1 (a staff finder plus a transformer, a neural network that writes its answer one word at a time). We want to beat it. We have few old scans with true scores, so we draw digital scores as pictures, damage them to look old, and train a small model on these pairs.
 
-**A. Models made by others (what we have to beat)**
+At the hackathon, take a task from the GitHub issues labelled `hackathon` ([docs/HACKATHON.md](docs/HACKATHON.md)). Open questions: why homr with our own staff finder scores 0.3520 and with the released one 0.1737; whether more drawn lines help; whether another model type does better.
 
-| model | who made it | OMR-NED | runs (n) | scoring-code hash | training data contained our test songs? | licence | issue |
-|---|---|---|---|---|---|---|---|
-| [homr](https://github.com/liebharc/homr) 0.7.1 (as released; 1 of 1,396 images crashed or empty, scored as 1.0) | homr project (github.com/liebharc/homr) | 0.2016 | 1 | 47ede4e5 | not checked (its released nets' training data was not read) | AGPL-3.0 | #44 |
-| [homr](https://github.com/liebharc/homr) main branch, weights 566 | homr project | 0.1274 | 1 | 47ede4e5 | yes: trained on data that contains our test songs | AGPL-3.0 | #44 |
-| [homr](https://github.com/liebharc/homr) main branch, weights 588 | homr project | 0.1248 | 1 | 47ede4e5 | yes: same | AGPL-3.0 | #44 |
-| [copista-28m](https://huggingface.co/kobimusic/copista-28m) as released | kobimusic | 0.2841 | 1 | 47ede4e5 | not checked: its PDMX training data overlaps 45 of our 64 Lieder works (L-2026-11-11-c); OLiMPiC lines not checked | Apache-2.0 | #24 |
-| [copista-28m](https://huggingface.co/kobimusic/copista-28m), extra part dropped | kobimusic, our input variant | 0.2085 | 1 | 47ede4e5 | not checked (same as above) | Apache-2.0 | #43 |
-| [copista-28m](https://huggingface.co/kobimusic/copista-28m), input cropped | kobimusic, our input variant | 0.2459 | 1 | 47ede4e5 | not checked (same as above) | Apache-2.0 | #43 |
-| [copista-2m](https://huggingface.co/kobimusic/copista-2m) as released | kobimusic | 0.3116 | 1 | 47ede4e5 | not checked (same as above) | Apache-2.0 | #25 |
-| [Zeus](https://github.com/ufal/olimpic-icdar24) (OLiMPiC authors' model), older scoring-code hash | UFAL, Charles University (OLiMPiC authors) | 0.2503 | 1 | 6150e6e2 | not checked: trained on the OLiMPiC train split; our lines come from its dev and test splits | CC BY-SA | #36 |
-| [Zeus](https://github.com/ufal/olimpic-icdar24), current scoring code (lenient) | UFAL, Charles University (OLiMPiC authors) | 0.2494 | 1 | 47ede4e5 | not checked (same as above) | CC BY-SA | #36 |
-| [oemer](https://github.com/BreezeWhite/oemer) 0.1.8 (265 of 1,396 images crashed or empty, scored as 1.0) | BreezeWhite (github.com/BreezeWhite/oemer) | 0.9108 | 1 | 47ede4e5 | not checked | MIT | #44 |
+## 3. How we get there
 
-Linked names are models from other groups; links go to their Hugging Face page, or to the code repository (training code) where no Hugging Face page exists (homr, Zeus, oemer: code repository; copista: Hugging Face). A link is not permission to reuse: see the licence column.
+1. Draw training lines from digital scores (with MuseScore and Verovio, programs that draw scores). Drop every line that matches a test answer (the "leak check").
+2. Damage the pictures: shifts, tilt, ink changes, a paper texture.
+3. Train our model SMT (Sheet Music Transformer, 10.9 million parameters, from scratch): an image encoder feeds an 8-layer decoder that writes the score as LMX (a text version of MusicXML), one line of words such as `measure key:fifths:-1 clef:G2 staff:1 clef:F4 staff:2 D4 voice:1 quarter` (a measure, one flat, treble and bass clef, the note D4 as a quarter). Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+4. Decode (the model writes its answer for each test picture), convert to MusicXML, score with the frozen scoring code.
+5. Repeat with 3 random starts (runs that differ only in the random seed). Test parts: "tuning" (to choose models), "confirm" (looked at once), "sealed" (once, at the end).
 
-**B. Our models**
+<img src="docs/img/damage_before_after.png" width="560" alt="Top: a clean drawn piano line. Bottom: the same line after our scan damage, with shifted ink, specks and a paper texture">
 
-| our model | OMR-NED | runs (n) | scoring-code hash | training data contained our test songs? | licence | issue |
-|---|---|---|---|---|---|---|
-| our 7B vision-language model (Qwen2.5-VL, LoRA, 2,000 steps; decoded at batch 4, except the first 624 pages of start 0, decoded at batch 16: see note 3) | 0.2436 (mean; range 0.2303 to 0.2668) | 3 | 47ede4e5 | 122 of its 8,000 training lines match a test answer (L-2026-11-11-b) | our code MIT | #35 |
-| our SMT (small transformer), 256,000 steps: the control (decoded with the older decoder path of 11-10; the rows below use the newer one; the shift between the two paths was measured once on another checkpoint, see note 4) | 0.2548 (mean; range 0.2419 to 0.2708) | 3 | 47ede4e5 | same 122 of 8,000 lines | our code MIT | #35 |
-| SMT with scan damage on all lines (S1; damage as we implemented it, our own look: not the OLiMPiC authors' code; damage applied per code evidence, no log line) | 0.2558 | 1 | 47ede4e5 | same | our code MIT | #42 |
-| SMT with scan damage by the OLiMPiC paper's list of operations plus real paper margins, as we implemented it (not the authors' code), runs beat1.agepaper s0, s1, s2 (n=3); starts 1 and 2 have a 'damage check: 32 of 32' line in their log, start 0 has none (damage applied per code evidence); start 0 decoder path inferred current; cold audit QUALIFIED 2026-11-28, docs/reviews/tuning_table_audit_20261111.md | 0.2344 (mean; range 0.2249 to 0.2405) | 3 | 47ede4e5 | same | our code MIT | #42 |
-| SMT, 512,000 steps (S3) | 0.2340 | 1 | 47ede4e5 | same | our code MIT | #42 |
-| homr transformer retrained by us, epoch 6 of 35, all 1,396 lines, released staff and segmentation nets: not fully clean | 0.2159 | 1 | 47ede4e5 | transformer: no (our test works removed); staff nets released: not checked | AGPL-3.0 (built on homr) | #49 |
-| homr transformer retrained by us, epoch 12 of 35, all 1,396 lines, released staff and segmentation nets: not fully clean (docs/reviews/homr_clean_full_number.md) | 0.1737 | 1 | 47ede4e5 | transformer: no (our test works removed); staff nets released: not checked | AGPL-3.0 (built on homr) | #49 |
-| homr transformer retrained by us, epoch 12 of 35, all 1,396 lines, with our clean segmentation and staff-relation nets: the only fully clean number; the clean nets are far worse than the released ones, cause not found | 0.3520 | 1 | 47ede4e5 | no (transformer and nets trained without our test works) | AGPL-3.0 (built on homr) | #49 |
-| SMT 256,000 steps at picture height 384, clean rerun (S2), run beat1.h384d (job 231896, no damage; one start, 0.005 above the highest of the 3 control starts 0.2523 to 0.2617, so outside their spread; no claim) | 0.2665 | 1 | 47ede4e5 | same as the other SMT rows | code MIT | #42 |
-| SMT 256,000 steps with scan damage plus 8,000 rendered piano lines, round B, run beat2.agerender (job 232687; one start, 0.005 under homr 0.7.1, inside the 0.020 win margin; two more starts, beat3, running, no claim) | 0.1967 | 1 | 47ede4e5 | same as the other SMT rows; the 8,000 rendered lines passed the leak list (leak_check.json); sources per line not recorded | code MIT | #112 |
-| SMT control re-decoded with the current decoder path (3 starts) | 0.2566 (mean; range 0.2523 to 0.2617) | 3 | 47ede4e5 | same as the control | code MIT | #42 |
-| SMT trained on clean PDMX piano lines (kern target, 40,000 steps), decoded again with the current decoder path and scored under the current scoring code; 8 of 9 runs (n32000.s0 has no saved model); the 11-2x scores under the old hash are not comparable and not shown | 0.7949 (mean; range 0.7674 to 0.8421) | 8 | 47ede4e5 | not checked beside the PDMX list (see DATA.md) | code MIT; PDMX data CC0 per its card | #32 |
+Top: a drawn line. Bottom: after our damage (the paper texture visibly tiles, a known flaw). Steps 1 to 4 are done for several recipes (every run: [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md); settings: [docs/RECIPE.md](docs/RECIPE.md)); open: more data, more training steps, other models.
 
-The two `oracle` rows in the ledger are not models: they are the true answers written in a format, converted back and scored, so they show the floor the format alone costs (LMX 0.0318, kern 0.1062).
+## 4. Current results
 
-Status 2026-11-29: the three-start scan-damage answer is in (0.2344, n=3; the table above).
+Test: OLiMPiC scanned, "tuning" part, 1,396 piano lines. Score: OMR-NED, the edits (insert, delete, change of a symbol) that turn the answer into the true score, divided by the number of symbols in both scores together; 0 is perfect, lower is better, 0.20 is about 20 edits per 100 symbols of both scores together [N1]. n is the number of runs. All rows use scoring-code fingerprint 47ede4e5 (a short code of the scoring files; it changes if they change). Audit: someone other than the author re-checked the number. Clean: no part of the model saw our test songs. Only the homr rows use the word; our SMT and 7B rows have 122 of 8,000 training lines that match a test answer [N2]. Epoch 12: the homr transformer after 12 of 35 epochs (an epoch is one pass over its training data). The 35-epoch schedule and the choice to continue from epoch 6 to 12: DECISIONS.md D-2026-11-27-b and docs/RECIPE.md line 21; the epoch-12 scores: docs/reviews/homr_clean_full_number.md. Staff nets: two small networks in homr that find the staves before its transformer reads them. The first group is sorted by score; the homr retrains, whose staff nets may have seen our test songs, are listed last.
 
-Notes. (1) Starts: every own row beyond the control is one start. The damage row 0.2249 (S1b, one start) lies below all three control starts (0.2419 to 0.2708) and 0.0299 below the control mean 0.2548; the other damage row, 0.2558 (S1), lies inside the control range. A lucky start cannot be excluded: re-decodes of the same three control checkpoints with a triplet rule give 0.2602, 0.2486 and 0.2254 (ledger rows `smt.matched.lmx.256k.tupfix`; another decoding rule, so not a like-for-like pair), so a control start reaches the 0.22s without any damage. We claim no win; the damage claim rests on the score difference alone, since training loss does not tell damaged from clean pictures.
-(2) The 200-line figure of the retrained homr (0.1438) is for an easy subset of 200 lines: on those lines homr 0.7.1 scores 0.1895, so never set it beside 0.2016.
-(3) 7B decode: the start-0 predictions are a mixed decode (the first 624 pages at batch 16, the other 772 at batch 4); its pure batch-4 re-decode (run `vlm.a3.lmx.s0.allbs4`) scored 0.2400 under the older scoring hash and is not in the row; the per-page results of the three 7B starts equal those of the earlier scoring of the same predictions under the name `vlm.a3.lmx.lenient`; the decode batch of starts 1 and 2 is not written in their decode logs. For start 0 a batch-4 re-decode changed 224 of 624 predictions and the score by 0.0015 (LIMITATIONS 2026-11-08). The 7B decode is NOT batch-invariant: measured on start 0 only (224 of 624 predictions changed at batch 4), n=1 start, no claim beyond it; give no 7B number without this note.
-(4) Decoder path: the control was decoded with the older path (bf16, 11-10), the other own rows with the current one (fp32 KV cache). The shift between the two paths, about 0.003, was measured once, on one other checkpoint (n=1; LIMITATIONS L-2026-11-18-a). Job 229899 re-decodes the three control checkpoints with the current path and will measure it on them; this note is replaced then.
+| model | OMR-NED | n | audit |
+|---|---|---|---|
+| ours: SMT, damage plus 8,000 lines drawn by us (on top of 8,000 OLiMPiC lines) | 0.2043, runs 0.1967, 0.1998, 0.2164 | 3 (mean) | our run, not audited; not a win; 16,000 training lines against 8,000 in the next row |
+| homr 0.7.1, the program to beat (1 of 1,396 images crashed and counts as 1.0) | 0.2016 | 1 | not audited |
+| ours: SMT, scan damage | 0.2344, runs 0.2249 to 0.2405 | 3 (mean) | checked, with reservations [N3] |
+| ours: 7B vision-language model (7 billion parameters, image and text) [N4] | 0.2436, runs 0.2303 to 0.2668 | 3 (mean) | not audited |
+| Zeus (OLiMPiC authors), lenient re-score | 0.2494 | 1 | not audited |
+| ours: SMT, no damage | 0.2566, runs 0.2523 to 0.2617 | 3 (mean) | checked, with reservations [N3] |
+| copista-28m (kobimusic), as released | 0.2841 | 1 | not audited |
+| Transcoda 59M, as released, greedy decoding | 0.4991 | 1 | our run, not audited; it reads whole pages and was given one line each; 4 of 1,396 outputs could not be converted and count 1.0 |
+| Audiveris 5.9.0, classic program | 0.7315 | 1 | our run, not audited; 307 of 1,396 lines gave no score and count 1.0 |
+| SMT++ fp-grandstaff | not scored yet | - | its decoder is still being fixed (5 of 1,396 lines decoded at 08:45Z) |
+| *homr retrained by us (own claims), below:* | | | |
+| ours: homr transformer retrained, epoch 12, released staff nets | 0.1737 | 1 | not audited; not clean |
+| ours: homr transformer retrained, epoch 6, released staff nets | 0.2159 | 1 | not audited; not clean |
+| ours: homr transformer retrained, epoch 12, our own clean staff nets | 0.3520 | 1 | not audited; the only fully clean homr number |
 
-**Not scored on this test set, and why:**
-- [Legato 1](https://huggingface.co/guangyangmusic/legato) (#18): needs Llama-3.2-11B-Vision, which Meta does not license to users in the EU; skipped.
-- [Legato 2](https://huggingface.co/guangyangmusic/legato-2) (#21): weights are gated and its code is not public; #23 is the plan to rebuild it from its paper (not started).
-- [SMT++ mozarteum](https://huggingface.co/antoniorv6/smtpp_mozarteum) (#19): gated on Hugging Face; the request form was filed 2026-10-10 and was still pending at the last check we recorded.
-- SMT++ fp-grandstaff (#36 names it as a bar): public (PRAIG/smt-fp-grandstaff) and needs no training, but it has not been scored on this set yet (row T9, not started). Hackathon issue #58.
-- Audiveris 5.9.0 (#17): scored on the camera OpenScore sets only. Whether it can read single lines of this set has not been tried. Hackathon issue #59.
-- [rokot-omr-2b](https://huggingface.co/rokotmidi/rokot-omr-2b) (#26): needs a system detector in front of it (it reads whole systems cut from pages); not run.
-- [Transcoda-59M](https://github.com/btrkeks/transcoda) (#4): scored on the Polish scans only.
-<!-- /GEN:numbers -->
+The three homr-retrained rows are our own claims until someone else audits them. Notes N1 to N9 (caveats, fingerprints, licences): [docs/RESULTS_AND_RUNBOOK.md](docs/RESULTS_AND_RUNBOOK.md). All rows: [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md).
 
-"Clean homr" means: the image backbone is pretrained on ImageNet; every music-reading part is retrained on data
-without our test works. The staff-finding nets are not yet retrained, and we have not checked whether the released
-segmentation net saw our test songs. We do not claim to beat homr.
+A win: the mean of 3 random starts is 0.1816 or lower (the score to beat minus a margin of 0.020), every start is below 0.2016, and the 95% interval of the gain (resampling songs) excludes zero. Rule and margin: [docs/RECIPE.md](docs/RECIPE.md).
 
-## Run the main things
+<img src="docs/img/prediction_vs_truth.png" width="520" alt="Three panels: a scanned line of piano music, the true score engraved, and the model's score engraved; the model wrote three eighth rests where the true score has quarter rests">
 
-Paths: the shared data folder is `/data/nfs/datasets/historical-omr` (group `cs2`); in your clone you make `data` a link to it (setup below), so `data/models/...` in this file means `/data/nfs/datasets/historical-omr/models/...`.
+A score near 0.2: test page o0097, one run of our SMT. Top: scan. Middle: true score. Bottom: the model's answer; 36 edits (33 "wrong note" plus 3 "wrong flag/beam") over 208 symbols (102 in the true score plus 106 in the answer) = 0.173. Only three rests visibly differ; we did not check why the scorer counts 36 edits [N7].
 
-Needs Linux, Python 3.12, and `uv` (install: https://docs.astral.sh/uv/). Decoding and training need an NVIDIA GPU
-(CUDA 12 or newer, torch from `requirements.txt`); scoring and the tests run on CPU. There is no CPU-only training.
-The data is not in git. It lives in the lab's shared dataset folder `/data/nfs/datasets/historical-omr` (unix group `cs2`; 18 GB of
-training sets, the OLiMPiC test lists in `eval/olimpic-scanned/manifest.jsonl`, model files in `models/`), reachable on the lab machine artemis; in the repo checkout it appears as `data/`. A copy for cluster jobs is in `/data/fs201045/rl41113/historical-omr` (MUSICA, Linz). Members of `cs2` can read the folder; for the cluster ask Ruggero. A colleague outside `cs2` cannot yet rebuild the data from this repo alone.
+### The score to beat on each test set
 
-### Set up your own copy (once, about 5 minutes; every line was run in a fresh folder on 2026-11-28)
+OMR-NED, lower is better, n=1, not audited, unless marked. The Lieder and MusiCorpus numbers use the older fingerprint a54b911a. Never compare with other papers' numbers (other metrics) [N5].
+
+- OLiMPiC scanned, tuning (1,396 lines): 0.2016, homr 0.7.1. Confirm part (1,076 lines): 0.2049, same program; opened once per final model.
+- OpenScore Lieder camera (64 song pages): 0.1826, copista-2m [N6].
+- OpenScore String Quartets camera (252 pages): 0.0900, copista-28m; our run matches its README (0.0865).
+- Polish scores (112 pages): 0.5240, Transcoda 59M on our scorer (its paper: 65.76 on another scale).
+- MusiCorpus test (309 handwritten pages): 0.8679, copista-28m. CollabScore (172 pages): no number yet.
+
+## 5. What data we have
+
+Details, sizes, licences: [docs/DATA.md](docs/DATA.md). The data is not in git; it sits in a lab folder (`/data/nfs/datasets/historical-omr`, unix group `cs2`) that outsiders cannot reach; ask Ruggero. Several sets there are non-commercial or sealed and are never published.
+
+1. Train: pictures drawn by computer from digital scores, each with the score it came from. OLiMPiC synthetic, 14,390 lines (we use 8,000); our drawn set, 156,290 lines (128,571 after the leak check; this count is not reconciled with the folder, `LIMITATIONS.md` L-2026-11-11-a); GrandStaff, 41,598 lines. We damage them to look scanned.
+2. Old scans with no digital score and no true score: 332,788 pages listed [N9] (Bavarian State Library, Internet Archive, Moravian Library). Used today for the paper texture of the damage step (449 patches cut from blank margins of 141 pages of the Bavarian State Library) and to look at what models do. Never trained on, never scored.
+
+![Five paper-texture patches: foxed, ruled, stained, dark, binding edge](docs/img/paper_patches_strip.png)
+
+*5 of 449 paper-texture patches cut from blank margins; the aging step lays them under a drawn score. Source: Bavarian State Library, Public Domain Mark 1.0 (items bsb00011175, bsb00026290, bsb00009746, bsb00001497, bsb00002144; credits in docs/slides_src/CREDITS_pd.md). The scans are grey.*
+3. Test: real scans with true scores, never trained on. OLiMPiC scanned, 2,472 lines: "tuning" 1,396 (to choose models) and "confirm" 1,076 (once per final model). "Sealed": the five other sets (OpenScore Lieder 64 pages, Quartets 252, Polish 112, MusiCorpus 309, CollabScore 172), opened once, at the end.
+
+<img src="docs/img/olimpic_synthetic_line.png" width="330" alt="Clean drawn piano line"> <img src="docs/img/grandstaff_line.png" width="240" alt="Clean drawn piano line from GrandStaff">
+
+OLiMPiC synthetic line (training), GrandStaff line. Licences: N8. The five sealed test sets (Lieder, Quartets, Polish, MusiCorpus, CollabScore) have no picture here on purpose: nobody looks at them.
+
+## Start on day one
+
+Needs Linux, `uv`, Python 3.12; decoding and training need a GPU.
 
 ```
-git clone https://github.com/ruggsea/historical-omr.git ~/historical-omr     # your own clone (you need access to the repo; ask Ruggero)
-cd ~/historical-omr
-uv venv --python 3.12 .venv && source .venv/bin/activate && uv pip install --index-strategy unsafe-best-match -r requirements.txt   # your own environment (the flag is needed: the torch index and PyPI both carry certifi)
-ln -s /data/nfs/datasets/historical-omr data      # the shared data, read-only for you (group cs2)
-ls data/eval                                      # lists the eval sets (olimpic-scanned is one of them)
-python ops/score_sample.py samples/olimpic_scanned_20        # prints: OMR-NED 0.1344 on 20 lines (about 3 seconds, CPU)
-python -m pytest -q tests/test_height_guard.py               # prints: 5 passed
+git clone https://github.com/ruggsea/historical-omr.git && cd historical-omr
+uv venv --python 3.12 .venv && source .venv/bin/activate
+uv pip install --index-strategy unsafe-best-match -r requirements.txt   # flag needed: two package indexes carry the same package
+python ops/score_sample.py samples/olimpic_scanned_20     # OMR-NED 0.1344 on 20 lines; a setup check, not a result
+ln -s /data/nfs/datasets/historical-omr data              # lab account only (group cs2; ask Ruggero): the shared data, read-only
 ```
-The cluster queue (MUSICA, Linz) is not open to colleagues yet: GPU jobs there go through the owner (Ruggero) for now; on the lab machine artemis the GPUs belong to other people's work, so do not start GPU jobs without asking. Decoding a whole set needs a GPU; scoring and the tests run on CPU.
-Scoring a whole set from your own clone: the manifests under `data/eval/*/manifest.jsonl` point into the shared folder (`/data/nfs/datasets/historical-omr/...`), so every colleague can read the true scores and pictures. `python ops/score_manifest.py data/eval/olimpic-scanned/manifest.jsonl PRED_DIR --tier tuning` scores your MusicXML predictions (files `<page_id>.musicxml`) with the same comparison as the frozen scorer and writes nothing shared; its numbers are "manifest scorer, no ledger row, not a result" until the owner makes a ledger row. `train/predict_smt.py score` also writes the shared ledger and results folder, which only the owner can write.
 
-**1. Score a model on the OLiMPiC scanned set.** The model needs a run folder `RUN`, as written by training:
-`last.pt` (the saved model) and `manifest.json` inside that folder (settings the run was trained with; example:
-`data/models/linz_runs/beat1.age.s0/`). First write predictions (needs a GPU), then score (CPU, needs the data folder):
-```
-python train/predict_smt.py decode RUN olimpic-scanned tuning
-python train/predict_smt.py score  RUN olimpic-scanned tuning MODEL_NAME 0
-```
-The last argument is the random-start number. To see a finished score without a GPU, on artemis:
-`cat data/runs/beat1.age.s0/score.olimpic-scanned.tuning.json` (it shows `omr_ned` 0.2558, `n_pages` 1396). The score command prints one JSON line with `omr_ned`, a 95%
-interval and `n_pages` (1,396 for this part), and appends one row to the ledger. Finished round A models with
-their predictions and scores are in `data/runs/beat1.*.s0` and `data/models/linz_runs/`. The scoring code
-`eval/harness.py` is frozen. Scoring-code hash `47ede4e5f495926e` (from `eval.harness.harness_hash()`, covering `eval/harness.py`,
-`ir/score_ir.py` and the converters) is stored with every result, so never edit those files.
-
-**2. Run one training job.** Real runs go to one H100 card on MUSICA through the free idle queue, one queue file per run:
-```
-sbatch -J NAME -t 24:00:00 jobs/musica/queue3.slurm jobs/musica/queue_beat1_h384d.txt
-```
-That file holds one line, the arguments of `train/train_smt.py`:
-`NAME --recipe olimpic-synthetic-lmx:1 --target lmx --lines 8000 --seed 0 --issue 42 --group beat1 --no-wandb --steps 256000`
-Meaning: `--recipe` names the training set (8,000 synthetic OLiMPiC lines, `data/datasets/olimpic-synthetic-lmx`),
-`--target lmx` the output format (linearized MusicXML: the score as one line of tokens), `--lines` how many lines,
-`--seed` the random start, `--issue` the GitHub issue that approves the run, `--group` a label, `--no-wandb` logs to files only,
-`--steps` training steps (batch 16). Other options: `python train/train_smt.py --help`. One 256,000-step run took 19.8 H100-hours
-(`data/models/linz_runs/beat1.age.s0/manifest.json`, field `gpu_hours`). Do not run it from nothing: ask Ruggero for cluster access and the
-GPU rules first (see "Rules"). `train/AGENTS.md` and `jobs/musica/queue3.slurm` say how a run is stopped, resumed and decoded.
-
-## How we work
-
-The rules for experiments are in `docs/PROTOCOL.md` (adopted 2026-11-28); the fixed training and decoding settings and the win margin are in `docs/RECIPE.md`.
-
-Every experiment is a GitHub issue, filed from the template (`.github/ISSUE_TEMPLATE/experiment-issue.md`) before any run: question, test, what counts as a win, when to stop. Work on branch `exp/<issue number>-<short-name>`. The pull request adds the configs and the result files, says "Closes #N", and is merged when the score is in the ledger and the tests pass (template: `.github/pull_request_template.md`). After a merge, run `python ops/experiments_table.py`: it rebuilds `docs/EXPERIMENTS.md` and must report 0 scored models without an issue. Work done before this rule has issues written afterwards (label `backfilled`, first line says so); it was not run through a pull request. On this private personal repo every invited person can push to main, so the issue, branch and pull request path is a written convention that nothing enforces. The rule: issue, branch, pull request; nobody commits to main directly.
-
-## File formats
-
-`manifest.json` (written by training, one per run folder): `recipe` (training set, e.g. `olimpic-synthetic-lmx:1`), `target` (`lmx` or `kern`), `lines`, `seed` (random start), `steps`, `batch`, `lr`, `height` (picture height, 256 unless stated), `params`, `code_commit`, `gpu_hours`, `issue` (the GitHub issue that approved the run).
-`data/eval/tuning_ledger.jsonl` (one JSON row per scored model, appended by the score command): `model`, `seed`, `eval_set` (`olimpic-scanned`), `omr_ned`, `n_pages` (lines scored), `harness_hash` (scoring-code hash), `gt_hash` (hash of the true answers), `scored_at`, `path` (the full score file).
-`eval/harness.py`: the scoring code. It reads predicted MusicXML files and compares each with the true score.
-
-## Access, licence, help
-
-- Data and the cluster are not public. The shared dataset folder `/data/nfs/datasets/historical-omr` is open to the unix group `cs2` (lab machine artemis); the MUSICA cluster goes through Ruggero. There is no fixed procedure and no recorded waiting time.
-- Without access you can still (1) run the tests, `python -m pytest -q tests`, and (2) score a fixed sample of 20 scanned lines with one model's predictions on a CPU: `python ops/score_sample.py samples/olimpic_scanned_20` prints `OMR-NED 0.1344 on 20 lines` in about 3 seconds (sample licence and source: `samples/olimpic_scanned_20/README.md`). Needs the environment from `requirements.txt`; no GPU, no data folder.
-- Licence: the code is MIT (`LICENSE`). Data keeps the licences listed in `docs/DATA.md`. A model built on homr is AGPL-3.0 whatever the code licence.
-- Who to ask: Ruggero first. Bugs and experiment ideas: a GitHub issue in this repo.
-
-## Git history
-
-On 2026-11-28 the commit messages of 56 of the 1,086 commits that record an experiment got the prefix `exp(#N): ` (N = the experiment issue); nothing else changed: same files, authors and dates, and `docs/commit_map.tsv` maps every old commit id to its new one. Commits that record a result without naming an issue or model keep their old subject. The history as it was before is kept under the tags `archive/before-standard-log-20261128-tip` (the exact old tip) and `archive/before-standard-log-20261128` (an earlier tip); run manifests and issue texts that name an old commit id stay valid through them. If you cloned before that date, clone again.
-
-## Map
-
-| folder | what is in it |
-|---|---|
-| `registry/` | one YAML row per data source (about 380 catalogues and sources) |
-| `ingest/` | polite downloader: checks robots.txt, limits request rate, checks files, tracks disk use |
-| `ir/` | one common score format, converters between formats, round-trip tests |
-| `firewall/` | finds training data that overlaps the test data ("leaks") |
-| `eval/` | frozen scoring code, test-set lists, rows for every comparison program |
-| `synth/` and `train/degrade.py` | make fake scans from digital scores |
-| `train/` | model training, decoding, queue code, `prereg/` (run plans written before the runs) |
-| `ops/` | helper scripts: sizes, budget, run checks, crawl queues |
-| `jobs/musica/` | cluster job scripts and queue files |
-| `docs/` | plan (`docs/PLAN_v2.md`), the paper notes (`docs/PAPER.md`), a few reviews that code or pages read (`docs/reviews/`), small data tables |
-| `data/` | all bulk data and model files, never in git |
-| `tracked_data_copy/` | frozen copy of small files that were tracked under `data/` before it became a link (2026-11-06): the OLiMPiC scan manifest, search lists, reports; nothing reads it; page-classifier labels moved out on 2026-11-27 (`tracked_data_copy/pagecls/README.md`) |
-
-Words used in the repo: **canary** = a small known test file that must still convert correctly after any change to
-the downloader. **G1 to G12** = numbered checks in
-`docs/PLAN_v2.md` (G1 download check, G2 storage budget, G3 canaries, G4 politeness, G5 format round trip, G6 leak
-check, G9 frozen scoring, G11 claim table, G12 worker heartbeat; G7 calibration set, G8 hard-example selection, G10 pre-written decision rules).
-`TUNING`, `CONFIRM` and `SEALED` are the three test tiers above. Internal working notes (helper-agent scratch files, old logs, audits) are not in the repository; they stay on the lab machine in `.internal/`.
-
-### Where to start in `docs/`
-
-For newcomers: `HACKATHON.md` (the task list), `DATA.md` (what data exists and where), `EXPERIMENTS.md` (every experiment, one row, linked to its issue), `CONSTANTS.md` (fixed numbers), `corpus_card.md` (what the training corpus holds), `leaderboard_imslp_piano.md`, `EVAL_ORIGINS.md` (where each test set comes from), `COMPETITORS.md` and `eval_landscape.md` (other groups' systems and tests), `not_scored.md`, `PLAN_v2.md` (the plan), `PAPER.md` (paper notes), `links_checked.tsv` (external model links).
-
-Data tables and rules that code reads (change them only through the script that uses them): `CONVERSION_EXCLUSIONS.tsv`, `DUPLICATE_SOURCES.tsv`, `MANUAL_LEAK_EXCLUSIONS.tsv`, `UNCATCHABLE_EVAL.tsv`, `LEAK_RULES_V2B.md`, `MULTIPART.md`, `SPEED_20261116.md`, `sota_data_plan.md`, `leak_rule_eval/`; hand-written inputs of the generated pages: `main_numbers.tsv`, `experiments_map.tsv`, `data_notes.tsv`, `commit_map.tsv`; and `reviews/` (only the reviews that code or pages read).
-
-## Known limits
-
-- 54,834 pages are converted from open sources (count in `SIZE.json`, with its date), but none of them is used in
-  the models in the table: those train on 8,000 synthetic lines. Training on the converted pages has not started.
-- 122 of the 8,000 synthetic training lines match an answer in our test sets (`L-2026-11-11-b`); homr main saw our
-  test songs; the strong comparison program copista was probably trained on part of our test works (`L-2026-11-11-c`).
-- Every score is n = 1 to 3 on one test set of piano lines. We have no number of our own on real full pages yet.
+- Pick up an earlier experiment: find its row in [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md); it names the GitHub issue, and the saved model sits in `data/models/linz_runs/<run>/` (for example `beat2.agerender.s0`). Score it: `python train/predict_smt.py decode RUN olimpic-scanned tuning`, then `python train/predict_smt.py score RUN olimpic-scanned tuning MODEL_NAME 0` (MODEL_NAME is a label you choose, the last number the random start). Start commands: [docs/HACKATHON.md](docs/HACKATHON.md).
+- Start a new experiment: open a GitHub issue from the template (`.github/ISSUE_TEMPLATE/experiment-issue.md`) before any GPU job, work on branch `exp/<issue>-<name>`, follow [docs/PROTOCOL.md](docs/PROTOCOL.md).
+- No GPU, no account: you can run the sample check above and read the code and notes. Real work needs the lab account; ask Ruggero for it before you start.
+- Cost of an experiment (our runs, one H100 card each, not audited): a 256,000-step SMT run takes 6 to 11 hours and 6.1 to 11.3 H100-hours (8.4 for our best recipe); 3 starts cost about 25 H100-hours, about 8.5 hours of waiting on 3 cards, plus queue time (0 to 22 hours seen). Time-limit stops and re-runs are not included. Table and job ids: [docs/COST_OF_RUNS.md](docs/COST_OF_RUNS.md).
+- GPUs: our training runs on MUSICA (the Austrian national cluster), free idle queue. Ruggero submits jobs; post the exact command in your issue. The lab GPUs belong to other people: ask first.
 
 ## Rules
 
-- Never edit `eval/harness.py`. Never open the confirm or sealed test sets except for the final model.
-- Cluster: free idle queue only, through the owner for now; no deleting anything at Linz without Ruggero's word.
-- Downloads go through `ingest/` (robots.txt respected). No upload of data or models to Hugging Face.
-- Do not commit weights, saved models, virtual environments or logs.
+- Never edit `eval/harness.py` (the scoring code). Scores under another fingerprint cannot be compared.
+- Open the confirm and sealed test parts once, for a final model only.
+- No upload of data or models to Hugging Face. No weights, saved models or logs in git.
+- Every number carries its n. A win needs the rule above and an audit by someone other than the author (today the project manager and Ruggero).
 
-## Who to ask, licence
+## More
 
-Ruggero (GitHub `ruggsea`) owns the project. Who answers and who merges: ask in the issue (any of the six of us may answer); a pull request from branch `exp/<issue>-<name>` is merged by someone other than its author once `ci/tests` shows green. Bug reports and experiment ideas: open a GitHub issue in this repo (experiments from the template, see "How we work"); for anything else tell Ruggero. There is no separate contribution guide. Each GPU run is recorded under a GitHub issue number (the `--issue` argument).
-The progress page is a private page kept by the project session; if the link does not open, ask Ruggero. Licence: MIT for the code (`LICENSE`). Data sources keep their own licences; the SMB pages
-(CC-BY-NC-4.0) stay out of released data, and the homr code (AGPL) is used only to run and retrain the comparison.
-
-
-Project records sit in the root: `STATE.md` (top block only), `DECISIONS.md`, `LIMITATIONS.md`; the paper notes are `docs/PAPER.md`.
+[HANDOFF.md](HANDOFF.md) (what runs now), [STATE.md](STATE.md) (plan), [DECISIONS.md](DECISIONS.md), [LIMITATIONS.md](LIMITATIONS.md), [docs/OPPONENTS_AND_FORMATS.md](docs/OPPONENTS_AND_FORMATS.md) (homr, copista, Zeus, score formats). Licence: code MIT ([LICENSE](LICENSE)); data keeps its own licences; a model built on homr is AGPL-3.0 (a licence that forces sharing of changes).

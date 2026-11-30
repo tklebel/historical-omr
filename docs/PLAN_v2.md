@@ -6,7 +6,7 @@ labelling. Research use under the EU research TDM exception (Ruggero, 2026-10-09
 blocker. Access only through legitimate routes — go AROUND anti-bot walls (IIIF, OAI-PMH, APIs,
 dumps, mirrors, aggregators), never through them.
 
-Shareable doc version: https://claude.ai/code/artifact/935310f4-289b-4c2b-b2ec-cbdc8562fb86
+Shareable doc version: a private deck; ask Ruggero
 Source survey (166 sources, probed): `sources_checked.jsonl` next to this file.
 
 v1 was red-teamed by three independent reviewers (~60 sampled failure stories: data/ops, label

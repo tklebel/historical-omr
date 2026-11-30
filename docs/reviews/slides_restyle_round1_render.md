@@ -1,0 +1,36 @@
+# Slides restyle round 1: render review (newcomer, 14 PNGs only, fallback fonts)
+
+Rhythm: dark = 01, 05, 07, 08, 11, 12, 14; cream = the rest. The brief said "cream paper"; the cover and the opponents/results slides are dark teal. Reads as a deliberate two-tone, but it is not cream throughout.
+
+## Per slide: (1) takeaway, (2) defects, (3) style
+
+- s01 cover. (1) Reading old sheet music with a computer; goal is to beat homr. (2) Photo caption is small grey italic on dark (low contrast); the right column below the caption is empty while the left is dense; the title wraps to 4 lines. Note at the foot is dim coral on dark, barely visible. (3) Helps: strong, the tilted scan gives it character.
+- s02 task. (1) Scan in, true score, model score; NED 0.17. (2) The tiny captions inside the picture ("Input: scanned line ...", "Model output ... NED 0.17") are unreadable at room scale. Grey italic footnote is low contrast. Image block is tall and fills the page to the staff lines (about 40 px gap). (3) Helps; the big coral 0.17 is the anchor.
+- s03 bar. (1) 0.2016 is the number to beat. (2) Nothing cut; the lower 30 percent is empty, and the right column is a text wall at the same weight as the italic caption on the left. The italic caption is mid-grey and long. (3) Helps; cleanest slide.
+- s04 data. (1) Train / no-true-score / test: three kinds of data. (2) The kicker and title sit about 30 px higher than every other slide (kicker y 109 vs 141): the position jumps when paging. The flow chips (Digital score > Drawn > Model) sit at different heights in the three cards (card 2 is lower, card 3 has an empty "Scan" box). The tiny coral squares between chips do not read as arrows. Dark text on coral "Model/Aged" chips is low-ish contrast. Grey italic body text is long and small. Card bottoms nearly touch the staff lines. (3) Clutter here: cards, tags, chips, images and paragraph in each column.
+- s05 how. (1) Two routes: step by step or one network; we use the second. (2) Chevron connectors are coral rectangles, not arrows. Dark text on the coral box is weaker than the light text on the other boxes. Lower third empty. (3) Helps.
+- s06 formats. (1) Six file formats; we use LMX. (2) Table column headers are misaligned with their columns (FORMAT is centred over a left-aligned column, USED BY likewise). Rows are tight (small padding) against the large body paragraph; bottom 25 percent empty. The "Why LMX" paragraph is a dense number string (0.0318, 0.1062, 57 of 1,396, 256,000). (3) Neutral.
+- s07 opp1. (1) homr is the step-by-step opponent that scores 0.2016. (2) The coral note's stem touches the bottom edge of both cards. Dark text on coral "Transformer" and "Symbol detector" chips. Italic grey "our scoring, 1 run, not audited" is small and low contrast on dark teal. (3) Helps.
+- s08 opp2. (1) Zeus scored 0.2494; the other two are not scored. (2) "not scored" in giant coral is louder than any real number and takes 3 lines in two cards; the same note-stem collision with the card bottoms. Card 1 has a blank lower area. (3) Cards fine; the emphasis is wrong.
+- s09 ours. (1) Our model: a small image-to-text network, 10.9M parameters. (2) The pipeline boxes have different widths and heights, text is cramped (first box wraps to 3 lines with a stray "line"), the last box is half empty, and the connector gaps are uneven. Three explanation cards below have the same visual weight as the pipeline. The footnote is italic grey and sits tight on the cards. (3) Cluttered; two layers of boxes.
+- s10 cost. (1) One experiment is roughly 6 to 11 H100-hours. (2) Subtitle and the two paragraphs below are small; the last paragraph runs very close to the staff lines. Not cut off. Columns are right-aligned and clean. (3) Helps; the table is the best-formatted of the deck.
+- s11 damage. (1) We draw scores, then age the pictures. (2) The big scan image has its tiny labels (illegible); a large empty block in the right column above and below the three steps. (3) Helps.
+- s12 results. (1) Nobody has won yet; our best repeated result 0.2344 vs 0.2016. (2) The teal hatch is a third colour that appears nowhere else in the deck; the two coral variants (hatched and solid) vs teal-hatched opponents is a lot to decode, and the legend is a grey italic line. The footer paragraph is 3 lines of numbers close to the staff lines. Bars are not lined up to a visible zero axis. (3) Mostly helps, but the stripes are loud.
+- s13 next. (1) Four ideas to try, with a hint each. (2) Hints are small grey italics in narrow cards: lowest legibility in the deck. Card heights are uneven in content (card 4 title takes 2 lines, shifting its body). Bottom paragraph is close to cards. (3) Cards ok.
+- s14 start. (1) Four steps to begin: README, the check, pick an issue, open an issue before a GPU job. (2) All-italic serif for steps makes the list hard to scan; the teal code string is the third accent colour; credits are small grey italics. (3) Plain, fine; the staff lines and note sit comfortably.
+
+## Style elements
+- Staff lines + note: help, a consistent footer. The note on dark slides is dim, and collides with card bottoms on s07/s08 (and nearly on s04, s10).
+- Index 04/14 + kicker: helps; the kicker and rule are the reliable structure. Exception: s04 and s01 vertical position differ.
+- Coral small square before the kicker: fine. Coral used for numbers, chips, bars, connectors: a lot.
+- Cream/dark alternation: reads as designed.
+
+## Overall
+It reads as one designed deck: one typeface pair, one accent, the same header and footer. Nothing gaudy. Generic bits: the repeated bordered-box-grid slides (s04, s07, s08, s09, s13) and the coral-rectangle "arrows". Grey italic body text is overused and is the main contrast problem (s02, s04, s07, s11, s13). Fallback fonts probably make the title wrap more than the real fonts would.
+
+## Three weakest slides and the exact fix
+1. s09 (our model): make the four pipeline boxes equal width and height (about 360 px), put them in one row with real arrow glyphs ("→") between, shorten texts ("Line picture, grey, 256 px high", "ConvNeXt encoder", "8-layer decoder", "LMX words"), and move the "3 stages, 15 blocks" and "184 kinds" details to the cards or drop them; make the footnote upright, not italic.
+2. s04 (data): align the kicker/title to y 141 like the others; align chips on one baseline across the three cards (same chip row y; drop the empty "Scan" box or give the three chips equal width); replace the coral-square connectors with "→"; cut each italic paragraph to 2 lines and make it upright dark grey (not mid-grey italic); leave 40 px between card bottoms and the staff lines.
+3. s08 (opponents 2): shrink "not scored" to the size of the other numbers (about 56 px, one line: "not scored") in muted cream, not coral, so that 0.2494 is the only coral figure; end the cards 40 px above the staff lines so the note stem does not touch them. (Same card-bottom fix for s07.)
+
+Honourable mentions: s06 left-align the table headers with their columns and add row padding; s13 raise the hint text from grey italic to upright 80 percent ink; s12 replace the teal hatch with a hatched cream (or grey) so the deck keeps one accent.

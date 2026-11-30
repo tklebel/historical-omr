@@ -1,0 +1,20 @@
+<section id="ours" class="light" data-transition="fade">
+<div class="topline"><span class="idx">12/17</span><span class="eyebrow">Our model</span></div>
+<h2 style="margin-top:12px">Our model: SMT, 10.9 million parameters</h2>
+<div class="chain" style="margin-top:48px;gap:16px">
+<div class="box rise" style="--i:0;width:330px">One piano line<br>grey, height 256</div>
+<x-shape kind="arrow-right" style="flex:none;width:56px;height:28px;background:var(--muted)"></x-shape>
+<div class="box rise" style="--i:1;width:300px">ConvNeXt encoder<br>3 stages, 15 blocks</div>
+<x-shape kind="arrow-right" style="flex:none;width:56px;height:28px;background:var(--muted)"></x-shape>
+<div class="box hot rise" style="--i:2;width:400px">8-layer decoder<br>looks back at the picture</div>
+<x-shape kind="arrow-right" style="flex:none;width:56px;height:28px;background:var(--muted)"></x-shape>
+<div class="box rise" style="--i:3;width:210px">LMX words<br>184 kinds</div>
+</div>
+<div class="row" style="margin-top:48px;gap:40px">
+<div class="card" style="width:520px"><h3>Training</h3><p class="txt">256,000 steps, 16 lines each. 8,000 OLiMPiC lines, plus 8,000 drawn lines in our best run.</p></div>
+<div class="card" style="width:520px"><h3>Scan damage</h3><p class="txt">Shift, tilt, ink changes, paper texture on every training picture.</p></div>
+<div class="card" style="width:520px"><h3>Answering</h3><p class="txt">The most likely word each step, until the end word. Then MusicXML.</p></div>
+</div>
+<p class="txt" style="margin-top:16px;font-size:30px">Design: SMT paper (PRAIG, Alicante). Ours: output format, data, damage, decoding code. A 7-billion-parameter image-and-text model: 0.2436 (mean of 3).</p>
+<aside>One run of the best recipe took 8.4 H100-hours (next slide). 122 of the 8,000 OLiMPiC training lines match a test answer (a known limit). The best run was one of several recipes tried. SMT stands for Sheet Music Transformer. A parameter is a number the training adjusts; 10.9 million is small next to the 7 billion of the other model.</aside>
+</section>

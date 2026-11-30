@@ -1,0 +1,15 @@
+<section id="formats" class="light" data-transition="fade">
+<div class="topline"><span class="idx">09/17</span><span class="eyebrow">Formats</span></div>
+<h2 style="margin-top:12px">Six ways to write a score as a file. We use LMX.</h2>
+<table style="margin-top:28px;font-size:34px;width:1664px">
+<tr><th style="width:18%">Format</th><th>What it is</th></tr>
+<tr><td>MusicXML</td><td>XML text, note by note. We score in it.</td></tr>
+<tr><td>MEI</td><td>XML text from music scholarship</td></tr>
+<tr><td>kern</td><td>Text, one column per staff</td></tr>
+<tr><td><b>LMX</b></td><td><b>MusicXML flattened into one line of words. Our choice.</b></td></tr>
+<tr><td>ABC</td><td>Letters for a melody</td></tr>
+<tr><td>MIDI</td><td>Note on and off events</td></tr>
+</table>
+<p class="txt" style="margin-top:40px">Why LMX: writing the true scores in LMX and converting back costs only 0.0318 OMR-NED (edits per symbol), in kern 0.1062.</p>
+<aside>Used by: MusicXML everyone; MEI CollabScore; kern SMT++ and Transcoda; LMX OLiMPiC, Zeus and us; ABC Legato; MIDI music datasets. MusicXML is what notation programs exchange. MEI is also used for old music. kern has one row per moment. MIDI has no clefs, beams or voices. Every test line converts in LMX; 57 of 1,396 fail in kern. Read one LMX line aloud: "measure key:fifths:-1 clef:G2 staff:1 clef:F4 staff:2 D4 voice:1 quarter stem:up" = a bar, one flat, treble clef on staff 1, bass clef on staff 2, the note D4 as a quarter, stem up. Honest limit: with the same model and 8,000 lines, LMX beat kern at 40,000 steps (0.34 against 0.44, 5 runs each); at 256,000 steps the three formats that end in LMX are equal within noise (3 runs each) and kern alone is worse (0.3462 against 0.2548).</aside>
+</section>

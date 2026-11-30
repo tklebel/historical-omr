@@ -1,0 +1,19 @@
+<section id="damage" class="dark" data-transition="fade">
+<div class="topline"><span class="idx">14/17</span><span class="eyebrow">The training pictures</span></div>
+<h2 style="margin-top:12px">We draw them, then age them</h2>
+<div class="row" style="margin-top:28px;gap:56px;align-items:flex-start">
+<div class="col rise" style="--i:0;width:960px;gap:10px">
+<p class="small">Clean: drawn from a digital score</p>
+<img src="/_blob/3172dd3302287bf6b131c2fb75f714c9" alt="A clean drawn piano line" style="width:960px;height:214px;object-fit:fill">
+<p class="small" style="margin-top:12px">After our scan damage</p>
+<img src="/_blob/45089dabd125dc92a56920bf0daa1132" alt="The same line after damage: shifted and tilted ink, speckles and a paper texture" style="width:960px;height:214px;object-fit:fill">
+</div>
+<div class="col" style="width:640px;gap:24px">
+<p class="txt rise" style="--i:1"><b>1.</b> Draw a digital score as a picture.</p>
+<p class="txt rise" style="--i:2"><b>2.</b> Damage it: shift, tilt, specks, paper texture.</p>
+<p class="txt rise" style="--i:3"><b>3.</b> Train the model on the pairs.</p>
+</div>
+</div>
+<p class="txt" style="margin-top:36px">Damage moved our mean from 0.2566 to 0.2344 (3 runs each, lower is better).</p>
+<aside>The damage code is ours, following the list of operations in the OLiMPiC paper (not the authors' code); the example uses degrade_olimpic, seed 12, on an OLiMPiC synthetic line (CC BY-SA). The true score comes with each drawn picture. Damage includes ink changes. The paper texture tiles visibly in this example; a better texture is one of the things to try. Real scans are still harder.</aside>
+</section>

@@ -1,0 +1,12 @@
+<section id="how" class="dark" data-transition="fade">
+<div class="topline"><span class="idx">08/17</span><span class="eyebrow">How OMR works</span></div>
+<h2 style="margin-top:12px">Two routes from picture to score</h2>
+<div class="col" style="margin-top:44px;gap:28px">
+<p class="txt rise" style="--i:0"><b>Step by step</b> — homr, copista, Audiveris</p>
+<div class="chain rise" style="--i:1"><div class="box" style="width:260px">Picture of a page</div><x-shape kind="arrow-right" class="arrow" style="width:56px;height:28px;background:var(--line)"></x-shape><div class="box" style="width:260px">Find the staves</div><x-shape kind="arrow-right" class="arrow" style="width:56px;height:28px;background:var(--line)"></x-shape><div class="box" style="width:260px">Find each symbol</div><x-shape kind="arrow-right" class="arrow" style="width:56px;height:28px;background:var(--line)"></x-shape><div class="box" style="width:260px">Rules build the score</div><x-shape kind="arrow-right" class="arrow" style="width:56px;height:28px;background:var(--line)"></x-shape><div class="box" style="width:200px">MusicXML</div></div>
+<p class="txt rise" style="--i:3;margin-top:24px"><b>One network</b> — our SMT (Sheet Music Transformer), Zeus, Transcoda, Legato</p>
+<div class="chain rise" style="--i:4"><div class="box" style="width:260px">Picture of a line or page</div><x-shape kind="arrow-right" class="arrow" style="width:56px;height:28px;background:var(--line)"></x-shape><div class="box hot" style="width:620px">One network writes the score as text, word by word</div><x-shape kind="arrow-right" class="arrow" style="width:56px;height:28px;background:var(--line)"></x-shape><div class="box" style="width:260px">Convert the text</div><x-shape kind="arrow-right" class="arrow" style="width:56px;height:28px;background:var(--line)"></x-shape><div class="box" style="width:200px">MusicXML</div></div>
+</div>
+<p class="lead rise" style="--i:6;margin-top:48px">We build the second kind: one model, no hand-made rules, many training pictures.</p>
+<aside>Step by step: each part can be fixed on its own, but an early mistake carries on. One network: a single model learns everything from picture and score pairs.</aside>
+</section>
