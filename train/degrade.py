@@ -30,7 +30,7 @@ def draw_params(rng):
 
 def _smooth_noise(rng, h, w, cell):
     small = rng.random((max(2, h // cell + 2), max(2, w // cell + 2))).astype(np.float32)
-    return np.asarray(Image.fromarray((small * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC), np.float32) / 255
+    return np.asarray(Image.fromarray((small * 255).astype(np.uint8)).resize((w, h), Image.Resampling.BICUBIC), np.float32) / 255
 
 
 def place_words(h, w, content_top, content_bot, rng, edge=0):
@@ -94,7 +94,7 @@ def degrade(img, rng, mode):
     paper = p["paper_grey"] - p["stain"] * _smooth_noise(rng, h, w, 120)
     out = np.clip(paper * (1 - ink), 0, 1)
     out = Image.fromarray((out * 255).astype(np.uint8))
-    out = out.rotate(p["rotation_deg"], resample=Image.BICUBIC, fillcolor=int(255 * p["paper_grey"]))
+    out = out.rotate(p["rotation_deg"], resample=Image.Resampling.BICUBIC, fillcolor=int(255 * p["paper_grey"]))
     blur = p["blur_frac"] * h
     if blur > 0.05:
         out = out.filter(ImageFilter.GaussianBlur(blur))
@@ -133,8 +133,8 @@ def _paper_bg():
 def _shift_rotate(img, dx, dy, deg):
     pil = Image.fromarray(img)
     if deg:
-        pil = pil.rotate(deg, resample=Image.BICUBIC, fillcolor=255)
-    return np.asarray(pil.transform(pil.size, Image.AFFINE, (1, 0, -dx, 0, 1, -dy), resample=Image.BILINEAR, fillcolor=255))
+        pil = pil.rotate(deg, resample=Image.Resampling.BICUBIC, fillcolor=255)
+    return np.asarray(pil.transform(pil.size, Image.Transform.AFFINE, (1, 0, -dx, 0, 1, -dy), resample=Image.Resampling.BILINEAR, fillcolor=255))
 
 
 def paper_texture(img, rng, bg_files):
@@ -401,7 +401,7 @@ def degrade_v2(img: np.ndarray, rng: np.random.Generator, plan: dict | None = No
     del _RECENT[:-16]
 
     sym_bin = (ink_bin & ~lines).astype(np.uint8)
-    bridge = cv2.morphologyEx(sym_bin, cv2.MORPH_CLOSE, np.ones(((int(thick) + 2) | 1, 1), np.uint8)) | sym_bin   # odd kernel, keeps every pixel
+    bridge = np.maximum(cv2.morphologyEx(sym_bin, cv2.MORPH_CLOSE, np.ones(((int(thick) + 2) | 1, 1), np.uint8)), sym_bin)   # odd kernel, keeps every pixel
     n, lab, stats, _ = cv2.connectedComponentsWithStats(bridge, connectivity=8)
     lab = np.where(ink_bin, lab, 0)
     sym = ink * (lab > 0)
