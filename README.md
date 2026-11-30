@@ -38,21 +38,21 @@ Test: [OLiMPiC](https://github.com/ufal/olimpic-icdar24) scanned, "tuning" part,
 
 | model | OMR-NED | n | audit | counts? |
 |---|---|---|---|---|
-| [homr](https://github.com/liebharc/homr) 0.7.1, the program to beat (1 of 1,396 images crashed and counts as 1.0) | 0.2016 | 1 | not audited | yes (one run only) |
+| [homr](https://github.com/liebharc/homr) 0.7.1, the program to beat (1 of 1,396 images crashed and counts as 1.0) | 0.2016 | 1 | audited 2026-11-30 (cold, sonnet); see below | yes (one run only) |
 | ours: [SMT](https://github.com/antoniorv6/SMT), damage plus 8,000 lines drawn by us (on top of 8,000 OLiMPiC lines) | 0.2043, runs 0.1967, 0.1998, 0.2164 | 3 (mean) | our run, not audited | yes; not a win; it used 16,000 training lines, the rows below 8,000 |
 | ours: [SMT](https://github.com/antoniorv6/SMT), scan damage | 0.2344, runs 0.2249 to 0.2405 | 3 (mean) | audited 2026-11-28, with reservations [N3] | yes |
 | ours: 7B vision-language model ([Qwen2.5-VL-7B](https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct), 7 billion parameters, image and text) [N4] | 0.2436, runs 0.2303 to 0.2668 | 3 (mean) | not audited | yes; it trained 2,000 steps, the SMT 256,000 |
-| Zeus ([OLiMPiC](https://github.com/ufal/olimpic-icdar24) authors), lenient re-score | 0.2494 | 1 | not audited | yes (one run only); lenient conversion is our current scoring [N5]; only the lenient file carries fingerprint 47ede4e5, the strict 0.2503 is under the old hash 6150e6e2 |
+| Zeus ([OLiMPiC](https://github.com/ufal/olimpic-icdar24) authors), lenient re-score | 0.2494 | 1 | audited 2026-11-30 (cold, sonnet); see below | yes (one run only); lenient conversion is our current scoring [N5]; only the lenient file carries fingerprint 47ede4e5, the strict 0.2503 is under the old hash 6150e6e2 |
 | ours: [SMT](https://github.com/antoniorv6/SMT), no damage | 0.2566, runs 0.2523 to 0.2617 | 3 (mean) | audited 2026-11-28, with reservations [N3] | yes |
 | [copista-28m](https://huggingface.co/kobimusic/copista-28m) (kobimusic; [code](https://github.com/kobimusic/copisteria)), as released | 0.2841 | 1 | not audited | yes (one run only) |
 | ours: [homr](https://github.com/liebharc/homr) transformer retrained, epoch 12, our own clean staff nets | 0.3520 | 1 | not audited | yes (one run only); the only fully clean homr number |
 | ours: [homr](https://github.com/liebharc/homr) transformer retrained, epoch 12, released staff nets | 0.1737 | 1 | not audited | no: the released staff nets may have seen our test songs |
 | ours: [homr](https://github.com/liebharc/homr) transformer retrained, epoch 6, released staff nets | 0.2159 | 1 | not audited | no: same reason |
-| [Transcoda](https://github.com/btrkeks/transcoda) 59M, as released, greedy decoding | 0.4991 | 1 | our run, not audited | no: it is built for whole pages and we gave it one line, so the number is not comparable; 4 of 1,396 outputs could not be converted and count 1.0 |
-| [Audiveris](https://github.com/Audiveris/audiveris) 5.9.0, classic program | 0.7315 | 1 | our run, not audited | no: 307 of 1,396 got no answer (the program crashed; counted as 1.0); homr had 1 such case and Transcoda 4 converter failures, so the cause differs and the scoring rule is the same |
+| [Transcoda](https://github.com/btrkeks/transcoda) 59M, as released, greedy decoding | 0.4991 | 1 | our run, audited 2026-11-30 (cold, sonnet); see below | no: it is built for whole pages and we gave it one line, so the number is not comparable; 4 of 1,396 outputs could not be converted and count 1.0 |
+| [Audiveris](https://github.com/Audiveris/audiveris) 5.9.0, classic program | 0.7315 | 1 | our run, audited 2026-11-30 (cold, sonnet); see below | no: 307 of 1,396 got no answer (the program crashed; counted as 1.0); homr had 1 such case and Transcoda 4 converter failures, so the cause differs and the scoring rule is the same |
 | [SMT++](https://github.com/antoniorv6/SMT-plusplus) [fp-grandstaff](https://huggingface.co/PRAIG/smt-fp-grandstaff) | not scored yet | - | - | no: its decoder is not working yet (5 of 1,396 lines decoded at 08:45Z) |
 
-"Audited" means a second Claude that had never seen the project recomputed the number from the raw outputs and tried to break it. The two audited rows were checked on 2026-11-28 (record: [docs/reviews/tuning_table_audit_20261111.md](docs/reviews/tuning_table_audit_20261111.md)). "Not audited" means nobody has done that yet; "our run" means we ran the model ourselves.
+"Audited" means a second Claude that had never seen the project recomputed the number from the raw outputs and tried to break it. The two audited rows were checked on 2026-11-28 (record: [docs/reviews/tuning_table_audit_20261111.md](docs/reviews/tuning_table_audit_20261111.md)). The scores of homr (0.2016), Zeus (0.2494 lenient), Transcoda (0.4991) and Audiveris (0.7315) were audited cold (on sonnet) on 2026-11-30; summary: [docs/AUDITS.md](docs/AUDITS.md). Every score recomputes. One count derivation was wrong (253,661 was shown as scores with a file; right: 253,619; 253,661 is the pool of rows, 41 of them without a file) and was fixed. "Not audited" means nobody has done that yet; "our run" means we ran the model ourselves.
 
 "Counts" means: scored on the same 1,396 lines with our scoring (fingerprint 47ede4e5), with almost every line answered (homr failed on 1 of 1,396), and with no known leak of our test songs into its training (apart from the 122 of 8,000 training lines in our SMT and 7B rows, see [N2]), so the number can be compared with the win rule below. A row that fails one of these does not count; the last column says which one. Rows that count come first, then rows that do not count, each group by score (lower is better). We keep every number and give the reason. More rows are in [docs/RESULTS_AND_RUNBOOK.md](docs/RESULTS_AND_RUNBOOK.md) and are not repeated here: the homr main branch (0.1274 and 0.1248; trained on data that contains our test songs, so they would not count), copista-28m with changed input (0.2085, 0.2459), copista-2m (0.3116) and oemer (0.9108; 265 of 1,396 images failed, so it would not count).
 
@@ -75,6 +75,8 @@ OMR-NED, lower is better, n=1, not audited, unless marked. The Lieder and MusiCo
 - [MusiCorpus](https://hdl.handle.net/20.500.12800/1-6147) test (309 handwritten pages): 0.8679, copista-28m. [CollabScore](https://github.com/collabscore/dataset) (172 pages): no number yet.
 
 ## 5. What data we have
+
+Counts of rows, lines and pages in this section: audited 2026-11-30 (cold, sonnet), see [docs/AUDITS.md](docs/AUDITS.md); the split of the old scans by library and the 4,866 gap in pdmx-piano are not audited.
 
 Details, sizes, licences: [docs/DATA.md](docs/DATA.md). The data is not in git; it sits in a lab folder (`/data/nfs/datasets/historical-omr`, unix group `cs2`) that outsiders cannot reach; ask Ruggero. Several sets there are non-commercial or sealed and are never published.
 
