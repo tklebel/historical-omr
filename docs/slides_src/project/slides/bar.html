@@ -2,11 +2,11 @@
 <div class="topline"><span class="idx">03/17</span><span class="eyebrow">The score to beat</span></div>
 <h2 style="margin-top:12px">One number decides</h2>
 <div class="row" style="margin-top:72px;gap:96px;align-items:center">
-<div class="col rise" style="--i:0;width:760px"><p class="big">0.2016</p><p class="lead">homr 0.7.1 on 1,396 scanned piano lines. One run, not audited. Lower is better.</p></div>
+<div class="col rise" style="--i:0;width:760px"><p class="big">0.2016</p><p class="lead">homr 0.7.1 on 1,396 scanned piano lines. One run, audited 2026-11-30. Lower is better.</p><p class="small">Careful: homr probably saw our test songs in training, so this bar may be harder than a fair one.</p></div>
 <div class="col" style="width:800px;gap:32px">
 <p class="txt rise" style="--i:2"><b>0.20</b> means about 20 edits per 100 symbols.</p>
 <p class="txt rise" style="--i:3"><b>A win:</b> the mean of 3 random starts at 0.1816 or lower, and every start below 0.2016. One run never counts.</p>
 </div>
 </div>
-<aside>OMR-NED (the score) counts the edits (insert, delete, change a symbol) that turn our answer into the true score, divided by the number of symbols in both scores together (answer and true score). A random start is one training run that differs from another only in its random seed. A win also needs a 95% interval for the gain, found by resampling songs, that excludes zero. The margin 0.020 is wider than the spread between starts of our SMT (0.009 for the no-damage runs, 0.016 for the damage runs, 3 starts each).</aside>
+<aside>homr was trained on OpenScore Lieder (its released staff nets on all Lieder pages), and all 100 of our tuning songs are OpenScore Lieder works: overlap expected, not measured per song (cold audit 2026-11-30, docs/AUDITS.md). The win rule still uses 0.2016. OMR-NED (the score) counts the edits (insert, delete, change a symbol) that turn our answer into the true score, divided by the number of symbols in both scores together (answer and true score). A random start is one training run that differs from another only in its random seed. A win also needs a 95% interval for the gain, found by resampling songs, that excludes zero. The margin 0.020 is wider than the spread between starts of our SMT (0.009 for the no-damage runs, 0.016 for the damage runs, 3 starts each).</aside>
 </section>

@@ -14,8 +14,8 @@ Goal: the best published result on old scans. The bar is homr 0.7.1 at OMR-NED 0
 ## Running or queued (cluster MUSICA, Linz site, free idle queue; `ssh musica-lnz`, then `source ~/musica-env.sh`)
 | job id | what | state at hand-over |
 |---|---|---|
-| 235165 | `beat3.agerender.s1`, round C start 1 (issue #114) | started 11-29 18:09Z on one card each; expected end about 11-30 03:00Z including the decode (round B took 8.5 h); check `squeue -j 235165,235166` on Linz |
-| 235166 | `beat3.agerender.s2`, round C start 2 | same (started 18:09Z too) |
+| 235165 | `beat3.agerender.s1`, round C start 1 (issue #114) | COMPLETED 11-30 about 02:38 CET, scored 0.1998 |
+| 235166 | `beat3.agerender.s2`, round C start 2 | COMPLETED 11-30 about 02:38 CET, scored 0.2164 |
 Outputs: `/scratch/fs201276/rl41113/omr-runs/beat3.agerender.s1` and `.s2` (`last.pt`, `manifest.json`, `pred/`, `train.log`, `decode.log`; "EXIT_CODE 0" at the end of `decode.log` means finished). Then copy the model out with `md5sum`, score with `.venv/bin/python train/predict_smt.py score <run dir> olimpic-scanned tuning <model name> <seed as integer>` (model name `beat3.agerender`, seeds 1 and 2), memory-capped (`systemd-run --user --scope -p MemoryMax=24G`). Read the rule in DECISIONS D-2026-11-29-aj; before any win is stated, a cold audit by a sonnet agent on the three-start mean (Manager's order).
 No further job without a task row and the Manager's word.
 
