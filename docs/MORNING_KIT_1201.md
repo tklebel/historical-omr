@@ -11,7 +11,11 @@ Board: https://fate-championships-resources-river.trycloudflare.com (hero sectio
 
 ## 2. Decode path on the pick, in parallel with 1 (09:05Z-10:30Z), Tim's rule   [filled by worker beamrerank, section 2]
     (one command: beam 8 + bar-sum rerank [+ key check if it won tonight], writes pred/ for olimpic-scanned, smb-dev2, olimpic-drawn; decode time per set from tonight's measurement)
-    Optional homr selector [filled by worker complement, section 2b]: only if tonight's verdict is yes; one command that takes our pred/ and homr's and writes a selected pred/.
+    Optional homr selector [section 2b, worker complement]: ON OLiMPiC the verdict is yes, but the SMB dev2 half of the gate is NOT measured (no homr SMB predictions exist), so use only if homr SMB is run first; otherwise "not used".
+      One command (homr MusicXML for the same set in <homr dir>; output is a new pred folder, refused if it exists):
+      systemd-run --user --scope -q -p MemoryMax=10G /data/nfs/ruggsea/historical-omr/.venv/bin/python ops/select_homr.py train/runs/<folder>/pred/<set>.tuning <homr dir>/<set>.tuning train/runs/<folder>/pred/<set>.sel [--rule bar]
+      then section 3 with model <PICK>.sel on train/runs/<folder> pointing at <set>.sel (or ops/score_manifest.py data/eval/<set>/manifest.jsonl <out> --tier tuning for a look-free check).
+      Default rule bar (homr only when its LMX has strictly fewer bar-sum violations; set-agnostic). Numbers, OLiMPiC tuning, 1,396 lines, n=1, musvit40k.ft.s1 0.1752 alone: bar 0.1505 (reproduced with the scorer on the output folder), rule t2bar (adds a tuplet rule tuned on OLiMPiC, may hurt on SMB) 0.1327. Details docs/reviews/complement_homr_1130.md.
 
 ## 3. Score (10:30Z-12:30Z)
 Frozen scorer, model names: <PICK> (greedy, already on the board), <PICK>.beam (decode path), <PICK>.grpo.s0/s1 (RL), <PICK>.grpo.beam (RL + decode path), <PICK>.sel (selector) on olimpic-scanned tuning, smb-dev2, olimpic-drawn:
