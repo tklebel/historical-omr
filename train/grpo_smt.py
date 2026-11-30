@@ -46,7 +46,7 @@ sys.path[:0] = [str(ROOT / "train")]
 from lmx_rewards import PILOT_WEIGHTS, RULES, reward   # noqa: E402
 from sample_decode import sample   # noqa: E402
 
-ARMS = {"B": {}, "C": PILOT_WEIGHTS}
+ARMS = {"B": {}, "C": PILOT_WEIGHTS, "S": {}}   # S: no sampling, no reward: cross-entropy on the same rows, lr and steps (the matched supervised control)
 TARGETS = {"lmx": "lmx", "lmxplus": "lmxplus"}   # target -> field of a data row holding its text
 
 
@@ -166,6 +166,8 @@ def main():
     ap.add_argument("--beta", type=float, default=0.02, help="weight of the KL to the frozen start model")
     ap.add_argument("--alpha", type=float, default=0.5, help="weight of the supervised CE on the true score")
     ap.add_argument("--heldout", type=int, default=64)
+    ap.add_argument("--fresh", default="", help="comma list of sources: train on THEIR lines the start model never saw (ids not in its recipe selection, nor in the held-out check), "
+                    "in a seeded order. The start model has memorised its 16,000 lines (sampled answers 0.004 NED, 68%% of groups with equal rewards), so on them there is little to learn.")
     ap.add_argument("--eval-every", type=int, default=100)
     ap.add_argument("--ckpt-every", type=int, default=200)
     ap.add_argument("--kill-kl", type=float, default=0.5)
@@ -209,6 +211,20 @@ def main():
         heldout, heldout_kind = rows[-a.heldout:], "seen"
     print(f"held-out check: {len(heldout)} {heldout_kind} training lines", flush=True)
 
+    train_rows = rows
+    if a.fresh:   # same pool rules as train_smt.select: leak exclusions, sorted by id; then the lines the start model did not train on
+        import random
+        from train_smt import DATASETS, excluded
+        banned = seen | {r["id"] for r in heldout}
+        train_rows = []
+        for src in a.fresh.split(","):
+            skip = excluded(src.removesuffix("-lmx"))
+            pool = sorted((r for r in map(json.loads, open(DATASETS / src / "train.jsonl")) if r["id"] not in skip and r["id"] not in banned), key=lambda r: r["id"])
+            train_rows += [{**r, "source": src} for r in pool if len(row_tokens(r, target)) + 2 <= MAX_LEN]
+        random.Random(a.seed).shuffle(train_rows)
+        print(f"fresh lines: {len(train_rows)} from {a.fresh} (none seen by the start model)", flush=True)
+        if not train_rows:
+            sys.exit("--fresh: no unseen lines")
     a.out.mkdir(parents=True, exist_ok=True)
     ck_path, man_path = a.out / "last.pt", a.out / "manifest.json"
     start_bytes = (a.init / a.init_ckpt).read_bytes()   # read once: md5 and weights come from the same bytes even if a running job replaces the file
@@ -237,7 +253,7 @@ def main():
     man = {"issue": a.issue, "kind": "grpo", "arm": a.arm, "weights": ARMS[a.arm], "init": str(a.init), "init_ckpt": a.init_ckpt, "init_step": init_step,
            "init_md5": start_md5, "recipe": recipe, "lines": n_lines, "target": target,
            **{k: init_man[k] for k in ("encoder", "d_model", "dim_ff") if k in init_man}, "encoder_lr": enc_lr, "heldout_kind": heldout_kind,
-           "height": HEIGHT, "max_len": MAX_LEN, "age": age[0], "age_share": age[1], "data_ids_sha": data_sha, "seed": a.seed,
+           "fresh": a.fresh, "fresh_lines": len(train_rows) if a.fresh else 0, "height": HEIGHT, "max_len": MAX_LEN, "age": age[0], "age_share": age[1], "data_ids_sha": data_sha, "seed": a.seed,
            "steps": a.steps, "pictures": a.pictures, "g": a.g, "temperature": a.temperature, "lr": a.lr, "beta": a.beta, "alpha": a.alpha,
            **code_identity(), "hardware": torch.cuda.get_device_name() if cuda else "cpu", "host": os.uname().nodename,
            "job": os.environ.get("SLURM_JOB_ID") or os.environ.get("OMR_JOB", ""), "step": 0, "gpu_hours": 0.0, "status": "running"}
@@ -277,7 +293,7 @@ def main():
     step = man["step"]
     if step == 0:
         heldout_eval(0)
-    loader = torch.utils.data.DataLoader(StepBatches(rows, w2i, a.seed, a.pictures, age, target), batch_size=None,
+    loader = torch.utils.data.DataLoader(StepBatches(train_rows, w2i, a.seed, a.pictures, age, target), batch_size=None,
                                          sampler=range(step, a.steps), num_workers=WORKERS, prefetch_factor=4, pin_memory=cuda)
     t0 = time.time()
     for x, di, y in loader:
@@ -285,6 +301,33 @@ def main():
         x, di, y = x.to(dev, non_blocking=True), di.to(dev), y.to(dev)
         truths = texts(torch.cat([di[:, :1], y], 1), i2w)
         gen.manual_seed(a.seed * 1_000_003 + step)
+        if a.arm == "S":   # supervised control: the CE term of B and C alone, on the same pictures
+            with amp():
+                ce = torch.nn.functional.cross_entropy(model.forward_decoder(model.forward_encoder(x), di).logits.float().permute(0, 2, 1), y, ignore_index=w2i["<pad>"])
+            opt.zero_grad(set_to_none=True)
+            (a.alpha * ce).backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            opt.step()
+            sync()
+            step += 1
+            man["step"] = step
+            log.write(json.dumps({"kind": "train", "step": step, "t": time.time(), "sec_step": time.time() - t_step, "ce": float(ce.detach())}) + "\n")
+            if step % 10 == 0 or step <= 10:
+                log.flush()
+                print(f"step {step} {time.time() - t_step:.1f}s ce {float(ce):.4f}", flush=True)
+            if step % a.eval_every == 0:
+                heldout_eval(step)
+            hours = man["gpu_hours"] + (time.time() - t0) / 3600
+            stop = bool(a.max_gpu_hours and hours >= a.max_gpu_hours)
+            if step % a.ckpt_every == 0 or step == a.steps or stop:
+                man["gpu_hours"], t0 = hours, time.time()
+                save(ck_path, {"model": model.state_dict(), "opt": opt.state_dict(), "w2i": w2i, "step": step})
+                save(man_path, man)
+            if stop:
+                man["status"] = f"stopped: {a.max_gpu_hours} GPU-hours"
+                save(man_path, man)
+                return
+            continue
         with torch.no_grad(), amp():
             enc0 = model.forward_encoder(x)
             seq, fin, _ = sample(model, enc0.repeat_interleave(a.g, 0), w2i, MAX_LEN, temperature=a.temperature, generator=gen)
@@ -333,6 +376,7 @@ def main():
             return
     heldout_eval(step)
     man["status"] = "done"
+    man["gpu_hours"] += (time.time() - t0) / 3600   # (the last partial segment since the previous checkpoint)
     save(man_path, man)
 
 
