@@ -1,0 +1,17 @@
+{
+ "_note": "The 12 demo lines, fixed by hand/rule on 2026-11-30 from the per-line results of musvit40k.ft.s1 (not recomputed when the checkpoint changes). OLiMPiC = scanned OLiMPiC tuning lines (CC BY-SA, UFAL Charles University; README note N8); each also gets its clean drawn twin. SMB = SMB dev2 systems chosen by rule: of the 637 dev2 lines with 60 to 300 symbols, ranked by OMR-NED of musvit40k.ft.s1, the ones at the 25th, 50th and 75th percentile. SMB is CC-BY-NC-4.0 with no redistribution (data/eval/smb-dev2/README.txt): its panels are built only into the private bundle, never into git. Pool = first system of three different old pages, chosen by rule before decoding (crop00, crop05, crop10 of data/demo/crops_1129/cuts.jsonl): Bavarian State Library scans, Public Domain Mark (README notes N8, N9), no true score.",
+ "lines": [
+  {"id": "o0930", "set": "olimpic", "why": "easy: a plain two-hand line with 19 chord tones, read without a single error by the 40k model"},
+  {"id": "o0474", "set": "olimpic", "why": "dense chords: 77 chord tones in 399 symbols"},
+  {"id": "o0625", "set": "olimpic", "why": "tuplets: 63 notes inside tuplets plus 33 chord tones"},
+  {"id": "o0255", "set": "olimpic", "why": "dirty scan: grey paper and the most speckle noise in the tuning list; the model fails here"},
+  {"id": "o0300", "set": "olimpic", "why": "typical: the line closest to the median per-line error of the set (about 0.066)"},
+  {"id": "o1135", "set": "olimpic", "why": "hard: about 0.3 in the full evaluation run, tuplets and chords on a long line (the same line the 11-29 check used)"},
+  {"id": "smb__scarlatti__L334K122__L334K122_1-s1", "set": "smb", "why": "SMB dev2 at the 25th percentile of error (Scarlatti)", "gt": "assets_smb/smb__scarlatti__L334K122__L334K122_1-s1.musicxml"},
+  {"id": "smb__scarlatti__L400K360__L400K360_4-s0", "set": "smb", "why": "SMB dev2 at the 50th percentile of error (Scarlatti)", "gt": "assets_smb/smb__scarlatti__L400K360__L400K360_4-s0.musicxml"},
+  {"id": "smb__beethoven__sonata05_1__sonata05_1_4-s3", "set": "smb", "why": "SMB dev2 at the 75th percentile of error (Beethoven)", "gt": "assets_smb/smb__beethoven__sonata05_1__sonata05_1_4-s3.musicxml"},
+  {"id": "crop00", "set": "pool", "why": "first system of a Bavarian State Library page (engraved, p. 77 of a print)"},
+  {"id": "crop05", "set": "pool", "why": "first system of a second Bavarian page (grey print, key of E-flat)"},
+  {"id": "crop10", "set": "pool", "why": "first system of a third Bavarian page (F minor, long beamed runs)"}
+ ]
+}

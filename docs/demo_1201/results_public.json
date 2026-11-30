@@ -1,0 +1,432 @@
+{
+ "run": "/data/nfs/datasets/historical-omr/shared/demo_1201/runs/musvit40k.ft.s1",
+ "manifest": {
+  "issue": 136,
+  "recipe": "olimpic-synthetic-lmx:1,rendered-128k-lmx:1",
+  "lines": 16000,
+  "lines_used": 16000,
+  "target": "lmx",
+  "switch_step": null,
+  "seed": 1,
+  "steps": 40000,
+  "batch": 16,
+  "lr": 0.0001,
+  "encoder": "musvit",
+  "encoder_lr": 2e-05,
+  "encoder_frozen": false,
+  "init_decoder": null,
+  "height": 256,
+  "max_len": 1512,
+  "params": 93967544,
+  "code_commit": "155b9990fd739350cd40009b0bb25e26c7cad652",
+  "code_dirty": "unknown: the tree was synced as files from that commit; code_md5 is the proof",
+  "code_md5": {
+   "train/train_smt.py": "3c7c05997072024f413b31cbb673a68c",
+   "train/degrade.py": "2a51cf7d562b5eb51f09499b5d0be585",
+   "train/tracking.py": "68a48738ba1b9c28eb8215e530c7f39f",
+   "train/height_guard.py": "a6f50b2b4a548a41c5ad17591fd60c8d",
+   "train/kern_target.py": "aa4e72853a0dbfff9ce26665da3a6c4f",
+   "train/lmx_target.py": "5fdbbf130ab224b846a03f993c5774db",
+   "train/encoder_musvit.py": "0d09c5e9d5ead8d5c2a01c42a56d6cda",
+   "train/vocab_bekern.json": "d0ad39dcd061706add7ffae1df899cc1",
+   "train/vocab_lmx.json": "499c831165d8fe0ac6f8dfe3b5b6a784",
+   "train/vocab_both.json": "f04af1d46222dae885ca4390606f4241",
+   "eval/harness.py": "10ed3e16fa0efc67529733c0fd1483d5"
+  },
+  "smt_commit": "20d8240",
+  "hardware": "NVIDIA H100",
+  "host": "n3020-025",
+  "job": "236677",
+  "data_ids_sha": "191fcce6d85b0c32fe8d06a92916ac101241312945e461bda8c1f5b0e9ee9322",
+  "age": "olimpic",
+  "age_share": 1.0,
+  "wandb": "off",
+  "step": 40000,
+  "target_tokens": 155195680,
+  "images": 640000,
+  "gpu_hours": 1.6991082701418134,
+  "flop_sample": [
+   [
+    28271751430144,
+    3582
+   ],
+   [
+    39822625177600,
+    3276
+   ],
+   [
+    17193359474688,
+    4394
+   ],
+   [
+    34225974902784,
+    3991
+   ],
+   [
+    35348043366400,
+    4013
+   ],
+   [
+    28255473467392,
+    4367
+   ],
+   [
+    28895431458816,
+    3647
+   ],
+   [
+    27070649434112,
+    3808
+   ],
+   [
+    33061977686016,
+    4268
+   ],
+   [
+    30073811992576,
+    3829
+   ],
+   [
+    30972191145984,
+    3421
+   ],
+   [
+    17666494136320,
+    4601
+   ],
+   [
+    21985515110400,
+    4158
+   ],
+   [
+    32232584478720,
+    3530
+   ],
+   [
+    32803300933632,
+    4468
+   ],
+   [
+    17692123299840,
+    4245
+   ],
+   [
+    18953367158784,
+    3574
+   ],
+   [
+    30561344389120,
+    3214
+   ],
+   [
+    28040456273920,
+    3156
+   ],
+   [
+    17055349047296,
+    4203
+   ]
+  ],
+  "status": "done",
+  "flops": 1.098280820064261e+18,
+  "flops_method": "FlopCounterMode fwd+bwd on the first 20 steps, per target token, x all target tokens"
+ },
+ "last_pt_size": 1102959325,
+ "lines": [
+  {
+   "id": "o0930",
+   "set": "olimpic",
+   "why": "easy: a plain two-hand line with 19 chord tones, read without a single error by the 40k model",
+   "image": "/data/nfs/datasets/historical-omr/calibration/olimpic-scanned-calib/images/o0930.png",
+   "gt": "/data/nfs/datasets/historical-omr/calibration/olimpic-scanned-calib/gt/o0930.musicxml",
+   "source": "OLiMPiC scanned tuning line, samples/6636042/p5-s1",
+   "licence": "CC BY-SA (UFAL, Charles University)",
+   "convert": "ok",
+   "n_tokens": 178,
+   "hit_max_len": false,
+   "pred_engraved": "ok",
+   "truth_engraved": "ok",
+   "ned": 0.0,
+   "ed": 0,
+   "symbols": 336,
+   "classes": "no note-level mistake found",
+   "examples": []
+  },
+  {
+   "id": "o0930.twin",
+   "set": "twin",
+   "of": "o0930",
+   "why": "the clean drawn twin of o0930 (same truth)",
+   "image": "/data/nfs/datasets/historical-omr/datasets/olimpic-synthetic/raw/olimpic-1.0-synthetic/samples/6636042/p5-s1.png",
+   "gt": "/data/nfs/datasets/historical-omr/calibration/olimpic-scanned-calib/gt/o0930.musicxml",
+   "source": "OLiMPiC synthetic picture of the same line",
+   "licence": "CC BY-SA (UFAL, Charles University)",
+   "convert": "ok",
+   "n_tokens": 178,
+   "hit_max_len": false,
+   "pred_engraved": "ok",
+   "truth_engraved": null,
+   "ned": 0.0,
+   "ed": 0,
+   "symbols": 336,
+   "classes": "no note-level mistake found",
+   "examples": []
+  },
+  {
+   "id": "o0474",
+   "set": "olimpic",
+   "why": "dense chords: 77 chord tones in 399 symbols",
+   "image": "/data/nfs/datasets/historical-omr/calibration/olimpic-scanned-calib/images/o0474.png",
+   "gt": "/data/nfs/datasets/historical-omr/calibration/olimpic-scanned-calib/gt/o0474.musicxml",
+   "source": "OLiMPiC scanned tuning line, samples/6805149/p1-s2",
+   "licence": "CC BY-SA (UFAL, Charles University)",
+   "convert": "ok",
+   "n_tokens": 398,
+   "hit_max_len": false,
+   "pred_engraved": "ok",
+   "truth_engraved": "ok",
+   "ned": 0.03367875647668394,
+   "ed": 26,
+   "symbols": 772,
+   "classes": "no note-level mistake found; the 26 remaining edits are marks such as slurs, beams, ornaments or text",
+   "examples": []
+  },
+  {
+   "id": "o0474.twin",
+   "set": "twin",
+   "of": "o0474",
+   "why": "the clean drawn twin of o0474 (same truth)",
+   "image": "/data/nfs/datasets/historical-omr/datasets/olimpic-synthetic/raw/olimpic-1.0-synthetic/samples/6805149/p1-s2.png",
+   "gt": "/data/nfs/datasets/historical-omr/calibration/olimpic-scanned-calib/gt/o0474.musicxml",
+   "source": "OLiMPiC synthetic picture of the same line",
+   "licence": "CC BY-SA (UFAL, Charles University)",
+   "convert": "ok",
+   "n_tokens": 424,
+   "hit_max_len": false,
+   "pred_engraved": "ok",
+   "truth_engraved": null,
+   "ned": 0.03225806451612903,
+   "ed": 25,
+   "symbols": 775,
+   "classes": "no note-level mistake found; the 25 remaining edits are marks such as slurs, beams, ornaments or text",
+   "examples": []
+  },
+  {
+   "id": "o0625",
+   "set": "olimpic",
+   "why": "tuplets: 63 notes inside tuplets plus 33 chord tones",
+   "image": "/data/nfs/datasets/historical-omr/calibration/olimpic-scanned-calib/images/o0625.png",
+   "gt": "/data/nfs/datasets/historical-omr/calibration/olimpic-scanned-calib/gt/o0625.musicxml",
+   "source": "OLiMPiC scanned tuning line, samples/6474359/p9-s2",
+   "licence": "CC BY-SA (UFAL, Charles University)",
+   "convert": "ok",
+   "n_tokens": 406,
+   "hit_max_len": false,
+   "pred_engraved": "ok",
+   "truth_engraved": "ok",
+   "ned": 0.21717791411042944,
+   "ed": 177,
+   "symbols": 815,
+   "classes": "6 x note or chord missing; 5 x note or chord added; 2 x rest missing; 1 x number of bars wrong",
+   "examples": [
+    "2 bars read as 3",
+    "a bar added after bar 1",
+    "beat 3: rest 8th (3:2) not read"
+   ]
+  },
+  {
+   "id": "o0625.twin",
+   "set": "twin",
+   "of": "o0625",
+   "why": "the clean drawn twin of o0625 (same truth)",
+   "image": "/data/nfs/datasets/historical-omr/datasets/olimpic-synthetic/raw/olimpic-1.0-synthetic/samples/6474359/p9-s2.png",
+   "gt": "/data/nfs/datasets/historical-omr/calibration/olimpic-scanned-calib/gt/o0625.musicxml",
+   "source": "OLiMPiC synthetic picture of the same line",
+   "licence": "CC BY-SA (UFAL, Charles University)",
+   "convert": "ok",
+   "n_tokens": 360,
+   "hit_max_len": false,
+   "pred_engraved": "ok",
+   "truth_engraved": null,
+   "ned": 0.5013054830287206,
+   "ed": 384,
+   "symbols": 766,
+   "classes": "5 x note or chord missing; 2 x rest missing; 2 x note or chord added; 1 x number of bars wrong",
+   "examples": [
+    "2 bars read as 3",
+    "a bar added after bar 1",
+    "beat 3: rest 8th (3:2) not read"
+   ]
+  },
+  {
+   "id": "o0255",
+   "set": "olimpic",
+   "why": "dirty scan: grey paper and the most speckle noise in the tuning list; the model fails here",
+   "image": "/data/nfs/datasets/historical-omr/calibration/olimpic-scanned-calib/images/o0255.png",
+   "gt": "/data/nfs/datasets/historical-omr/calibration/olimpic-scanned-calib/gt/o0255.musicxml",
+   "source": "OLiMPiC scanned tuning line, samples/6589315/p2-s2",
+   "licence": "CC BY-SA (UFAL, Charles University)",
+   "convert": "ok",
+   "n_tokens": 312,
+   "hit_max_len": false,
+   "pred_engraved": "ok",
+   "truth_engraved": "ok",
+   "ned": 0.5221088435374149,
+   "ed": 307,
+   "symbols": 588,
+   "classes": "17 x half or double length (one flag or beam); 3 x rest with wrong length; 1 x one staff step off (line or space)",
+   "examples": [
+    "beat 1: rest 8th read as rest dotted 8th",
+    "beat 1.75: D6 16th read as D6 32nd",
+    "beat 2: E6 16th read as E6 32nd"
+   ]
+  },
+  {
+   "id": "o0255.twin",
+   "set": "twin",
+   "of": "o0255",
+   "why": "the clean drawn twin of o0255 (same truth)",
+   "image": "/data/nfs/datasets/historical-omr/datasets/olimpic-synthetic/raw/olimpic-1.0-synthetic/samples/6589315/p2-s2.png",
+   "gt": "/data/nfs/datasets/historical-omr/calibration/olimpic-scanned-calib/gt/o0255.musicxml",
+   "source": "OLiMPiC synthetic picture of the same line",
+   "licence": "CC BY-SA (UFAL, Charles University)",
+   "convert": "ok",
+   "n_tokens": 308,
+   "hit_max_len": false,
+   "pred_engraved": "ok",
+   "truth_engraved": null,
+   "ned": 0.027874564459930314,
+   "ed": 16,
+   "symbols": 574,
+   "classes": "no note-level mistake found; the 16 remaining edits are marks such as slurs, beams, ornaments or text",
+   "examples": []
+  },
+  {
+   "id": "o0300",
+   "set": "olimpic",
+   "why": "typical: the line closest to the median per-line error of the set (about 0.066)",
+   "image": "/data/nfs/datasets/historical-omr/calibration/olimpic-scanned-calib/images/o0300.png",
+   "gt": "/data/nfs/datasets/historical-omr/calibration/olimpic-scanned-calib/gt/o0300.musicxml",
+   "source": "OLiMPiC scanned tuning line, samples/6264558/p2-s3",
+   "licence": "CC BY-SA (UFAL, Charles University)",
+   "convert": "ok",
+   "n_tokens": 209,
+   "hit_max_len": false,
+   "pred_engraved": "ok",
+   "truth_engraved": "ok",
+   "ned": 0.06631299734748011,
+   "ed": 25,
+   "symbols": 377,
+   "classes": "no note-level mistake found; the 25 remaining edits are marks such as slurs, beams, ornaments or text",
+   "examples": []
+  },
+  {
+   "id": "o0300.twin",
+   "set": "twin",
+   "of": "o0300",
+   "why": "the clean drawn twin of o0300 (same truth)",
+   "image": "/data/nfs/datasets/historical-omr/datasets/olimpic-synthetic/raw/olimpic-1.0-synthetic/samples/6264558/p2-s3.png",
+   "gt": "/data/nfs/datasets/historical-omr/calibration/olimpic-scanned-calib/gt/o0300.musicxml",
+   "source": "OLiMPiC synthetic picture of the same line",
+   "licence": "CC BY-SA (UFAL, Charles University)",
+   "convert": "ok",
+   "n_tokens": 209,
+   "hit_max_len": false,
+   "pred_engraved": "ok",
+   "truth_engraved": null,
+   "ned": 0.06631299734748011,
+   "ed": 25,
+   "symbols": 377,
+   "classes": "no note-level mistake found; the 25 remaining edits are marks such as slurs, beams, ornaments or text",
+   "examples": []
+  },
+  {
+   "id": "o1135",
+   "set": "olimpic",
+   "why": "hard: about 0.3 in the full evaluation run, tuplets and chords on a long line (the same line the 11-29 check used)",
+   "image": "/data/nfs/datasets/historical-omr/calibration/olimpic-scanned-calib/images/o1135.png",
+   "gt": "/data/nfs/datasets/historical-omr/calibration/olimpic-scanned-calib/gt/o1135.musicxml",
+   "source": "OLiMPiC scanned tuning line, samples/6656152/p3-s2",
+   "licence": "CC BY-SA (UFAL, Charles University)",
+   "convert": "ok",
+   "n_tokens": 356,
+   "hit_max_len": false,
+   "pred_engraved": "ok",
+   "truth_engraved": "ok",
+   "ned": 0.2407108239095315,
+   "ed": 149,
+   "symbols": 619,
+   "classes": "14 x plain notes read as a tuplet",
+   "examples": [
+    "beat 3: A3 8th read as A3 8th (3:2)",
+    "beat 3: F4 8th read as F4 8th (3:2)",
+    "beat 3: A4 8th read as A4 8th (3:2)"
+   ]
+  },
+  {
+   "id": "o1135.twin",
+   "set": "twin",
+   "of": "o1135",
+   "why": "the clean drawn twin of o1135 (same truth)",
+   "image": "/data/nfs/datasets/historical-omr/datasets/olimpic-synthetic/raw/olimpic-1.0-synthetic/samples/6656152/p3-s2.png",
+   "gt": "/data/nfs/datasets/historical-omr/calibration/olimpic-scanned-calib/gt/o1135.musicxml",
+   "source": "OLiMPiC synthetic picture of the same line",
+   "licence": "CC BY-SA (UFAL, Charles University)",
+   "convert": "ok",
+   "n_tokens": 341,
+   "hit_max_len": false,
+   "pred_engraved": "ok",
+   "truth_engraved": null,
+   "ned": 0.09427609427609428,
+   "ed": 56,
+   "symbols": 594,
+   "classes": "2 x plain notes read as a tuplet",
+   "examples": [
+    "beat 1: C3 8th read as C3 8th (3:2)",
+    "beat 1.5: C3 quarter read as C3 quarter (3:2)"
+   ]
+  },
+  {
+   "id": "crop00",
+   "set": "pool",
+   "why": "first system of a Bavarian State Library page (engraved, p. 77 of a print)",
+   "image": "/data/nfs/ruggsea/wt-demo-1201/data/demo/crops_1129/crop00_p04_s1.png",
+   "gt": null,
+   "source": "https://api.digitale-sammlungen.de/iiif/image/v2/bsb00001259_00030/full/full/0/default.jpg (box [335, 284, 3229, 803])",
+   "licence": "PDM-1.0 (Bavarian State Library), no true score",
+   "convert": "ok",
+   "n_tokens": 267,
+   "hit_max_len": false,
+   "pred_engraved": "ok",
+   "classes": "no true score for an old scan: nothing is scored"
+  },
+  {
+   "id": "crop05",
+   "set": "pool",
+   "why": "first system of a second Bavarian page (grey print, key of E-flat)",
+   "image": "/data/nfs/ruggsea/wt-demo-1201/data/demo/crops_1129/crop05_p05_s1.png",
+   "gt": null,
+   "source": "https://api.digitale-sammlungen.de/iiif/image/v2/bsb00001797_00005/full/full/0/default.jpg (box [164, 438, 2264, 913])",
+   "licence": "PDM-1.0 (Bavarian State Library), no true score",
+   "convert": "ok",
+   "n_tokens": 266,
+   "hit_max_len": false,
+   "pred_engraved": "ok",
+   "classes": "no true score for an old scan: nothing is scored"
+  },
+  {
+   "id": "crop10",
+   "set": "pool",
+   "why": "first system of a third Bavarian page (F minor, long beamed runs)",
+   "image": "/data/nfs/ruggsea/wt-demo-1201/data/demo/crops_1129/crop10_p10_s1.png",
+   "gt": null,
+   "source": "https://archive.org/download/turnpikegatecomi00mazz/page/n167_w2000.jpg (box [248, 660, 2992, 1172])",
+   "licence": "IMSLP-page-PD-claim (Bavarian State Library), no true score",
+   "convert": "ok",
+   "n_tokens": 89,
+   "hit_max_len": false,
+   "pred_engraved": "ok",
+   "classes": "no true score for an old scan: nothing is scored"
+  }
+ ]
+}
