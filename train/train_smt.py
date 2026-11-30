@@ -231,19 +231,35 @@ def musvit_param_groups(model, lr: float, encoder_lr: float) -> list:
 def init_decoder(model, path: str) -> dict:
     """--init-decoder <.pt>: load the decoder tensors of a saved state dict (a train_smt last.pt, or a bare state dict) by name into model.decoder
     (issue #136: a decoder trained on text alone, issue #135, under the encoders). Names present must match in shape (load_state_dict raises
-    otherwise); missing and unexpected names are printed; a different vocabulary size is refused. Returns the manifest record."""
+    otherwise); missing and unexpected names are printed; a different vocabulary size is refused, except a larger model vocabulary whose first N tokens are the file's (N = file size, checked with both w2i): those N rows are copied. Returns the manifest record."""
     ck = torch.load(path, map_location="cpu", weights_only=False)
     sd = ck["model"] if isinstance(ck, dict) and "model" in ck else ck
     dec = {k.removeprefix("decoder."): v for k, v in sd.items() if k.startswith("decoder.")}
     if not dec:
         sys.exit(f"--init-decoder {path}: no tensor named decoder.* in it")
     want, have = model.decoder.vocab_projection.weight.shape[0], dec["vocab_projection.weight"].shape[0]
+    rows = {}
     if want != have:
-        sys.exit(f"--init-decoder {path}: vocabulary size {have} differs from this run's {want}; refusing")
+        file_w2i = ck.get("w2i") if isinstance(ck, dict) else None
+        model_w2i = model.config.w2i
+        extends = (want > have and file_w2i is not None and len(file_w2i) == have
+                   and all(model_w2i.get(t) == i for t, i in file_w2i.items()))
+        if not extends:
+            sys.exit(f"--init-decoder {path}: vocabulary size {have} differs from this run's {want}, and the first {have} tokens of this run's vocabulary are not the file's; refusing")
+        # the vocabulary rows (embedding, vocab_projection weight and bias) of the first `have` ids come from the file, the other rows stay fresh
+        own = model.decoder.state_dict()
+        for k, v in dec.items():
+            if k.split(".")[0] in ("embedding", "vocab_projection") and v.shape[0] == have:
+                full = own[k].clone()
+                full[:have] = v
+                dec[k] = full
+        rows = {"vocab_rows_copied": have, "vocab_rows_new": want - have}
     res = model.decoder.load_state_dict(dec, strict=False)
     print(f"init-decoder: {len(dec) - len(res.unexpected_keys)} tensors loaded from {path}; missing {sorted(res.missing_keys)}; unexpected {sorted(res.unexpected_keys)}", flush=True)
+    if rows:
+        print(f"init-decoder: vocabulary rows copied {have}, new rows left fresh {want - have}", flush=True)
     return {"path": path, "sha256": __import__("hashlib").sha256(Path(path).read_bytes()).hexdigest(), "loaded": len(dec) - len(res.unexpected_keys),
-            "missing": sorted(res.missing_keys), "unexpected": sorted(res.unexpected_keys)}
+            "missing": sorted(res.missing_keys), "unexpected": sorted(res.unexpected_keys), **rows}
 
 
 def save(path: Path, obj):
