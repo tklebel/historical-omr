@@ -1,0 +1,5217 @@
+{
+ "entries": [
+  {
+   "run": "lmxp40k.ctrl.s0",
+   "model": "lmxp40k.ctrl",
+   "seed": 0,
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "omr_ned": 0.3637339072625365,
+   "pooled": 0.3637339072625365,
+   "pages": 1396,
+   "scored_at": "2026-11-30T17:44:41Z",
+   "line_classes": {
+    "tuplet lines": {
+     "pages": 314,
+     "ed": 94477,
+     "numsyms": 181186,
+     "pooled": 0.5214365348316095,
+     "share_of_error": 0.40745325006900357,
+     "pooled_on_other_lines": 0.3011126671356656
+    },
+    "dynamics/pedal lines": {
+     "pages": 875,
+     "ed": 156473,
+     "numsyms": 413131,
+     "pooled": 0.37874911347732315,
+     "share_of_error": 0.6748249033949766,
+     "pooled_on_other_lines": 0.3360835495172635
+    },
+    "wide lines (>1024px at h256)": {
+     "pages": 491,
+     "ed": 88683,
+     "numsyms": 244563,
+     "pooled": 0.362618221071871,
+     "share_of_error": 0.38246532569693625,
+     "pooled_on_other_lines": 0.3644283481881531
+    },
+    "failed / length-limit lines": {
+     "pages": 0,
+     "ed": 0,
+     "numsyms": 0,
+     "pooled": null,
+     "share_of_error": 0.0,
+     "pooled_on_other_lines": 0.3637339072625365
+    }
+   },
+   "musicdiff_categories": {
+    "wrong note": {
+     "count": 170606,
+     "share": 0.73577663538504
+    },
+    "entire measure insert/delete": {
+     "count": 26279,
+     "share": 0.11333408087220535
+    },
+    "wrong direction": {
+     "count": 8932,
+     "share": 0.03852125310516147
+    },
+    "wrong flag/beam": {
+     "count": 4704,
+     "share": 0.020287054926856198
+    },
+    "wrong slur": {
+     "count": 3877,
+     "share": 0.01672043196246205
+    },
+    "wrong tuplet": {
+     "count": 3850,
+     "share": 0.016603988407397186
+    },
+    "wrong articulation": {
+     "count": 2825,
+     "share": 0.012183446039194037
+    },
+    "wrong accidental": {
+     "count": 1848,
+     "share": 0.00796991443555065
+    },
+    "wrong dynamic": {
+     "count": 1701,
+     "share": 0.007335943969086393
+    },
+    "wrong dot": {
+     "count": 1227,
+     "share": 0.005291712669058791
+    },
+    "wrong tie": {
+     "count": 1078,
+     "share": 0.004649116754071212
+    },
+    "wrong note head": {
+     "count": 760,
+     "share": 0.003277670438862821
+    },
+    "wrong ornament": {
+     "count": 696,
+     "share": 0.003001656086116478
+    },
+    "wrong keysig": {
+     "count": 615,
+     "share": 0.002652325420921888
+    },
+    "wrong barline": {
+     "count": 606,
+     "share": 0.0026135109025669334
+    },
+    "wrong timesig": {
+     "count": 579,
+     "share": 0.00249706734750207
+    },
+    "wrong crescendo": {
+     "count": 555,
+     "share": 0.0023935619652221914
+    },
+    "wrong diminuendo": {
+     "count": 520,
+     "share": 0.0022426166160640355
+    },
+    "wrong clef": {
+     "count": 282,
+     "share": 0.001216188241788573
+    },
+    "wrong fingered tremolo": {
+     "count": 174,
+     "share": 0.0007504140215291196
+    },
+    "wrong ottava": {
+     "count": 96,
+     "share": 0.0004140215291195142
+    },
+    "wrong ending": {
+     "count": 54,
+     "share": 0.00023288711012972674
+    },
+    "wrong lyric": {
+     "count": 6,
+     "share": 2.5876345569969637e-05
+    },
+    "wrong tempo": {
+     "count": 2,
+     "share": 8.625448523323213e-06
+    }
+   },
+   "total_ed": 231872,
+   "total_numsyms": 637477,
+   "token_classes": {
+    "duration": {
+     "edits": 32013,
+     "share": 0.26357476308487776,
+     "truth_tokens": 104448,
+     "rate": 0.3064970128676471
+    },
+    "pitch": {
+     "edits": 24548,
+     "share": 0.20211268185448347,
+     "truth_tokens": 79237,
+     "rate": 0.3098047629264106
+    },
+    "tuplet words": {
+     "edits": 13621,
+     "share": 0.11214668565829883,
+     "truth_tokens": 15772,
+     "rate": 0.8636190717727619
+    },
+    "chord/backup/forward": {
+     "edits": 11581,
+     "share": 0.09535061791415891,
+     "truth_tokens": 42221,
+     "rate": 0.27429478221737996
+    },
+    "beam/stem": {
+     "edits": 9321,
+     "share": 0.07674320953094511,
+     "truth_tokens": 39627,
+     "rate": 0.23521841168899993
+    },
+    "ornament/articulation": {
+     "edits": 8786,
+     "share": 0.07233835843137901,
+     "truth_tokens": 10725,
+     "rate": 0.8192074592074592
+    },
+    "slur/tie": {
+     "edits": 8017,
+     "share": 0.06600689956116157,
+     "truth_tokens": 15694,
+     "rate": 0.5108321651586594
+    },
+    "voice/staff": {
+     "edits": 5715,
+     "share": 0.04705368978321546,
+     "truth_tokens": 29561,
+     "rate": 0.1933290484083759
+    },
+    "rest": {
+     "edits": 3566,
+     "share": 0.02936018508607985,
+     "truth_tokens": 8708,
+     "rate": 0.40950849793293526
+    },
+    "accidental/key": {
+     "edits": 3297,
+     "share": 0.027145409486484928,
+     "truth_tokens": 8357,
+     "rate": 0.3945195644369989
+    },
+    "barline/measure": {
+     "edits": 591,
+     "share": 0.004865919625875824,
+     "truth_tokens": 5306,
+     "rate": 0.11138333961552958
+    },
+    "clef/time": {
+     "edits": 401,
+     "share": 0.003301579983039265,
+     "truth_tokens": 3768,
+     "rate": 0.10642250530785563
+    }
+   },
+   "token_edits_total": 121457,
+   "plus_tokens_predicted": 0
+  },
+  {
+   "run": "lmxp40k.ctrl.s1",
+   "model": "lmxp40k.ctrl",
+   "seed": 1,
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "omr_ned": 0.3594820295653205,
+   "pooled": 0.3594820295653205,
+   "pages": 1396,
+   "scored_at": "2026-11-30T17:44:32Z",
+   "line_classes": {
+    "tuplet lines": {
+     "pages": 314,
+     "ed": 99668,
+     "numsyms": 181969,
+     "pooled": 0.5477196665366079,
+     "share_of_error": 0.43261121504251543,
+     "pooled_on_other_lines": 0.28484235711468525
+    },
+    "dynamics/pedal lines": {
+     "pages": 875,
+     "ed": 159077,
+     "numsyms": 415076,
+     "pooled": 0.38324788713392244,
+     "share_of_error": 0.690477327279751,
+     "pooled_on_other_lines": 0.3157964660555334
+    },
+    "wide lines (>1024px at h256)": {
+     "pages": 491,
+     "ed": 91530,
+     "numsyms": 246447,
+     "pooled": 0.3713983128218238,
+     "share_of_error": 0.39728804142594853,
+     "pooled_on_other_lines": 0.3520366900838913
+    },
+    "failed / length-limit lines": {
+     "pages": 0,
+     "ed": 0,
+     "numsyms": 0,
+     "pooled": null,
+     "share_of_error": 0.0,
+     "pooled_on_other_lines": 0.3594820295653205
+    }
+   },
+   "musicdiff_categories": {
+    "wrong note": {
+     "count": 171417,
+     "share": 0.744039377221805
+    },
+    "entire measure insert/delete": {
+     "count": 24508,
+     "share": 0.10637752998216045
+    },
+    "wrong direction": {
+     "count": 8941,
+     "share": 0.038808613333217584
+    },
+    "wrong flag/beam": {
+     "count": 4400,
+     "share": 0.019098299817263995
+    },
+    "wrong slur": {
+     "count": 4205,
+     "share": 0.018251897893544342
+    },
+    "wrong tuplet": {
+     "count": 3963,
+     "share": 0.01720149140359482
+    },
+    "wrong articulation": {
+     "count": 2598,
+     "share": 0.01127667793755724
+    },
+    "wrong dynamic": {
+     "count": 1719,
+     "share": 0.007461358496790183
+    },
+    "wrong accidental": {
+     "count": 1671,
+     "share": 0.007253013407874576
+    },
+    "wrong tie": {
+     "count": 1016,
+     "share": 0.004409971048713686
+    },
+    "wrong dot": {
+     "count": 964,
+     "share": 0.004184263869055111
+    },
+    "wrong note head": {
+     "count": 844,
+     "share": 0.0036634011467660934
+    },
+    "wrong ornament": {
+     "count": 721,
+     "share": 0.00312951685641985
+    },
+    "wrong timesig": {
+     "count": 662,
+     "share": 0.002873426017961083
+    },
+    "wrong barline": {
+     "count": 601,
+     "share": 0.002608654134130832
+    },
+    "wrong crescendo": {
+     "count": 559,
+     "share": 0.0024263521813296758
+    },
+    "wrong diminuendo": {
+     "count": 523,
+     "share": 0.0022700933646429703
+    },
+    "wrong keysig": {
+     "count": 420,
+     "share": 0.0018230195280115632
+    },
+    "wrong clef": {
+     "count": 305,
+     "share": 0.0013238594191512542
+    },
+    "wrong fingered tremolo": {
+     "count": 194,
+     "share": 0.0008420614010339125
+    },
+    "wrong ottava": {
+     "count": 94,
+     "share": 0.0004080091324597308
+    },
+    "wrong ending": {
+     "count": 54,
+     "share": 0.00023438822503005812
+    },
+    "wrong lyric": {
+     "count": 6,
+     "share": 2.6043136114450902e-05
+    },
+    "wrong tempo": {
+     "count": 2,
+     "share": 8.681045371483635e-06
+    }
+   },
+   "total_ed": 230387,
+   "total_numsyms": 640886,
+   "token_classes": {
+    "duration": {
+     "edits": 28444,
+     "share": 0.2524316648917288,
+     "truth_tokens": 104448,
+     "rate": 0.27232689950980393
+    },
+    "pitch": {
+     "edits": 22219,
+     "share": 0.19718672346467875,
+     "truth_tokens": 79237,
+     "rate": 0.2804119287706501
+    },
+    "tuplet words": {
+     "edits": 13815,
+     "share": 0.1226038338658147,
+     "truth_tokens": 15772,
+     "rate": 0.8759193507481613
+    },
+    "chord/backup/forward": {
+     "edits": 10508,
+     "share": 0.09325523606673766,
+     "truth_tokens": 42221,
+     "rate": 0.24888088865730323
+    },
+    "beam/stem": {
+     "edits": 8692,
+     "share": 0.07713880014199503,
+     "truth_tokens": 39627,
+     "rate": 0.21934539581598406
+    },
+    "ornament/articulation": {
+     "edits": 8632,
+     "share": 0.07660631877884275,
+     "truth_tokens": 10725,
+     "rate": 0.8048484848484848
+    },
+    "slur/tie": {
+     "edits": 7999,
+     "share": 0.07098864039758608,
+     "truth_tokens": 15694,
+     "rate": 0.5096852300242131
+    },
+    "voice/staff": {
+     "edits": 5055,
+     "share": 0.0448615548455804,
+     "truth_tokens": 29561,
+     "rate": 0.17100233415648997
+    },
+    "rest": {
+     "edits": 3322,
+     "share": 0.029481718139865106,
+     "truth_tokens": 8708,
+     "rate": 0.3814882866329812
+    },
+    "accidental/key": {
+     "edits": 3033,
+     "share": 0.026916932907348243,
+     "truth_tokens": 8357,
+     "rate": 0.36292928084240755
+    },
+    "barline/measure": {
+     "edits": 513,
+     "share": 0.004552715654952077,
+     "truth_tokens": 5306,
+     "rate": 0.09668300037693177
+    },
+    "clef/time": {
+     "edits": 448,
+     "share": 0.003975860844870429,
+     "truth_tokens": 3768,
+     "rate": 0.11889596602972399
+    }
+   },
+   "token_edits_total": 112680,
+   "plus_tokens_predicted": 0
+  },
+  {
+   "run": "lmxp40k.plus.s0",
+   "model": "lmxp40k.plus",
+   "seed": 0,
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "omr_ned": 0.3502310214854574,
+   "pooled": 0.3502310214854574,
+   "pages": 1396,
+   "scored_at": "2026-11-30T17:44:37Z",
+   "line_classes": {
+    "tuplet lines": {
+     "pages": 314,
+     "ed": 98436,
+     "numsyms": 186110,
+     "pooled": 0.5289130084358713,
+     "share_of_error": 0.43029121460356873,
+     "pooled_on_other_lines": 0.2790338189074155
+    },
+    "dynamics/pedal lines": {
+     "pages": 875,
+     "ed": 158195,
+     "numsyms": 424323,
+     "pooled": 0.3728174056084634,
+     "share_of_error": 0.6915144733045995,
+     "pooled_on_other_lines": 0.3083547799338469
+    },
+    "wide lines (>1024px at h256)": {
+     "pages": 491,
+     "ed": 86766,
+     "numsyms": 247118,
+     "pooled": 0.35111161469419466,
+     "share_of_error": 0.37927838927113294,
+     "pooled_on_other_lines": 0.3496951249544411
+    },
+    "failed / length-limit lines": {
+     "pages": 1,
+     "ed": 1791,
+     "numsyms": 2202,
+     "pooled": 0.8133514986376021,
+     "share_of_error": 0.007828960597291556,
+     "pooled_on_other_lines": 0.3486644833052732
+    }
+   },
+   "musicdiff_categories": {
+    "wrong note": {
+     "count": 159116,
+     "share": 0.6955404212164396
+    },
+    "entire measure insert/delete": {
+     "count": 34772,
+     "share": 0.15199811160749413
+    },
+    "wrong direction": {
+     "count": 8480,
+     "share": 0.03706844548578023
+    },
+    "wrong flag/beam": {
+     "count": 4637,
+     "share": 0.020269620485561666
+    },
+    "wrong slur": {
+     "count": 4149,
+     "share": 0.018136436358549786
+    },
+    "wrong tuplet": {
+     "count": 4094,
+     "share": 0.01789601601636607
+    },
+    "wrong articulation": {
+     "count": 2969,
+     "share": 0.012978327198971875
+    },
+    "wrong accidental": {
+     "count": 1727,
+     "share": 0.007549198744568686
+    },
+    "wrong dynamic": {
+     "count": 1527,
+     "share": 0.006674942954809718
+    },
+    "wrong tie": {
+     "count": 1095,
+     "share": 0.004786550448930348
+    },
+    "wrong dot": {
+     "count": 1064,
+     "share": 0.004651040801517708
+    },
+    "wrong note head": {
+     "count": 848,
+     "share": 0.003706844548578023
+    },
+    "wrong ornament": {
+     "count": 692,
+     "share": 0.0030249250325660284
+    },
+    "wrong keysig": {
+     "count": 630,
+     "share": 0.0027539057377407483
+    },
+    "wrong barline": {
+     "count": 597,
+     "share": 0.0026096535324305185
+    },
+    "wrong crescendo": {
+     "count": 580,
+     "share": 0.0025353417903010065
+    },
+    "wrong diminuendo": {
+     "count": 577,
+     "share": 0.002522227953454622
+    },
+    "wrong timesig": {
+     "count": 527,
+     "share": 0.00230366400601488
+    },
+    "wrong clef": {
+     "count": 315,
+     "share": 0.0013769528688703742
+    },
+    "wrong fingered tremolo": {
+     "count": 229,
+     "share": 0.001001022879274018
+    },
+    "wrong ottava": {
+     "count": 88,
+     "share": 0.00038467254749394576
+    },
+    "wrong ending": {
+     "count": 45,
+     "share": 0.00019670755269576772
+    },
+    "wrong lyric": {
+     "count": 6,
+     "share": 2.622767369276903e-05
+    },
+    "wrong tempo": {
+     "count": 2,
+     "share": 8.742557897589676e-06
+    }
+   },
+   "total_ed": 228766,
+   "total_numsyms": 653186,
+   "token_classes": {
+    "duration": {
+     "edits": 34118,
+     "share": 0.2634248785873669,
+     "truth_tokens": 104448,
+     "rate": 0.32665058210784315
+    },
+    "pitch": {
+     "edits": 23813,
+     "share": 0.1838600338179544,
+     "truth_tokens": 79237,
+     "rate": 0.3005287933667352
+    },
+    "tuplet words": {
+     "edits": 13353,
+     "share": 0.10309843495448474,
+     "truth_tokens": 15772,
+     "rate": 0.8466269338067461
+    },
+    "chord/backup/forward": {
+     "edits": 12521,
+     "share": 0.09667456781735216,
+     "truth_tokens": 42221,
+     "rate": 0.2965585845906066
+    },
+    "beam/stem": {
+     "edits": 9995,
+     "share": 0.07717133658129821,
+     "truth_tokens": 39627,
+     "rate": 0.2522270169328993
+    },
+    "voice/staff": {
+     "edits": 9173,
+     "share": 0.07082467938571771,
+     "truth_tokens": 29561,
+     "rate": 0.31030749974628735
+    },
+    "ornament/articulation": {
+     "edits": 9071,
+     "share": 0.07003713798188654,
+     "truth_tokens": 10725,
+     "rate": 0.8457808857808857
+    },
+    "slur/tie": {
+     "edits": 8730,
+     "share": 0.06740427897496082,
+     "truth_tokens": 15694,
+     "rate": 0.5562635402064483
+    },
+    "rest": {
+     "edits": 4147,
+     "share": 0.03201896276164519,
+     "truth_tokens": 8708,
+     "rate": 0.47622875516766194
+    },
+    "accidental/key": {
+     "edits": 3348,
+     "share": 0.02584988843163446,
+     "truth_tokens": 8357,
+     "rate": 0.40062223285868137
+    },
+    "barline/measure": {
+     "edits": 779,
+     "share": 0.006014654446906583,
+     "truth_tokens": 5306,
+     "rate": 0.1468149264983038
+    },
+    "clef/time": {
+     "edits": 469,
+     "share": 0.0036211462587922823,
+     "truth_tokens": 3768,
+     "rate": 0.1244692144373673
+    }
+   },
+   "token_edits_total": 129517,
+   "plus_tokens_predicted": 3632
+  },
+  {
+   "run": "lmxp40k.plus.s1",
+   "model": "lmxp40k.plus",
+   "seed": 1,
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "omr_ned": 0.35137775650994935,
+   "pooled": 0.35137775650994935,
+   "pages": 1396,
+   "scored_at": "2026-11-30T17:44:36Z",
+   "line_classes": {
+    "tuplet lines": {
+     "pages": 314,
+     "ed": 99630,
+     "numsyms": 186160,
+     "pooled": 0.5351847872797594,
+     "share_of_error": 0.43487749837406536,
+     "pooled_on_other_lines": 0.2779247040842174
+    },
+    "dynamics/pedal lines": {
+     "pages": 875,
+     "ed": 157486,
+     "numsyms": 422186,
+     "pooled": 0.3730251595268436,
+     "share_of_error": 0.687414611150638,
+     "pooled_on_other_lines": 0.3116101576913705
+    },
+    "wide lines (>1024px at h256)": {
+     "pages": 491,
+     "ed": 88251,
+     "numsyms": 247701,
+     "pooled": 0.35628035413664055,
+     "share_of_error": 0.3852090144435375,
+     "pooled_on_other_lines": 0.3483741074100732
+    },
+    "failed / length-limit lines": {
+     "pages": 4,
+     "ed": 5818,
+     "numsyms": 7101,
+     "pooled": 0.8193212223630475,
+     "share_of_error": 0.02539513485436427,
+     "pooled_on_other_lines": 0.3462252345708876
+    }
+   },
+   "musicdiff_categories": {
+    "wrong note": {
+     "count": 164637,
+     "share": 0.718628191305942
+    },
+    "entire measure insert/delete": {
+     "count": 29657,
+     "share": 0.12945058686419408
+    },
+    "wrong direction": {
+     "count": 8616,
+     "share": 0.03760819558356868
+    },
+    "wrong flag/beam": {
+     "count": 4687,
+     "share": 0.02045840444523983
+    },
+    "wrong slur": {
+     "count": 4074,
+     "share": 0.0177827052933448
+    },
+    "wrong tuplet": {
+     "count": 3995,
+     "share": 0.01743787620199128
+    },
+    "wrong articulation": {
+     "count": 2698,
+     "share": 0.011776568208503747
+    },
+    "wrong accidental": {
+     "count": 1821,
+     "share": 0.007948528801958978
+    },
+    "wrong dynamic": {
+     "count": 1562,
+     "share": 0.006818013173344275
+    },
+    "wrong dot": {
+     "count": 1087,
+     "share": 0.0047446737000161505
+    },
+    "wrong tie": {
+     "count": 1028,
+     "share": 0.004487143112802762
+    },
+    "wrong ornament": {
+     "count": 835,
+     "share": 0.0036447125478504924
+    },
+    "wrong note head": {
+     "count": 792,
+     "share": 0.0034570207639492098
+    },
+    "wrong diminuendo": {
+     "count": 636,
+     "share": 0.0027760924316561834
+    },
+    "wrong barline": {
+     "count": 608,
+     "share": 0.0026538745258599993
+    },
+    "wrong crescendo": {
+     "count": 591,
+     "share": 0.0025796707973408874
+    },
+    "wrong keysig": {
+     "count": 587,
+     "share": 0.002562211096512861
+    },
+    "wrong timesig": {
+     "count": 563,
+     "share": 0.0024574528915447032
+    },
+    "wrong clef": {
+     "count": 283,
+     "share": 0.0012352738335828616
+    },
+    "wrong fingered tremolo": {
+     "count": 190,
+     "share": 0.0008293357893312498
+    },
+    "wrong ottava": {
+     "count": 90,
+     "share": 0.00039284326863059203
+    },
+    "wrong ending": {
+     "count": 54,
+     "share": 0.0002357059611783552
+    },
+    "wrong lyric": {
+     "count": 6,
+     "share": 2.6189551242039468e-05
+    },
+    "wrong tempo": {
+     "count": 2,
+     "share": 8.729850414013156e-06
+    }
+   },
+   "total_ed": 229099,
+   "total_numsyms": 652002,
+   "token_classes": {
+    "duration": {
+     "edits": 32318,
+     "share": 0.26105640685961695,
+     "truth_tokens": 104448,
+     "rate": 0.30941712622549017
+    },
+    "pitch": {
+     "edits": 22524,
+     "share": 0.18194301962083087,
+     "truth_tokens": 79237,
+     "rate": 0.2842611406287467
+    },
+    "tuplet words": {
+     "edits": 13461,
+     "share": 0.10873446044734525,
+     "truth_tokens": 15772,
+     "rate": 0.853474511793051
+    },
+    "chord/backup/forward": {
+     "edits": 12171,
+     "share": 0.09831417562622681,
+     "truth_tokens": 42221,
+     "rate": 0.2882688709410009
+    },
+    "ornament/articulation": {
+     "edits": 9264,
+     "share": 0.07483218494793896,
+     "truth_tokens": 10725,
+     "rate": 0.8637762237762238
+    },
+    "beam/stem": {
+     "edits": 9107,
+     "share": 0.07356397974102764,
+     "truth_tokens": 39627,
+     "rate": 0.2298180533474651
+    },
+    "voice/staff": {
+     "edits": 8685,
+     "share": 0.07015517338869277,
+     "truth_tokens": 29561,
+     "rate": 0.2937992625418626
+    },
+    "slur/tie": {
+     "edits": 8397,
+     "share": 0.0678287842193268,
+     "truth_tokens": 15694,
+     "rate": 0.5350452402191921
+    },
+    "accidental/key": {
+     "edits": 3468,
+     "share": 0.028013602914448654,
+     "truth_tokens": 8357,
+     "rate": 0.41498145267440467
+    },
+    "rest": {
+     "edits": 3434,
+     "share": 0.027738959748620725,
+     "truth_tokens": 8708,
+     "rate": 0.3943500229673863
+    },
+    "barline/measure": {
+     "edits": 604,
+     "share": 0.004878955063531427,
+     "truth_tokens": 5306,
+     "rate": 0.11383339615529589
+    },
+    "clef/time": {
+     "edits": 364,
+     "share": 0.0029402974223931115,
+     "truth_tokens": 3768,
+     "rate": 0.09660297239915075
+    }
+   },
+   "token_edits_total": 123797,
+   "plus_tokens_predicted": 3654
+  },
+  {
+   "run": "musvit40k.frozen.s0",
+   "model": "musvit40k.frozen",
+   "seed": 0,
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "omr_ned": 0.4443702635268472,
+   "pooled": 0.4443702635268472,
+   "pages": 1396,
+   "scored_at": "2026-11-30T17:44:42Z",
+   "line_classes": {
+    "tuplet lines": {
+     "pages": 314,
+     "ed": 117579,
+     "numsyms": 181491,
+     "pooled": 0.6478503066267749,
+     "share_of_error": 0.4108194796754785,
+     "pooled_on_other_lines": 0.36453586406675603
+    },
+    "dynamics/pedal lines": {
+     "pages": 875,
+     "ed": 197077,
+     "numsyms": 416431,
+     "pooled": 0.4732524715979358,
+     "share_of_error": 0.6885844461681446,
+     "pooled_on_other_lines": 0.3915348796345106
+    },
+    "wide lines (>1024px at h256)": {
+     "pages": 491,
+     "ed": 100608,
+     "numsyms": 245461,
+     "pooled": 0.40987366628507177,
+     "share_of_error": 0.35152302886731934,
+     "pooled_on_other_lines": 0.4656130051930458
+    },
+    "failed / length-limit lines": {
+     "pages": 7,
+     "ed": 6951,
+     "numsyms": 7886,
+     "pooled": 0.8814354552371291,
+     "share_of_error": 0.02428670258485147,
+     "pooled_on_other_lines": 0.4389525059534569
+    }
+   },
+   "musicdiff_categories": {
+    "wrong note": {
+     "count": 214606,
+     "share": 0.7498305416378412
+    },
+    "entire measure insert/delete": {
+     "count": 41074,
+     "share": 0.14351201582077244
+    },
+    "wrong direction": {
+     "count": 8750,
+     "share": 0.03057238492554314
+    },
+    "wrong flag/beam": {
+     "count": 3990,
+     "share": 0.013941007526047672
+    },
+    "wrong slur": {
+     "count": 3953,
+     "share": 0.013811730012648233
+    },
+    "wrong tuplet": {
+     "count": 3662,
+     "share": 0.012794979839695884
+    },
+    "wrong dynamic": {
+     "count": 1676,
+     "share": 0.005855921958309749
+    },
+    "wrong articulation": {
+     "count": 1466,
+     "share": 0.005122184720096713
+    },
+    "wrong accidental": {
+     "count": 1436,
+     "share": 0.005017365114637708
+    },
+    "wrong tie": {
+     "count": 806,
+     "share": 0.0028161533999986024
+    },
+    "wrong dot": {
+     "count": 659,
+     "share": 0.002302537333249478
+    },
+    "wrong barline": {
+     "count": 607,
+     "share": 0.0021208500171205355
+    },
+    "wrong crescendo": {
+     "count": 538,
+     "share": 0.001879764924564824
+    },
+    "wrong timesig": {
+     "count": 518,
+     "share": 0.0018098851875921538
+    },
+    "wrong diminuendo": {
+     "count": 502,
+     "share": 0.001753981398014018
+    },
+    "wrong note head": {
+     "count": 478,
+     "share": 0.001670125713646814
+    },
+    "wrong ornament": {
+     "count": 466,
+     "share": 0.0016281978714632118
+    },
+    "wrong keysig": {
+     "count": 438,
+     "share": 0.0015303662397014737
+    },
+    "wrong clef": {
+     "count": 314,
+     "share": 0.0010971118704709195
+    },
+    "wrong fingered tremolo": {
+     "count": 126,
+     "share": 0.0004402423429278212
+    },
+    "wrong ottava": {
+     "count": 88,
+     "share": 0.00030747084267974815
+    },
+    "wrong ending": {
+     "count": 45,
+     "share": 0.00015722940818850757
+    },
+    "wrong lyric": {
+     "count": 6,
+     "share": 2.096392109180101e-05
+    },
+    "wrong tempo": {
+     "count": 2,
+     "share": 6.987973697267004e-06
+    }
+   },
+   "total_ed": 286206,
+   "total_numsyms": 644071,
+   "token_classes": {
+    "duration": {
+     "edits": 41163,
+     "share": 0.2535573049488118,
+     "truth_tokens": 104448,
+     "rate": 0.3941004136029412
+    },
+    "pitch": {
+     "edits": 38838,
+     "share": 0.23923568762242672,
+     "truth_tokens": 79237,
+     "rate": 0.4901498037532971
+    },
+    "chord/backup/forward": {
+     "edits": 17072,
+     "share": 0.10516071010582598,
+     "truth_tokens": 42221,
+     "rate": 0.4043485469316217
+    },
+    "tuplet words": {
+     "edits": 14648,
+     "share": 0.09022926907393035,
+     "truth_tokens": 15772,
+     "rate": 0.9287344661425311
+    },
+    "beam/stem": {
+     "edits": 12990,
+     "share": 0.08001626196548028,
+     "truth_tokens": 39627,
+     "rate": 0.3278067983950337
+    },
+    "ornament/articulation": {
+     "edits": 10871,
+     "share": 0.06696357073339,
+     "truth_tokens": 10725,
+     "rate": 1.0136130536130536
+    },
+    "slur/tie": {
+     "edits": 8558,
+     "share": 0.05271587143191534,
+     "truth_tokens": 15694,
+     "rate": 0.5453039378106282
+    },
+    "voice/staff": {
+     "edits": 7845,
+     "share": 0.04832390878515726,
+     "truth_tokens": 29561,
+     "rate": 0.2653834444030987
+    },
+    "rest": {
+     "edits": 5073,
+     "share": 0.031248845030860777,
+     "truth_tokens": 8708,
+     "rate": 0.5825677537896188
+    },
+    "accidental/key": {
+     "edits": 3937,
+     "share": 0.024251272006012,
+     "truth_tokens": 8357,
+     "rate": 0.47110207012085675
+    },
+    "barline/measure": {
+     "edits": 887,
+     "share": 0.005463774007958507,
+     "truth_tokens": 5306,
+     "rate": 0.16716924236713154
+    },
+    "clef/time": {
+     "edits": 460,
+     "share": 0.0028335242882310185,
+     "truth_tokens": 3768,
+     "rate": 0.12208067940552017
+    }
+   },
+   "token_edits_total": 162342,
+   "plus_tokens_predicted": 0
+  },
+  {
+   "run": "musvit40k.frozen.s1",
+   "model": "musvit40k.frozen",
+   "seed": 1,
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "omr_ned": 0.47763048392523033,
+   "pooled": 0.47763048392523033,
+   "pages": 1396,
+   "scored_at": "2026-11-30T17:44:39Z",
+   "line_classes": {
+    "tuplet lines": {
+     "pages": 314,
+     "ed": 129291,
+     "numsyms": 192517,
+     "pooled": 0.6715822498792314,
+     "share_of_error": 0.39942352962983557,
+     "pooled_on_other_lines": 0.4006731369708012
+    },
+    "dynamics/pedal lines": {
+     "pages": 875,
+     "ed": 224861,
+     "numsyms": 441029,
+     "pooled": 0.509855360985332,
+     "share_of_error": 0.694671510747805,
+     "pooled_on_other_lines": 0.4175824640124388
+    },
+    "wide lines (>1024px at h256)": {
+     "pages": 491,
+     "ed": 113601,
+     "numsyms": 259166,
+     "pooled": 0.4383329603420202,
+     "share_of_error": 0.350951824871638,
+     "pooled_on_other_lines": 0.501963960606104
+    },
+    "failed / length-limit lines": {
+     "pages": 8,
+     "ed": 13359,
+     "numsyms": 15693,
+     "pooled": 0.8512712674440833,
+     "share_of_error": 0.04127045913733341,
+     "pooled_on_other_lines": 0.4687733661623981
+    }
+   },
+   "musicdiff_categories": {
+    "wrong note": {
+     "count": 242456,
+     "share": 0.7490284033686135
+    },
+    "entire measure insert/delete": {
+     "count": 48881,
+     "share": 0.15100990441589895
+    },
+    "wrong direction": {
+     "count": 8516,
+     "share": 0.02630879781522055
+    },
+    "wrong slur": {
+     "count": 4724,
+     "share": 0.014594030164290965
+    },
+    "wrong flag/beam": {
+     "count": 4566,
+     "share": 0.014105914845502233
+    },
+    "wrong tuplet": {
+     "count": 3731,
+     "share": 0.011526318065827603
+    },
+    "wrong dynamic": {
+     "count": 1657,
+     "share": 0.005119032172360315
+    },
+    "wrong articulation": {
+     "count": 1517,
+     "share": 0.004686524927863971
+    },
+    "wrong accidental": {
+     "count": 1497,
+     "share": 0.004624738178650206
+    },
+    "wrong tie": {
+     "count": 879,
+     "share": 0.002715527627944911
+    },
+    "wrong dot": {
+     "count": 783,
+     "share": 0.0024189512317188454
+    },
+    "wrong note head": {
+     "count": 622,
+     "share": 0.0019215679005480486
+    },
+    "wrong barline": {
+     "count": 570,
+     "share": 0.0017609223525922632
+    },
+    "wrong crescendo": {
+     "count": 543,
+     "share": 0.0016775102411536822
+    },
+    "wrong diminuendo": {
+     "count": 506,
+     "share": 0.0015632047551082196
+    },
+    "wrong timesig": {
+     "count": 492,
+     "share": 0.001519954030658585
+    },
+    "wrong keysig": {
+     "count": 473,
+     "share": 0.0014612566189055095
+    },
+    "wrong ornament": {
+     "count": 427,
+     "share": 0.0013191470957138532
+    },
+    "wrong clef": {
+     "count": 359,
+     "share": 0.001109072148387057
+    },
+    "entire staff insert/delete": {
+     "count": 173,
+     "share": 0.0005344553806990553
+    },
+    "wrong fingered tremolo": {
+     "count": 161,
+     "share": 0.0004973833311707971
+    },
+    "wrong ottava": {
+     "count": 90,
+     "share": 0.00027804037146193626
+    },
+    "wrong ending": {
+     "count": 54,
+     "share": 0.00016682422287716175
+    },
+    "wrong staff group": {
+     "count": 9,
+     "share": 2.7804037146193626e-05
+    },
+    "wrong lyric": {
+     "count": 6,
+     "share": 1.8536024764129085e-05
+    },
+    "wrong tempo": {
+     "count": 2,
+     "share": 6.178674921376362e-06
+    }
+   },
+   "total_ed": 323694,
+   "total_numsyms": 677708,
+   "token_classes": {
+    "duration": {
+     "edits": 48909,
+     "share": 0.26961962513781695,
+     "truth_tokens": 104448,
+     "rate": 0.46826171875
+    },
+    "pitch": {
+     "edits": 45118,
+     "share": 0.24872105843439912,
+     "truth_tokens": 79237,
+     "rate": 0.5694057069298434
+    },
+    "chord/backup/forward": {
+     "edits": 19156,
+     "share": 0.10560088202866594,
+     "truth_tokens": 42221,
+     "rate": 0.4537078704909879
+    },
+    "tuplet words": {
+     "edits": 15350,
+     "share": 0.08461962513781698,
+     "truth_tokens": 15772,
+     "rate": 0.9732437230535126
+    },
+    "beam/stem": {
+     "edits": 14158,
+     "share": 0.07804851157662623,
+     "truth_tokens": 39627,
+     "rate": 0.35728165139929846
+    },
+    "ornament/articulation": {
+     "edits": 10180,
+     "share": 0.056119073869900775,
+     "truth_tokens": 10725,
+     "rate": 0.9491841491841492
+    },
+    "slur/tie": {
+     "edits": 9857,
+     "share": 0.05433847850055127,
+     "truth_tokens": 15694,
+     "rate": 0.6280744233465019
+    },
+    "voice/staff": {
+     "edits": 8193,
+     "share": 0.04516538037486218,
+     "truth_tokens": 29561,
+     "rate": 0.2771557119177294
+    },
+    "rest": {
+     "edits": 4793,
+     "share": 0.026422271223814773,
+     "truth_tokens": 8708,
+     "rate": 0.5504134129536059
+    },
+    "accidental/key": {
+     "edits": 4201,
+     "share": 0.023158765159867697,
+     "truth_tokens": 8357,
+     "rate": 0.5026923537154482
+    },
+    "barline/measure": {
+     "edits": 1026,
+     "share": 0.0056560088202866595,
+     "truth_tokens": 5306,
+     "rate": 0.19336600075386354
+    },
+    "clef/time": {
+     "edits": 459,
+     "share": 0.0025303197353914,
+     "truth_tokens": 3768,
+     "rate": 0.12181528662420382
+    }
+   },
+   "token_edits_total": 181400,
+   "plus_tokens_predicted": 0
+  },
+  {
+   "run": "musvit40k.ft.s1",
+   "model": "musvit40k.ft",
+   "seed": 1,
+   "set": "olimpic-drawn",
+   "tier": "tuning",
+   "omr_ned": 0.12612957550537254,
+   "pooled": 0.12612957550537254,
+   "pages": 1392,
+   "scored_at": "2026-11-30T18:26:50Z",
+   "line_classes": {
+    "tuplet lines": {
+     "pages": 314,
+     "ed": 51347,
+     "numsyms": 194252,
+     "pooled": 0.26433189877066904,
+     "share_of_error": 0.6209953437745661,
+     "pooled_on_other_lines": 0.06793351022319338
+    },
+    "dynamics/pedal lines": {
+     "pages": 871,
+     "ed": 59654,
+     "numsyms": 424694,
+     "pooled": 0.1404634866515656,
+     "share_of_error": 0.7214609663179536,
+     "pooled_on_other_lines": 0.09976089611975986
+    },
+    "wide lines (>1024px at h256)": {
+     "pages": 1182,
+     "ed": 67984,
+     "numsyms": 551159,
+     "pooled": 0.12334734622858376,
+     "share_of_error": 0.8222047529781702,
+     "pooled_on_other_lines": 0.14081822274586434
+    },
+    "failed / length-limit lines": {
+     "pages": 0,
+     "ed": 0,
+     "numsyms": 0,
+     "pooled": null,
+     "share_of_error": 0.0,
+     "pooled_on_other_lines": 0.12612957550537254
+    }
+   },
+   "musicdiff_categories": {
+    "wrong note": {
+     "count": 55106,
+     "share": 0.6664570357380419
+    },
+    "wrong direction": {
+     "count": 9169,
+     "share": 0.11089072987845437
+    },
+    "entire measure insert/delete": {
+     "count": 7112,
+     "share": 0.08601318256031928
+    },
+    "wrong tuplet": {
+     "count": 2855,
+     "share": 0.03452863276289533
+    },
+    "wrong dynamic": {
+     "count": 1700,
+     "share": 0.02055995646126867
+    },
+    "wrong slur": {
+     "count": 1308,
+     "share": 0.015819072383140835
+    },
+    "wrong flag/beam": {
+     "count": 1038,
+     "share": 0.01255366753340993
+    },
+    "wrong articulation": {
+     "count": 864,
+     "share": 0.010449295519138901
+    },
+    "wrong barline": {
+     "count": 639,
+     "share": 0.007728124811029812
+    },
+    "wrong crescendo": {
+     "count": 549,
+     "share": 0.006639656527786177
+    },
+    "wrong diminuendo": {
+     "count": 509,
+     "share": 0.006155892846344561
+    },
+    "wrong ornament": {
+     "count": 370,
+     "share": 0.0044748140533349455
+    },
+    "wrong timesig": {
+     "count": 308,
+     "share": 0.0037249803471004414
+    },
+    "wrong accidental": {
+     "count": 290,
+     "share": 0.0035072866904517145
+    },
+    "wrong tie": {
+     "count": 281,
+     "share": 0.003398439862127351
+    },
+    "wrong dot": {
+     "count": 118,
+     "share": 0.0014271028602527666
+    },
+    "wrong clef": {
+     "count": 100,
+     "share": 0.0012094092036040395
+    },
+    "wrong note head": {
+     "count": 96,
+     "share": 0.001161032835459878
+    },
+    "wrong ottava": {
+     "count": 94,
+     "share": 0.0011368446513877971
+    },
+    "wrong fingered tremolo": {
+     "count": 71,
+     "share": 0.000858680534558868
+    },
+    "wrong ending": {
+     "count": 54,
+     "share": 0.0006530809699461813
+    },
+    "wrong keysig": {
+     "count": 46,
+     "share": 0.0005563282336578582
+    },
+    "wrong lyric": {
+     "count": 6,
+     "share": 7.256455221624237e-05
+    },
+    "wrong tempo": {
+     "count": 2,
+     "share": 2.418818407208079e-05
+    }
+   },
+   "total_ed": 82685,
+   "total_numsyms": 655556,
+   "token_classes": {
+    "tuplet words": {
+     "edits": 8109,
+     "share": 0.24537037037037038,
+     "truth_tokens": 15772,
+     "rate": 0.514138980471722
+    },
+    "duration": {
+     "edits": 7013,
+     "share": 0.21220648753328492,
+     "truth_tokens": 104448,
+     "rate": 0.06714345894607843
+    },
+    "pitch": {
+     "edits": 3838,
+     "share": 0.11613410796417332,
+     "truth_tokens": 79237,
+     "rate": 0.048436967578277826
+    },
+    "chord/backup/forward": {
+     "edits": 3146,
+     "share": 0.09519486807068507,
+     "truth_tokens": 42221,
+     "rate": 0.0745126832618839
+    },
+    "ornament/articulation": {
+     "edits": 2724,
+     "share": 0.08242556281771968,
+     "truth_tokens": 10725,
+     "rate": 0.253986013986014
+    },
+    "voice/staff": {
+     "edits": 2380,
+     "share": 0.0720164609053498,
+     "truth_tokens": 29561,
+     "rate": 0.08051148472649775
+    },
+    "slur/tie": {
+     "edits": 1880,
+     "share": 0.05688695231178891,
+     "truth_tokens": 15694,
+     "rate": 0.11979100293105645
+    },
+    "beam/stem": {
+     "edits": 1760,
+     "share": 0.0532558702493343,
+     "truth_tokens": 39627,
+     "rate": 0.04441416206122088
+    },
+    "rest": {
+     "edits": 1462,
+     "share": 0.044238683127572016,
+     "truth_tokens": 8708,
+     "rate": 0.16789159393661002
+    },
+    "accidental/key": {
+     "edits": 580,
+     "share": 0.01755022996853062,
+     "truth_tokens": 8357,
+     "rate": 0.06940289577599618
+    },
+    "barline/measure": {
+     "edits": 88,
+     "share": 0.002662793512466715,
+     "truth_tokens": 5306,
+     "rate": 0.016584998115341122
+    },
+    "clef/time": {
+     "edits": 68,
+     "share": 0.00205761316872428,
+     "truth_tokens": 3768,
+     "rate": 0.018046709129511677
+    }
+   },
+   "token_edits_total": 33048,
+   "plus_tokens_predicted": 0
+  },
+  {
+   "run": "musvit40k.ft.s0",
+   "model": "musvit40k.ft",
+   "seed": 0,
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "omr_ned": 0.20961966410937347,
+   "pooled": 0.20961966410937347,
+   "pages": 1396,
+   "scored_at": "2026-11-30T18:17:42Z",
+   "line_classes": {
+    "tuplet lines": {
+     "pages": 314,
+     "ed": 84972,
+     "numsyms": 186048,
+     "pooled": 0.4567208462332301,
+     "share_of_error": 0.622975578641759,
+     "pooled_on_other_lines": 0.11067708333333333
+    },
+    "dynamics/pedal lines": {
+     "pages": 875,
+     "ed": 100339,
+     "numsyms": 419952,
+     "pooled": 0.23892968720234695,
+     "share_of_error": 0.7356393469064569,
+     "pooled_on_other_lines": 0.15627383676582762
+    },
+    "wide lines (>1024px at h256)": {
+     "pages": 491,
+     "ed": 46862,
+     "numsyms": 249761,
+     "pooled": 0.18762737176740965,
+     "share_of_error": 0.34357060639163617,
+     "pooled_on_other_lines": 0.22331995600196544
+    },
+    "failed / length-limit lines": {
+     "pages": 1,
+     "ed": 801,
+     "numsyms": 1233,
+     "pooled": 0.6496350364963503,
+     "share_of_error": 0.005872563179542072,
+     "pooled_on_other_lines": 0.20878428836485977
+    }
+   },
+   "musicdiff_categories": {
+    "wrong note": {
+     "count": 99993,
+     "share": 0.7331026342221603
+    },
+    "entire measure insert/delete": {
+     "count": 10754,
+     "share": 0.07884337632059356
+    },
+    "wrong direction": {
+     "count": 9117,
+     "share": 0.06684164607725976
+    },
+    "wrong tuplet": {
+     "count": 3821,
+     "share": 0.028013812620512182
+    },
+    "wrong slur": {
+     "count": 2631,
+     "share": 0.01928928055602396
+    },
+    "wrong flag/beam": {
+     "count": 1929,
+     "share": 0.014142539791930907
+    },
+    "wrong dynamic": {
+     "count": 1731,
+     "share": 0.012690894961032867
+    },
+    "wrong articulation": {
+     "count": 983,
+     "share": 0.00720690337764027
+    },
+    "wrong tie": {
+     "count": 951,
+     "share": 0.006972294112040587
+    },
+    "wrong accidental": {
+     "count": 844,
+     "share": 0.006187819380191646
+    },
+    "wrong barline": {
+     "count": 631,
+     "share": 0.004626201456043755
+    },
+    "wrong crescendo": {
+     "count": 566,
+     "share": 0.004149651385294398
+    },
+    "wrong diminuendo": {
+     "count": 529,
+     "share": 0.003878384421944764
+    },
+    "wrong ornament": {
+     "count": 401,
+     "share": 0.002939947359546031
+    },
+    "wrong timesig": {
+     "count": 388,
+     "share": 0.0028446373453961597
+    },
+    "wrong dot": {
+     "count": 362,
+     "share": 0.002654017317096417
+    },
+    "wrong note head": {
+     "count": 212,
+     "share": 0.0015542863845979017
+    },
+    "wrong clef": {
+     "count": 150,
+     "share": 0.0010997309324985154
+    },
+    "wrong keysig": {
+     "count": 146,
+     "share": 0.001070404774298555
+    },
+    "wrong fingered tremolo": {
+     "count": 106,
+     "share": 0.0007771431922989508
+    },
+    "wrong ottava": {
+     "count": 96,
+     "share": 0.0007038277967990499
+    },
+    "wrong ending": {
+     "count": 48,
+     "share": 0.00035191389839952494
+    },
+    "wrong lyric": {
+     "count": 6,
+     "share": 4.398923729994062e-05
+    },
+    "wrong tempo": {
+     "count": 2,
+     "share": 1.4663079099980204e-05
+    }
+   },
+   "total_ed": 136397,
+   "total_numsyms": 650688,
+   "token_classes": {
+    "duration": {
+     "edits": 12668,
+     "share": 0.22359108318477858,
+     "truth_tokens": 104448,
+     "rate": 0.12128523284313726
+    },
+    "tuplet words": {
+     "edits": 11752,
+     "share": 0.20742361932329634,
+     "truth_tokens": 15772,
+     "rate": 0.7451179305097642
+    },
+    "pitch": {
+     "edits": 8097,
+     "share": 0.14291261450482728,
+     "truth_tokens": 79237,
+     "rate": 0.10218710955740373
+    },
+    "chord/backup/forward": {
+     "edits": 5384,
+     "share": 0.09502797536050267,
+     "truth_tokens": 42221,
+     "rate": 0.12751948082707656
+    },
+    "slur/tie": {
+     "edits": 4437,
+     "share": 0.07831335933776938,
+     "truth_tokens": 15694,
+     "rate": 0.2827195106410093
+    },
+    "ornament/articulation": {
+     "edits": 3858,
+     "share": 0.06809396897117743,
+     "truth_tokens": 10725,
+     "rate": 0.3597202797202797
+    },
+    "beam/stem": {
+     "edits": 3556,
+     "share": 0.06276364791640927,
+     "truth_tokens": 39627,
+     "rate": 0.08973679561914856
+    },
+    "voice/staff": {
+     "edits": 3327,
+     "share": 0.05872178195103871,
+     "truth_tokens": 29561,
+     "rate": 0.11254693684246135
+    },
+    "rest": {
+     "edits": 1985,
+     "share": 0.03503538838978414,
+     "truth_tokens": 8708,
+     "rate": 0.22795130914101974
+    },
+    "accidental/key": {
+     "edits": 1241,
+     "share": 0.021903736519759253,
+     "truth_tokens": 8357,
+     "rate": 0.1484982649276056
+    },
+    "barline/measure": {
+     "edits": 192,
+     "share": 0.003388813385812874,
+     "truth_tokens": 5306,
+     "rate": 0.036185450433471544
+    },
+    "clef/time": {
+     "edits": 160,
+     "share": 0.0028240111548440616,
+     "truth_tokens": 3768,
+     "rate": 0.04246284501061571
+    }
+   },
+   "token_edits_total": 56657,
+   "plus_tokens_predicted": 0
+  },
+  {
+   "run": "musvit40k.ft.s1",
+   "model": "musvit40k.ft",
+   "seed": 1,
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "omr_ned": 0.1752473120231924,
+   "pooled": 0.1752473120231924,
+   "pages": 1396,
+   "scored_at": "2026-11-30T18:17:49Z",
+   "line_classes": {
+    "tuplet lines": {
+     "pages": 314,
+     "ed": 66030,
+     "numsyms": 194120,
+     "pooled": 0.3401504224191222,
+     "share_of_error": 0.5700989449327416,
+     "pooled_on_other_lines": 0.10666986584859015
+    },
+    "dynamics/pedal lines": {
+     "pages": 875,
+     "ed": 83336,
+     "numsyms": 428808,
+     "pooled": 0.1943433891158747,
+     "share_of_error": 0.7195178808861874,
+     "pooled_on_other_lines": 0.13996673818817912
+    },
+    "wide lines (>1024px at h256)": {
+     "pages": 491,
+     "ed": 43454,
+     "numsyms": 252520,
+     "pooled": 0.1720814192935213,
+     "share_of_error": 0.3751791542194056,
+     "pooled_on_other_lines": 0.17720489928645938
+    },
+    "failed / length-limit lines": {
+     "pages": 2,
+     "ed": 1358,
+     "numsyms": 2433,
+     "pooled": 0.5581586518701191,
+     "share_of_error": 0.011724888190499215,
+     "pooled_on_other_lines": 0.17383248819617508
+    }
+   },
+   "musicdiff_categories": {
+    "wrong note": {
+     "count": 81480,
+     "share": 0.7034932914299529
+    },
+    "entire measure insert/delete": {
+     "count": 9260,
+     "share": 0.07995026851548065
+    },
+    "wrong direction": {
+     "count": 9128,
+     "share": 0.07881058866191225
+    },
+    "wrong tuplet": {
+     "count": 3589,
+     "share": 0.03098720450346221
+    },
+    "wrong slur": {
+     "count": 2459,
+     "share": 0.021230854241853878
+    },
+    "wrong flag/beam": {
+     "count": 1878,
+     "share": 0.016214536098495966
+    },
+    "wrong dynamic": {
+     "count": 1732,
+     "share": 0.014953981108943033
+    },
+    "wrong articulation": {
+     "count": 1082,
+     "share": 0.009341921223947091
+    },
+    "wrong tie": {
+     "count": 890,
+     "share": 0.0076842050733021364
+    },
+    "wrong accidental": {
+     "count": 833,
+     "share": 0.007192070591079415
+    },
+    "wrong barline": {
+     "count": 641,
+     "share": 0.00553435444043446
+    },
+    "wrong crescendo": {
+     "count": 564,
+     "share": 0.004869541192519556
+    },
+    "wrong diminuendo": {
+     "count": 528,
+     "share": 0.004558719414273627
+    },
+    "wrong ornament": {
+     "count": 415,
+     "share": 0.003583084388112794
+    },
+    "wrong timesig": {
+     "count": 356,
+     "share": 0.0030736820293208542
+    },
+    "wrong note head": {
+     "count": 254,
+     "share": 0.002193020324290722
+    },
+    "wrong dot": {
+     "count": 198,
+     "share": 0.00170951978035261
+    },
+    "wrong clef": {
+     "count": 146,
+     "share": 0.0012605549895529347
+    },
+    "wrong fingered tremolo": {
+     "count": 125,
+     "share": 0.0010792422855761426
+    },
+    "wrong keysig": {
+     "count": 106,
+     "share": 0.000915197458168569
+    },
+    "wrong ottava": {
+     "count": 96,
+     "share": 0.0008288580753224776
+    },
+    "wrong ending": {
+     "count": 54,
+     "share": 0.00046623266736889367
+    },
+    "wrong lyric": {
+     "count": 6,
+     "share": 5.180362970765485e-05
+    },
+    "wrong tempo": {
+     "count": 2,
+     "share": 1.7267876569218282e-05
+    }
+   },
+   "total_ed": 115822,
+   "total_numsyms": 660906,
+   "token_classes": {
+    "duration": {
+     "edits": 12142,
+     "share": 0.2296750274278364,
+     "truth_tokens": 104448,
+     "rate": 0.11624923406862746
+    },
+    "tuplet words": {
+     "edits": 9813,
+     "share": 0.18562024741800023,
+     "truth_tokens": 15772,
+     "rate": 0.6221785442556429
+    },
+    "pitch": {
+     "edits": 7064,
+     "share": 0.13362085272197632,
+     "truth_tokens": 79237,
+     "rate": 0.08915027070686674
+    },
+    "chord/backup/forward": {
+     "edits": 4912,
+     "share": 0.09291416032989067,
+     "truth_tokens": 42221,
+     "rate": 0.11634020984817982
+    },
+    "slur/tie": {
+     "edits": 4452,
+     "share": 0.08421291567358984,
+     "truth_tokens": 15694,
+     "rate": 0.2836752899197145
+    },
+    "ornament/articulation": {
+     "edits": 4298,
+     "share": 0.08129989028865434,
+     "truth_tokens": 10725,
+     "rate": 0.40074592074592075
+    },
+    "beam/stem": {
+     "edits": 3261,
+     "share": 0.061684258313471796,
+     "truth_tokens": 39627,
+     "rate": 0.08229237641002347
+    },
+    "voice/staff": {
+     "edits": 3077,
+     "share": 0.058203760450951464,
+     "truth_tokens": 29561,
+     "rate": 0.10408984811068638
+    },
+    "rest": {
+     "edits": 2298,
+     "share": 0.04346839178299852,
+     "truth_tokens": 8708,
+     "rate": 0.26389526871841984
+    },
+    "accidental/key": {
+     "edits": 1244,
+     "share": 0.023531192070517914,
+     "truth_tokens": 8357,
+     "rate": 0.1488572454229987
+    },
+    "barline/measure": {
+     "edits": 155,
+     "share": 0.0029319411341883254,
+     "truth_tokens": 5306,
+     "rate": 0.029212212589521298
+    },
+    "clef/time": {
+     "edits": 150,
+     "share": 0.002837362387924186,
+     "truth_tokens": 3768,
+     "rate": 0.03980891719745223
+    }
+   },
+   "token_edits_total": 52866,
+   "plus_tokens_predicted": 0
+  },
+  {
+   "run": "tup40k.ctrl.s0",
+   "model": "tup40k.ctrl",
+   "seed": 0,
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "omr_ned": 0.3642856362822291,
+   "pooled": 0.3642856362822291,
+   "pages": 1396,
+   "scored_at": "2026-11-30T17:44:44Z",
+   "line_classes": {
+    "tuplet lines": {
+     "pages": 314,
+     "ed": 105786,
+     "numsyms": 183543,
+     "pooled": 0.5763554044556316,
+     "share_of_error": 0.453033326766764,
+     "pooled_on_other_lines": 0.27919747122115013
+    },
+    "dynamics/pedal lines": {
+     "pages": 875,
+     "ed": 162635,
+     "numsyms": 416424,
+     "pooled": 0.390551457168655,
+     "share_of_error": 0.6964917389703048,
+     "pooled_on_other_lines": 0.31558112506846325
+    },
+    "wide lines (>1024px at h256)": {
+     "pages": 491,
+     "ed": 83867,
+     "numsyms": 246908,
+     "pooled": 0.33966902651999936,
+     "share_of_error": 0.359164218478326,
+     "pooled_on_other_lines": 0.37970864449401026
+    },
+    "failed / length-limit lines": {
+     "pages": 8,
+     "ed": 7666,
+     "numsyms": 9814,
+     "pooled": 0.7811289993886285,
+     "share_of_error": 0.0328299915205605,
+     "pooled_on_other_lines": 0.35780431348753056
+    }
+   },
+   "musicdiff_categories": {
+    "wrong note": {
+     "count": 166505,
+     "share": 0.7130651889030689
+    },
+    "entire measure insert/delete": {
+     "count": 31694,
+     "share": 0.13573098764057454
+    },
+    "wrong direction": {
+     "count": 8839,
+     "share": 0.03785341704281689
+    },
+    "wrong flag/beam": {
+     "count": 4772,
+     "share": 0.020436305705206718
+    },
+    "wrong slur": {
+     "count": 4095,
+     "share": 0.017537022603273576
+    },
+    "wrong tuplet": {
+     "count": 4047,
+     "share": 0.017331460433564875
+    },
+    "wrong articulation": {
+     "count": 3376,
+     "share": 0.014457872602845322
+    },
+    "wrong accidental": {
+     "count": 1904,
+     "share": 0.008153966065111817
+    },
+    "wrong dynamic": {
+     "count": 1715,
+     "share": 0.007344565021883806
+    },
+    "wrong tie": {
+     "count": 955,
+     "share": 0.004089830668162702
+    },
+    "wrong note head": {
+     "count": 812,
+     "share": 0.0034774267042388634
+    },
+    "wrong ornament": {
+     "count": 717,
+     "share": 0.003070584910023725
+    },
+    "wrong dot": {
+     "count": 655,
+     "share": 0.0028050671074833196
+    },
+    "wrong barline": {
+     "count": 600,
+     "share": 0.0025695271213587658
+    },
+    "wrong timesig": {
+     "count": 572,
+     "share": 0.002449615855695357
+    },
+    "wrong crescendo": {
+     "count": 560,
+     "share": 0.0023982253132681817
+    },
+    "wrong keysig": {
+     "count": 534,
+     "share": 0.002286879138009302
+    },
+    "wrong diminuendo": {
+     "count": 516,
+     "share": 0.002209793324368539
+    },
+    "wrong clef": {
+     "count": 278,
+     "share": 0.0011905475662295616
+    },
+    "wrong fingered tremolo": {
+     "count": 213,
+     "share": 0.0009121821280823619
+    },
+    "wrong ottava": {
+     "count": 88,
+     "share": 0.00037686397779928567
+    },
+    "wrong ending": {
+     "count": 51,
+     "share": 0.00021840980531549512
+    },
+    "wrong lyric": {
+     "count": 6,
+     "share": 2.569527121358766e-05
+    },
+    "wrong tempo": {
+     "count": 2,
+     "share": 8.56509040452922e-06
+    }
+   },
+   "total_ed": 233506,
+   "total_numsyms": 640997,
+   "token_classes": {
+    "duration": {
+     "edits": 33085,
+     "share": 0.26074586636823605,
+     "truth_tokens": 104448,
+     "rate": 0.31676049325980393
+    },
+    "pitch": {
+     "edits": 21838,
+     "share": 0.17210724587424933,
+     "truth_tokens": 79237,
+     "rate": 0.2756035690397163
+    },
+    "tuplet words": {
+     "edits": 14245,
+     "share": 0.112266128650915,
+     "truth_tokens": 15772,
+     "rate": 0.9031828556936343
+    },
+    "chord/backup/forward": {
+     "edits": 12645,
+     "share": 0.09965638447110005,
+     "truth_tokens": 42221,
+     "rate": 0.29949551171218114
+    },
+    "ornament/articulation": {
+     "edits": 11333,
+     "share": 0.08931639424365179,
+     "truth_tokens": 10725,
+     "rate": 1.0566899766899767
+    },
+    "beam/stem": {
+     "edits": 9170,
+     "share": 0.07226959633056444,
+     "truth_tokens": 39627,
+     "rate": 0.231407878466702
+    },
+    "slur/tie": {
+     "edits": 8219,
+     "share": 0.06477467963368694,
+     "truth_tokens": 15694,
+     "rate": 0.5237033261118899
+    },
+    "voice/staff": {
+     "edits": 6323,
+     "share": 0.04983213278060621,
+     "truth_tokens": 29561,
+     "rate": 0.21389668820405264
+    },
+    "rest": {
+     "edits": 5777,
+     "share": 0.04552905757924436,
+     "truth_tokens": 8708,
+     "rate": 0.6634129536058796
+    },
+    "accidental/key": {
+     "edits": 3208,
+     "share": 0.02528253708052898,
+     "truth_tokens": 8357,
+     "rate": 0.38386980974033746
+    },
+    "barline/measure": {
+     "edits": 637,
+     "share": 0.005020254401588828,
+     "truth_tokens": 5306,
+     "rate": 0.12005277044854881
+    },
+    "clef/time": {
+     "edits": 406,
+     "share": 0.0031997225856280442,
+     "truth_tokens": 3768,
+     "rate": 0.10774946921443737
+    }
+   },
+   "token_edits_total": 126886,
+   "plus_tokens_predicted": 0
+  },
+  {
+   "run": "tup40k.ctrl.s1",
+   "model": "tup40k.ctrl",
+   "seed": 1,
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "omr_ned": 0.38965372579423374,
+   "pooled": 0.38965372579423374,
+   "pages": 1396,
+   "scored_at": "2026-11-30T17:44:43Z",
+   "line_classes": {
+    "tuplet lines": {
+     "pages": 314,
+     "ed": 125490,
+     "numsyms": 196351,
+     "pooled": 0.639110572393316,
+     "share_of_error": 0.4774151331732946,
+     "pooled_on_other_lines": 0.28723208498003056
+    },
+    "dynamics/pedal lines": {
+     "pages": 875,
+     "ed": 181710,
+     "numsyms": 433258,
+     "pooled": 0.4194036809476109,
+     "share_of_error": 0.6912989389506683,
+     "pooled_on_other_lines": 0.33624229766744157
+    },
+    "wide lines (>1024px at h256)": {
+     "pages": 491,
+     "ed": 93807,
+     "numsyms": 256932,
+     "pooled": 0.36510438559618885,
+     "share_of_error": 0.3568800812621503,
+     "pooled_on_other_lines": 0.40475614690804956
+    },
+    "failed / length-limit lines": {
+     "pages": 16,
+     "ed": 22847,
+     "numsyms": 25713,
+     "pooled": 0.8885388713880138,
+     "share_of_error": 0.08691930470643287,
+     "pooled_on_other_lines": 0.36988416750402237
+    }
+   },
+   "musicdiff_categories": {
+    "wrong note": {
+     "count": 185971,
+     "share": 0.7075095205304867
+    },
+    "entire measure insert/delete": {
+     "count": 40674,
+     "share": 0.15474048232281923
+    },
+    "wrong direction": {
+     "count": 8815,
+     "share": 0.03353585464118728
+    },
+    "wrong slur": {
+     "count": 4264,
+     "share": 0.016221994803178964
+    },
+    "wrong flag/beam": {
+     "count": 4104,
+     "share": 0.015613289557281066
+    },
+    "wrong tuplet": {
+     "count": 4015,
+     "share": 0.01527469726425036
+    },
+    "wrong articulation": {
+     "count": 3189,
+     "share": 0.012132256432302466
+    },
+    "wrong accidental": {
+     "count": 1768,
+     "share": 0.006726192967171765
+    },
+    "wrong dynamic": {
+     "count": 1703,
+     "share": 0.006478906461025744
+    },
+    "wrong tie": {
+     "count": 1049,
+     "share": 0.003990823768418089
+    },
+    "wrong note head": {
+     "count": 914,
+     "share": 0.0034772287171917385
+    },
+    "entire staff insert/delete": {
+     "count": 854,
+     "share": 0.0032489642499800267
+    },
+    "wrong dot": {
+     "count": 775,
+     "share": 0.00294841603481794
+    },
+    "wrong keysig": {
+     "count": 688,
+     "share": 0.0026174325573609584
+    },
+    "wrong ornament": {
+     "count": 681,
+     "share": 0.0025908017028529254
+    },
+    "wrong timesig": {
+     "count": 658,
+     "share": 0.0025033003237551026
+    },
+    "wrong barline": {
+     "count": 614,
+     "share": 0.002335906381133181
+    },
+    "wrong crescendo": {
+     "count": 554,
+     "share": 0.0021076419139214693
+    },
+    "wrong diminuendo": {
+     "count": 518,
+     "share": 0.0019706832335944424
+    },
+    "wrong fingered tremolo": {
+     "count": 514,
+     "share": 0.001955465602446995
+    },
+    "wrong clef": {
+     "count": 341,
+     "share": 0.0012973030553198937
+    },
+    "wrong ottava": {
+     "count": 92,
+     "share": 0.00035000551639129097
+    },
+    "wrong ending": {
+     "count": 54,
+     "share": 0.00020543802049054034
+    },
+    "wrong staff group": {
+     "count": 36,
+     "share": 0.0001369586803270269
+    },
+    "wrong lyric": {
+     "count": 6,
+     "share": 2.2826446721171147e-05
+    },
+    "wrong tempo": {
+     "count": 2,
+     "share": 7.608815573723716e-06
+    }
+   },
+   "total_ed": 262853,
+   "total_numsyms": 674581,
+   "token_classes": {
+    "duration": {
+     "edits": 36620,
+     "share": 0.24038177509665815,
+     "truth_tokens": 104448,
+     "rate": 0.3506050857843137
+    },
+    "pitch": {
+     "edits": 28111,
+     "share": 0.1845268181251272,
+     "truth_tokens": 79237,
+     "rate": 0.35477112964902763
+    },
+    "ornament/articulation": {
+     "edits": 18103,
+     "share": 0.11883209378959046,
+     "truth_tokens": 10725,
+     "rate": 1.687925407925408
+    },
+    "chord/backup/forward": {
+     "edits": 14952,
+     "share": 0.09814823323990259,
+     "truth_tokens": 42221,
+     "rate": 0.3541365671111532
+    },
+    "tuplet words": {
+     "edits": 14542,
+     "share": 0.09545690260665218,
+     "truth_tokens": 15772,
+     "rate": 0.9220136951559726
+    },
+    "slur/tie": {
+     "edits": 11496,
+     "share": 0.07546228526791868,
+     "truth_tokens": 15694,
+     "rate": 0.7325092391996941
+    },
+    "beam/stem": {
+     "edits": 10160,
+     "share": 0.06669248593615638,
+     "truth_tokens": 39627,
+     "rate": 0.25639084462613876
+    },
+    "voice/staff": {
+     "edits": 7713,
+     "share": 0.050629837010391164,
+     "truth_tokens": 29561,
+     "rate": 0.2609181015527215
+    },
+    "rest": {
+     "edits": 5451,
+     "share": 0.03578156898011697,
+     "truth_tokens": 8708,
+     "rate": 0.6259761139182362
+    },
+    "accidental/key": {
+     "edits": 3741,
+     "share": 0.02455675097314577,
+     "truth_tokens": 8357,
+     "rate": 0.4476486777551753
+    },
+    "barline/measure": {
+     "edits": 927,
+     "share": 0.006085032919568599,
+     "truth_tokens": 5306,
+     "rate": 0.1747078778741048
+    },
+    "clef/time": {
+     "edits": 525,
+     "share": 0.0034462160547718604,
+     "truth_tokens": 3768,
+     "rate": 0.1393312101910828
+    }
+   },
+   "token_edits_total": 152341,
+   "plus_tokens_predicted": 0
+  },
+  {
+   "run": "tup40k.hidden.s0",
+   "model": "tup40k.hidden",
+   "seed": 0,
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "omr_ned": 0.5485700360566685,
+   "pooled": 0.5485700360566685,
+   "pages": 1396,
+   "scored_at": "2026-11-30T18:20:50Z",
+   "line_classes": {
+    "tuplet lines": {
+     "pages": 314,
+     "ed": 145387,
+     "numsyms": 226204,
+     "pooled": 0.6427251507488816,
+     "share_of_error": 0.3135191902114611,
+     "pooled_on_other_lines": 0.514169837772882
+    },
+    "dynamics/pedal lines": {
+     "pages": 875,
+     "ed": 315725,
+     "numsyms": 555154,
+     "pooled": 0.5687160679739316,
+     "share_of_error": 0.680843860383071,
+     "pooled_on_other_lines": 0.5100281892053953
+    },
+    "wide lines (>1024px at h256)": {
+     "pages": 491,
+     "ed": 132265,
+     "numsyms": 287408,
+     "pooled": 0.46019943773311806,
+     "share_of_error": 0.2852223080008453,
+     "pooled_on_other_lines": 0.5940927861659568
+    },
+    "failed / length-limit lines": {
+     "pages": 74,
+     "ed": 95314,
+     "numsyms": 115856,
+     "pooled": 0.8226936887170281,
+     "share_of_error": 0.20553947805385075,
+     "pooled_on_other_lines": 0.505033722651752
+    }
+   },
+   "musicdiff_categories": {
+    "entire measure insert/delete": {
+     "count": 217537,
+     "share": 0.46910675700737076
+    },
+    "wrong note": {
+     "count": 206370,
+     "share": 0.4450257263987786
+    },
+    "wrong direction": {
+     "count": 8746,
+     "share": 0.018860275248746027
+    },
+    "wrong flag/beam": {
+     "count": 4992,
+     "share": 0.010764977594527802
+    },
+    "wrong slur": {
+     "count": 4456,
+     "share": 0.009609122628448695
+    },
+    "wrong tuplet": {
+     "count": 4401,
+     "share": 0.009490518107675653
+    },
+    "wrong articulation": {
+     "count": 3501,
+     "share": 0.007549716858662227
+    },
+    "entire staff insert/delete": {
+     "count": 2693,
+     "share": 0.005807308626214618
+    },
+    "wrong accidental": {
+     "count": 2034,
+     "share": 0.004386210822770343
+    },
+    "wrong dynamic": {
+     "count": 1668,
+     "share": 0.0035969516481715496
+    },
+    "wrong tie": {
+     "count": 1147,
+     "share": 0.0024734433695759997
+    },
+    "wrong note head": {
+     "count": 996,
+     "share": 0.0021478200489081917
+    },
+    "wrong keysig": {
+     "count": 720,
+     "share": 0.0015526409992107407
+    },
+    "wrong timesig": {
+     "count": 680,
+     "share": 0.0014663831659212552
+    },
+    "wrong ornament": {
+     "count": 676,
+     "share": 0.0014577573825923066
+    },
+    "wrong dot": {
+     "count": 660,
+     "share": 0.0014232542492765125
+    },
+    "wrong barline": {
+     "count": 597,
+     "share": 0.0012873981618455727
+    },
+    "wrong crescendo": {
+     "count": 541,
+     "share": 0.0011666371952402928
+    },
+    "wrong diminuendo": {
+     "count": 511,
+     "share": 0.0011019438202731786
+    },
+    "wrong clef": {
+     "count": 339,
+     "share": 0.0007310351371283905
+    },
+    "wrong fingered tremolo": {
+     "count": 219,
+     "share": 0.00047226163725993365
+    },
+    "wrong staff group": {
+     "count": 90,
+     "share": 0.0001940801249013426
+    },
+    "wrong ottava": {
+     "count": 90,
+     "share": 0.0001940801249013426
+    },
+    "wrong ending": {
+     "count": 54,
+     "share": 0.00011644807494080556
+    },
+    "wrong lyric": {
+     "count": 6,
+     "share": 1.293867499342284e-05
+    },
+    "wrong tempo": {
+     "count": 2,
+     "share": 4.31289166447428e-06
+    }
+   },
+   "total_ed": 463726,
+   "total_numsyms": 845336,
+   "token_classes": {
+    "duration": {
+     "edits": 115487,
+     "share": 0.2599442688779047,
+     "truth_tokens": 104448,
+     "rate": 1.1056889552696079
+    },
+    "rest": {
+     "edits": 60045,
+     "share": 0.13515247278718634,
+     "truth_tokens": 8708,
+     "rate": 6.895383555351401
+    },
+    "pitch": {
+     "edits": 57822,
+     "share": 0.13014882640520758,
+     "truth_tokens": 79237,
+     "rate": 0.7297348460946275
+    },
+    "voice/staff": {
+     "edits": 57641,
+     "share": 0.1297414219989376,
+     "truth_tokens": 29561,
+     "rate": 1.9499002063529651
+    },
+    "chord/backup/forward": {
+     "edits": 52177,
+     "share": 0.11744276080634561,
+     "truth_tokens": 42221,
+     "rate": 1.235806825987068
+    },
+    "beam/stem": {
+     "edits": 27099,
+     "share": 0.06099586743375739,
+     "truth_tokens": 39627,
+     "rate": 0.6838519191460368
+    },
+    "tuplet words": {
+     "edits": 20086,
+     "share": 0.045210634830600796,
+     "truth_tokens": 15772,
+     "rate": 1.2735226984529546
+    },
+    "ornament/articulation": {
+     "edits": 17260,
+     "share": 0.03884972404541321,
+     "truth_tokens": 10725,
+     "rate": 1.6093240093240093
+    },
+    "slur/tie": {
+     "edits": 16240,
+     "share": 0.03655385391063213,
+     "truth_tokens": 15694,
+     "rate": 1.0347903657448707
+    },
+    "barline/measure": {
+     "edits": 12778,
+     "share": 0.028761400570816338,
+     "truth_tokens": 5306,
+     "rate": 2.4082171127026006
+    },
+    "accidental/key": {
+     "edits": 6760,
+     "share": 0.015215766775607955,
+     "truth_tokens": 8357,
+     "rate": 0.8089027162857485
+    },
+    "clef/time": {
+     "edits": 881,
+     "share": 0.0019830015575903266,
+     "truth_tokens": 3768,
+     "rate": 0.23381104033970276
+    }
+   },
+   "token_edits_total": 444276,
+   "plus_tokens_predicted": 0
+  },
+  {
+   "run": "tup40k.hidden.s1",
+   "model": "tup40k.hidden",
+   "seed": 1,
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "omr_ned": 0.4886549505731519,
+   "pooled": 0.4886549505731519,
+   "pages": 1396,
+   "scored_at": "2026-11-30T18:17:48Z",
+   "line_classes": {
+    "tuplet lines": {
+     "pages": 314,
+     "ed": 121779,
+     "numsyms": 208630,
+     "pooled": 0.583707999808273,
+     "share_of_error": 0.33604682287168136,
+     "pooled_on_other_lines": 0.45144670160290146
+    },
+    "dynamics/pedal lines": {
+     "pages": 875,
+     "ed": 250724,
+     "numsyms": 489453,
+     "pooled": 0.5122534747973758,
+     "share_of_error": 0.6918680857757039,
+     "pooled_on_other_lines": 0.4428470580770024
+    },
+    "wide lines (>1024px at h256)": {
+     "pages": 491,
+     "ed": 109610,
+     "numsyms": 262588,
+     "pooled": 0.4174219690161013,
+     "share_of_error": 0.3024666999644027,
+     "pooled_on_other_lines": 0.5277038410231037
+    },
+    "failed / length-limit lines": {
+     "pages": 23,
+     "ed": 33372,
+     "numsyms": 37911,
+     "pooled": 0.8802722165070824,
+     "share_of_error": 0.09208939614279761,
+     "pooled_on_other_lines": 0.467556736631187
+    }
+   },
+   "musicdiff_categories": {
+    "wrong note": {
+     "count": 207823,
+     "share": 0.5734835962658704
+    },
+    "entire measure insert/delete": {
+     "count": 117970,
+     "share": 0.32553596017517183
+    },
+    "wrong direction": {
+     "count": 8724,
+     "share": 0.024073711253439004
+    },
+    "wrong slur": {
+     "count": 4455,
+     "share": 0.012293487349159877
+    },
+    "wrong flag/beam": {
+     "count": 4241,
+     "share": 0.011702958439458368
+    },
+    "wrong tuplet": {
+     "count": 4090,
+     "share": 0.011286276825603568
+    },
+    "wrong articulation": {
+     "count": 3366,
+     "share": 0.009288412663809684
+    },
+    "wrong accidental": {
+     "count": 2201,
+     "share": 0.006073617431088863
+    },
+    "wrong dynamic": {
+     "count": 1670,
+     "share": 0.004608333080380919
+    },
+    "wrong note head": {
+     "count": 1146,
+     "share": 0.0031623650958781634
+    },
+    "wrong tie": {
+     "count": 1007,
+     "share": 0.0027787972526608293
+    },
+    "wrong keysig": {
+     "count": 791,
+     "share": 0.0021827493811864113
+    },
+    "wrong timesig": {
+     "count": 727,
+     "share": 0.0020061426044532503
+    },
+    "wrong dot": {
+     "count": 703,
+     "share": 0.001939915063178315
+    },
+    "wrong ornament": {
+     "count": 667,
+     "share": 0.0018405737512659118
+    },
+    "wrong barline": {
+     "count": 596,
+     "share": 0.0016446506083275614
+    },
+    "wrong crescendo": {
+     "count": 551,
+     "share": 0.0015204739684370576
+    },
+    "wrong diminuendo": {
+     "count": 505,
+     "share": 0.0013935378476600982
+    },
+    "entire staff insert/delete": {
+     "count": 414,
+     "share": 0.001142425086992635
+    },
+    "wrong clef": {
+     "count": 349,
+     "share": 0.0009630588293730183
+    },
+    "wrong fingered tremolo": {
+     "count": 224,
+     "share": 0.0006181237185660634
+    },
+    "wrong ottava": {
+     "count": 90,
+     "share": 0.0002483532797810076
+    },
+    "wrong ending": {
+     "count": 51,
+     "share": 0.00014073352520923763
+    },
+    "wrong staff group": {
+     "count": 18,
+     "share": 4.967065595620152e-05
+    },
+    "wrong lyric": {
+     "count": 6,
+     "share": 1.655688531873384e-05
+    },
+    "wrong tempo": {
+     "count": 2,
+     "share": 5.51896177291128e-06
+    }
+   },
+   "total_ed": 362387,
+   "total_numsyms": 741601,
+   "token_classes": {
+    "duration": {
+     "edits": 68373,
+     "share": 0.2701945457635022,
+     "truth_tokens": 104448,
+     "rate": 0.6546128216911765
+    },
+    "pitch": {
+     "edits": 52059,
+     "share": 0.20572532809591743,
+     "truth_tokens": 79237,
+     "rate": 0.6570036725267236
+    },
+    "chord/backup/forward": {
+     "edits": 28385,
+     "share": 0.11217106433090562,
+     "truth_tokens": 42221,
+     "rate": 0.6722957769830179
+    },
+    "tuplet words": {
+     "edits": 18781,
+     "share": 0.07421824059181746,
+     "truth_tokens": 15772,
+     "rate": 1.1907811311184378
+    },
+    "beam/stem": {
+     "edits": 17948,
+     "share": 0.070926414043019,
+     "truth_tokens": 39627,
+     "rate": 0.45292351174704115
+    },
+    "slur/tie": {
+     "edits": 16232,
+     "share": 0.06414517231704281,
+     "truth_tokens": 15694,
+     "rate": 1.034280616796228
+    },
+    "voice/staff": {
+     "edits": 16033,
+     "share": 0.06335876957609336,
+     "truth_tokens": 29561,
+     "rate": 0.5423700145461926
+    },
+    "rest": {
+     "edits": 13404,
+     "share": 0.052969559495911894,
+     "truth_tokens": 8708,
+     "rate": 1.5392742305925586
+    },
+    "ornament/articulation": {
+     "edits": 13026,
+     "share": 0.05147578946536469,
+     "truth_tokens": 10725,
+     "rate": 1.2145454545454546
+    },
+    "accidental/key": {
+     "edits": 5174,
+     "share": 0.020446471264685774,
+     "truth_tokens": 8357,
+     "rate": 0.6191216943879383
+    },
+    "barline/measure": {
+     "edits": 2665,
+     "share": 0.010531473892614532,
+     "truth_tokens": 5306,
+     "rate": 0.502261590652092
+    },
+    "clef/time": {
+     "edits": 971,
+     "share": 0.00383717116312522,
+     "truth_tokens": 3768,
+     "rate": 0.2576963906581741
+    }
+   },
+   "token_edits_total": 253051,
+   "plus_tokens_predicted": 0
+  },
+  {
+   "run": "tupheavy40k.s0",
+   "model": "tupheavy40k",
+   "seed": 0,
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "omr_ned": 0.41311263316986085,
+   "pooled": 0.41311263316986085,
+   "pages": 1396,
+   "scored_at": "2026-11-30T18:46:40Z",
+   "line_classes": {
+    "tuplet lines": {
+     "pages": 314,
+     "ed": 118240,
+     "numsyms": 196707,
+     "pooled": 0.6010970631446771,
+     "share_of_error": 0.4236823528990207,
+     "pooled_on_other_lines": 0.3358888146353688
+    },
+    "dynamics/pedal lines": {
+     "pages": 875,
+     "ed": 192872,
+     "numsyms": 440959,
+     "pooled": 0.437392138498137,
+     "share_of_error": 0.6911067554832537,
+     "pooled_on_other_lines": 0.36747403959281805
+    },
+    "wide lines (>1024px at h256)": {
+     "pages": 491,
+     "ed": 98958,
+     "numsyms": 255611,
+     "pooled": 0.38714296333099907,
+     "share_of_error": 0.3545903102011273,
+     "pooled_on_other_lines": 0.42892012116131983
+    },
+    "failed / length-limit lines": {
+     "pages": 21,
+     "ed": 20073,
+     "numsyms": 25014,
+     "pooled": 0.8024706164547853,
+     "share_of_error": 0.07192638590783189,
+     "pooled_on_other_lines": 0.398141216510154
+    }
+   },
+   "musicdiff_categories": {
+    "wrong note": {
+     "count": 197279,
+     "share": 0.7068980962243395
+    },
+    "entire measure insert/delete": {
+     "count": 47272,
+     "share": 0.16938694338838386
+    },
+    "wrong direction": {
+     "count": 8735,
+     "share": 0.03129960548522451
+    },
+    "wrong slur": {
+     "count": 4744,
+     "share": 0.016998892778695485
+    },
+    "wrong flag/beam": {
+     "count": 4378,
+     "share": 0.015687426767522942
+    },
+    "wrong tuplet": {
+     "count": 3401,
+     "share": 0.01218660083059514
+    },
+    "wrong articulation": {
+     "count": 2950,
+     "share": 0.01057055937966941
+    },
+    "wrong accidental": {
+     "count": 1860,
+     "share": 0.006664827269893255
+    },
+    "wrong dynamic": {
+     "count": 1703,
+     "share": 0.006102258516466782
+    },
+    "wrong tie": {
+     "count": 1072,
+     "share": 0.0038412337813578334
+    },
+    "wrong dot": {
+     "count": 709,
+     "share": 0.002540517491588343
+    },
+    "wrong ornament": {
+     "count": 691,
+     "share": 0.002476019163170021
+    },
+    "wrong note head": {
+     "count": 662,
+     "share": 0.002372105189607169
+    },
+    "wrong timesig": {
+     "count": 649,
+     "share": 0.00232552306352727
+    },
+    "wrong keysig": {
+     "count": 632,
+     "share": 0.002264607975576633
+    },
+    "wrong barline": {
+     "count": 591,
+     "share": 0.0021176951164015665
+    },
+    "wrong crescendo": {
+     "count": 559,
+     "share": 0.0020030314214356613
+    },
+    "wrong diminuendo": {
+     "count": 517,
+     "share": 0.0018525353217929102
+    },
+    "wrong clef": {
+     "count": 293,
+     "share": 0.001049889457031572
+    },
+    "wrong fingered tremolo": {
+     "count": 231,
+     "share": 0.0008277285480351301
+    },
+    "wrong ottava": {
+     "count": 90,
+     "share": 0.0003224916420916091
+    },
+    "wrong ending": {
+     "count": 51,
+     "share": 0.00018274526385191184
+    },
+    "wrong lyric": {
+     "count": 6,
+     "share": 2.1499442806107274e-05
+    },
+    "wrong tempo": {
+     "count": 2,
+     "share": 7.166480935369092e-06
+    }
+   },
+   "total_ed": 279077,
+   "total_numsyms": 675547,
+   "token_classes": {
+    "duration": {
+     "edits": 46515,
+     "share": 0.27997134980919935,
+     "truth_tokens": 104448,
+     "rate": 0.44534122242647056
+    },
+    "pitch": {
+     "edits": 31135,
+     "share": 0.18739993499536542,
+     "truth_tokens": 79237,
+     "rate": 0.3929351186945493
+    },
+    "chord/backup/forward": {
+     "edits": 19979,
+     "share": 0.12025255504327623,
+     "truth_tokens": 42221,
+     "rate": 0.47320054001563205
+    },
+    "tuplet words": {
+     "edits": 13195,
+     "share": 0.07942001420471645,
+     "truth_tokens": 15772,
+     "rate": 0.8366091808267816
+    },
+    "ornament/articulation": {
+     "edits": 12476,
+     "share": 0.07509239084638442,
+     "truth_tokens": 10725,
+     "rate": 1.1632634032634033
+    },
+    "slur/tie": {
+     "edits": 10970,
+     "share": 0.06602785568971122,
+     "truth_tokens": 15694,
+     "rate": 0.6989932458264305
+    },
+    "beam/stem": {
+     "edits": 10945,
+     "share": 0.06587738199853138,
+     "truth_tokens": 39627,
+     "rate": 0.2762005703182174
+    },
+    "voice/staff": {
+     "edits": 8464,
+     "share": 0.05094437288584464,
+     "truth_tokens": 29561,
+     "rate": 0.2863231961029735
+    },
+    "rest": {
+     "edits": 6827,
+     "share": 0.0410913555873891,
+     "truth_tokens": 8708,
+     "rate": 0.7839917317409278
+    },
+    "accidental/key": {
+     "edits": 3961,
+     "share": 0.023841051630532916,
+     "truth_tokens": 8357,
+     "rate": 0.4739739140840014
+    },
+    "barline/measure": {
+     "edits": 1068,
+     "share": 0.006428236087202514,
+     "truth_tokens": 5306,
+     "rate": 0.20128156803618544
+    },
+    "clef/time": {
+     "edits": 607,
+     "share": 0.0036535012218463724,
+     "truth_tokens": 3768,
+     "rate": 0.16109341825902335
+    }
+   },
+   "token_edits_total": 166142,
+   "plus_tokens_predicted": 0
+  },
+  {
+   "run": "tupheavy40k.s1",
+   "model": "tupheavy40k",
+   "seed": 1,
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "omr_ned": 0.4260037835746181,
+   "pooled": 0.4260037835746181,
+   "pages": 1396,
+   "scored_at": "2026-11-30T18:46:46Z",
+   "line_classes": {
+    "tuplet lines": {
+     "pages": 314,
+     "ed": 107979,
+     "numsyms": 183971,
+     "pooled": 0.5869348973479516,
+     "share_of_error": 0.3892130959632915,
+     "pooled_on_other_lines": 0.3626421837715215
+    },
+    "dynamics/pedal lines": {
+     "pages": 875,
+     "ed": 188718,
+     "numsyms": 423427,
+     "pooled": 0.4456919374532092,
+     "share_of_error": 0.6802389079728507,
+     "pooled_on_other_lines": 0.3894095492276425
+    },
+    "wide lines (>1024px at h256)": {
+     "pages": 491,
+     "ed": 100604,
+     "numsyms": 247230,
+     "pooled": 0.40692472596367757,
+     "share_of_error": 0.3626297178737623,
+     "pooled_on_other_lines": 0.4376791433790587
+    },
+    "failed / length-limit lines": {
+     "pages": 7,
+     "ed": 5592,
+     "numsyms": 6377,
+     "pooled": 0.8769013642778736,
+     "share_of_error": 0.02015650851208778,
+     "pooled_on_other_lines": 0.4215448648464238
+    }
+   },
+   "musicdiff_categories": {
+    "wrong note": {
+     "count": 194694,
+     "share": 0.7017795544085154
+    },
+    "entire measure insert/delete": {
+     "count": 47259,
+     "share": 0.1703462867977032
+    },
+    "wrong direction": {
+     "count": 8682,
+     "share": 0.03129449336587019
+    },
+    "wrong slur": {
+     "count": 4399,
+     "share": 0.015856309181808678
+    },
+    "wrong flag/beam": {
+     "count": 4096,
+     "share": 0.014764137851486326
+    },
+    "wrong articulation": {
+     "count": 3506,
+     "share": 0.01263746760432399
+    },
+    "wrong tuplet": {
+     "count": 3417,
+     "share": 0.012316664804328315
+    },
+    "wrong accidental": {
+     "count": 2137,
+     "share": 0.007702871725738838
+    },
+    "wrong dynamic": {
+     "count": 1687,
+     "share": 0.006080835096547225
+    },
+    "wrong tie": {
+     "count": 922,
+     "share": 0.0033233728269214825
+    },
+    "wrong dot": {
+     "count": 779,
+     "share": 0.0028079256314228144
+    },
+    "wrong note head": {
+     "count": 762,
+     "share": 0.002746648692097798
+    },
+    "entire staff insert/delete": {
+     "count": 737,
+     "share": 0.0026565355460315973
+    },
+    "wrong keysig": {
+     "count": 670,
+     "share": 0.0024150323145741793
+    },
+    "wrong ornament": {
+     "count": 669,
+     "share": 0.0024114277887315313
+    },
+    "wrong timesig": {
+     "count": 603,
+     "share": 0.0021735290831167613
+    },
+    "wrong barline": {
+     "count": 593,
+     "share": 0.0021374838246902813
+    },
+    "wrong crescendo": {
+     "count": 546,
+     "share": 0.0019680711100858238
+    },
+    "wrong diminuendo": {
+     "count": 515,
+     "share": 0.0018563308089637348
+    },
+    "wrong clef": {
+     "count": 379,
+     "share": 0.001366115294363603
+    },
+    "wrong fingered tremolo": {
+     "count": 207,
+     "share": 0.000746136849428142
+    },
+    "wrong ottava": {
+     "count": 90,
+     "share": 0.0003244073258383226
+    },
+    "wrong ending": {
+     "count": 51,
+     "share": 0.00018383081797504946
+    },
+    "wrong staff group": {
+     "count": 27,
+     "share": 9.732219775149678e-05
+    },
+    "wrong tempo": {
+     "count": 2,
+     "share": 7.209051685296058e-06
+    }
+   },
+   "total_ed": 277429,
+   "total_numsyms": 651236,
+   "token_classes": {
+    "duration": {
+     "edits": 39928,
+     "share": 0.2525458248472505,
+     "truth_tokens": 104448,
+     "rate": 0.3822763480392157
+    },
+    "pitch": {
+     "edits": 33724,
+     "share": 0.21330533453087247,
+     "truth_tokens": 79237,
+     "rate": 0.4256092482047528
+    },
+    "chord/backup/forward": {
+     "edits": 15808,
+     "share": 0.09998608493251192,
+     "truth_tokens": 42221,
+     "rate": 0.3744108382084745
+    },
+    "tuplet words": {
+     "edits": 14273,
+     "share": 0.0902771628442398,
+     "truth_tokens": 15772,
+     "rate": 0.9049581536900837
+    },
+    "ornament/articulation": {
+     "edits": 13249,
+     "share": 0.08380033143160745,
+     "truth_tokens": 10725,
+     "rate": 1.2353379953379953
+    },
+    "beam/stem": {
+     "edits": 11474,
+     "share": 0.07257340198099961,
+     "truth_tokens": 39627,
+     "rate": 0.2895500542559366
+    },
+    "slur/tie": {
+     "edits": 11191,
+     "share": 0.07078341829957875,
+     "truth_tokens": 15694,
+     "rate": 0.7130750605326877
+    },
+    "voice/staff": {
+     "edits": 8330,
+     "share": 0.052687505534401845,
+     "truth_tokens": 29561,
+     "rate": 0.2817901965427421
+    },
+    "rest": {
+     "edits": 4597,
+     "share": 0.029076166019405193,
+     "truth_tokens": 8708,
+     "rate": 0.5279053743683969
+    },
+    "accidental/key": {
+     "edits": 3959,
+     "share": 0.025040796447862772,
+     "truth_tokens": 8357,
+     "rate": 0.4737345937537394
+    },
+    "barline/measure": {
+     "edits": 1008,
+     "share": 0.0063756309218099706,
+     "truth_tokens": 5306,
+     "rate": 0.18997361477572558
+    },
+    "clef/time": {
+     "edits": 561,
+     "share": 0.003548342209459716,
+     "truth_tokens": 3768,
+     "rate": 0.14888535031847133
+    }
+   },
+   "token_edits_total": 158102,
+   "plus_tokens_predicted": 0
+  },
+  {
+   "run": "v2_40k.s0",
+   "model": "v2_40k",
+   "seed": 0,
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "omr_ned": 0.3368425316708136,
+   "pooled": 0.3368425316708136,
+   "pages": 1396,
+   "scored_at": "2026-11-30T18:24:07Z",
+   "line_classes": {
+    "tuplet lines": {
+     "pages": 314,
+     "ed": 101007,
+     "numsyms": 183150,
+     "pooled": 0.5514987714987715,
+     "share_of_error": 0.4671967363250354,
+     "pooled_on_other_lines": 0.2511320355710975
+    },
+    "dynamics/pedal lines": {
+     "pages": 875,
+     "ed": 152211,
+     "numsyms": 415425,
+     "pooled": 0.3663982668351688,
+     "share_of_error": 0.7040351899647546,
+     "pooled_on_other_lines": 0.2826131123792025
+    },
+    "wide lines (>1024px at h256)": {
+     "pages": 491,
+     "ed": 82006,
+     "numsyms": 247111,
+     "pooled": 0.33185896216679955,
+     "share_of_error": 0.3793097068428015,
+     "pooled_on_other_lines": 0.3399624043007048
+    },
+    "failed / length-limit lines": {
+     "pages": 2,
+     "ed": 384,
+     "numsyms": 522,
+     "pooled": 0.735632183908046,
+     "share_of_error": 0.0017761496406072212,
+     "pooled_on_other_lines": 0.3365179358037782
+    }
+   },
+   "musicdiff_categories": {
+    "wrong note": {
+     "count": 160405,
+     "share": 0.7419356330770868
+    },
+    "entire measure insert/delete": {
+     "count": 23068,
+     "share": 0.10669848934772755
+    },
+    "wrong direction": {
+     "count": 8815,
+     "share": 0.040772810109251705
+    },
+    "wrong flag/beam": {
+     "count": 3892,
+     "share": 0.01800201666990444
+    },
+    "wrong tuplet": {
+     "count": 3838,
+     "share": 0.01775224562669405
+    },
+    "wrong slur": {
+     "count": 3663,
+     "share": 0.016942802431104822
+    },
+    "wrong articulation": {
+     "count": 2715,
+     "share": 0.012557933005855743
+    },
+    "wrong accidental": {
+     "count": 1758,
+     "share": 0.008131435073404934
+    },
+    "wrong dynamic": {
+     "count": 1696,
+     "share": 0.007844660912681893
+    },
+    "wrong tie": {
+     "count": 846,
+     "share": 0.003913079676962784
+    },
+    "wrong keysig": {
+     "count": 779,
+     "share": 0.0036031785677943366
+    },
+    "wrong ornament": {
+     "count": 707,
+     "share": 0.003270150510180483
+    },
+    "wrong barline": {
+     "count": 602,
+     "share": 0.002784484592826946
+    },
+    "wrong dot": {
+     "count": 592,
+     "share": 0.0027382306959361324
+    },
+    "wrong timesig": {
+     "count": 585,
+     "share": 0.0027058529681125635
+    },
+    "wrong crescendo": {
+     "count": 557,
+     "share": 0.0025763420568182867
+    },
+    "wrong note head": {
+     "count": 524,
+     "share": 0.002423704197078604
+    },
+    "wrong diminuendo": {
+     "count": 519,
+     "share": 0.0024005772486331975
+    },
+    "wrong clef": {
+     "count": 307,
+     "share": 0.0014199946345479606
+    },
+    "wrong fingered tremolo": {
+     "count": 179,
+     "share": 0.0008279447543455536
+    },
+    "wrong ottava": {
+     "count": 92,
+     "share": 0.00042553585139548005
+    },
+    "wrong ending": {
+     "count": 51,
+     "share": 0.00023589487414314657
+    },
+    "wrong lyric": {
+     "count": 6,
+     "share": 2.775233813448783e-05
+    },
+    "wrong tempo": {
+     "count": 2,
+     "share": 9.25077937816261e-06
+    }
+   },
+   "total_ed": 216198,
+   "total_numsyms": 641837,
+   "token_classes": {
+    "duration": {
+     "edits": 24667,
+     "share": 0.24354771825200924,
+     "truth_tokens": 104448,
+     "rate": 0.23616536458333334
+    },
+    "pitch": {
+     "edits": 18682,
+     "share": 0.18445528326849786,
+     "truth_tokens": 79237,
+     "rate": 0.2357736915834774
+    },
+    "tuplet words": {
+     "edits": 13377,
+     "share": 0.1320767757350763,
+     "truth_tokens": 15772,
+     "rate": 0.8481486178037028
+    },
+    "chord/backup/forward": {
+     "edits": 9647,
+     "share": 0.09524890898678937,
+     "truth_tokens": 42221,
+     "rate": 0.22848819307927334
+    },
+    "ornament/articulation": {
+     "edits": 8694,
+     "share": 0.08583953713394285,
+     "truth_tokens": 10725,
+     "rate": 0.8106293706293707
+    },
+    "beam/stem": {
+     "edits": 7406,
+     "share": 0.07312256866965502,
+     "truth_tokens": 39627,
+     "rate": 0.18689277512806923
+    },
+    "slur/tie": {
+     "edits": 6966,
+     "share": 0.06877826267253806,
+     "truth_tokens": 15694,
+     "rate": 0.4438638970307124
+    },
+    "voice/staff": {
+     "edits": 4849,
+     "share": 0.04787622677277305,
+     "truth_tokens": 29561,
+     "rate": 0.1640336930415074
+    },
+    "rest": {
+     "edits": 3294,
+     "share": 0.03252305444205288,
+     "truth_tokens": 8708,
+     "rate": 0.37827285254937987
+    },
+    "accidental/key": {
+     "edits": 2878,
+     "share": 0.02841571059023321,
+     "truth_tokens": 8357,
+     "rate": 0.34438195524709825
+    },
+    "clef/time": {
+     "edits": 421,
+     "share": 0.0041567109654232735,
+     "truth_tokens": 3768,
+     "rate": 0.1117303609341826
+    },
+    "barline/measure": {
+     "edits": 401,
+     "share": 0.003959242511008866,
+     "truth_tokens": 5306,
+     "rate": 0.07557482095740671
+    }
+   },
+   "token_edits_total": 101282,
+   "plus_tokens_predicted": 0
+  },
+  {
+   "run": "v2_40k.s1",
+   "model": "v2_40k",
+   "seed": 1,
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "omr_ned": 0.41525302461698954,
+   "pooled": 0.41525302461698954,
+   "pages": 1396,
+   "scored_at": "2026-11-30T18:24:06Z",
+   "line_classes": {
+    "tuplet lines": {
+     "pages": 314,
+     "ed": 113962,
+     "numsyms": 190408,
+     "pooled": 0.5985147682870468,
+     "share_of_error": 0.42226915666222026,
+     "pooled_on_other_lines": 0.3393143551051231
+    },
+    "dynamics/pedal lines": {
+     "pages": 875,
+     "ed": 186671,
+     "numsyms": 421876,
+     "pooled": 0.4424783585698167,
+     "share_of_error": 0.6916814880687713,
+     "pooled_on_other_lines": 0.3648861388960757
+    },
+    "wide lines (>1024px at h256)": {
+     "pages": 491,
+     "ed": 96831,
+     "numsyms": 246346,
+     "pooled": 0.39306909793542416,
+     "share_of_error": 0.3587927967985771,
+     "pooled_on_other_lines": 0.4287944376578099
+    },
+    "failed / length-limit lines": {
+     "pages": 8,
+     "ed": 10919,
+     "numsyms": 11633,
+     "pooled": 0.9386228831771684,
+     "share_of_error": 0.04045872239513858,
+     "pooled_on_other_lines": 0.40571438419261646
+    }
+   },
+   "musicdiff_categories": {
+    "wrong note": {
+     "count": 194855,
+     "share": 0.722006076774863
+    },
+    "entire measure insert/delete": {
+     "count": 42669,
+     "share": 0.15810360160071144
+    },
+    "wrong direction": {
+     "count": 8696,
+     "share": 0.0322217281754854
+    },
+    "wrong flag/beam": {
+     "count": 3899,
+     "share": 0.014447161701496961
+    },
+    "wrong slur": {
+     "count": 3775,
+     "share": 0.013987698236253149
+    },
+    "wrong articulation": {
+     "count": 3099,
+     "share": 0.011482881280569141
+    },
+    "wrong tuplet": {
+     "count": 2992,
+     "share": 0.011086408774270046
+    },
+    "wrong dynamic": {
+     "count": 1668,
+     "share": 0.006180524677634504
+    },
+    "wrong accidental": {
+     "count": 1437,
+     "share": 0.0053245887060915965
+    },
+    "wrong tie": {
+     "count": 910,
+     "share": 0.003371868978805395
+    },
+    "wrong ornament": {
+     "count": 688,
+     "share": 0.002549281161997925
+    },
+    "wrong note head": {
+     "count": 676,
+     "share": 0.0025048169556840076
+    },
+    "wrong dot": {
+     "count": 667,
+     "share": 0.0024714688009485697
+    },
+    "wrong keysig": {
+     "count": 594,
+     "share": 0.0022009782125389063
+    },
+    "wrong barline": {
+     "count": 584,
+     "share": 0.0021639247072773086
+    },
+    "wrong crescendo": {
+     "count": 545,
+     "share": 0.0020194160367570774
+    },
+    "wrong diminuendo": {
+     "count": 502,
+     "share": 0.0018600859641322068
+    },
+    "wrong timesig": {
+     "count": 500,
+     "share": 0.0018526752630798873
+    },
+    "entire staff insert/delete": {
+     "count": 399,
+     "share": 0.0014784348599377502
+    },
+    "wrong clef": {
+     "count": 364,
+     "share": 0.001348747591522158
+    },
+    "wrong fingered tremolo": {
+     "count": 197,
+     "share": 0.0007299540536534756
+    },
+    "wrong ottava": {
+     "count": 84,
+     "share": 0.0003112494441974211
+    },
+    "wrong ending": {
+     "count": 54,
+     "share": 0.00020008892841262782
+    },
+    "wrong staff group": {
+     "count": 18,
+     "share": 6.669630947087594e-05
+    },
+    "wrong lyric": {
+     "count": 6,
+     "share": 2.223210315695865e-05
+    },
+    "wrong tempo": {
+     "count": 2,
+     "share": 7.410701052319549e-06
+    }
+   },
+   "total_ed": 269880,
+   "total_numsyms": 649917,
+   "token_classes": {
+    "duration": {
+     "edits": 34953,
+     "share": 0.2548542096551925,
+     "truth_tokens": 104448,
+     "rate": 0.33464499080882354
+    },
+    "pitch": {
+     "edits": 32628,
+     "share": 0.23790184397990508,
+     "truth_tokens": 79237,
+     "rate": 0.4117773262491008
+    },
+    "chord/backup/forward": {
+     "edits": 13840,
+     "share": 0.1009121466434316,
+     "truth_tokens": 42221,
+     "rate": 0.327798962601549
+    },
+    "tuplet words": {
+     "edits": 13063,
+     "share": 0.09524677540485166,
+     "truth_tokens": 15772,
+     "rate": 0.8282399188435202
+    },
+    "ornament/articulation": {
+     "edits": 10645,
+     "share": 0.0776163151025527,
+     "truth_tokens": 10725,
+     "rate": 0.9925407925407925
+    },
+    "beam/stem": {
+     "edits": 9866,
+     "share": 0.07193636118382198,
+     "truth_tokens": 39627,
+     "rate": 0.24897166073636662
+    },
+    "slur/tie": {
+     "edits": 7998,
+     "share": 0.05831613792298886,
+     "truth_tokens": 15694,
+     "rate": 0.5096215114056327
+    },
+    "voice/staff": {
+     "edits": 5980,
+     "share": 0.04360221365084689,
+     "truth_tokens": 29561,
+     "rate": 0.20229356246405739
+    },
+    "rest": {
+     "edits": 4192,
+     "share": 0.030565297596045177,
+     "truth_tokens": 8708,
+     "rate": 0.4813964170877354
+    },
+    "accidental/key": {
+     "edits": 2918,
+     "share": 0.02127613033999519,
+     "truth_tokens": 8357,
+     "rate": 0.34916836185233935
+    },
+    "barline/measure": {
+     "edits": 666,
+     "share": 0.0048560324902113755,
+     "truth_tokens": 5306,
+     "rate": 0.12551828119110442
+    },
+    "clef/time": {
+     "edits": 400,
+     "share": 0.0029165360301569828,
+     "truth_tokens": 3768,
+     "rate": 0.10615711252653928
+    }
+   },
+   "token_edits_total": 137149,
+   "plus_tokens_predicted": 0
+  }
+ ],
+ "skipped": [
+  {
+   "run": "audiveris-5.9.0.s0",
+   "set": "issue4_polish_gt_transcription_xml",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "audiveris-5.9.0.s0",
+   "set": "musicorpus-test",
+   "tier": "test",
+   "why": "no predictions"
+  },
+  {
+   "run": "audiveris-5.9.0.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "audiveris-5.9.0.s0",
+   "set": "openscore-lieder-camera",
+   "tier": "test",
+   "why": "no predictions"
+  },
+  {
+   "run": "audiveris-5.9.0.s0",
+   "set": "openscore-quartets-camera",
+   "tier": "test",
+   "why": "no predictions"
+  },
+  {
+   "run": "audiveris-5.9.0.s0",
+   "set": "polish-scores",
+   "tier": "test",
+   "why": "no predictions"
+  },
+  {
+   "run": "audiveris-5.9.0-no-ocr.s0",
+   "set": "issue4_polish_gt_transcription_xml",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "beat.agerender.drawn.s0",
+   "set": "olimpic-drawn",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "beat.agerender.drawn.s1",
+   "set": "olimpic-drawn",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "beat.agerender.drawn.s2",
+   "set": "olimpic-drawn",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "beat1.age.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "beat1.agepaper.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "beat1.agepaper.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "beat1.agepaper.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "beat1.h384d.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "beat1.s512k.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "beat2.agerender.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "beat3.agerender.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "beat3.agerender.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "copista-28m-1.3.4.s0",
+   "set": "musicorpus-test",
+   "tier": "test",
+   "why": "no predictions"
+  },
+  {
+   "run": "copista-28m-1.3.4.s0",
+   "set": "olimpic-scanned",
+   "tier": "confirm",
+   "why": "no predictions"
+  },
+  {
+   "run": "copista-28m-1.3.4.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "copista-28m-1.3.4.s0",
+   "set": "openscore-lieder-camera",
+   "tier": "test",
+   "why": "no predictions"
+  },
+  {
+   "run": "copista-28m-1.3.4.s0",
+   "set": "openscore-quartets-camera",
+   "tier": "test",
+   "why": "no predictions"
+  },
+  {
+   "run": "copista-28m-1.3.4.s0",
+   "set": "polish-scores",
+   "tier": "test",
+   "why": "no predictions"
+  },
+  {
+   "run": "copista-28m-crop.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "copista-28m-dropextra.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "copista-2m-1.3.4.s0",
+   "set": "musicorpus-test",
+   "tier": "test",
+   "why": "no predictions"
+  },
+  {
+   "run": "copista-2m-1.3.4.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "copista-2m-1.3.4.s0",
+   "set": "openscore-lieder-camera",
+   "tier": "test",
+   "why": "no predictions"
+  },
+  {
+   "run": "copista-2m-1.3.4.s0",
+   "set": "openscore-quartets-camera",
+   "tier": "test",
+   "why": "no predictions"
+  },
+  {
+   "run": "copista-2m-1.3.4.s0",
+   "set": "polish-scores",
+   "tier": "test",
+   "why": "no predictions"
+  },
+  {
+   "run": "diag-rescore.stage1-data-recipe.olimpic-syn.n8000.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "diag-rescore.stage1n-data-recipe.olimpic-syn.n8000.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "diag.beat1.h384.at256.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "f2.both.407.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "f2.both.407.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "f2.both.407.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "f2.both.407.s3",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "f2.both.407.s4",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "f2.kern.v226.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "f2.kern.v226.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "f2.kern.v226.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "f2.kern.v226.s3",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "f2.kern.v226.s4",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "f2.kernlmx.407.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "f2.kernlmx.407.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "f2.kernlmx.407.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "f2.kernlmx.407.s3",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "f2.kernlmx.407.s4",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "f3.256k.both.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "f3.256k.both.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "f3.256k.both.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "f3.256k.kern.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "f3.256k.kern.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "f3.256k.kern.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "f3.256k.kernlmx.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "f3.256k.kernlmx.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "f3.256k.kernlmx.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "format.olimpic8k.both.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "format.olimpic8k.both.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "format.olimpic8k.both.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "format.olimpic8k.kern.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "format.olimpic8k.kern.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "format.olimpic8k.kern.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "format.olimpic8k.kernlmx.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "format.olimpic8k.kernlmx.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "format.olimpic8k.kernlmx.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "format.olimpic8k.lmx.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "format.olimpic8k.lmx.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "format.olimpic8k.lmx.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "format2.olimpic8k.both.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "format2.olimpic8k.both.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "format2.olimpic8k.both.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "format2.olimpic8k.kern.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "format2.olimpic8k.kern.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "format2.olimpic8k.kern.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "format2.olimpic8k.kernlmx.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "format2.olimpic8k.kernlmx.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "format2.olimpic8k.kernlmx.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "format2.olimpic8k.kernlmx.s3",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "format2.olimpic8k.kernlmx.s4",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "format2.olimpic8k.lmx.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "format2.olimpic8k.lmx.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "format2.olimpic8k.lmx.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "format2.olimpic8k.lmx.s3",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "format2.olimpic8k.lmx.s4",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "format2.olimpic8k.lmx.lenient.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "format2.olimpic8k.lmx.lenient.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "format2.olimpic8k.lmx.lenient.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "format2.olimpic8k.lmx.lenient.s3",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "format2.olimpic8k.lmx.lenient.s4",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "homr-0.7.1.s0",
+   "set": "olimpic-scanned",
+   "tier": "confirm",
+   "why": "no predictions"
+  },
+  {
+   "run": "homr-0.7.1.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "homr-clean-s1-e12-cleannets-full.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "homr-clean-s1-e12-full.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "homr-clean-s1-e12-n200.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "homr-clean-s1-e6.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "homr-clean-s1-e6-full.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "homr-main.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "homr-main588.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "kern.v226.olimpic8k.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "kern.v226.olimpic8k.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "kern.v226.olimpic8k.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "oemer-0.1.8.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "oracle.kern-roundtrip.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "oracle.lmx-roundtrip.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "rerun.olimpic8k.kernlmx.s4",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "short.olimpic8k.kern.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "short.olimpic8k.kern.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "short.olimpic8k.kern.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "short.olimpic8k.kernlmx.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "short.olimpic8k.kernlmx.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "short.olimpic8k.kernlmx.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "short.olimpic8k.lmx.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "short.olimpic8k.lmx.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "short.olimpic8k.lmx.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "size.2k.both.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "size.2k.both.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "size.2k.both.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "size.2k.kern.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "size.2k.kern.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "size.2k.kern.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "size.2k.kernlmx.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "size.2k.kernlmx.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "size.2k.kernlmx.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "size.2k.lmx.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "size.2k.lmx.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "size.2k.lmx.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "size.4k.both.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "size.4k.both.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "size.4k.both.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "size.4k.kern.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "size.4k.kern.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "size.4k.kern.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "size.4k.kernlmx.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "size.4k.kernlmx.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "size.4k.kernlmx.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "size.4k.lmx.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "size.4k.lmx.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "size.4k.lmx.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "size.8k.both.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "size.8k.both.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "size.8k.both.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "size.8k.kernlmx.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "size.8k.kernlmx.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "size.8k.kernlmx.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "smt.matched.lmx.256k.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "smt.matched.lmx.256k.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "smt.matched.lmx.256k.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "smt.matched.lmx.256k.redecode.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "smt.matched.lmx.256k.redecode.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "smt.matched.lmx.256k.redecode.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "smt.matched.lmx.256k.tupfix.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "smt.matched.lmx.256k.tupfix.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "smt.matched.lmx.256k.tupfix.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "smt.matched.lmx.256k.tupfix3.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "smt.matched.lmx.256k.tupfix3.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "smt.matched.lmx.256k.tupfix3.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "source.abc2k.kern.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "source.abc2k.kern.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "source.abc2k.kern.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "stage1-data-recipe.mix.n4000.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "stage1-data-recipe.olimpic-syn.n2000.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "stage1-data-recipe.olimpic-syn.n4000.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "stage1-data-recipe.olimpic-syn.n8000.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "stage1-data-recipe.olimpic-syn.n8000.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "stage1-data-recipe.olimpic-syn.n8000.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "stage1b.pdmx.n16000.rescored.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "stage1b.pdmx.n16000.rescored.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "stage1b.pdmx.n16000.rescored.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "stage1b.pdmx.n32000.rescored.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "stage1b.pdmx.n32000.rescored.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "stage1b.pdmx.n8000.rescored.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "stage1b.pdmx.n8000.rescored.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "stage1b.pdmx.n8000.rescored.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "stage1c.pdmx.n8000.page.s0",
+   "set": "olimpic-scanned",
+   "tier": "confirm",
+   "why": "no predictions"
+  },
+  {
+   "run": "stage1c.pdmx.n8000.page.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "stage1c.pdmx.n8000.page.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "stage1c.pdmx.n8000.page.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "stage1c.pdmx.n8000.pagetext.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "stage1c.pdmx.n8000.pagetext.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "stage1c.pdmx.n8000.pagetext.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "stage1n-asconv.olimpic-syn.n8000.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "stage1n-asconv.olimpic-syn.n8000.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "stage1n-asconv.olimpic-syn.n8000.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "stage1n-data-recipe-seeds.mix.n8000.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "stage1n-data-recipe-seeds.mix.n8000.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "stage1n-data-recipe-seeds.olimpic-syn.n8000.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "stage1n-data-recipe-seeds.olimpic-syn.n8000.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "stage1n-data-recipe.grandstaff.n2000.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "stage1n-data-recipe.grandstaff.n4000.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "stage1n-data-recipe.grandstaff.n8000.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "stage1n-data-recipe.mix.n2000.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "stage1n-data-recipe.mix.n4000.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "stage1n-data-recipe.mix.n8000.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "stage1n-data-recipe.olimpic-syn.n2000.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "stage1n-data-recipe.olimpic-syn.n4000.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "stage1n-data-recipe.olimpic-syn.n8000.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "t0.C.s0.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "t0.C.s1.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "t0.C.s2.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "t0.K.s0.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "t0.K.s1.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "t0.K.s2.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "t0.P.s0.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "t0.P.s1.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "t0.P.s2.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "transcoda-59M-greedy.s0",
+   "set": "polish-scores",
+   "tier": "test",
+   "why": "no predictions"
+  },
+  {
+   "run": "transcoda-59M-greedy-issue4.s0",
+   "set": "issue4_polish_gt_transcription",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "transcoda-59M-greedy-issue4.s0",
+   "set": "issue4_polish_gt_transcription_xml",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "transcoda-59M-zeroshot-v1.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "vlm.a3.kern.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "vlm.a3.lmx.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "vlm.a3.lmx.s0",
+   "set": "olimpic-scanned.tuning",
+   "tier": "rescore-20261109T110211Z-199a3f",
+   "why": "no predictions"
+  },
+  {
+   "run": "vlm.a3.lmx.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "vlm.a3.lmx.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "vlm.a3.lmx.allbs4.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "vlm.a3.lmx.bs4.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "vlm.a3.lmx.bs4.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "vlm.a3.lmx.bs4.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "vlm.a3.lmx.bs4.tupfix.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "vlm.a3.lmx.bs4.tupfix.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "vlm.a3.lmx.bs4.tupfix.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "vlm.a3.lmx.bs4.tupfix3.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "vlm.a3.lmx.bs4.tupfix3.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "vlm.a3.lmx.bs4.tupfix3.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "vlm.a3.lmx.lenient.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "vlm.a3.lmx.lenient.s1",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "vlm.a3.lmx.lenient.s2",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "vlm.a3b.kern.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "vlm.a3b.lmx.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "zeus-olimpic-1.0.s0",
+   "set": "olimpic-scanned",
+   "tier": "confirm",
+   "why": "no predictions"
+  },
+  {
+   "run": "zeus-olimpic-1.0.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  },
+  {
+   "run": "zeus-olimpic-1.0.lenient.s0",
+   "set": "olimpic-scanned",
+   "tier": "tuning",
+   "why": "no predictions"
+  }
+ ]
+}
