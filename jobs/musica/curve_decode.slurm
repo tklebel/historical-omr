@@ -11,7 +11,7 @@ source ~/musica-env.sh && source $MUSICA_VENV/bin/activate
 RUNS=/scratch/fs201276/rl41113/omr-runs
 cd $RUNS/evalroot   # code copy of the pinned tree with the smb-dev2 and olimpic-drawn manifests (see decode_sets.slurm)
 export PYTHONUNBUFFERED=1 PYTHONPATH=/data/fs201045/rl41113/historical-omr/overlay WANDB_MODE=disabled OMR_JOB=lnz-curve-$SLURM_JOB_ID
-HEROES="hero1.musvitplus.s0 hero1.musvitplus.s1 hero1.musvitplus.s2 hero1.musvitlmx.s0 hero1.musvitwide.s0 hero1.musvitcombo.s0"
+HEROES=${HEROES:-"hero1.musvitplus.s0 hero1.musvitplus.s1 hero1.musvitplus.s2 hero1.musvitlmx.s0 hero1.musvitwide.s0 hero1.musvitcombo.s0"}   # override: sbatch --export=ALL,HEROES="run1 run2" (a second chain for later hero starts, e.g. hero1.mix25.s0 hero1.mix50.s0)
 SETS="olimpic-scanned smb-dev2 olimpic-drawn"
 step() {   # step <log> <command...>: run, kill on a 15-min stall, log EXIT_CODE
   log=$1; shift
