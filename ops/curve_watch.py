@@ -57,7 +57,7 @@ def pick_gpu():
     """Lock the card (0-3) with the most free memory, at least MIN_FREE_MIB free; one decode per card at a time. Returns (index, lockfile) or None."""
     out = subprocess.run(["nvidia-smi", "--query-gpu=index,memory.used,memory.total", "--format=csv,noheader,nounits"], check=True, capture_output=True, text=True).stdout
     allowed = {int(x) for x in os.environ.get("CURVE_GPUS", "0,1,2,3").split(",")}   # Manager 2026-11-30: only a card nothing else uses
-    free = sorted(((int(t) - int(u), int(i)) for i, u, t in (l.split(", ") for l in out.strip().splitlines()) if int(i) in allowed and int(u) < 1024), reverse=True)
+    free = sorted(((int(t) - int(u), int(i)) for i, u, t in (l.split(", ") for l in out.strip().splitlines()) if int(i) in allowed and int(t) - int(u) >= MIN_FREE_MIB), reverse=True)   # 21:40Z: card 1 became shared (persona-vector took it after us); a free-memory floor instead of "idle"
     for mib, i in free:
         if mib < MIN_FREE_MIB:
             break
