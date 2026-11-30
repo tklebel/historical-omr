@@ -150,3 +150,145 @@ def test_olimpic_list_does_not_change_page_mode_and_paper_patch_is_used(tmp_path
     assert out[:50].std() > 3 and out[:50].mean() < 255   # the blank paper now carries the patch texture
     assert (out[STAFF_ROWS] < 128).any()                  # ink still dark
     assert np.array_equal(before, D.degrade(img, np.random.default_rng(1), mode="page"))
+
+
+def v2_line():
+    """Two staves at staff space 14 px, filled noteheads on lines and in spaces, stems, a dot: a small piano line."""
+    import cv2
+    img = np.full((260, 900), 255, np.uint8)
+    for top in (40, 160):
+        for k in range(5):
+            img[top + 14 * k: top + 14 * k + 2, 20:880] = 0
+        for i, x in enumerate(range(80, 840, 60)):
+            y = top + 7 * (i % 9)
+            cv2.ellipse(img, (x, y), (8, 6), -20, 0, 360, 0, -1)
+            img[y - 40: y, x + 7: x + 9] = 0
+            if i % 3 == 0:
+                img[y - 2: y + 2, x + 16: x + 19] = 0
+    return img
+
+
+def test_v2_staff_geometry_finds_the_staff():
+    lines, sp, thick = D.staff_geometry(v2_line() < 128)
+    assert sp == pytest.approx(14, abs=0.5) and thick == pytest.approx(2, abs=0.5)
+    assert lines[40:42, 20:880].all() and not lines[100:158].any() and not lines[:, :20].any()
+
+
+def test_v2_deterministic_uint8_never_larger():
+    img = v2_line()
+    a = D.degrade_v2(img, np.random.default_rng(4))
+    assert a.dtype == np.uint8 and a.shape[0] <= img.shape[0] and a.shape[1] <= img.shape[1]
+    assert np.array_equal(a, D.degrade_v2(img, np.random.default_rng(4)))
+    assert not np.array_equal(a, D.degrade_v2(img, np.random.default_rng(5)))
+
+
+def test_v2_scales_large_lines_to_work_staff_space():
+    import cv2
+    big = cv2.resize(v2_line(), None, fx=2, fy=2, interpolation=cv2.INTER_NEAREST)
+    out = D.degrade_v2(big, np.random.default_rng(0), {})
+    assert out.shape[0] == pytest.approx(big.shape[0] * D.WORK_SP / 28, abs=2)
+
+
+def test_v2_draws_inside_ranges_and_force_checks_them():
+    for s in range(300):
+        for op, sizes in D.draw_v2(np.random.default_rng(s)).items():
+            for k, v in sizes.items():
+                lo, hi = D.V2[op][1][k]
+                assert lo <= v <= hi, (op, k, v)
+    with pytest.raises(ValueError):
+        D.draw_v2(np.random.default_rng(0), {"symbol_shift": {"dy": 0.4}})
+    plan = D.draw_v2(np.random.default_rng(0), {op: None for op in D.V2} | {"rotation": {"deg": 0.5}})
+    assert plan == {"rotation": {"deg": 0.5}}
+
+
+def test_v2_symbol_shift_keeps_pitch_and_symbols():
+    """Each notehead moves at most 0.12 staff spaces up or down (one pitch step is 0.5), and no symbol merges or splits."""
+    import cv2
+    img = v2_line()
+    off = {op: None for op in D.V2}
+    _, sp, _ = D.staff_geometry(img < 128)
+    def heads(a):   # a 5x5 opening keeps the noteheads and drops the 2-px lines, stems and dots
+        ink = (a < 128).astype(np.uint8)
+        n, _, st, cen = cv2.connectedComponentsWithStats(cv2.morphologyEx(ink, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)))
+        return sorted(map(tuple, cen[1:][st[1:, cv2.CC_STAT_AREA] > 40]))
+    before = heads(img)
+    moved = 0
+    for s in range(20):
+        rng = np.random.default_rng(s)
+        out = D.degrade_v2(img, rng, D.draw_v2(rng, off | {"symbol_shift": {"dy": 0.12, "dx": 0.25}}))
+        after = np.array(heads(out))
+        assert len(after) == len(before), f"seed {s}: {len(before)} noteheads became {len(after)}"
+        for x0, y0 in before:
+            x1, y1 = after[np.argmin(np.hypot(after[:, 0] - x0, after[:, 1] - y0))]
+            assert abs(y1 - y0) <= 0.12 * sp + 3 and abs(x1 - x0) <= 0.25 * sp + 3, (s, x0, y0, x1, y1)   # +3: a head touching a line
+            moved += abs(y1 - y0) > 0.5
+    assert moved > 20, "symbols were rarely moved"
+
+
+def test_v2_every_operation_runs_alone_and_changes_the_line():
+    img = (v2_line() * 0.7 + 40).astype(np.uint8)   # grey paper and ink, so contrast and bitonal have something to change
+    off = {op: None for op in D.V2}
+    clean = D.degrade_v2(img, np.random.default_rng(0), {})
+    for op in D.V2:
+        rng = np.random.default_rng(1)
+        out = D.degrade_v2(img, rng, D.draw_v2(rng, off | {op: {k: hi for k, (lo, hi) in D.V2[op][1].items()}}))
+        assert (out.shape == clean.shape or op == "neighbour_ink") and not np.array_equal(out[: clean.shape[0]], clean), op
+
+
+def test_train_smt_age_v2_changes_pixels_and_keeps_model_height(tmp_path):
+    import cv2
+    import train_smt as T
+    p = str(tmp_path / "l.png")
+    cv2.imwrite(p, v2_line())
+    np.random.seed(2)
+    aged = T.load_image(p, 1.0, ("v2", 1.0))
+    assert aged.shape[0] == T.HEIGHT and not np.array_equal(aged, T.load_image(p, 1.0))
+
+
+def test_v2_move_symbols_moves_every_pixel_of_a_symbol_together_and_refuses_collisions():
+    import cv2
+    ink = np.zeros((60, 80), np.float32)
+    ink[20:30, 10:20] = 1          # symbol 1
+    ink[20:30, 23:33] = 1          # symbol 2, 3 px to the right of symbol 1
+    n, lab, stats, _ = cv2.connectedComponentsWithStats((ink > 0.5).astype(np.uint8))
+    for s in range(200):
+        out, out_lab = D._move_symbols(ink, lab, stats, np.random.default_rng(s), 2.0, 4.0)
+        assert out.sum() == ink.sum() and (out_lab > 0).sum() == (lab > 0).sum()
+        for k in (1, 2):
+            ys0, xs0 = np.nonzero(lab == k)
+            ys1, xs1 = np.nonzero(out_lab == k)
+            dy, dx = ys1.min() - ys0.min(), xs1.min() - xs0.min()
+            assert abs(dy) <= 2 and abs(dx) <= 4 and np.array_equal(ys1 - dy, ys0) and np.array_equal(xs1 - dx, xs0)
+        assert out_lab[out > 0.5].min() > 0 and not ((out_lab == 1)[:, :-1] & (out_lab == 2)[:, 1:]).any(), "symbols touch"
+
+
+
+def test_v2_neighbour_ink_brings_staff_lines_not_only_barlines():
+    """Found in the viewer: the strip came from the middle of the line (between the staves), so the edges got barlines
+    without staff lines. Now the top edge carries the bottom of the lower staff and the bottom edge the top of the upper one."""
+    import cv2
+    img = np.full((360, 900), 255, np.uint8)
+    for top in (60, 240):                            # a grand staff: two staves with a wide gap, as in the real lines
+        for k in range(5):
+            img[top + 14 * k: top + 14 * k + 2, 20:880] = 0
+    img[60:298, 450:452] = 0                         # a barline through both staves and the gap between them
+    rng = np.random.default_rng(0)
+    plan = D.draw_v2(rng, dict.fromkeys(D.V2) | {"neighbour_ink": {"height": 0.12}})
+    out = D.degrade_v2(img, rng, plan)
+    sh = int(img.shape[0] * 0.12)
+    assert out.shape[0] == img.shape[0] + 2 * sh, "the neighbour strips go into new margin rows"
+    assert np.array_equal(out[sh:-sh] < 128, img < 128), "the line's own ink is not covered"
+    for edge in (out[:sh], out[-sh:]):
+        long_rows = cv2.morphologyEx((edge < 128).astype(np.uint8), cv2.MORPH_OPEN, np.ones((1, 301), np.uint8)).any(1)
+        assert long_rows.sum() >= 2, "no staff lines in the neighbour strip"
+
+
+def test_v2_empty_plan_keeps_every_ink_pixel():
+    """Found by the neighbour test: an even closing kernel dropped the top row of some symbol pieces in every call."""
+    img = np.full((360, 900), 255, np.uint8)
+    for top in (60, 240):
+        for k in range(5):
+            img[top + 14 * k: top + 14 * k + 2, 20:880] = 0
+    img[60:298, 450:452] = 0
+    for line in (img, v2_line()):
+        assert np.array_equal(D.degrade_v2(line, np.random.default_rng(0), {}) < 128, line < 128)

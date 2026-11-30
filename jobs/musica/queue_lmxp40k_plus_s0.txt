@@ -1,0 +1,1 @@
+lmxp40k.plus.s0 --recipe olimpic-synthetic-lmxplus:1 --target lmxplus --lines 8000 --seed 0 --issue 131 --group lmxp40k --no-wandb --steps 40000 --age olimpic --age-share 1.0

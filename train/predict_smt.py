@@ -32,6 +32,17 @@ def run_target(run: Path) -> str:
     return "lmx" if t == "kern-lmx" else t   # kern-lmx ends on LMX targets: decoded and scored as LMX
 
 
+def run_encoder(run: Path) -> str:
+    """Manifest field `encoder` (train_smt --encoder): convnext (every run before 2026-11-30 has no field) or musvit; the model is rebuilt to match before last.pt is loaded."""
+    return json.loads((run / "manifest.json").read_text()).get("encoder", "convnext")
+
+
+def run_dims(run: Path) -> dict:
+    """Manifest fields `d_model` and `dim_ff` (train_smt --d-model, --dim-ff); absent (every run before 2026-11-30) = 256 and 256."""
+    m = json.loads((run / "manifest.json").read_text())
+    return {"d_model": m.get("d_model", 256), "dim_ff": m.get("dim_ff", 256)}
+
+
 def split_both(toks: list[str]) -> tuple[list[str], list[str]]:
     """Target 'both': kern tokens, <sep>, LMX tokens. No <sep> (the kern part never ended): the LMX part is empty."""
     k = toks.index("<sep>") if "<sep>" in toks else len(toks)
@@ -90,7 +101,7 @@ def decode(run: Path, eval_set: str, tier: str):
     ck = torch.load(run / "last.pt", map_location="cuda", weights_only=False)
     w2i = ck["w2i"]
     i2w = {i: t for t, i in w2i.items()}
-    model = model_for(w2i).cuda().eval()
+    model = model_for(w2i, encoder=run_encoder(run), pretrained=False, **run_dims(run)).cuda().eval()
     model.load_state_dict(ck["model"])
     ids_file = os.environ.get("DECODE_IDS")
     out = run / "pred" / f"{eval_set}.{tier}{suffix}{'.subset' if ids_file else ''}.jsonl"
@@ -136,12 +147,17 @@ def _convert_one(job):
     target, text, path = job
     from train.kern_target import ekern_to_musicxml
     from train.lmx_target import lmx_to_musicxml
+    if target == "lmxplus":   # LMX-plus (train/lmxplus_target.py): the decoded text sits in the "lmx" key like every non-kern target
+        from train.lmxplus_target import lmxplus_to_musicxml
+        return lmxplus_to_musicxml(text, path)
     return (ekern_to_musicxml if target == "kern" else lmx_to_musicxml)(text, path)
 
 
 def _converter_hash(target: str) -> str:
     """Changes when the converter code changes (a rule change such as LMX_STRICT must reconvert); the external hum2xml binary is not hashed."""
     files = ["train/kern_target.py", "eval/convert_kern.py"] if target == "kern" else ["train/lmx_target.py"]
+    if target == "lmxplus":
+        files = ["train/lmx_target.py", "train/lmxplus_target.py"]
     return hashlib.sha256(b"".join((ROOT / f).read_bytes() for f in files)).hexdigest()[:16]
 
 
