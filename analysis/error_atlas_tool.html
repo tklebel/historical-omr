@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OMR Error Atlas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: three panes like a file browser. Left: folders (kinds of mistakes, lines). Middle: where they are found. Right: the bar itself (scan, true score, prediction). */
+:root {
+  --bg: #f4f5f7; --pane: #ffffff; --fg: #1b1f24; --muted: #5f6873; --line: #dde1e6; --hover: #eef1f5; --sel: #e3ebf6; --selbar: #2f5d9a;
+  --paper: #ffffff;
+  --c-timing: #d1352b; --c-pitch: #1f6fd1; --c-harmony: #1f9447; --c-missing: #d99a00; --c-start: #7b52c7; --c-notation: #6b7280;
+  --homr: #2f6f8f; --smt: #c0612b;
+  --f-homr: #2a78d6; --f-roundc: #eb6834; --f-convnext: #1baf7a; --f-musvit: #b5459b;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif; --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121519; --pane: #1a1e23; --fg: #e5e8ec; --muted: #98a2ad; --line: #2c333b; --hover: #222830; --sel: #23324a; --selbar: #7fa8e0;
+  --c-timing: #e0564c; --c-pitch: #4b8ddb; --c-harmony: #36a663; --c-missing: #c07f10; --c-start: #a98be8; --c-notation: #9aa3ad;
+  --homr: #6fb3d4; --smt: #ec9562; --f-homr: #3987e5; --f-roundc: #d95926; --f-convnext: #199e70; --f-musvit: #c45bb0; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121519; --pane: #1a1e23; --fg: #e5e8ec; --muted: #98a2ad; --line: #2c333b; --hover: #222830; --sel: #23324a; --selbar: #7fa8e0;
+  --c-timing: #e0564c; --c-pitch: #4b8ddb; --c-harmony: #36a663; --c-missing: #c07f10; --c-start: #a98be8; --c-notation: #9aa3ad;
+  --homr: #6fb3d4; --smt: #ec9562; --f-homr: #3987e5; --f-roundc: #d95926; --f-convnext: #199e70; --f-musvit: #c45bb0; color-scheme: dark }
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.45 var(--sans); }
+.app { height: 100%; display: grid; grid-template-rows: auto auto 1fr; }
+header.top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); background: var(--pane); border-bottom: 1px solid var(--line); }
+.brand { font-weight: 600; font-size: 15px; letter-spacing: .01em; }
+.brand small { font-weight: 400; color: var(--muted); margin-left: 8px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; background: transparent; color: var(--fg); padding: 6px 12px; font: 500 13px var(--sans); cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--sel); color: var(--selbar); }
+.seg button:focus-visible, .tree button:focus-visible, .row:focus-visible, .btn:focus-visible { outline: 2px solid var(--selbar); outline-offset: -2px; }
+.search { display: flex; gap: 6px; align-items: center; }
+.msel { padding: 5px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--pane); color: var(--fg); font: 500 13px var(--sans); max-width: 210px; }
+.search input { width: 150px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--pane); color: var(--fg); font: 13px var(--mono); }
+.spacer { flex: 1; }
+.hint { color: var(--muted); font-size: 12px; }
+.panes { display: grid; grid-template-columns: 290px 360px minmax(0, 1fr); min-height: 0; }
+.pane { min-height: 0; overflow: auto; border-right: 1px solid var(--line); }
+.pane.left { background: var(--pane); }
+.pane.mid { background: var(--bg); }
+.pane.right { background: var(--bg); border-right: 0; }
+@media (max-width: 1100px) { .panes { grid-template-columns: 250px minmax(0, 1fr); } .pane.right { grid-column: 1 / -1; border-top: 1px solid var(--line); } .app { height: auto; } .pane { max-height: 70vh; } .pane.right { max-height: none; } }
+@media (max-width: 700px) { .panes { grid-template-columns: minmax(0, 1fr); } .pane { max-height: 50vh; } }
+/* tree */
+.tree { padding: 8px 0 24px; }
+.tree h4 { margin: 14px 16px 4px; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+.tree button { display: grid; grid-template-columns: 14px 1fr auto auto; gap: 8px; align-items: center; width: 100%; text-align: left; border: 0; background: transparent; color: var(--fg); padding: 5px 12px 5px 16px; font: 13px var(--sans); cursor: pointer; }
+.tree button:hover { background: var(--hover); }
+.tree button[aria-current="true"] { background: var(--sel); box-shadow: inset 3px 0 0 var(--selbar); }
+.tree .cat { font-weight: 600; }
+.tree .cat .chev { transition: transform .15s; }
+.tree .cat[aria-expanded="false"] .chev { transform: rotate(-90deg); }
+.tree .kind { padding-left: 34px; grid-template-columns: 10px 1fr auto auto; }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.num { font: 12px var(--mono); font-variant-numeric: tabular-nums; color: var(--muted); text-align: right; min-width: 38px; }
+.num.h { color: var(--homr); } .num.s { color: var(--smt); }
+.num.zero { opacity: .35; }
+.colhead { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; padding: 2px 12px 2px 34px; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.colhead span { min-width: 38px; text-align: right; }
+/* list */
+.listhead { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 12px 16px 10px; border-bottom: 1px solid var(--line); display: grid; gap: 6px; }
+.listhead h2 { margin: 0; font-size: 15px; }
+.listhead p { margin: 0; color: var(--muted); font-size: 12.5px; }
+.filter { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.filter input { flex: 1; min-width: 0; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--pane); color: var(--fg); font: 12.5px var(--sans); }
+.filter select { padding: 5px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--pane); color: var(--fg); font: 12.5px var(--sans); }
+.rows { display: grid; }
+.row { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 8px 16px; border-bottom: 1px solid var(--line); cursor: pointer; background: transparent; border-left: 0; border-right: 0; border-top: 0; text-align: left; color: var(--fg); font: inherit; }
+.row:hover { background: var(--hover); }
+.row[aria-current="true"] { background: var(--sel); box-shadow: inset 3px 0 0 var(--selbar); }
+.row .loc { font: 500 13px var(--mono); }
+.row .cnt { font: 12px var(--mono); color: var(--muted); align-self: start; text-align: right; }
+.row .txt { grid-column: 1 / -1; color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere; }
+.more { margin: 12px 16px; }
+.btn { border: 1px solid var(--line); background: var(--pane); color: var(--fg); border-radius: 6px; padding: 5px 10px; font: 500 12.5px var(--sans); cursor: pointer; }
+.btn:hover { background: var(--hover); }
+.btn[aria-pressed="true"] { background: var(--sel); color: var(--selbar); }
+/* viewer */
+.viewer { padding: 16px max(16px, env(safe-area-inset-right, 0px)) 40px 20px; display: grid; gap: 16px; }
+.vhead { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; }
+.vhead h2 { margin: 0; font-size: 18px; font-family: var(--mono); font-weight: 500; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 999px; font-size: 12px; border: 1px solid var(--line); background: var(--pane); }
+.meta { color: var(--muted); font-size: 12.5px; }
+.meta b { color: var(--fg); font-weight: 500; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.card { background: var(--pane); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; min-width: 0; }
+.card > .ttl { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 12px; border-bottom: 1px solid var(--line); font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.card > .ttl b { color: var(--fg); font-weight: 600; letter-spacing: .03em; }
+.card > .ttl .h { color: var(--homr); } .card > .ttl .s { color: var(--smt); }
+.paper { background: var(--paper); color: #000; padding: 6px; overflow-x: auto; min-height: 90px; display: flex; align-items: center; justify-content: center; }
+.paper svg { max-width: 100%; height: auto; }
+.paper.wide svg { max-width: none; }
+.paper .msg { color: #555; font-size: 13px; padding: 20px; }
+.scan { position: relative; background: var(--paper); overflow: hidden; }
+.scan img { display: block; width: 100%; height: auto; }
+.scan .box { position: absolute; top: 0; bottom: 0; outline: 2px solid var(--c-timing); background: rgba(200, 54, 74, .10); pointer-events: none; }
+.scan.crop { overflow: hidden; }
+.scores { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.errs { display: grid; gap: 0; }
+.err { display: grid; grid-template-columns: 10px auto 1fr; gap: 10px; align-items: baseline; padding: 6px 12px; border-top: 1px solid var(--line); font-size: 13px; }
+.err:first-child { border-top: 0; }
+.err .k { font-weight: 500; white-space: nowrap; }
+.err .t { color: var(--muted); overflow-wrap: anywhere; }
+.err.sel { background: var(--sel); }
+.err .who { font: 11px var(--mono); padding: 0 5px; border-radius: 3px; border: 1px solid currentColor; }
+.who.h { color: var(--homr); } .who.s { color: var(--smt); }
+table.el { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.el th, table.el td { padding: 5px 12px; border-top: 1px solid var(--line); text-align: right; font-variant-numeric: tabular-nums; }
+table.el th:first-child, table.el td:first-child { text-align: left; }
+table.el th { font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); font-weight: 500; border-top: 0; }
+table.el td.miss { color: var(--c-timing); font-weight: 600; }
+table.el td.add { color: var(--c-pitch); font-weight: 600; }
+.two { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); }
+.legend span { display: inline-flex; gap: 6px; align-items: center; }
+/* overview */
+.ov { padding: 20px max(16px, env(safe-area-inset-right, 0px)) 48px 20px; display: grid; gap: 20px; max-width: 1100px; }
+.ov h2 { margin: 0; font-size: 20px; }
+.ov p { margin: 0; max-width: 75ch; color: var(--muted); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.tile { background: var(--pane); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: grid; gap: 2px; }
+.tile .v { font: 500 22px var(--mono); font-variant-numeric: tabular-nums; }
+.tile .l { font-size: 12px; color: var(--muted); }
+.tbl { overflow-x: auto; background: var(--pane); border: 1px solid var(--line); border-radius: 8px; }
+.tbl table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 13px; }
+.tbl th, .tbl td { padding: 6px 12px; border-top: 1px solid var(--line); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tbl th:first-child, .tbl td:first-child { text-align: left; white-space: normal; }
+.tbl thead th { border-top: 0; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 500; }
+.tbl tr.cat td { font-weight: 600; background: var(--hover); }
+.tbl td a { color: inherit; text-decoration: none; border-bottom: 1px dotted var(--muted); cursor: pointer; }
+.barcell { display: inline-block; height: 7px; border-radius: 2px; vertical-align: middle; margin-left: 6px; }
+.loading { color: var(--muted); padding: 24px; }
+.empty { color: var(--muted); padding: 24px 16px; }
+
+/* distribution strip */
+.dist { background: var(--pane); border-bottom: 1px solid var(--line); padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 8px 28px; }
+.dist.closed { grid-template-columns: 1fr; }
+.dist.closed .dk, .dist.closed .dm { display: none; }
+.dist h3 { margin: 0; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.dist h3 .btn { text-transform: none; letter-spacing: 0; font-weight: 500; padding: 2px 8px; font-size: 12px; }
+.dm { display: grid; gap: 4px; align-content: start; min-width: 0; }
+.dmrows { display: grid; gap: 3px; max-height: 190px; overflow: auto; padding-right: 4px; }
+.dmrow { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 8px; align-items: center; }
+.dmrow.cur .dmlab b { text-decoration: underline; }
+.dmlab { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 12px; cursor: pointer; background: none; border: 0; padding: 0; color: var(--fg); text-align: left; }
+.dmlab b { white-space: nowrap; }
+.dmlab b { font-weight: 600; } .dmlab span { color: var(--muted); font: 12px var(--mono); font-variant-numeric: tabular-nums; }
+.stack { display: flex; gap: 2px; height: 18px; }
+.seg2 { border: 0; padding: 0 6px; min-width: 3px; color: #fff; font: 500 11.5px var(--sans); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: clip; cursor: pointer; }
+.seg2:first-child { border-radius: 4px 0 0 4px; } .seg2:last-child { border-radius: 0 4px 4px 0; }
+.seg2:hover, .seg2[aria-pressed="true"] { outline: 2px solid var(--fg); outline-offset: 1px; position: relative; z-index: 1; }
+.seg2.dark { color: #1b1f24; }
+.dlegend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); }
+.dlegend button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; padding: 0; }
+.dlegend button[aria-pressed="true"] { color: var(--fg); font-weight: 600; }
+.dk { min-width: 0; display: grid; gap: 4px; align-content: start; }
+.dkrows { max-height: 150px; overflow: auto; display: grid; gap: 1px; padding-right: 4px; }
+.dkrow { display: grid; grid-template-columns: minmax(140px, 1.3fr) repeat(var(--nc), 1fr); gap: 10px; align-items: center; font-size: 12.5px; }
+.dkrow .kl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dkrow button.kb { display: grid; grid-template-columns: 1fr 52px; gap: 6px; align-items: center; border: 0; background: none; padding: 2px 0; cursor: pointer; color: var(--fg); font: 12px var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+.dkrow button.kb:hover { background: var(--hover); }
+.dkrow .track { height: 9px; position: relative; }
+.dkrow .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 3px 3px 0; }
+.dkhead { display: grid; grid-template-columns: minmax(140px, 1.3fr) repeat(var(--nc), 1fr); gap: 10px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.tip { position: fixed; z-index: 50; pointer-events: none; background: var(--fg); color: var(--bg); font: 12px var(--sans); padding: 5px 8px; border-radius: 5px; max-width: 320px; display: none; }
+@media (max-width: 900px) { .dist { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">OMR Error Atlas<small id="setlabel">loading…</small></div>
+    <div class="seg" role="group" aria-label="Test set">
+      <button id="set-olimpic" aria-pressed="false">OLiMPiC tuning</button>
+      <button id="set-smb" aria-pressed="false">SMB dev2</button>
+    </div>
+    <div class="search"><label for="msel" class="hint">Model</label><select id="msel" class="msel"></select><label for="rsel" class="hint">compare with</label><select id="rsel" class="msel"></select></div>
+    <div class="search"><label for="goto" class="hint">Line</label><input id="goto" placeholder="line id" autocomplete="off"><button class="btn" id="gobtn">Open</button></div>
+    <div class="spacer"></div>
+    <span class="hint" id="kbd">↑ ↓ or j k: next mistake</span>
+  </header>
+  <section class="dist" id="dist" aria-label="Distribution of mistakes"></section>
+  <div class="panes">
+    <nav class="pane left" aria-label="Folders"><div class="tree" id="tree"></div></nav>
+    <section class="pane mid" aria-label="Where found"><div id="list"></div></section>
+    <main class="pane right" id="right"><div class="loading">Loading…</div></main>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/verovio@6.3.0/dist/verovio-toolkit-wasm.js"></script>
+<script>
+// catch the runtime start as early as possible: it may finish before the app code runs
+window.__vrvReady = new Promise(ok => {
+  if (!window.verovio) { ok(false); return; }
+  let done = false;
+  const finish = () => { if (!done) { done = true; ok(true); } };
+  verovio.module.onRuntimeInitialized = finish;
+  const poll = setInterval(() => { try { const t = new verovio.toolkit(); t.getVersion(); clearInterval(poll); finish(); } catch (e) { /* not ready yet */ } }, 250);
+  setTimeout(() => clearInterval(poll), 120000);
+});
+</script>
+<script>
+"use strict";
+const CAT_VAR = {"Timing":"--c-timing","Pitch":"--c-pitch","Harmony":"--c-harmony","Missing or extra":"--c-missing","Line start":"--c-start","Notation elements":"--c-notation"};
+const CAT_HEX = {"Timing":"#d1352b","Pitch":"#1f6fd1","Harmony":"#1f9447","Missing or extra":"#d99a00","Line start":"#7b52c7","Notation elements":"#6b7280"};
+const CAT_NOTE = {
+  "Timing":"Right pitch, wrong length or wrong beat; tuplets; rests.",
+  "Pitch":"Right moment, wrong pitch.",
+  "Harmony":"Right moment, a chord note missing or added.",
+  "Missing or extra":"Notes, rests or bars dropped or invented.",
+  "Line start":"Key, time signature, clef and bar count of the line.",
+  "Notation elements":"Thomas Klebel's count, per bar: marks without pitch."};
+let S = null;                      // summary
+const SETS = {olimpic: {dir: "data_olimpic", label: "OLiMPiC tuning"}, smb: {dir: "data_smb", label: "SMB dev2"}};
+const QS = new URLSearchParams(location.search);
+const SET = SETS[QS.get("set")] ? QS.get("set") : "olimpic";
+const DATA = SETS[SET].dir;
+const chunks = {}, waiting = {};
+let model = null, ref = null, view = {type: "overview"}, listItems = [], listShown = 200, cur = -1;
+let tk = null, tkReady = null;
+let opts = {span: "bar", only: false, cmp: true};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const lab = m => m === "both" ? "all models" : (S.labels && S.labels[m]) || m;
+const mName = lab;
+const col = m => m === "both" ? "var(--c-start)" : `var(--f-${(S.family && S.family[m]) || "roundc"})`;
+const mId = m => m;
+const fmt = n => n.toLocaleString("en");
+
+window.ATLAS_SUMMARY = d => { S = d; };
+window.ATLAS_CHUNK = d => { chunks[d.chunk] = d.lines; (waiting[d.chunk] || []).forEach(f => f()); delete waiting[d.chunk]; };
+function loadScript(src) { return new Promise((ok, bad) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); bad(new Error("could not load " + src)); }; document.head.appendChild(s); }); }
+function getLine(li) {
+  const meta = S.lines[li], c = meta.chunk;
+  const pick = () => chunks[c].find(l => l.id === meta.id);
+  if (chunks[c]) return Promise.resolve(pick());
+  return new Promise((ok, bad) => {
+    (waiting[c] = waiting[c] || []).push(() => ok(pick()));
+    if (waiting[c].length === 1) loadScript(`${DATA}/chunk_${String(c).padStart(3, "0")}.js`).catch(e => { delete waiting[c]; bad(e); });
+  });
+}
+function verovioReady() {
+  if (tkReady) return tkReady;
+  tkReady = new Promise((ok, bad) => {
+    if (!window.verovio) { bad(new Error("The music engraver (Verovio) did not load. It needs internet access to cdn.jsdelivr.net.")); return; }
+    window.__vrvReady.then(okk => { if (!okk) { bad(new Error("Verovio did not start")); return; } tk = new verovio.toolkit(); ok(tk); });
+  });
+  return tkReady;
+}
+
+/* ---------- units ---------- */
+function unitOf(k) {
+  const c = S.kinds[k].cat;
+  if (c === "Notation elements") return "marks";
+  if (k === "bar_missed" || k === "bar_extra") return "bars";
+  if (k === "key" || k === "clef") return "staves";
+  if (c === "Line start") return "lines";
+  if (k.startsWith("rest") || k === "rest_as_note") return "rests";
+  if (k.startsWith("tuplet")) return "notes and rests";
+  return "notes";
+}
+const CAT_UNIT = {"Timing": "notes and rests", "Pitch": "notes", "Harmony": "notes", "Missing or extra": "notes, rests, bars", "Line start": "lines or staves", "Notation elements": "marks"};
+const lineLevel = k => S.kinds[k].cat === "Line start" || k === "line_failed";
+
+/* ---------- MusicXML slicing and colouring ---------- */
+function prepXml(xml, b0, b1, colors) {
+  const doc = new DOMParser().parseFromString(xml, "application/xml");
+  if (doc.querySelector("parsererror")) throw new Error("MusicXML does not parse");
+  const noteById = {};
+  doc.querySelectorAll("note").forEach(n => { const id = n.getAttribute("id"); if (id) noteById[id] = n; });
+  for (const [id, col] of Object.entries(colors)) {
+    const n = noteById[id]; if (!n) continue;
+    n.setAttribute("color", col);
+    n.querySelectorAll("stem, beam, notehead, accidental, dot").forEach(x => x.setAttribute("color", col));
+  }
+  if (b0 === null) return new XMLSerializer().serializeToString(doc);
+  for (const part of doc.querySelectorAll("part")) {
+    const ms = Array.from(part.children).filter(x => x.tagName === "measure");
+    if (!ms.length) continue;
+    const lo = Math.min(b0, ms.length - 1), hi = Math.min(b1, ms.length - 1);
+    const carry = new Map();
+    for (let i = 0; i <= lo; i++) {
+      for (const child of Array.from(ms[i].children)) {
+        if (i === lo && child.tagName === "note") break;
+        if (child.tagName !== "attributes") continue;
+        for (const a of Array.from(child.children)) carry.set(a.tagName + (a.getAttribute("number") || ""), a);
+      }
+    }
+    const keep = ms.slice(lo, hi + 1);
+    const first = keep[0];
+    for (const child of Array.from(first.children)) { if (child.tagName === "note") break; if (child.tagName === "attributes") first.removeChild(child); }
+    const at = doc.createElement("attributes");
+    for (const tag of ["divisions", "key", "time", "staves", "clef"]) for (const [, v] of carry) if (v.tagName === tag) at.appendChild(v.cloneNode(true));
+    first.insertBefore(at, first.firstChild);
+    keep.forEach(m => m.querySelectorAll("print").forEach(p => p.remove()));
+    ms.forEach(m => { if (!keep.includes(m)) part.removeChild(m); });
+  }
+  return new XMLSerializer().serializeToString(doc);
+}
+async function render(el, xml, b0, b1, colors, whole) {
+  el.innerHTML = '<div class="msg">Engraving…</div>';
+  if (!xml) { el.innerHTML = '<div class="msg">No prediction for this line.</div>'; return; }
+  try {
+    await verovioReady();
+    const x = prepXml(xml, whole ? null : b0, b1, colors);
+    const w = Math.max(320, el.clientWidth - 12);
+    tk.setOptions({ scale: 36, pageWidth: Math.round(w * 100 / 36), adjustPageHeight: true, adjustPageWidth: !whole, breaks: whole ? "auto" : "none",
+      header: "none", footer: "none", svgViewBox: true, pageMarginLeft: 30, pageMarginRight: 30, pageMarginTop: 20, pageMarginBottom: 20, spacingSystem: 6 });
+    if (!tk.loadData(x)) throw new Error("Verovio could not read it");
+    let svg = ""; for (let p = 1; p <= tk.getPageCount(); p++) svg += tk.renderToSVG(p);
+    el.innerHTML = svg;
+  } catch (e) { el.innerHTML = `<div class="msg">${esc(e.message)}</div>`; }
+}
+
+/* ---------- tree ---------- */
+const openCats = new Set(["Timing", "Pitch", "Harmony", "Missing or extra"]);
+function kindsByCat() { const o = {}; for (const [k, v] of Object.entries(S.kinds)) (o[v.cat] = o[v.cat] || []).push(k); return o; }
+function count(k, m) { return S.totals[k][m] || 0; }
+function drawTree() {
+  const t = $("#tree"); const kc = kindsByCat();
+  const both = model === "both";
+  const cols = both ? ["both"] : (ref && ref !== model ? [model, ref] : [model]);
+  let h = `<h4>Start</h4><button data-go="overview" ${view.type === "overview" ? 'aria-current="true"' : ""}><span></span><span>Overview and Thomas' element table</span><span></span><span></span></button>`;
+  h += `<h4>Kinds of mistake</h4><div class="colhead"><span style="text-align:left">count</span>${cols.map(m => `<span style="color:${col(m)}" title="${esc(lab(m))}">${esc(lab(m).replace("round C", "rC").replace("homr 0.7.1", "homr").replace(/40k/, ""))}</span>`).join("")}${cols.length < 2 ? "<span></span>" : ""}</div>`;
+  for (const [cat, ks] of Object.entries(kc)) {
+    const shown = ks.filter(k => cols.some(m => count(k, m)));
+    if (!shown.length) continue;
+    const open = openCats.has(cat);
+    h += `<button class="cat" data-cat="${esc(cat)}" aria-expanded="${open}" title="${esc(CAT_NOTE[cat])}"><span class="chev">▾</span><span>${esc(cat)} <span class="hint">· ${CAT_UNIT[cat]}</span></span><span></span><span></span></button>`;
+    if (!open) continue;
+    for (const k of shown) {
+      const nums = cols.map(m => `<span class="num ${count(k, m) ? "" : "zero"}" style="color:${col(m)}">${fmt(count(k, m))}</span>`).join("") + (cols.length < 2 ? "<span></span>" : "");
+      const nv = k.startsWith("el_missing:") ? S.models.filter(mm => (S.never[mm] || []).includes(k.slice(11))).map(lab) : [];
+      h += `<button class="kind" data-kind="${k}" ${view.type === "kind" && view.kind === k ? 'aria-current="true"' : ""} title="${esc(S.kinds[k].label)} (${unitOf(k)})"><span class="dot" style="background:var(${CAT_VAR[cat]})"></span><span>${esc(S.kinds[k].label)}${nv.length ? ` <span class="hint">(never written by ${nv.length > 2 ? nv.length + " models" : nv.join(", ")})</span>` : ""}</span>${nums}</button>`;
+    }
+  }
+  h += `<h4>Lines</h4><button data-go="lines" ${view.type === "lines" ? 'aria-current="true"' : ""}><span></span><span>All ${fmt(S.n_lines)} lines, worst first</span><span></span><span></span></button>`;
+  t.innerHTML = h;
+  t.querySelectorAll("button[data-cat]").forEach(b => b.onclick = () => { const c = b.dataset.cat; openCats.has(c) ? openCats.delete(c) : openCats.add(c); drawTree(); });
+  t.querySelectorAll("button[data-kind]").forEach(b => b.onclick = () => openKind(b.dataset.kind));
+  t.querySelector('button[data-go="overview"]').onclick = () => openOverview();
+  t.querySelector('button[data-go="lines"]').onclick = () => openLines();
+}
+
+/* ---------- list ---------- */
+let allItems = [], filterText = "";
+function applyFilter() {
+  const q = filterText.trim().toLowerCase();
+  listItems = !q ? allItems.slice() : allItems.filter(it => S.lines[it.li].id.includes(q) || String(S.lines[it.li].song).includes(q) || (it.t || "").toLowerCase().includes(q));
+}
+function openKind(k, keep) {
+  const prev = keep && cur >= 0 ? listItems[cur] : null;
+  view = {type: "kind", kind: k}; listShown = 200; if (!keep) filterText = "";
+  const m = mId(model);
+  allItems = (S.inst[k][m] || []).map(r => ({li: r[0], s: r[1], b: r[2], n: r[3], t: r[4]}));
+  applyFilter();
+  let start = 0;
+  if (prev) { const j = listItems.findIndex(x => x.li === prev.li && x.b === prev.b && x.s === prev.s); if (j >= 0) start = j; }
+  listShown = Math.max(listShown, start + 1);
+  drawTree(); drawList();
+  if (listItems.length) select(start); else { cur = -1; $("#right").innerHTML = `<div class="empty">No “${esc(S.kinds[k].label.toLowerCase())}” for ${model === "both" ? "all models on the same notes" : lab(m)}.</div>`; }
+}
+function openLines(selectLi) {
+  view = {type: "lines"}; listShown = 200; filterText = "";
+  const m = model === "both" ? ref : model;
+  allItems = S.lines.map((l, li) => ({li, b: null, s: 0, line: true})).sort((a, b) => (S.lines[b.li].ned[m] ?? 2) - (S.lines[a.li].ned[m] ?? 2));
+  applyFilter();
+  let i = 0; if (selectLi !== undefined) i = Math.max(0, listItems.findIndex(x => x.li === selectLi));
+  listShown = Math.max(listShown, i + 1);
+  drawTree(); drawList(); select(i);
+}
+function drawList() {
+  const L = $("#list");
+  if (view.type === "overview") { L.innerHTML = `<div class="listhead"><h2>Overview</h2><p>Pick a kind of mistake on the left. Where it occurs appears here, the most affected first.</p></div>`; return; }
+  const m = mId(model);
+  let title, sub;
+  if (view.type === "kind") {
+    const kd = S.kinds[view.kind];
+    title = `<span class="dot" style="background:var(${CAT_VAR[kd.cat]});margin-right:8px"></span>${esc(kd.label)}`;
+    const tot = count(view.kind, m), u = unitOf(view.kind);
+    const places = lineLevel(view.kind) ? `${fmt(new Set(allItems.map(x => x.li)).size)} lines` : `${fmt(allItems.length)} places (bar and staff)`;
+    sub = `${places} · ${fmt(tot)} ${u} · ${m === "both" ? "true notes (or marks) wrong in every model, any kind" : lab(m)}`;
+    if (view.kind.startsWith("el_missing:") && m !== "both" && (S.never[m] || []).includes(view.kind.slice(11))) sub += ` · ${mName(m)} never writes this element: a format gap, not a reading error`;
+  } else { const mm = m === "both" ? ref : m; title = "All lines"; sub = `sorted by the line's OMR-NED for ${mName(mm)}, worst first`; }
+  L.innerHTML = `<div class="listhead"><h2>${title}</h2><p>${sub}</p><div class="filter"><input id="lf" placeholder="Filter by line, song or text" value="${esc(filterText)}" aria-label="Filter"></div>${filterText ? `<p>${fmt(listItems.length)} of ${fmt(allItems.length)} shown</p>` : ""}</div><div class="rows" id="rows"></div>`;
+  const R = $("#rows");
+  const lm = model === "both" ? ref : model, lr = ref && ref !== lm ? ref : null;
+  const html = listItems.slice(0, listShown).map((it, i) => {
+    const l = S.lines[it.li];
+    if (it.line) {
+      const ms = lr ? [lm, lr] : [lm];
+      return `<button class="row" data-i="${i}" ${i === cur ? 'aria-current="true"' : ""}><span class="loc">${l.id}</span><span class="cnt">${ms.map(m => `<span style="color:${col(m)}">${l.ned[m] ?? "–"}</span>`).join(" · ")}</span><span class="txt">song ${esc(l.song)} · ${l.n_bars} bars · ${fmt(l.notes)} notes · notes wrong: ${ms.map(m => `${esc(lab(m))} ${l.n_err[m]}${l.ned[m] === 1 ? " (no output)" : ""}`).join(", ")}</span></button>`;
+    }
+    const where = lineLevel(view.kind) ? (it.s ? (it.s === 1 ? "upper staff" : "lower staff") : "whole line") : `bar ${it.b + 1}/${l.n_bars}`;
+    const staff = lineLevel(view.kind) ? "" : (it.s === 1 ? "upper staff · " : it.s === 2 ? "lower staff · " : "");
+    return `<button class="row" data-i="${i}" ${i === cur ? 'aria-current="true"' : ""}><span class="loc">${l.id} · ${where}</span><span class="cnt">${it.n}</span><span class="txt">${staff}${esc(it.t)}</span></button>`;
+  }).join("");
+  R.innerHTML = html || `<div class="empty">${filterText ? "No row matches the filter." : "Nothing here."}</div>`;
+  if (listItems.length > listShown) R.insertAdjacentHTML("beforeend", `<button class="btn more" id="more">Show ${fmt(Math.min(400, listItems.length - listShown))} more of ${fmt(listItems.length - listShown)}</button>`);
+  R.querySelectorAll(".row").forEach(b => b.onclick = () => select(+b.dataset.i, true));
+  const mb = $("#more"); if (mb) mb.onclick = () => { listShown += 400; drawList(); };
+  const lf = $("#lf");
+  lf.oninput = () => { const pos = lf.selectionStart; filterText = lf.value; applyFilter(); cur = -1; drawList(); const n = $("#lf"); n.focus(); n.setSelectionRange(pos, pos); if (listItems.length) select(0); else $("#right").innerHTML = '<div class="empty">No row matches the filter.</div>'; };
+}
+
+/* ---------- viewer ---------- */
+function colorsForAll(line, models, side, selKind) {
+  const c = {}, prio = {};
+  for (const m of models) for (const e of (line.err[m] || [])) {
+    if (opts.only && e.k !== selKind) continue;
+    const col = CAT_HEX[S.kinds[e.k].cat];
+    for (const id of (side === "gt" ? e.g : e.p)) {
+      const p = e.k === selKind ? 1 : 0;
+      if (!(id in c) || p > prio[id]) { c[id] = col; prio[id] = p; }
+    }
+  }
+  return c;
+}
+let lastKey = "";
+async function select(i, byUser) {
+  if (i < 0 || i >= listItems.length) return;
+  cur = i;
+  if (i >= listShown) { listShown = i + 1; drawList(); }
+  document.querySelectorAll(".row").forEach(r => r.setAttribute("aria-current", +r.dataset.i === i ? "true" : "false"));
+  const r = document.querySelector(`.row[data-i="${i}"]`); if (r) r.scrollIntoView({block: "nearest"});
+  const it = listItems[i];
+  const R = $("#right");
+  let line;
+  if (!chunks[S.lines[it.li].chunk]) R.innerHTML = `<div class="loading">Loading line ${S.lines[it.li].id}…</div>`;
+  try { line = await getLine(it.li); } catch (e) { R.innerHTML = `<div class="empty">${esc(e.message)}. Keep the data folder next to index.html.</div>`; return; }
+  if (cur !== i) return;
+  const keepScroll = R.scrollTop;
+  drawViewer(line, it);
+  R.scrollTop = keepScroll;
+  if (byUser && window.matchMedia("(max-width: 1100px)").matches) R.scrollIntoView({block: "start", behavior: "smooth"});
+}
+function drawViewer(line, it) {
+  const R = $("#right");
+  const meta = S.lines[it.li];
+  const showModels = model === "both" ? S.models : (opts.cmp && ref && ref !== model ? [model, ref] : [model]);
+  const selKind = view.type === "kind" ? view.kind : null;
+  const isLine = !!it.line || (selKind && (lineLevel(selKind) || selKind === "bar_count"));
+  const bar = it.line ? 0 : it.b;
+  const whole = isLine || opts.span === "line";
+  const b0 = whole ? 0 : (opts.span === "pm1" ? Math.max(0, bar - 1) : bar);
+  const b1 = whole ? meta.n_bars - 1 : (opts.span === "pm1" ? Math.min(meta.n_bars - 1, bar + 1) : bar);
+  const kd = selKind ? S.kinds[selKind] : null;
+  const scoreNo = line.bars[bar];
+  let head = `<div class="vhead"><h2>${line.id}</h2>`;
+  if (kd) head += `<span class="chip"><span class="dot" style="background:var(${CAT_VAR[kd.cat]})"></span>${esc(kd.label)}</span>`;
+  head += `<span class="meta">song <b>${esc(line.song)}</b> · ${isLine ? `${meta.n_bars} bars` : `bar <b>${bar + 1}</b> of ${meta.n_bars} (score bar ${esc(scoreNo)})${it.s ? ` · ${it.s === 1 ? "upper" : "lower"} staff` : ""}`} · OMR-NED of this line: ${showModels.map(m => `<b style="color:${col(m)}">${esc(lab(m))} ${line.ned[m] ?? "–"}</b>`).join(", ")}</span></div>`;
+  const spanBtns = isLine ? `<span class="hint">Whole line shown</span>` : `<div class="seg" role="group" aria-label="How much to show">
+      <button data-span="bar" aria-pressed="${!whole && opts.span === "bar"}">This bar</button>
+      <button data-span="pm1" aria-pressed="${!whole && opts.span === "pm1"}">Bar ±1</button>
+      <button data-span="line" aria-pressed="${whole}">Whole line</button></div>`;
+  const onlyBtn = selKind && !lineLevel(selKind) ? `<button class="btn" id="only" aria-pressed="${opts.only}">Colour only this kind</button>` : "";
+  const cmpBtn = model !== "both" && ref && ref !== model ? `<button class="btn" id="cmp" aria-pressed="${opts.cmp}">Show ${esc(lab(ref))} too</button>` : "";
+  const tools = `<div class="toolbar">${spanBtns}${onlyBtn}${cmpBtn}
+      <div class="legend">${["Timing", "Pitch", "Harmony", "Missing or extra"].map(c => `<span><span class="dot" style="background:var(${CAT_VAR[c]})"></span>${c}</span>`).join("")}<span>· one colour per note, the selected kind wins</span></div></div>`;
+  // line-start problems, always shown
+  const startRows = showModels.flatMap(m => (line.err[m] || []).filter(e => S.kinds[e.k].cat === "Line start" || e.k === "line_failed").map(e => `<span class="chip"><span class="dot" style="background:var(${CAT_VAR[S.kinds[e.k].cat]})"></span>${showModels.length > 1 ? `<b style="color:${col(m)}">${esc(lab(m))}</b> ` : ""}${esc(S.kinds[e.k].label)}: ${esc(e.t)}</span>`));
+  const startBanner = startRows.length ? `<div class="toolbar">${startRows.join("")}</div>` : "";
+  // scan
+  let scan;
+  const sp = line.spans;
+  if (sp && !whole) {
+    const x0 = sp.x[b0], x1 = sp.x[b1 + 1], pad = 0.015;
+    const a = Math.max(0, x0 - pad), b = Math.min(1, x1 + pad), y0 = sp.y[0], y1 = sp.y[1];
+    const wpct = 100 / (b - a);
+    scan = `<div class="scan crop" style="aspect-ratio:${((b - a) * line.img_w / ((y1 - y0) * line.img_h)).toFixed(3)}; max-height:340px; margin:0 auto; max-width:100%"><img src="${line.img}" alt="Scan of the bar" style="position:absolute; width:${wpct}%; left:${-a * wpct}%; top:${-y0 / (y1 - y0) * 100}%; height:auto; max-width:none"></div>`;
+  } else {
+    let box = "";
+    if (sp && !isLine) box = `<div class="box" style="left:${sp.x[b0] * 100}%; width:${(sp.x[b1 + 1] - sp.x[b0]) * 100}%"></div>`;
+    scan = `<div class="scan"><img src="${line.img}" alt="Scan of line ${line.id}">${box}</div>`;
+  }
+  const scanNote = whole ? "whole line" : sp ? "cut at the detected barlines" : "barlines not found: whole line shown";
+  // mistakes in view
+  const inView = e => whole || (e.b >= b0 && e.b <= b1);
+  let errRows = "";
+  for (const m of showModels) {
+    const es = (line.err[m] || []).filter(e => inView(e) && S.kinds[e.k].cat !== "Line start" && e.k !== "line_failed").sort((a, b) => (b.k === selKind) - (a.k === selKind) || a.b - b.b);
+    for (const e of es) {
+      const k = S.kinds[e.k];
+      errRows += `<div class="err ${e.k === selKind ? "sel" : ""}"><span class="dot" style="background:var(${CAT_VAR[k.cat]})"></span><span class="k">${showModels.length > 1 ? `<span class="who" style="color:${col(m)}">${esc(lab(m))}</span> ` : ""}${esc(k.label)}</span><span class="t">${whole ? `bar ${e.b + 1} · ` : ""}${e.s ? (e.s === 1 ? "upper · " : "lower · ") : ""}${esc(e.t)}</span></div>`;
+    }
+  }
+  const failedHere = showModels.some(m => (line.err[m] || []).some(e => e.k === "line_failed"));
+  if (!errRows) errRows = `<div class="err"><span></span><span class="k">${failedHere ? "Line not read by this model: see above" : "No mistakes here"}</span><span></span></div>`;
+  // elements (Thomas Klebel's count)
+  const sumEl = (arr, lo, hi) => { const o = {}; (arr || []).forEach((c, i) => { if (i < lo || i > hi) return; for (const [k, v] of Object.entries(c)) o[k] = (o[k] || 0) + v; }); return o; };
+  const gtE = sumEl(line.el.gt, b0, b1), mE = Object.fromEntries(showModels.map(m => { const [p0, p1] = predRange(line, m, b0, b1); return [m, p0 === null ? {} : sumEl(line.el[m], p0, p1)]; }));
+  const rowsEl = S.elements.filter(e => gtE[e] || showModels.some(m => mE[m][e])).map(e => `<tr><td>${esc(e)}</td><td>${gtE[e] || 0}</td>${showModels.map(m => { const v = mE[m][e] || 0, g = gtE[e] || 0; return `<td class="${v < g ? "miss" : v > g ? "add" : ""}">${v}</td>`; }).join("")}</tr>`).join("");
+  const elTable = `<table class="el"><thead><tr><th>element</th><th>true score</th>${showModels.map(m => `<th style="color:${col(m)}">${esc(lab(m))}</th>`).join("")}</tr></thead><tbody>${rowsEl || `<tr><td colspan="${2 + showModels.length}" style="text-align:left;color:var(--muted)">No marks in ${whole ? "this line" : "these bars"}.</td></tr>`}</tbody></table>`;
+  // official score classes for the line (musicdiff, as eval/harness.py scores it)
+  const md = line.md || {};
+  const cls = Array.from(new Set(showModels.flatMap(m => Object.keys(md[m] || {}).filter(k => !k.startsWith("_"))))).sort((a, b) => showModels.reduce((s, m) => s + ((md[m] || {})[b] || 0), 0) - showModels.reduce((s, m) => s + ((md[m] || {})[a] || 0), 0));
+  const mdTable = `<table class="el"><thead><tr><th>scorer class (edits)</th>${showModels.map(m => `<th style="color:${col(m)}">${esc(lab(m))}</th>`).join("")}</tr></thead><tbody>${cls.map(c => `<tr><td>${esc(c)}</td>${showModels.map(m => `<td>${(md[m] || {})[c] || 0}</td>`).join("")}</tr>`).join("")}<tr><td><b>all edits / symbols in both scores</b></td>${showModels.map(m => `<td><b>${(md[m] || {})._ed ?? "–"}</b> / ${(md[m] || {})._numsyms ?? "–"}</td>`).join("")}</tr></tbody></table>`;
+  R.innerHTML = `<div class="viewer">${head}${tools}${startBanner}
+    <div class="card"><div class="ttl"><b>Scan</b><span>${scanNote}</span></div>${scan}</div>
+    <div class="scores">
+      <div class="card"><div class="ttl"><b>True score</b><span>coloured: notes ${showModels.length > 1 ? "a model" : "the model"} got wrong</span></div><div class="paper" id="r-gt"></div></div>
+      ${showModels.map((m, i) => `<div class="card"><div class="ttl"><b style="color:${col(m)}" title="${esc(m)}">${esc(lab(m))}</b><span>coloured: wrong or added</span></div><div class="paper" id="r-m${i}"></div></div>`).join("")}
+    </div>
+    <div class="two">
+      <div class="card"><div class="ttl"><b>Mistakes ${whole ? "in this line" : b0 === b1 ? "in this bar" : "in these bars"}</b><span>${showModels.map(lab).join(" + ")}</span></div><div class="errs">${errRows}</div></div>
+      <div class="card"><div class="ttl"><b>Notation elements</b><span>${whole ? "whole line" : b0 === b1 ? "this bar" : "these bars"} · red fewer, blue more</span></div>${elTable}</div>
+    </div>
+    <div class="card"><div class="ttl"><b>Official score of this line</b><span>OMR-NED classes from eval/harness.py (musicdiff), whole line</span></div>${mdTable}</div>
+    </div>`;
+  R.querySelectorAll("[data-span]").forEach(b => b.onclick = () => { opts.span = b.dataset.span; drawViewer(line, it); });
+  const ob = $("#only"); if (ob) ob.onclick = () => { opts.only = !opts.only; drawViewer(line, it); };
+  const cb = $("#cmp"); if (cb) cb.onclick = () => { opts.cmp = !opts.cmp; drawViewer(line, it); };
+  render($("#r-gt"), line.xml.gt, b0, b1, colorsForAll(line, showModels, "gt", selKind), whole);
+  for (const [mi, m] of showModels.entries()) {
+    const el = $("#r-m" + mi);
+    if (whole) { render(el, line.xml[m], 0, 0, colorsForAll(line, [m], "p", selKind), true); continue; }
+    const [pb0, pb1] = predRange(line, m, b0, b1);
+    if (pb0 === null) { el.innerHTML = '<div class="msg">The prediction has no bar here (bar not read).</div>'; continue; }
+    render(el, line.xml[m], pb0, pb1, colorsForAll(line, [m], "p", selKind), false);
+  }
+}
+/* predicted bars that belong to true bars b0..b1 (bars are aligned by content when the counts differ) */
+function predRange(line, m, b0, b1) {
+  const map = (line.map || {})[m];
+  if (!map) return [b0, b1];
+  const js = [];
+  for (let b = b0; b <= b1; b++) if (map[b] !== null && map[b] !== undefined) js.push(map[b]);
+  for (const e of line.err[m] || []) if (e.pb !== undefined && e.b >= b0 && e.b <= b1) js.push(e.pb);
+  if (!js.length) return [null, null];
+  return [Math.min(...js), Math.max(...js)];
+}
+
+/* ---------- overview ---------- */
+function openOverview() {
+  view = {type: "overview"}; cur = -1; listItems = []; allItems = []; opts.only = false;
+  drawTree(); drawList();
+  const ms = S.models, st = S.stats;
+  const pct = (a, b) => (100 * a / b).toFixed(1) + " %";
+  const kc = kindsByCat();
+  const maxv = Math.max(1, ...Object.keys(S.kinds).filter(k => unitOf(k) === "notes").map(k => Math.max(...ms.map(m => count(k, m)))));
+  const mh = ms.map(m => `<th style="color:${col(m)}" title="${esc(m)}">${esc(lab(m))}</th>`).join("");
+  let rows = "";
+  for (const [cat, ks] of Object.entries(kc)) {
+    if (cat === "Notation elements") continue;
+    rows += `<tr class="cat"><td>${esc(cat)} <span style="font-weight:400;color:var(--muted)">· ${esc(CAT_NOTE[cat])}</span></td><td></td>${ms.map(() => "<td></td>").join("")}<td></td></tr>`;
+    for (const k of ks) {
+      if (!ms.some(m => count(k, m))) continue;
+      const u = unitOf(k);
+      const bar = (v, m) => u !== "notes" ? "" : `<span class="barcell" style="width:${(40 * v / maxv).toFixed(1)}px;background:${col(m)}"></span>`;
+      rows += `<tr><td><a data-kind="${k}">${esc(S.kinds[k].label)}</a></td><td style="color:var(--muted)">${u}</td>${ms.map(m => `<td><a data-kind="${k}" data-m="${esc(m)}">${fmt(count(k, m))}</a>${bar(count(k, m), m)}</td>`).join("")}<td>${lineLevel(k) || u === "bars" || /extra|added|as_note/.test(k) ? "–" : fmt(count(k, "both"))}</td></tr>`;
+    }
+  }
+  const never = (m, e) => (S.never[m] || []).includes(e);
+  const cell = (m, e, t) => never(m, e) ? `<td style="color:var(--muted)">never</td>` : `<td><a data-kind="el_missing:${e}" data-m="${esc(m)}">${fmt(t[m])}</a> <span style="color:var(--muted)">${t.gt ? pct(t[m], t.gt) : ""}</span></td>`;
+  const elRows = S.elements.map(e => { const t = S.el_tot[e]; if (!t.gt && !ms.some(m => t[m])) return ""; return `<tr><td>${esc(e)}</td><td>${fmt(t.gt)}</td>${ms.map(m => cell(m, e, t)).join("")}</tr>`; }).join("");
+  $("#right").innerHTML = `<div class="ov">
+    <div><h2>What the ${ms.length} models still get wrong</h2><p style="margin-top:6px">Every printed note of the ${fmt(S.n_lines)} lines is checked for the right pitch, length and beat, bar by bar. A mistake is counted where it starts: one wrong length is one mistake, not a shift of every later note. Notes and rests that are not printed (<code>print-object="no"</code>) are left out. When a model reads a different number of bars, bars are paired by their content. Pick the model and the one to compare with at the top.</p></div>
+    <div class="tiles">
+      <div class="tile"><span class="v">${fmt(st[ms[0]].notes)}</span><span class="l">printed notes in the true scores</span></div>
+      ${ms.map(m => `<div class="tile"><span class="v" style="color:${col(m)}">${pct(st[m].ok, st[m].notes)}</span><span class="l">read right by ${esc(lab(m))} · OMR-NED ${S.pooled_ned[m]}</span></div>`).join("")}
+      <div class="tile"><span class="v">${S.bar_spans_found} / ${S.n_lines}</span><span class="l">lines where the scan can be cut at the bars</span></div>
+    </div>
+    <div class="tbl"><table><thead><tr><th>Kind of mistake (click to open)</th><th>counted in</th>${mh}<th title="A true note wrong in every model is listed under the kind each model gave it, so this column does not add up">wrong in all ⓘ</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p style="font-size:12.5px">How to read the counts. Every wrong true note has exactly one kind per model. The column "wrong in all" lists a true note that every model gets wrong under the kind each model gave it, so it does not add up (${fmt(S.both_total)} true notes and rests are wrong in all ${ms.length} models). Added notes, rests, bars, lines and staves are counted in their own unit, so group totals mix units. Pitches are compared as encoded in MusicXML, which is the sounding pitch: a missed 8va line shows up as "Wrong octave" and as "Octave line missing". Voices are ignored. "Time signature added" is mostly homr writing a time signature on lines that print none (${fmt(S.no_time_lines)} of ${fmt(S.n_lines)} true lines have none).</p>
+    <div><h2>Notation elements</h2><p style="margin-top:6px">Thomas Klebel's count over all ${fmt(S.n_lines)} lines: how many marks of each element the true scores have, and how many each model writes (with the share of the true count). Starts are counted for spanners (slur, hairpin, tuplet mark, tie, pedal, octave line), a beam is one beam group. Counts only: whether a written mark sits on the right note is not checked. "Never" means the model's output format has no such element, so every mark of it is missing by design. ${S.set === "olimpic-scanned" ? 'Some marks in the true score are not printed in the scanned edition (an example is o0468 bar 4, where mf and f are missing from the scan), so a part of "missing" is not the model\'s fault.' : "The SMB dev2 truth has no slurs, dynamics, tuplet marks, ornaments or pedal at all, although the scans print them: every such mark a model writes counts as added."} Click a count to see the bars where that model writes fewer.</p></div>
+    <div class="tbl"><table><thead><tr><th>Element</th><th>true score</th>${mh}</tr></thead><tbody>${elRows}</tbody></table></div>
+    <p style="font-size:12.5px">Each line also shows its official score classes (musicdiff, as eval/harness.py computes OMR-NED). Sources: see README. Models other than homr are single random starts at the step named. The kinds are our own analysis (analysis/error_atlas.py), not part of OMR-NED.</p>
+  </div>`;
+  $("#right").querySelectorAll("a[data-kind]").forEach(a => a.onclick = () => { const k = a.dataset.kind; if (a.dataset.m) setModel(a.dataset.m, true); openCats.add(S.kinds[k].cat); openKind(k); });
+}
+
+
+/* ---------- distribution strip ---------- */
+const NOTE_CATS = ["Timing", "Pitch", "Harmony", "Missing or extra"];
+let distCat = null, distOpen = true;
+try { distOpen = localStorage.getItem("atlasDist") !== "0"; } catch (e) {}
+const noteKind = k => NOTE_CATS.includes(S.kinds[k].cat) && !["bars"].includes(unitOf(k)) && S.kinds[k].cat !== "Line start";
+function catTotals(m) { const o = {}; NOTE_CATS.forEach(c => o[c] = 0); for (const k in S.kinds) if (noteKind(k)) o[S.kinds[k].cat] += S.totals[k][m]; return o; }
+const tipEl = Object.assign(document.createElement("div"), {className: "tip", role: "tooltip"}); document.body.appendChild(tipEl);
+function tipOn(el, text) { el.onmousemove = e => { tipEl.textContent = text; tipEl.style.display = "block"; const x = Math.min(e.clientX + 14, innerWidth - tipEl.offsetWidth - 8); tipEl.style.left = x + "px"; tipEl.style.top = (e.clientY + 16) + "px"; }; el.onmouseleave = () => tipEl.style.display = "none"; }
+function drawDist() {
+  const d = $("#dist"), ms = S.models, tots = ms.map(catTotals), sums = tots.map(o => NOTE_CATS.reduce((a, c) => a + o[c], 0)), mx = Math.max(...sums, 1);
+  const cm = model === "both" ? ref : model;
+  if (!distCat) { const rf = tots[Math.max(0, ms.indexOf(cm))]; distCat = NOTE_CATS.reduce((a, c) => rf[c] > rf[a] ? c : a, NOTE_CATS[0]); }
+  d.classList.toggle("closed", !distOpen);
+  let h = `<div class="dm"><h3><span>Wrong notes and rests by kind of mistake · ${esc(S.set_label || SETS[SET].label)}</span><button class="btn" id="disttog" aria-expanded="${distOpen}">${distOpen ? "Hide chart" : "Show chart"}</button></h3>`;
+  h += `<div class="dmrows">`;
+  ms.forEach((m, i) => {
+    const st = S.stats[m];
+    h += `<div class="dmrow${m === cm ? " cur" : ""}"><button class="dmlab" data-pick="${esc(m)}" data-tip="${esc(m)}: ${fmt(sums[i])} mistakes (added notes included), ${(100 * st.ok / st.notes).toFixed(1)}% of ${fmt(st.notes)} true notes right, OMR-NED ${S.pooled_ned[m]}. Click to select this model."><b style="color:${col(m)}">${esc(lab(m))}</b><span style="color:var(--muted);font:11.5px var(--mono)">${S.pooled_ned[m]} · ${(100 * st.ok / st.notes).toFixed(1)}%</span></button><div class="stack" style="width:${(100 * sums[i] / mx).toFixed(2)}%">`;
+    NOTE_CATS.forEach(c => { const v = tots[i][c]; if (!v) return; const pc = 100 * v / sums[i];
+      h += `<button class="seg2${c === "Missing or extra" ? " dark" : ""}" data-cat="${c}" data-m="${m}" aria-pressed="${c === distCat}" style="flex:${v} 1 0;background:var(${CAT_VAR[c]})" aria-label="${esc(lab(m))} ${c}: ${fmt(v)} (${pc.toFixed(0)}%)" data-tip="${esc(lab(m))} · ${c}: ${fmt(v)} mistakes, ${pc.toFixed(1)}% of this model's note mistakes. Click to list the kinds.">${pc >= 9 ? `${c.replace(" or extra", "/extra")} ${pc.toFixed(0)}%` : ""}</button>`; });
+    h += `</div></div>`;
+  });
+  h += `</div>`;
+  h += `<div class="dlegend">${NOTE_CATS.map(c => `<button data-cat="${c}" aria-pressed="${c === distCat}"><span class="dot" style="background:var(${CAT_VAR[c]})"></span>${c}</button>`).join("")}<span>· counted per true note (added notes per predicted note); line start and notation marks are in the folders on the left</span></div></div>`;
+  const ks2 = model === "both" ? [ref] : (ref && ref !== model ? [model, ref] : [model]);
+  const kinds = Object.keys(S.kinds).filter(k => noteKind(k) && S.kinds[k].cat === distCat && ks2.some(m => S.totals[k][m]));
+  kinds.sort((a, b) => Math.max(...ks2.map(m => S.totals[b][m])) - Math.max(...ks2.map(m => S.totals[a][m])));
+  const kmx = Math.max(1, ...kinds.flatMap(k => ks2.map(m => S.totals[k][m])));
+  h += `<div class="dk"><h3><span><span class="dot" style="background:var(${CAT_VAR[distCat]})"></span> ${esc(distCat)}: kinds, selected model and comparison (click a bar to see every place)</span></h3><div class="dkhead" style="--nc:${ks2.length}"><span>kind</span>${ks2.map(m => `<span style="color:${col(m)}" title="${esc(m)}">${esc(lab(m))}</span>`).join("")}</div><div class="dkrows">`;
+  kinds.forEach(k => {
+    h += `<div class="dkrow" style="--nc:${ks2.length}"><span class="kl" title="${esc(S.kinds[k].label)}">${esc(S.kinds[k].label)}</span>`;
+    ks2.forEach(m => { const v = S.totals[k][m]; h += `<button class="kb" data-kind="${k}" data-m="${m}" aria-label="${esc(S.kinds[k].label)}, ${esc(m)}: ${fmt(v)}" data-tip="${esc(m)} · ${esc(S.kinds[k].label)}: ${fmt(v)} ${unitOf(k)}. Click to open every place."><span class="track"><span class="fill" style="width:${(100 * v / kmx).toFixed(1)}%;background:${col(m)}"></span></span><span>${fmt(v)}</span></button>`; });
+    h += `</div>`;
+  });
+  h += `</div></div>`;
+  d.innerHTML = h;
+  d.querySelectorAll("[data-tip]").forEach(el => tipOn(el, el.dataset.tip));
+  d.querySelectorAll(".seg2").forEach(el => { if (el.scrollWidth > el.clientWidth + 1) el.textContent = ""; });
+  $("#disttog").onclick = () => { distOpen = !distOpen; try { localStorage.setItem("atlasDist", distOpen ? "1" : "0"); } catch (e) {} drawDist(); };
+  d.querySelectorAll("button[data-pick]").forEach(b => b.onclick = () => { tipEl.style.display = "none"; setModel(b.dataset.pick); });
+  d.querySelectorAll("button[data-cat]").forEach(b => b.onclick = () => { distCat = b.dataset.cat; tipEl.style.display = "none"; drawDist(); });
+  d.querySelectorAll("button.kb").forEach(b => b.onclick = () => { tipEl.style.display = "none"; setModel(b.dataset.m, true); openCats.add(S.kinds[b.dataset.kind].cat); openKind(b.dataset.kind); drawDist(); });
+}
+/* ---------- wiring ---------- */
+function setModel(m, quiet) {
+  model = m;
+  if (model !== "both" && (!ref || ref === model)) ref = S.models.find(x => x !== model) || model;
+  const ms = $("#msel"), rs = $("#rsel");
+  ms.innerHTML = S.models.map(x => `<option value="${esc(x)}">${esc(lab(x))} · ${S.pooled_ned[x]}</option>`).join("") + `<option value="both">Wrong in all models</option>`;
+  rs.innerHTML = S.models.filter(x => x !== model).map(x => `<option value="${esc(x)}">${esc(lab(x))}</option>`).join("");
+  ms.value = model; rs.value = ref; rs.disabled = model === "both";
+  if (S) drawDist();
+  if (quiet) return;
+  if (view.type === "kind") openKind(view.kind, true); else if (view.type === "lines") openLines(cur >= 0 ? listItems[cur].li : undefined); else if (view.type === "overview") drawTree(); else drawTree();
+}
+$("#msel").onchange = e => setModel(e.target.value);
+$("#rsel").onchange = e => { ref = e.target.value; setModel(model); };
+function gotoLine() {
+  const inp = $("#goto"), raw = inp.value.trim();
+  let li = S.lines.findIndex(l => l.id.toLowerCase() === raw.toLowerCase());
+  if (li < 0 && /^o?\d{1,4}$/i.test(raw)) { const id = "o" + raw.replace(/^o/i, "").padStart(4, "0"); li = S.lines.findIndex(l => l.id === id); }
+  if (li < 0 && raw) { const hits = S.lines.map((l, i) => l.id.toLowerCase().includes(raw.toLowerCase()) ? i : -1).filter(i => i >= 0); if (hits.length === 1) li = hits[0]; else if (hits.length > 1) { inp.setCustomValidity(`${hits.length} lines contain "${raw}", type more`); inp.reportValidity(); return; } }
+  if (li < 0) { inp.setCustomValidity(`No line "${raw}" in this set`); inp.reportValidity(); return; }
+  inp.setCustomValidity("");
+  openLines(li);
+}
+Object.keys(SETS).forEach(s => { const b = $("#set-" + s); b.setAttribute("aria-pressed", s === SET); b.onclick = () => { if (s !== SET) location.search = `?set=${s}&m=${encodeURIComponent(model)}&r=${encodeURIComponent(ref)}`; }; });
+const QM = QS.get("m"), QR = QS.get("r");
+$("#gobtn").onclick = gotoLine; $("#goto").onkeydown = e => { $("#goto").setCustomValidity(""); if (e.key === "Enter") gotoLine(); };
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  if (e.key === "ArrowDown" || e.key === "j") { e.preventDefault(); select(Math.min(cur + 1, listItems.length - 1)); }
+  if (e.key === "ArrowUp" || e.key === "k") { e.preventDefault(); select(Math.max(cur - 1, 0)); }
+});
+loadScript(`${DATA}/summary.js`).then(() => { $("#setlabel").textContent = `${S.set_label || "OLiMPiC scanned · tuning"} · ${fmt(S.n_lines)} lines`; document.title = `OMR Error Atlas · ${S.set_label || "OLiMPiC"}`; model = S.models.includes(QM) || QM === "both" ? QM : (S.models.find(x => x.startsWith("smt")) || S.models[S.models.length - 1]); ref = S.models.includes(QR) && QR !== model ? QR : S.models[0] === model ? S.models[1] : S.models[0]; setModel(model, true); drawDist(); openOverview(); verovioReady().catch(() => {}); })
+  .catch(() => { $("#right").innerHTML = `<div class="empty">${DATA}/summary.js not found. Keep the data folders next to index.html.</div>`; });
+</script>
+</body>
+</html>

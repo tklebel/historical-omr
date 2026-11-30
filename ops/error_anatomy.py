@@ -1,6 +1,7 @@
 """Where the remaining error sits, for every (run, set) that has a result file and predictions.
 Reads data/eval/results/<model>/<set>.<tier>[.sN].json, train/runs/<model>.sN/pred, the manifests and gt files. Writes
 docs/reviews/error_anatomy_1130.json and .html. Rerun any time: new result files are picked up.
+Extra prediction roots (colon separated, searched after train/runs and data/models/linz_runs): ERROR_ANATOMY_PRED_ROOTS.
 Run: systemd-run --user --scope -p MemoryMax=40G /data/nfs/ruggsea/historical-omr/.venv/bin/python ops/error_anatomy.py"""
 import json, re, difflib, collections, html, os, glob
 from multiprocessing import Pool
@@ -79,8 +80,10 @@ def list_results():
         out.append({"file": f, "model": f.parent.name, "set": eset, "tier": tier, "seed": seed, "run": f"{f.parent.name}.s{seed}"})
     return out
 
+EXTRA_PRED_ROOTS = [Path(x) for x in os.environ.get("ERROR_ANATOMY_PRED_ROOTS", "").split(":") if x]   # e.g. /data/nfs/datasets/historical-omr/runs (other accounts)
+
 def find_pred(run, eset, tier):
-    for base in (ROOT / "train/runs", ROOT / "data/models/linz_runs"):
+    for base in (ROOT / "train/runs", ROOT / "data/models/linz_runs", *EXTRA_PRED_ROOTS):
         p = base / run / "pred" / f"{eset}.{tier}.jsonl"
         if p.exists(): return p
     return None
