@@ -19,7 +19,7 @@ if [ "$arm" = A ]; then
   if [ ! -f $out/last.pt ]; then mkdir -p $out; cp $start/last.pt $start/manifest.json $out/; fi
   read recipe lines age target n <<< $(python3 -c "import json,sys;m=json.load(open(sys.argv[1]));print(m['recipe'],m['lines'],m.get('age','none'),m['target'],m['steps'])" $start/manifest.json)
   python train/train_smt.py --recipe $recipe --lines $lines --seed $(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['seed'])" $start/manifest.json) \
-    --steps $((n + SUP_STEPS)) --age $age --target $target --no-wandb --issue 138 --out $out >> $out/train.log 2>&1; rc=$?
+    --steps $((n + SUP_STEPS)) --age $age --target $target --no-wandb --issue 138 $(python3 -c "import json,sys;m=json.load(open(sys.argv[1]));print('--encoder musvit --encoder-lr %s' % m['encoder_lr'] if m.get('encoder','convnext')!='convnext' else '')" $start/manifest.json) --out $out >> $out/train.log 2>&1; rc=$?
 else
   mkdir -p $out
   python train/grpo_smt.py --init $start --arm $arm --seed $seed --steps ${STEPS:-3000} --max-gpu-hours $GPU_H ${FRESH:+--fresh $FRESH} --out $out >> $out/train.log 2>&1; rc=$?
