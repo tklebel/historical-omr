@@ -42,14 +42,14 @@ Test: [OLiMPiC](https://github.com/ufal/olimpic-icdar24) scanned, "tuning" part,
 | ours: [SMT](https://github.com/antoniorv6/SMT), damage plus 8,000 lines drawn by us (on top of 8,000 OLiMPiC lines) | 0.2043, runs 0.1967, 0.1998, 0.2164 | 3 (mean) | our run, not audited | yes; not a win; it used 16,000 training lines, the rows below 8,000 |
 | ours: [SMT](https://github.com/antoniorv6/SMT), scan damage | 0.2344, runs 0.2249 to 0.2405 | 3 (mean) | audited 2026-11-28, with reservations [N3] | yes |
 | ours: 7B vision-language model ([Qwen2.5-VL-7B](https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct), 7 billion parameters, image and text) [N4] | 0.2436, runs 0.2303 to 0.2668 | 3 (mean) | not audited | yes; it trained 2,000 steps, the SMT 256,000 |
-| Zeus ([OLiMPiC](https://github.com/ufal/olimpic-icdar24) authors), lenient re-score | 0.2494 | 1 | not audited | yes (one run only); lenient conversion is our current scoring [N5] |
+| Zeus ([OLiMPiC](https://github.com/ufal/olimpic-icdar24) authors), lenient re-score | 0.2494 | 1 | not audited | yes (one run only); lenient conversion is our current scoring [N5]; only the lenient file carries fingerprint 47ede4e5, the strict 0.2503 is under the old hash 6150e6e2 |
 | ours: [SMT](https://github.com/antoniorv6/SMT), no damage | 0.2566, runs 0.2523 to 0.2617 | 3 (mean) | audited 2026-11-28, with reservations [N3] | yes |
 | [copista-28m](https://huggingface.co/kobimusic/copista-28m) (kobimusic; [code](https://github.com/kobimusic/copisteria)), as released | 0.2841 | 1 | not audited | yes (one run only) |
 | ours: [homr](https://github.com/liebharc/homr) transformer retrained, epoch 12, our own clean staff nets | 0.3520 | 1 | not audited | yes (one run only); the only fully clean homr number |
 | ours: [homr](https://github.com/liebharc/homr) transformer retrained, epoch 12, released staff nets | 0.1737 | 1 | not audited | no: the released staff nets may have seen our test songs |
 | ours: [homr](https://github.com/liebharc/homr) transformer retrained, epoch 6, released staff nets | 0.2159 | 1 | not audited | no: same reason |
 | [Transcoda](https://github.com/btrkeks/transcoda) 59M, as released, greedy decoding | 0.4991 | 1 | our run, not audited | no: it is built for whole pages and we gave it one line, so the number is not comparable; 4 of 1,396 outputs could not be converted and count 1.0 |
-| [Audiveris](https://github.com/Audiveris/audiveris) 5.9.0, classic program | 0.7315 | 1 | our run, not audited | no: 307 of 1,396 lines gave no answer and count 1.0 (homr: 1) |
+| [Audiveris](https://github.com/Audiveris/audiveris) 5.9.0, classic program | 0.7315 | 1 | our run, not audited | no: 307 of 1,396 got no answer (the program crashed; counted as 1.0); homr had 1 such case and Transcoda 4 converter failures, so the cause differs and the scoring rule is the same |
 | [SMT++](https://github.com/antoniorv6/SMT-plusplus) [fp-grandstaff](https://huggingface.co/PRAIG/smt-fp-grandstaff) | not scored yet | - | - | no: its decoder is not working yet (5 of 1,396 lines decoded at 08:45Z) |
 
 "Audited" means a second Claude that had never seen the project recomputed the number from the raw outputs and tried to break it. The two audited rows were checked on 2026-11-28 (record: [docs/reviews/tuning_table_audit_20261111.md](docs/reviews/tuning_table_audit_20261111.md)). "Not audited" means nobody has done that yet; "our run" means we ran the model ourselves.
@@ -79,7 +79,7 @@ OMR-NED, lower is better, n=1, not audited, unless marked. The Lieder and MusiCo
 Details, sizes, licences: [docs/DATA.md](docs/DATA.md). The data is not in git; it sits in a lab folder (`/data/nfs/datasets/historical-omr`, unix group `cs2`) that outsiders cannot reach; ask Ruggero. Several sets there are non-commercial or sealed and are never published.
 
 1. Train: pictures drawn by computer from digital scores, each with the score it came from. [OLiMPiC](https://github.com/ufal/olimpic-icdar24) synthetic, 14,390 lines (we use 8,000); our drawn set, 156,290 lines (128,571 after the leak check; this count is not reconciled with the folder, `LIMITATIONS.md` L-2026-11-11-a); [GrandStaff](https://huggingface.co/datasets/PRAIG/grandstaff-grandstaff-multimodal), 41,598 lines. We damage them to look scanned.
-2. Old scans with no digital score and no true score: 332,788 pages listed [N9] (Bavarian State Library, Internet Archive, Moravian Library). Used today for the paper texture of the damage step (449 patches cut from blank margins of 141 pages of the Bavarian State Library) and to look at what models do. Never trained on, never scored.
+2. Old scans with no digital score and no true score: 332,788 rows listed, about 330,500 distinct images [N9]; that none has a digital score is not checked (Bavarian State Library, Internet Archive, Moravian Library). Used today for the paper texture of the damage step (449 patches cut from blank margins of 141 pages of the Bavarian State Library) and to look at what models do. Never trained on, never scored.
 
 ![Five paper-texture patches: foxed, ruled, stained, dark, binding edge](docs/img/paper_patches_strip.png)
 

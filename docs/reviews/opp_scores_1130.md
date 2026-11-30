@@ -15,9 +15,15 @@ Caveats on Transcoda: `eval/convert_kern.py` raised an unhandled music21 StreamE
 
 ## Digital scores without scans (T216, 2026-11-30, count n=1)
 - 254,035 `.mxl` files in the PDMX download: `tar tzf data/raw/zenodo.org/15571083@r4/mxl.tar.gz | grep -c '\.mxl$'`.
-- Our pool `data/pools/pdmx.jsonl`: 253,661 rows after dropping 416 scores of works in test sets (`data/pools/pdmx.summary.json`). Slide 4 shows 253,661.
+- 253,619 scores with a file = 254,035 files minus 416 scores of test-set works. Our pool `data/pools/pdmx.jsonl` has 253,661 rows (254,077 CSV rows minus 416, `data/pools/pdmx.summary.json`), 41 of them without a score file. Slide 5 shows 253,619.
 - Other score sources under `data/converted` are not counted: this is a floor.
 - Scans with no digital score: 332,788 pages listed in `data/pools/scans.jsonl` (not all downloaded).
 
 ## Data slides 4 to 6 (2026-11-30, counts measured on disk)
 Drawn: olimpic-synthetic-lmx 14,390; grandstaff 41,598; rendered-128k-lmx 156,290 (128,571 after leak check); pdmx-piano 80,002 lines; 23 src-* sets 224,859 lines (wc -l train.jsonl). Scores with no scan 253,661 (floor). Scans: 332,788 pages listed; 449 paper patches; SMB 915 + 950 lines; OLiMPiC scanned 2,472 (1,396 + 1,076). Sealed (manifest.jsonl lines, pages): Lieder 64, Quartets 252, Polish 112, MusiCorpus 309, CollabScore 172 = 909.
+
+## Cold-audit fixes (2026-11-30)
+- Audiveris: 307 of 1,396 got no answer (program crashed; counted as 1.0). 312 Audiveris pages sit at exactly 1.0, of which 307 are those placeholders. homr had 1 such case, Transcoda 4 converter failures: the cause differs, the scoring rule is the same.
+- Zeus: only the lenient file (0.2494) carries fingerprint 47ede4e5; the strict 0.2503 is under the old hash 6150e6e2.
+- scans.jsonl: 332,788 rows, 330,536 distinct image hashes. That none has a digital score is not checked.
+- pdmx-piano: 80,002 lines in the folder; SIZE.json counts 75,136 as usable after the whole leak chain; not reconciled line by line (difference 4,866).

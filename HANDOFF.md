@@ -43,6 +43,6 @@ No Hugging Face upload. Databases read-only. GPUs 0-3 only on artemis. MUSICA on
 ## Where each count on the data slides (4 to 6) comes from
 Measured by our session on 2026-11-30, not audited. Re-run to check. Details: docs/reviews/opp_scores_1130.md.
 - Lines in data/datasets/<set>/train.jsonl, `wc -l`: olimpic-synthetic-lmx 14,390; grandstaff 41,598; rendered-128k-lmx 156,290 (128,571 after the leak check, not reconciled, L-2026-11-11-a); pdmx-piano 80,002; the 23 `src-*` sets 224,859 together; smb-dev2-lmx 915; smb-ft-lmx 950.
-- Scores with no scan, 253,661 (floor): 254,035 `.mxl` files from `tar tzf data/raw/zenodo.org/15571083@r4/mxl.tar.gz | grep -c '\.mxl$'`, minus 416 test-set works = rows in data/pools/pdmx.jsonl.
-- Old scans, 332,788 pages: rows in data/pools/scans.jsonl (listed, not all downloaded). Paper patches 449 from 141 pages: data/paper_bg.
+- Scores with no scan, 253,619 with a file (floor): 254,035 `.mxl` files from `tar tzf data/raw/zenodo.org/15571083@r4/mxl.tar.gz | grep -c '\.mxl$'`, minus 416 scores of test-set works. data/pools/pdmx.jsonl has 253,661 rows (254,077 CSV rows minus 416), 41 of them without a score file. pdmx-piano: 80,002 lines in the folder; SIZE.json counts 75,136 as usable after the whole leak chain; the difference is not reconciled line by line.
+- Old scans: 332,788 rows in data/pools/scans.jsonl, 330,536 distinct image hashes (about 330,500 distinct scans); listed, not all downloaded; that none has a digital score is not checked. Paper patches 449 from 141 pages: data/paper_bg.
 - Test and sealed pages, `wc -l` of data/eval/<set>/manifest.jsonl: olimpic-scanned 2,472 (1,396 tuning + 1,076 confirm); Lieder 64; Quartets 252; Polish 112; MusiCorpus 309; CollabScore 172.

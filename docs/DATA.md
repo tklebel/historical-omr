@@ -83,6 +83,9 @@ A task needs three columns: `page_id` (to name the prediction), `image` (to deco
 | `olimpic-tuplet-hidden-lmx-test200` | Lines of OLiMPiC with tuplets hidden, for a tuplet-fix check | 200 | ops/build_tuplet_hidden.py | - | no leak_check file in the folder | derived from OLiMPiC (CC BY-SA); same rule as olimpic-synthetic |
 | `pdmx-piano` | Piano lines rendered from PDMX scores with Verovio (clean synthetic pictures) | 80002 | train/build_pdmx_lines.py | - | leak_check_v2.json: 315 of 80002 lines excluded (rule v2b) | lab only (PDMX licence per score, not summarised here) |
 | `pdmx-piano-norm` | Piano lines rendered from PDMX scores with Verovio (clean synthetic pictures) | 80002 | train/build_pdmx_lines.py | - | leak_check_v2.json: 315 of 80002 lines excluded (rule v2b) | lab only (PDMX licence per score, not summarised here) |
+
+Note on `pdmx-piano`: the folder holds 80,002 lines; SIZE.json counts 75,136 of them as usable after the whole leak chain. The 4,866 difference is not reconciled line by line.
+
 | `rendered-128k-lmx` | Lines rendered from PDMX, OpenScore and GrandStaff systems with MuseScore and Verovio, with sung text (stage 2 render set) | 156290 | ops/run_render128k.sh | - | leak_check_v2.json: 437 of 157882 lines excluded (the folder's train.jsonl now holds 156290 lines; not reconciled) (rule v2b) | lab only |
 | `rendered-32k-lmx` | Lines rendered from PDMX, OpenScore and GrandStaff systems with MuseScore and Verovio, with sung text (stage 2 render set) | 32000 | ops/run_render128k.sh | - | leak_check_v2.json: 112 of 32000 lines excluded (rule v2b) | lab only |
 | `scratch-v1c-controls-work` | Scratch sets of the v1c leak-rule check | 2422 | ops/arrangement_probe/ | - | leak_check.json: 2378 of 2422 lines excluded | lab only |
