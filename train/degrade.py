@@ -325,7 +325,10 @@ def _paper_texture(rng: np.random.Generator, h: int, w: int, sp: float, zoom: fl
     if pages and (pick < 0.7 or not patches):
         ex = np.load(pages[int(rng.integers(len(pages)))], mmap_mode="r")
     elif patches:
-        ex = cv2.imread(patches[int(rng.integers(len(patches)))], cv2.IMREAD_GRAYSCALE)
+        f = patches[int(rng.integers(len(patches)))]
+        ex = cv2.imread(f, cv2.IMREAD_GRAYSCALE)
+        if ex is None:
+            raise OSError(f"paper patch {f} cannot be read")
     else:
         grain = _noise(rng, h, w, 0.3 * sp) - 0.5
         fibre = cv2.GaussianBlur(rng.random((h, w), dtype=np.float32), (0, 0), sigmaX=0.6 * sp, sigmaY=0.05 * sp) - 0.5
@@ -457,8 +460,9 @@ def degrade_v2(img: np.ndarray, rng: np.random.Generator, plan: dict | None = No
         k = np.zeros((max(3, int(0.25 * sp)) | 1,) * 2, np.float32)
         k[k.shape[0] // 2] = 1
         centre = (k.shape[1] / 2 - 0.5, k.shape[0] / 2 - 0.5)
-        k = sum(cv2.warpAffine(k, cv2.getRotationMatrix2D(centre, rng.uniform(0, 180), 1), k.shape[::-1]) for _ in range(2))
-        fibre = cv2.filter2D(rng.random((h, w), dtype=np.float32), -1, k / max(1e-6, k.sum()))
+        turn = [cv2.getRotationMatrix2D(centre, rng.uniform(0, 180), 1) for _ in range(2)]
+        k = cv2.warpAffine(k, turn[0], k.shape[::-1]) + cv2.warpAffine(k, turn[1], k.shape[::-1])
+        fibre = cv2.filter2D(rng.random((h, w), dtype=np.float32), -1, np.asarray(k / max(1e-6, float(k.sum())), np.float32))
         fibre = np.clip((fibre - fibre.mean()) / (fibre.std() + 1e-6) * 0.5 + 0.5, 0, 1)
         halo = s["strength"] * np.exp(-dout / (s["reach"] * sp)) * np.clip((fibre - 0.45) * 4, 0, 1)
         alpha = np.maximum(alpha, halo * (dout > 0))
@@ -487,8 +491,7 @@ def degrade_v2(img: np.ndarray, rng: np.random.Generator, plan: dict | None = No
     out = paper * (1 - alpha * (1 - grey))
 
     geometric = {"crumple", "fold", "page_curl", "shift", "rotation", "perspective"} & set(plan)
-    if geometric or "light" in plan:
-        mx, my = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32))
+    mx, my = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32))
     if "crumple" in plan or "fold" in plan:
         light_dir = rng.uniform(0, 2 * np.pi)
         if "crumple" in plan:
@@ -514,11 +517,11 @@ def degrade_v2(img: np.ndarray, rng: np.random.Generator, plan: dict | None = No
         c, s_, cx, cy = float(np.cos(t)), float(np.sin(t)), w / 2, h / 2
         mx, my = cx + (mx - cx) * c - (my - cy) * s_, cy + (mx - cx) * s_ + (my - cy) * c
     if "perspective" in plan:
-        corners = np.float32([[0, 0], [w, 0], [w, h], [0, h]])
+        corners = np.array([[0, 0], [w, 0], [w, h], [0, h]], np.float32)
         moved = corners + rng.uniform(-1, 1, (4, 2)).astype(np.float32) * np.float32(plan["perspective"]["amount"] * h)
-        hm = [[float(v) for v in row] for row in cv2.getPerspectiveTransform(corners, moved)]
-        z = hm[2][0] * mx + hm[2][1] * my + hm[2][2]
-        mx, my = (hm[0][0] * mx + hm[0][1] * my + hm[0][2]) / z, (hm[1][0] * mx + hm[1][1] * my + hm[1][2]) / z
+        a, b_, c_, d, e, f, g, h_, i = (float(v) for v in cv2.getPerspectiveTransform(corners, moved).ravel())
+        z = g * mx + h_ * my + i
+        mx, my = (a * mx + b_ * my + c_) / z, (d * mx + e * my + f) / z
     if geometric:
         out = cv2.remap(out, mx.astype(np.float32), my.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
 
@@ -545,5 +548,5 @@ def degrade_v2(img: np.ndarray, rng: np.random.Generator, plan: dict | None = No
         out = (out - out.mean()) * s["factor"] + out.mean()
     out = (np.clip(out, 0, 1) * 255).astype(np.uint8)
     if "jpeg" in plan:
-        out = cv2.imdecode(cv2.imencode(".jpg", out, [cv2.IMWRITE_JPEG_QUALITY, int(plan["jpeg"]["quality"])])[1], cv2.IMREAD_GRAYSCALE)
+        out = np.asarray(cv2.imdecode(cv2.imencode(".jpg", out, [cv2.IMWRITE_JPEG_QUALITY, int(plan["jpeg"]["quality"])])[1], cv2.IMREAD_GRAYSCALE))
     return out
