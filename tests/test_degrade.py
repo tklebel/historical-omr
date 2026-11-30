@@ -260,3 +260,32 @@ def test_v2_move_symbols_moves_every_pixel_of_a_symbol_together_and_refuses_coll
             dy, dx = ys1.min() - ys0.min(), xs1.min() - xs0.min()
             assert abs(dy) <= 2 and abs(dx) <= 4 and np.array_equal(ys1 - dy, ys0) and np.array_equal(xs1 - dx, xs0)
         assert out_lab[out > 0.5].min() > 0 and not ((out_lab == 1)[:, :-1] & (out_lab == 2)[:, 1:]).any(), "symbols touch"
+
+
+
+def test_v2_neighbour_ink_brings_staff_lines_not_only_barlines():
+    """Found in the viewer: the strip came from the middle of the line (between the staves), so the edges got barlines
+    without staff lines. Now the top edge carries the bottom of the lower staff and the bottom edge the top of the upper one."""
+    import cv2
+    img = np.full((360, 900), 255, np.uint8)
+    for top in (60, 240):                            # a grand staff: two staves with a wide gap, as in the real lines
+        for k in range(5):
+            img[top + 14 * k: top + 14 * k + 2, 20:880] = 0
+    img[60:298, 450:452] = 0                         # a barline through both staves and the gap between them
+    rng = np.random.default_rng(0)
+    plan = D.draw_v2(rng, dict.fromkeys(D.V2) | {"neighbour_ink": {"height": 0.12}})
+    out = D.degrade_v2(img, rng, plan)
+    sh = int(out.shape[0] * 0.12)
+    for edge in (out[:sh], out[-sh:]):
+        long_rows = cv2.morphologyEx((edge < 128).astype(np.uint8), cv2.MORPH_OPEN, np.ones((1, 301), np.uint8)).any(1)
+        assert long_rows.sum() >= 2, "no staff lines in the neighbour strip"
+
+
+def test_v2_operations_combine():
+    """Each line gets several operations at once, and every pair of operations occurs together in some draws."""
+    plans = [set(D.draw_v2(np.random.default_rng(s))) for s in range(3000)]
+    counts = np.array([len(p) for p in plans])
+    assert counts.mean() > 8 and counts.min() >= 2
+    ops = list(D.V2)
+    missing = [(a, b) for i, a in enumerate(ops) for b in ops[i + 1:] if not any(a in p and b in p for p in plans)]
+    assert not missing, missing

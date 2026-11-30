@@ -416,11 +416,14 @@ def degrade_v2(img: np.ndarray, rng: np.random.Generator, plan: dict | None = No
         mx, my = np.meshgrid(xs, np.arange(h, dtype=np.float32))
         line_ink = cv2.remap(line_ink, mx, my + dy[None, :], cv2.INTER_LINEAR)
     alpha = np.maximum(line_ink, sym)
-    if "neighbour_ink" in plan:
+    staff_rows = np.flatnonzero(lines.any(1))
+    if "neighbour_ink" in plan and len(staff_rows):
         sh = max(2, int(h * plan["neighbour_ink"]["height"]))
-        strip = alpha[h // 2 - sh // 2 : h // 2 - sh // 2 + sh]
-        alpha[:sh] = np.maximum(alpha[:sh], strip[::-1])
-        alpha[h - sh :] = np.maximum(alpha[h - sh :], strip)
+        top, bot = int(staff_rows.min()), int(staff_rows.max()) + 1
+        above = alpha[max(0, bot - sh) : bot].copy()   # the system above leaves the bottom of its lower staff at our top edge
+        below = alpha[top : top + sh].copy()           # the system below leaves the top of its upper staff at our bottom edge
+        alpha[: len(above)] = np.maximum(alpha[: len(above)], above)
+        alpha[h - len(below) :] = np.maximum(alpha[h - len(below) :], below)
 
     b = (alpha > 0.5).astype(np.uint8)
     if "ink_width" in plan or "blotch" in plan:
