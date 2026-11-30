@@ -92,9 +92,10 @@ Notes. (1) Starts: every own row beyond the control is one start. The damage row
 - [Transcoda-59M](https://github.com/btrkeks/transcoda) (#4): scored on the Polish scans only.
 <!-- /GEN:numbers -->
 
-"Clean homr" means: the image backbone is pretrained on ImageNet; every music-reading part is retrained on data
-without our test works. The staff-finding nets are not yet retrained, and we have not checked whether the released
-segmentation net saw our test songs. We do not claim to beat homr.
+"Clean homr" means: the image backbone is pretrained on ImageNet; every music-reading part, including the
+staff-finding nets (segmentation and relation nets), is retrained on data without our test works. The released
+homr nets were trained on OpenScore Lieder, our test source, so they probably saw our test songs (see N2). We do not
+claim to beat homr.
 
 ## Run the main things
 
