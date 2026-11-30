@@ -4,7 +4,7 @@ Reading old sheet music with a computer. Hackathon: 2026-11-30 to 2026-12-01. Ow
 
 STATE.md, DECISIONS.md and HANDOFF.md are our lab working notes; paths in them are lab-internal.
 
-**Status.** The program to beat is homr 0.7.1: 0.2016 on our main test (lower is better, one run). No model of ours has shown it beats that. Our best repeated result is 0.2043 (mean of 3 runs, 0.1967 to 0.2164, of the recipe scan damage plus 8,000 extra lines drawn by us; our run, not audited). It is not a win: the mean is above 0.1816 and one of the three runs is above 0.2016. The 0.0301 gain over scan damage alone (0.2344) is not a clean test of the drawn lines: these runs trained on 16,000 lines (8,000 OLiMPiC + 8,000 drawn), the others on 8,000, so it mixes more lines with drawn lines (notes: docs/reviews/round_c_notes.md). Our test set is scans of printed scores; no test of truly old prints with true scores exists yet.
+**Status.** The program to beat is [homr](https://github.com/liebharc/homr) 0.7.1: 0.2016 on our main test (lower is better, one run). No model of ours has shown it beats that. Our best repeated result is 0.2043 (mean of 3 runs, 0.1967 to 0.2164, of the recipe scan damage plus 8,000 extra lines drawn by us; our run, not audited). It is not a win: the mean is above 0.1816 and one of the three runs is above 0.2016. The 0.0301 gain over scan damage alone (0.2344) is not a clean test of the drawn lines: these runs trained on 16,000 lines (8,000 OLiMPiC + 8,000 drawn), the others on 8,000, so it mixes more lines with drawn lines (notes: docs/reviews/round_c_notes.md). Our test set is scans of printed scores; no test of truly old prints with true scores exists yet.
 
 ## 1. The task
 
@@ -34,26 +34,29 @@ Top: a drawn line. Bottom: after our damage (the paper texture visibly tiles, a 
 
 ## 4. Current results
 
-Test: OLiMPiC scanned, "tuning" part, 1,396 piano lines. Score: OMR-NED, the edits (insert, delete, change of a symbol) that turn the answer into the true score, divided by the number of symbols in both scores together; 0 is perfect, lower is better, 0.20 is about 20 edits per 100 symbols of both scores together [N1]. n is the number of runs. All rows use scoring-code fingerprint 47ede4e5 (a short code of the scoring files; it changes if they change). Audit: someone other than the author re-checked the number. Clean: no part of the model saw our test songs. Only the homr rows use the word; our SMT and 7B rows have 122 of 8,000 training lines that match a test answer [N2]. Epoch 12: the homr transformer after 12 of 35 epochs (an epoch is one pass over its training data). The 35-epoch schedule and the choice to continue from epoch 6 to 12: DECISIONS.md D-2026-11-27-b and docs/RECIPE.md line 21; the epoch-12 scores: docs/reviews/homr_clean_full_number.md. Staff nets: two small networks in homr that find the staves before its transformer reads them. The first group is sorted by score; the homr retrains, whose staff nets may have seen our test songs, are listed last.
+Test: [OLiMPiC](https://github.com/ufal/olimpic-icdar24) scanned, "tuning" part, 1,396 piano lines. Score: OMR-NED, the edits (insert, delete, change of a symbol) that turn the answer into the true score, divided by the number of symbols in both scores together; 0 is perfect, lower is better, 0.20 is about 20 edits per 100 symbols of both scores together [N1]. n is the number of runs. All rows use scoring-code fingerprint 47ede4e5 (a short code of the scoring files; it changes if they change). Audit: someone other than the author re-checked the number. Clean: no part of the model saw our test songs. Only the homr rows use the word; our SMT and 7B rows have 122 of 8,000 training lines that match a test answer [N2]. Epoch 12: the homr transformer after 12 of 35 epochs (an epoch is one pass over its training data). The 35-epoch schedule and the choice to continue from epoch 6 to 12: DECISIONS.md D-2026-11-27-b and docs/RECIPE.md line 21; the epoch-12 scores: docs/reviews/homr_clean_full_number.md. Staff nets: two small networks in homr that find the staves before its transformer reads them. The first group is sorted by score; the homr retrains, whose staff nets may have seen our test songs, are listed last.
 
-| model | OMR-NED | n | audit |
-|---|---|---|---|
-| ours: SMT, damage plus 8,000 lines drawn by us (on top of 8,000 OLiMPiC lines) | 0.2043, runs 0.1967, 0.1998, 0.2164 | 3 (mean) | our run, not audited; not a win; 16,000 training lines against 8,000 in the next row |
-| homr 0.7.1, the program to beat (1 of 1,396 images crashed and counts as 1.0) | 0.2016 | 1 | not audited |
-| ours: SMT, scan damage | 0.2344, runs 0.2249 to 0.2405 | 3 (mean) | checked, with reservations [N3] |
-| ours: 7B vision-language model (7 billion parameters, image and text) [N4] | 0.2436, runs 0.2303 to 0.2668 | 3 (mean) | not audited |
-| Zeus (OLiMPiC authors), lenient re-score | 0.2494 | 1 | not audited |
-| ours: SMT, no damage | 0.2566, runs 0.2523 to 0.2617 | 3 (mean) | checked, with reservations [N3] |
-| copista-28m (kobimusic), as released | 0.2841 | 1 | not audited |
-| Transcoda 59M, as released, greedy decoding | 0.4991 | 1 | our run, not audited; it reads whole pages and was given one line each; 4 of 1,396 outputs could not be converted and count 1.0 |
-| Audiveris 5.9.0, classic program | 0.7315 | 1 | our run, not audited; 307 of 1,396 lines gave no score and count 1.0 |
-| SMT++ fp-grandstaff | not scored yet | - | its decoder is still being fixed (5 of 1,396 lines decoded at 08:45Z) |
-| *homr retrained by us (own claims), below:* | | | |
-| ours: homr transformer retrained, epoch 12, released staff nets | 0.1737 | 1 | not audited; not clean |
-| ours: homr transformer retrained, epoch 6, released staff nets | 0.2159 | 1 | not audited; not clean |
-| ours: homr transformer retrained, epoch 12, our own clean staff nets | 0.3520 | 1 | not audited; the only fully clean homr number |
+| model | OMR-NED | n | audit | counts? |
+|---|---|---|---|---|
+| [homr](https://github.com/liebharc/homr) 0.7.1, the program to beat (1 of 1,396 images crashed and counts as 1.0) | 0.2016 | 1 | not audited | yes (one run only) |
+| ours: [SMT](https://github.com/antoniorv6/SMT), damage plus 8,000 lines drawn by us (on top of 8,000 OLiMPiC lines) | 0.2043, runs 0.1967, 0.1998, 0.2164 | 3 (mean) | our run, not audited | yes; not a win; it used 16,000 training lines, the rows below 8,000 |
+| ours: [SMT](https://github.com/antoniorv6/SMT), scan damage | 0.2344, runs 0.2249 to 0.2405 | 3 (mean) | audited 2026-11-28, with reservations [N3] | yes |
+| ours: 7B vision-language model ([Qwen2.5-VL-7B](https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct), 7 billion parameters, image and text) [N4] | 0.2436, runs 0.2303 to 0.2668 | 3 (mean) | not audited | yes; it trained 2,000 steps, the SMT 256,000 |
+| Zeus ([OLiMPiC](https://github.com/ufal/olimpic-icdar24) authors), lenient re-score | 0.2494 | 1 | not audited | yes (one run only); lenient conversion is our current scoring [N5] |
+| ours: [SMT](https://github.com/antoniorv6/SMT), no damage | 0.2566, runs 0.2523 to 0.2617 | 3 (mean) | audited 2026-11-28, with reservations [N3] | yes |
+| [copista-28m](https://huggingface.co/kobimusic/copista-28m) (kobimusic; [code](https://github.com/kobimusic/copisteria)), as released | 0.2841 | 1 | not audited | yes (one run only) |
+| ours: [homr](https://github.com/liebharc/homr) transformer retrained, epoch 12, our own clean staff nets | 0.3520 | 1 | not audited | yes (one run only); the only fully clean homr number |
+| ours: [homr](https://github.com/liebharc/homr) transformer retrained, epoch 12, released staff nets | 0.1737 | 1 | not audited | no: the released staff nets may have seen our test songs |
+| ours: [homr](https://github.com/liebharc/homr) transformer retrained, epoch 6, released staff nets | 0.2159 | 1 | not audited | no: same reason |
+| [Transcoda](https://github.com/btrkeks/transcoda) 59M, as released, greedy decoding | 0.4991 | 1 | our run, not audited | no: it is built for whole pages and we gave it one line, so the number is not comparable; 4 of 1,396 outputs could not be converted and count 1.0 |
+| [Audiveris](https://github.com/Audiveris/audiveris) 5.9.0, classic program | 0.7315 | 1 | our run, not audited | no: 307 of 1,396 lines gave no answer and count 1.0 (homr: 1) |
+| [SMT++](https://github.com/antoniorv6/SMT-plusplus) [fp-grandstaff](https://huggingface.co/PRAIG/smt-fp-grandstaff) | not scored yet | - | - | no: its decoder is not working yet (5 of 1,396 lines decoded at 08:45Z) |
 
-The three homr-retrained rows are our own claims until someone else audits them. Notes N1 to N9 (caveats, fingerprints, licences): [docs/RESULTS_AND_RUNBOOK.md](docs/RESULTS_AND_RUNBOOK.md). All rows: [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md).
+"Audited" means a second Claude that had never seen the project recomputed the number from the raw outputs and tried to break it. The two audited rows were checked on 2026-11-28 (record: [docs/reviews/tuning_table_audit_20261111.md](docs/reviews/tuning_table_audit_20261111.md)). "Not audited" means nobody has done that yet; "our run" means we ran the model ourselves.
+
+"Counts" means: scored on the same 1,396 lines with our scoring (fingerprint 47ede4e5), with almost every line answered (homr failed on 1 of 1,396), and with no known leak of our test songs into its training (apart from the 122 of 8,000 training lines in our SMT and 7B rows, see [N2]), so the number can be compared with the win rule below. A row that fails one of these does not count; the last column says which one. Rows that count come first, then rows that do not count, each group by score (lower is better). We keep every number and give the reason. More rows are in [docs/RESULTS_AND_RUNBOOK.md](docs/RESULTS_AND_RUNBOOK.md) and are not repeated here: the homr main branch (0.1274 and 0.1248; trained on data that contains our test songs, so they would not count), copista-28m with changed input (0.2085, 0.2459), copista-2m (0.3116) and oemer (0.9108; 265 of 1,396 images failed, so it would not count).
+
+The homr-retrained rows are our own claims until someone else audits them. Notes N1 to N9 (caveats, fingerprints, licences): [docs/RESULTS_AND_RUNBOOK.md](docs/RESULTS_AND_RUNBOOK.md). All rows: [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md).
 
 A win: the mean of 3 random starts is 0.1816 or lower (the score to beat minus a margin of 0.020), every start is below 0.2016, and the 95% interval of the gain (resampling songs) excludes zero. Rule and margin: [docs/RECIPE.md](docs/RECIPE.md).
 
@@ -66,16 +69,16 @@ A score near 0.2: test page o0097, one run of our SMT. Top: scan. Middle: true s
 OMR-NED, lower is better, n=1, not audited, unless marked. The Lieder and MusiCorpus numbers use the older fingerprint a54b911a. Never compare with other papers' numbers (other metrics) [N5].
 
 - OLiMPiC scanned, tuning (1,396 lines): 0.2016, homr 0.7.1. Confirm part (1,076 lines): 0.2049, same program; opened once per final model.
-- OpenScore Lieder camera (64 song pages): 0.1826, copista-2m [N6].
-- OpenScore String Quartets camera (252 pages): 0.0900, copista-28m; our run matches its README (0.0865).
-- Polish scores (112 pages): 0.5240, Transcoda 59M on our scorer (its paper: 65.76 on another scale).
-- MusiCorpus test (309 handwritten pages): 0.8679, copista-28m. CollabScore (172 pages): no number yet.
+- [OpenScore Lieder](https://huggingface.co/datasets/guangyangmusic/OpenScore-Lieder) camera (64 song pages): 0.1826, [copista-2m](https://huggingface.co/kobimusic/copista-2m) [N6].
+- [OpenScore String Quartets](https://huggingface.co/datasets/guangyangmusic/OpenScore-StringQuartets) camera (252 pages): 0.0900, copista-28m; our run matches its README (0.0865).
+- [Polish scores](https://huggingface.co/datasets/btrkeks/polish-scores) (112 pages): 0.5240, Transcoda 59M on our scorer (its paper: 65.76 on another scale).
+- [MusiCorpus](https://hdl.handle.net/20.500.12800/1-6147) test (309 handwritten pages): 0.8679, copista-28m. [CollabScore](https://github.com/collabscore/dataset) (172 pages): no number yet.
 
 ## 5. What data we have
 
 Details, sizes, licences: [docs/DATA.md](docs/DATA.md). The data is not in git; it sits in a lab folder (`/data/nfs/datasets/historical-omr`, unix group `cs2`) that outsiders cannot reach; ask Ruggero. Several sets there are non-commercial or sealed and are never published.
 
-1. Train: pictures drawn by computer from digital scores, each with the score it came from. OLiMPiC synthetic, 14,390 lines (we use 8,000); our drawn set, 156,290 lines (128,571 after the leak check; this count is not reconciled with the folder, `LIMITATIONS.md` L-2026-11-11-a); GrandStaff, 41,598 lines. We damage them to look scanned.
+1. Train: pictures drawn by computer from digital scores, each with the score it came from. [OLiMPiC](https://github.com/ufal/olimpic-icdar24) synthetic, 14,390 lines (we use 8,000); our drawn set, 156,290 lines (128,571 after the leak check; this count is not reconciled with the folder, `LIMITATIONS.md` L-2026-11-11-a); [GrandStaff](https://huggingface.co/datasets/PRAIG/grandstaff-grandstaff-multimodal), 41,598 lines. We damage them to look scanned.
 2. Old scans with no digital score and no true score: 332,788 pages listed [N9] (Bavarian State Library, Internet Archive, Moravian Library). Used today for the paper texture of the damage step (449 patches cut from blank margins of 141 pages of the Bavarian State Library) and to look at what models do. Never trained on, never scored.
 
 ![Five paper-texture patches: foxed, ruled, stained, dark, binding edge](docs/img/paper_patches_strip.png)
