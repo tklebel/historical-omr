@@ -1,0 +1,333 @@
+{
+ "n_lines": 1396,
+ "n_tuplet_lines": 314,
+ "n_no_tuplet_lines": 1082,
+ "bootstrap": {
+  "resamples": 2000,
+  "seed": 0,
+  "unit": "song"
+ },
+ "margin": 0.005,
+ "starts": {
+  "s0": {
+   "run": "beat2.agerender.s0",
+   "stored_ned": 0.19666305,
+   "validity": {
+    "greedy_lines": 1396,
+    "beam_lines": 1396,
+    "hyps_per_line_min": 8,
+    "score_errors": 0,
+    "greedy_exact_match_vs_stored": 1394,
+    "greedy_ned_redecoded": 0.19666794506538096,
+    "greedy_ned_minus_stored": 4.89506538095541e-06,
+    "conversion_failures": {
+     "greedy": 0,
+     "samebars": 0
+    }
+   },
+   "ned": {
+    "greedy": 0.19666794506538096,
+    "top1": 0.18767025198817758,
+    "samebars": 0.1743379393909909,
+    "strict": 0.17452919106603182,
+    "oracle": 0.14650867425673614
+   },
+   "changed_samebars": {
+    "lines": 195,
+    "fewer_edits": 140,
+    "more_edits": 46
+   },
+   "changed_strict": {
+    "lines": 207,
+    "fewer_edits": 144,
+    "more_edits": 55
+   },
+   "ned_by_split": {
+    "all": {
+     "greedy": 0.19666794506538096,
+     "samebars": 0.1743379393909909
+    },
+    "with tuplets": {
+     "greedy": 0.33396793691416204,
+     "samebars": 0.2856116037955374
+    },
+    "without tuplets": {
+     "greedy": 0.13988245063744284,
+     "samebars": 0.12799867347729837
+    }
+   }
+  },
+  "s1": {
+   "run": "beat3.agerender.s1",
+   "stored_ned": 0.19975645,
+   "validity": {
+    "greedy_lines": 1396,
+    "beam_lines": 1396,
+    "hyps_per_line_min": 8,
+    "score_errors": 0,
+    "greedy_exact_match_vs_stored": 1393,
+    "greedy_ned_redecoded": 0.19971191336516209,
+    "greedy_ned_minus_stored": -4.4536634837916145e-05,
+    "conversion_failures": {
+     "greedy": 0,
+     "samebars": 0
+    }
+   },
+   "ned": {
+    "greedy": 0.19971191336516209,
+    "top1": 0.18984686675259313,
+    "samebars": 0.17477428071605172,
+    "strict": 0.1749015307903877,
+    "oracle": 0.1470304917020125
+   },
+   "changed_samebars": {
+    "lines": 218,
+    "fewer_edits": 160,
+    "more_edits": 44
+   },
+   "changed_strict": {
+    "lines": 227,
+    "fewer_edits": 161,
+    "more_edits": 51
+   },
+   "ned_by_split": {
+    "all": {
+     "greedy": 0.19971191336516209,
+     "samebars": 0.17477428071605172
+    },
+    "with tuplets": {
+     "greedy": 0.3845191522746308,
+     "samebars": 0.33078840268795157
+    },
+    "without tuplets": {
+     "greedy": 0.12433979682064741,
+     "samebars": 0.11063724006744197
+    }
+   }
+  },
+  "s2": {
+   "run": "beat3.agerender.s2",
+   "stored_ned": 0.21642016,
+   "validity": {
+    "greedy_lines": 1396,
+    "beam_lines": 1396,
+    "hyps_per_line_min": 8,
+    "score_errors": 0,
+    "greedy_exact_match_vs_stored": 1394,
+    "greedy_ned_redecoded": 0.2162992766078812,
+    "greedy_ned_minus_stored": -0.00012088339211879795,
+    "conversion_failures": {
+     "greedy": 0,
+     "samebars": 0
+    }
+   },
+   "ned": {
+    "greedy": 0.2162992766078812,
+    "top1": 0.21075046181324394,
+    "samebars": 0.19185738839214228,
+    "strict": 0.1930651910414852,
+    "oracle": 0.16967936171577055
+   },
+   "changed_samebars": {
+    "lines": 212,
+    "fewer_edits": 155,
+    "more_edits": 38
+   },
+   "changed_strict": {
+    "lines": 235,
+    "fewer_edits": 158,
+    "more_edits": 58
+   },
+   "ned_by_split": {
+    "all": {
+     "greedy": 0.2162992766078812,
+     "samebars": 0.19185738839214228
+    },
+    "with tuplets": {
+     "greedy": 0.4001834253095302,
+     "samebars": 0.34833989281527383
+    },
+    "without tuplets": {
+     "greedy": 0.14142439552043404,
+     "samebars": 0.12750759191544403
+    }
+   }
+  }
+ },
+ "rerank_vs_greedy": {
+  "all": {
+   "per_start": {
+    "s0": {
+     "delta": -0.022330005674390058,
+     "ci95": [
+      -0.03302105822696785,
+      -0.01287972209888244
+     ]
+    },
+    "s1": {
+     "delta": -0.024937632649110364,
+     "ci95": [
+      -0.033736030685182355,
+      -0.01688446742167407
+     ]
+    },
+    "s2": {
+     "delta": -0.02444188821573892,
+     "ci95": [
+      -0.0328390375769069,
+      -0.017502612160177566
+     ]
+    }
+   },
+   "mean": {
+    "delta": -0.023903175513079782,
+    "ci95": [
+     -0.030565189182568026,
+     -0.01781213347381368
+    ]
+   }
+  },
+  "with tuplets": {
+   "per_start": {
+    "s0": {
+     "delta": -0.04835633311862464,
+     "ci95": [
+      -0.07546873399096737,
+      -0.024881256879330682
+     ]
+    },
+    "s1": {
+     "delta": -0.05373074958667923,
+     "ci95": [
+      -0.0858646642466534,
+      -0.028495976058168115
+     ]
+    },
+    "s2": {
+     "delta": -0.051843532494256384,
+     "ci95": [
+      -0.08426697171386088,
+      -0.029177661631462626
+     ]
+    }
+   },
+   "mean": {
+    "delta": -0.051310205066520086,
+    "ci95": [
+     -0.07276319985693074,
+     -0.03507737386802016
+    ]
+   }
+  },
+  "without tuplets": {
+   "per_start": {
+    "s0": {
+     "delta": -0.011883777160144465,
+     "ci95": [
+      -0.019199868726252983,
+      -0.0034240345764446345
+     ]
+    },
+    "s1": {
+     "delta": -0.013702556753205447,
+     "ci95": [
+      -0.02005484020626086,
+      -0.008429450685264406
+     ]
+    },
+    "s2": {
+     "delta": -0.013916803604990008,
+     "ci95": [
+      -0.0180896584605153,
+      -0.01019340351995529
+     ]
+    }
+   },
+   "mean": {
+    "delta": -0.013167712506113307,
+    "ci95": [
+     -0.017807830344385035,
+     -0.008821855897087269
+    ]
+   }
+  }
+ },
+ "success": {
+  "mean_gain": 0.023903175513079782,
+  "gain_above_margin": true,
+  "all_starts_lower": true,
+  "ci_excludes_zero": true,
+  "met": true
+ },
+ "d_2026_11_24_condition": {
+  "no_tuplet_mean_delta": -0.013167712506113307,
+  "ci95": [
+   -0.017807830344385035,
+   -0.008821855897087269
+  ],
+  "worse": false,
+  "met": true
+ },
+ "win_rule_manifest_tuning": {
+  "reranked_neds": [
+   0.1743379393909909,
+   0.17477428071605172,
+   0.19185738839214228
+  ],
+  "mean": 0.1803232028330616,
+  "mean_le_0.1816": true,
+  "every_start_lt_0.2016": true,
+  "label": "manifest scoring on the tuning tier, no ledger row; not a result until the owner scores it"
+ },
+ "consensus": {
+  "ned": 0.16180880945955892,
+  "picks": {
+   "s0": 674,
+   "s1": 442,
+   "s2": 280
+  },
+  "lines_missing_pairs": 0,
+  "vs_greedy": {
+   "s0": {
+    "delta": -0.034859135605822045,
+    "ci95": [
+     -0.04986318703761841,
+     -0.0207312934069194
+    ]
+   },
+   "s1": {
+    "delta": -0.03790310390560317,
+    "ci95": [
+     -0.048697763241345046,
+     -0.02668947461402235
+    ]
+   },
+   "s2": {
+    "delta": -0.054490467148322286,
+    "ci95": [
+     -0.06809250996249089,
+     -0.042005923371247283
+    ]
+   }
+  },
+  "vs_greedy_mean": {
+   "delta": -0.04241756888658249,
+   "ci95": [
+    -0.05167299284093174,
+    -0.03366310245528881
+   ]
+  },
+  "vs_reranked_mean": {
+   "delta": -0.01851439337350269,
+   "ci95": [
+    -0.02594962897115477,
+    -0.010894275724605579
+   ]
+  },
+  "by_split": {
+   "all": 0.16180880945955892,
+   "with tuplets": 0.30652192180836535,
+   "without tuplets": 0.1021429004512737
+  }
+ }
+}
