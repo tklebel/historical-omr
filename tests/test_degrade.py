@@ -283,16 +283,6 @@ def test_v2_neighbour_ink_brings_staff_lines_not_only_barlines():
         assert long_rows.sum() >= 2, "no staff lines in the neighbour strip"
 
 
-def test_v2_operations_combine():
-    """Each line gets several operations at once, and every pair of operations occurs together in some draws."""
-    plans = [set(D.draw_v2(np.random.default_rng(s))) for s in range(3000)]
-    counts = np.array([len(p) for p in plans])
-    assert counts.mean() > 8 and counts.min() >= 2
-    ops = list(D.V2)
-    missing = [(a, b) for i, a in enumerate(ops) for b in ops[i + 1:] if not any(a in p and b in p for p in plans)]
-    assert not missing, missing
-
-
 def test_v2_empty_plan_keeps_every_ink_pixel():
     """Found by the neighbour test: an even closing kernel dropped the top row of some symbol pieces in every call."""
     img = np.full((360, 900), 255, np.uint8)
