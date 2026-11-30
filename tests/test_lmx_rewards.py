@@ -199,3 +199,9 @@ def test_an_answer_that_breaks_the_parser_gets_minus_one_instead_of_an_error(mon
     monkeypatch.setattr(lmx_rewards, "check", boom)
     r, info = lmx_rewards.reward(CLEAN, CLEAN)
     assert r == -1.0 and not info["well_formed"] and info["ned_tok"] == 0.0
+
+
+def test_dotted_tuplet_notes_are_not_counted_too_long():
+    """The true scores write the tuplet word before the dot ("half 2in1 dot"): 1.5 quarters each, not 2 (review of #145)."""
+    dotted = "C4 voice:1 half 2in1 staff:1 dot D4 half 2in1 dot E4 quarter"
+    assert not check(line([bar(FULL), bar(dotted), bar(FULL), bar(FULL)]))["bar_sum"]

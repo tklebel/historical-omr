@@ -89,13 +89,14 @@ def parse(tokens) -> list[dict]:
             if ev["kind"] in ("backup", "forward"):
                 ev["dur"] += TYPES[t]
             else:
-                ev["dur"], ev["base"], ev["dots"] = TYPES[t], TYPES[t], 0
+                ev["dur"], ev["base"], ev["dots"], ev["ratio"] = TYPES[t], TYPES[t], 0, F(1)
         elif t == "dot" and "base" in ev:
             ev["dots"] += 1
-            ev["dur"] += ev["base"] / 2 ** ev["dots"]
+            ev["dur"] = ev["base"] * (2 - F(1, 2 ** ev["dots"])) * ev["ratio"]   # dots count before the ratio is applied: "half 2in1 dot"
         elif RATIO.match(t) and ev["kind"] in ("note", "rest"):
             a, b = map(int, RATIO.match(t).groups())
-            ev["dur"] = ev["dur"] * b / a
+            ev["ratio"] = F(b, a)
+            ev["dur"] = ev["dur"] * ev["ratio"] if "base" in ev else ev["dur"]
         elif t in ACC:
             ev["acc"] = t
         elif t == "rest:measure":   # a whole-bar rest: no type token, it fills whatever the bar is
