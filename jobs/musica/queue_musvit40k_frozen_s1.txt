@@ -1,0 +1,1 @@
+musvit40k.frozen.s1 --recipe olimpic-synthetic-lmx:1,rendered-128k-lmx:1 --target lmx --lines 16000 --seed 1 --issue 136 --group musvit40k --no-wandb --steps 40000 --age olimpic --age-share 1.0 --encoder musvit --encoder-lr 0

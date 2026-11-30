@@ -13,7 +13,7 @@ import torch
 from train.train_smt import HEIGHT, MAX_LEN, load_image, model_for
 from train.fast_decode import greedy
 from train.height_guard import check_height
-from train.predict_smt import run_target, select_rows, BATCH
+from train.predict_smt import run_target, run_encoder, select_rows, BATCH
 
 run, eval_set, tier = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
 limit = int(sys.argv[4]) if len(sys.argv) > 4 else 0
@@ -23,7 +23,7 @@ assert run_target(run) in ("lmx", "lmxplus"), run_target(run)   # lmxplus: same 
 
 ck = torch.load(run / "last.pt", map_location="cpu", weights_only=False)
 w2i = ck["w2i"]; i2w = {i: t for t, i in w2i.items()}
-model = model_for(w2i).eval(); model.load_state_dict(ck["model"])
+model = model_for(w2i, encoder=run_encoder(run), pretrained=False).eval(); model.load_state_dict(ck["model"])
 out = run / "pred" / f"{eval_set}.{tier}{'.subset' if limit else ''}.jsonl"
 out.parent.mkdir(exist_ok=True)
 done = {json.loads(l)["page_id"] for l in out.read_text().splitlines()} if out.exists() else set()

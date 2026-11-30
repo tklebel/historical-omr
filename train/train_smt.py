@@ -184,12 +184,50 @@ class StepBatches(torch.utils.data.Dataset):
         return batch([self.rows[i] for i in order[pos * self.bs:(pos + 1) * self.bs]], self.w2i, train=True, age=self.age, target=self.target_for(step))
 
 
-def model_for(w2i: dict, **dims) -> SMTModelForCausalLM:
-    """The model of every run. dims overrides the sizes only for the CI tests (tests/test_ci_pipeline.py builds a tiny one on CPU); runs pass none."""
+def model_for(w2i: dict, encoder: str = "convnext", pretrained: bool = True, **dims) -> SMTModelForCausalLM:
+    """The model of every run. dims overrides the sizes only for the CI tests (tests/test_ci_pipeline.py builds a tiny one on CPU); runs pass none.
+    encoder "musvit" (--encoder musvit, manifest field `encoder`) swaps the ConvNeXt for the pretrained MuSViT ViT (train/encoder_musvit.py);
+    pretrained=False builds it with random weights for a decode that loads last.pt next."""
     i2w = {i: t for t, i in w2i.items()}
     cfg = SMTConfig(maxh=HEIGHT, maxw=MAX_W, maxlen=MAX_LEN, out_categories=len(w2i), padding_token=w2i["<pad>"],
                     in_channels=1, w2i=w2i, i2w=i2w, **{"d_model": 256, "dim_ff": 256, "num_dec_layers": 8, "attn_heads": 4, "use_flash_attn": True, **dims})
-    return SMTModelForCausalLM(cfg)
+    model = SMTModelForCausalLM(cfg)
+    if encoder == "musvit":
+        from encoder_musvit import swap_in_musvit
+        swap_in_musvit(model, pretrained=pretrained)
+    return model
+
+
+def musvit_param_groups(model, lr: float, encoder_lr: float) -> list:
+    """--encoder musvit: the pretrained ViT at encoder_lr (small, so the pretrained weights are not wiped out in the first steps), everything else
+    (decoder, pos2D, the 768 -> 256 projection) at lr. encoder_lr 0 freezes the ViT: requires_grad off, no optimizer group (the projection still
+    trains). The convnext path keeps its single group."""
+    enc = list(model.encoder.vit.parameters())
+    enc_ids = {id(p) for p in enc}
+    rest = [{"params": [p for p in model.parameters() if id(p) not in enc_ids], "lr": lr}]
+    if encoder_lr == 0:
+        for p in enc:
+            p.requires_grad_(False)
+        return rest
+    return rest + [{"params": enc, "lr": encoder_lr}]
+
+
+def init_decoder(model, path: str) -> dict:
+    """--init-decoder <.pt>: load the decoder tensors of a saved state dict (a train_smt last.pt, or a bare state dict) by name into model.decoder
+    (issue #136: a decoder trained on text alone, issue #135, under the encoders). Names present must match in shape (load_state_dict raises
+    otherwise); missing and unexpected names are printed; a different vocabulary size is refused. Returns the manifest record."""
+    ck = torch.load(path, map_location="cpu", weights_only=False)
+    sd = ck["model"] if isinstance(ck, dict) and "model" in ck else ck
+    dec = {k.removeprefix("decoder."): v for k, v in sd.items() if k.startswith("decoder.")}
+    if not dec:
+        sys.exit(f"--init-decoder {path}: no tensor named decoder.* in it")
+    want, have = model.decoder.vocab_projection.weight.shape[0], dec["vocab_projection.weight"].shape[0]
+    if want != have:
+        sys.exit(f"--init-decoder {path}: vocabulary size {have} differs from this run's {want}; refusing")
+    res = model.decoder.load_state_dict(dec, strict=False)
+    print(f"init-decoder: {len(dec) - len(res.unexpected_keys)} tensors loaded from {path}; missing {sorted(res.missing_keys)}; unexpected {sorted(res.unexpected_keys)}", flush=True)
+    return {"path": path, "sha256": __import__("hashlib").sha256(Path(path).read_bytes()).hexdigest(), "loaded": len(dec) - len(res.unexpected_keys),
+            "missing": sorted(res.missing_keys), "unexpected": sorted(res.unexpected_keys)}
 
 
 def save(path: Path, obj):
@@ -201,7 +239,7 @@ def save(path: Path, obj):
 # Every code file a training run reads, in one place. The manifest records the md5 of each, the commit that was really synced to the machine
 # (file .synced_commit written by ops/sync_linz.sh from `git archive`; else git HEAD) and whether the tree differs from that commit.
 CODE_FILES = ("train/train_smt.py", "train/degrade.py", "train/tracking.py", "train/height_guard.py", "train/kern_target.py", "train/lmx_target.py",
-              "train/vocab_bekern.json", "train/vocab_lmx.json", "train/vocab_both.json", "eval/harness.py")
+              "train/encoder_musvit.py", "train/vocab_bekern.json", "train/vocab_lmx.json", "train/vocab_both.json", "eval/harness.py")
 
 
 def code_identity() -> dict:
@@ -223,6 +261,10 @@ def main():
     ap.add_argument("--steps", type=int, required=True)
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--lr", type=float, default=1e-4)
+    ap.add_argument("--encoder", default="convnext", choices=["convnext", "musvit"], help="musvit: the pretrained MuSViT ViT-B/16 (data/external/musvit, train/encoder_musvit.py) in place of the ConvNeXt from scratch")
+    ap.add_argument("--encoder-lr", type=float, default=2e-5, help="musvit only: learning rate of the pretrained encoder (second parameter group); the rest trains at --lr")
+    ap.add_argument("--init-decoder", default=None, help="path to a .pt whose decoder.* tensors initialise the decoder (issue #136); manifest field init_decoder (path, sha256)")
+    ap.add_argument("--log-every", type=int, default=100, help="steps between metrics.jsonl rows (100 in every real run; smaller only for smoke tests)")
     ap.add_argument("--ckpt-every", type=int, default=2000)
     ap.add_argument("--out", required=True)
     ap.add_argument("--issue", type=int, default=28)
@@ -246,11 +288,12 @@ def main():
         c, n = damage_report(rows, (a.age, a.age_share))
         print(f"damage check: --age {a.age} --age-share {a.age_share}: {c} of {n} sample pictures differ from clean (share {a.age_share} expects about {round(n * a.age_share)})", flush=True)
     torch.manual_seed(a.seed)
-    model = model_for(w2i).cuda()
-    opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=0.01)
+    model = model_for(w2i, encoder=a.encoder).cuda()
+    init_dec = init_decoder(model, a.init_decoder) if a.init_decoder else None
+    opt = torch.optim.AdamW(musvit_param_groups(model, a.lr, a.encoder_lr) if a.encoder == "musvit" else model.parameters(), lr=a.lr, weight_decay=0.01)
     man_path, ck_path = out / "manifest.json", out / "last.pt"
     man = {"issue": a.issue, "recipe": a.recipe, "lines": a.lines, "lines_used": len(rows), "target": a.target, "switch_step": round(a.steps * a.switch_frac) if a.target == "kern-lmx" else None, "seed": a.seed,
-           "steps": a.steps, "batch": a.batch, "lr": a.lr, "height": HEIGHT, "max_len": MAX_LEN,
+           "steps": a.steps, "batch": a.batch, "lr": a.lr, "encoder": a.encoder, "encoder_lr": a.encoder_lr if a.encoder == "musvit" else None, "encoder_frozen": a.encoder == "musvit" and a.encoder_lr == 0, "init_decoder": init_dec, "height": HEIGHT, "max_len": MAX_LEN,
            "params": sum(p.numel() for p in model.parameters()),
            **code_identity(), "smt_commit": "20d8240",
             "hardware": torch.cuda.get_device_name(), "host": os.uname().nodename,
@@ -292,7 +335,7 @@ def main():
             man["flop_sample"].append([fc.get_total_flops(), ntok])
         step += 1
         man["step"], man["target_tokens"], man["images"] = step, man["target_tokens"] + ntok, man["images"] + len(x)
-        if step % 100 == 0:
+        if step % a.log_every == 0:
             log.write(json.dumps({"step": step, "loss": loss.item(), "t": time.time()}) + "\n")
             log.flush()
             track.log(step, loss=loss.item(), target_tokens=man["target_tokens"], images=man["images"])
@@ -304,7 +347,7 @@ def main():
             man["flops_method"] = f"FlopCounterMode fwd+bwd on the first {FLOP_SAMPLE} steps, per target token, x all target tokens"
             save(ck_path, {"model": model.state_dict(), "opt": opt.state_dict(), "w2i": w2i, "step": step})
             save(man_path, man)
-            print(f"step {step} loss {loss.item():.4f} gpu_h {man['gpu_hours']:.3f}", flush=True)
+            print(f"step {step} loss {loss.item():.4f} gpu_h {man['gpu_hours']:.3f} peak_gpu_gb {torch.cuda.max_memory_allocated() / 2**30:.2f}", flush=True)
     man["status"] = "done"
     save(man_path, man)
     track.finish()
