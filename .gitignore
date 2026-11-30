@@ -42,3 +42,8 @@ docs/WORKFLOW_ADOPTION_historical-omr.md
 
 # local default output of ops/damage_viewer.py --lab; the published copy is docs/damage_viewer_lab.html (D-2026-11-30-b)
 /damage_viewer_lab.html
+
+# page-level eval sets (2026-11-30): CC-BY-NC page images and derived truth stay local
+eval_pages/*/images/
+eval_pages/*/gt/
+WORKER_STATE.md

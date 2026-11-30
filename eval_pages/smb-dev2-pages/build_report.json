@@ -1,0 +1,13 @@
+{
+ "dev2_pages": 226,
+ "manifest_rows": 221,
+ "dropped_truth": {
+  "smbp__chopin__mazurka07_3__mazurka07_3_4": "hum2xml refused (converter21)",
+  "smbp__joplin__binks__binks_6": "hum2xml refused (converter21)",
+  "smbp__scarlatti__L003K502__L003K502_3": "hum2xml refused (converter21)",
+  "smbp__scarlatti__L334K122__L334K122_4": "hum2xml refused (converter21)",
+  "smbp__scarlatti__L348K244__L348K244_2": "hum2xml refused (converter21)"
+ },
+ "regions": 1271,
+ "regions_with_kern": 1241
+}
