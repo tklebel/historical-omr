@@ -1,65 +1,90 @@
 # Error atlas: every wrong note per model, OLiMPiC tuning and SMB dev2 (#143)
 
-Mathias, 2026-11-30. Our own analysis next to ops/error_anatomy.py. OMR-NED (eval/harness.py) stays the project's score; nothing here changes it. No ledger rows.
+Mathias, 2026-11-30, revised 2026-12-01 after a cold stickler review (findings and fixes in the section "Revision 2026-12-01" at the end). Our own analysis next to ops/error_anatomy.py. OMR-NED (eval/harness.py) stays the project's score; nothing here changes it. No ledger rows.
 
 ## What it is
-- `analysis/error_atlas.py` compares every prediction with the true MusicXML note by note. Bars are paired by position (by content when the bar counts differ), onset groups inside a bar and staff are aligned as sequences, so one wrong length is one mistake and not a shift of every later note. Every wrong true note gets exactly one kind: tuplet lost or added, dot, half or double length, wrong beat, accidental, accidental from a misread key, octave, octave under 8va, one or more staff steps off, chord tone missing or added, note or rest missing or added, line start (key, time, clef, bar count). Notation marks are counted per bar (Thomas Klebel's table: dynamics, hairpins, words, tuplet marks, slurs, beams, ties, articulations and more).
-- `analysis/error_atlas_site.py` writes the data for `analysis/error_atlas_tool.html`, a local page: a chart of the mistakes by kind for every model on top, folders of kinds, every place a kind occurs, and for each place the scan, the true score and the prediction engraved with the wrong notes coloured. One page holds both sets (`data_olimpic/`, `data_smb/` next to the html, built separately; not in git, the SMB pages are CC BY-NC).
-- Checks: the true score against itself gives 0 mistakes on all 1,396 OLiMPiC and all 909 SMB lines. For every model correct + wrong + not read = all printed true notes (78,948 OLiMPiC, 57,121 SMB). Every per-line result file used reproduces the pooled OMR-NED of the project's result file.
-- `ops/error_anatomy.py` now also searches `ERROR_ANATOMY_PRED_ROOTS` (colon separated) for predictions, so it runs from accounts that cannot read train/runs.
+- `analysis/error_atlas.py` compares every prediction with the true MusicXML note by note. Bars are paired by position (by content when the bar counts differ). Onset groups inside a bar and staff are aligned as sequences, so one wrong length is one mistake and not a shift of every later note. Every wrong true note or rest gets exactly one kind: tuplet lost (split by whether the true score marks the tuplet number), tuplet added, dot, half or double length, wrong beat, accidental, accidental from a misread key, octave, octave under 8va, one or more staff steps off, chord tone missing or added, note or rest missing or added, right note on the other staff, line start (key, time, clef, bar count). Only pitch, length and beat are compared: voices, ties and marks are not. Notation marks are counted per bar (Thomas Klebel's table: dynamics, hairpins, words, tuplet marks, slurs, beams, ties, articulations and more).
+- `analysis/error_atlas_site.py` writes the data for `analysis/error_atlas_tool.html`, a local page: a chart of the mistakes by kind for every model on top, folders of kinds, every place a kind occurs, and for each place the scan, the true score and the prediction engraved with the wrong notes coloured. One page holds both sets (`data_olimpic/`, `data_smb/` next to the html; not in git, the SMB pages are CC BY-NC). Copy with data: /data/nfs/datasets/historical-omr/shared/error_atlas_1130/index.html.
+- `analysis/error_atlas_table.py` writes the per-line table docs/reviews/error_atlas_lines_1130.tsv: one row per set, line and model with OMR-NED of the result file, printed true notes, true notes wrong, `no_output` (1 when the model gave no usable output), then the count of every kind in its unit (true notes or rests; added notes and rests for the "added" kinds; bars, lines, staves; marks for the element kinds). New kinds are appended as new columns at the end; earlier columns keep their place.
+- `analysis/error_atlas_complement.py` prints where homr is right and a model is wrong (table below).
+- Checks: the true score against itself gives 0 mistakes on all 1,396 OLiMPiC and all 909 SMB lines. For every model correct + wrong + not read = all printed true notes (78,948 OLiMPiC, 57,121 SMB). The OMR-NED column equals ed/numsyms of the result file on every row and every pooled value reproduces. A cold review re-verified about 40,000 one-to-one records of the timing and pitch kinds with an independent parser (0 violations) and read about 30 records against the XML and 5 against scans.
+- `ops/error_anatomy.py` also searches `ERROR_ANATOMY_PRED_ROOTS` (colon separated) for predictions, so it runs from accounts that cannot read train/runs.
 
 ## Models in the atlas (one random start each)
 | model | source of predictions | OLiMPiC OMR-NED | SMB dev2 OMR-NED |
 |---|---|---|---|
-| homr 0.7.1 | project run (OLiMPiC), our run on hel (SMB, CPU, pip release) | 0.2016 | 0.2668 (ours, not a ledger row) |
+| homr 0.7.1 | project run (OLiMPiC; o0765 has no output), our run on hel (SMB, CPU, pip release, 909 of 909 with output) | 0.2016 | 0.2668 (ours, not a ledger row) |
 | round C s0 (beat2.agerender.s0) | decoded on hel from the shared last.pt | 0.1967 | 0.1641 |
-| musvit40k.ft s1 (Ruggero's run, the start hero 1 builds on) | /data/nfs/datasets/historical-omr/runs/musvit40k.ft.s1 (OLiMPiC and SMB converted by Ruggero) | 0.1752 | 0.1236 |
-| musvit40k.ft s0 (Ruggero's run) | /data/nfs/datasets/historical-omr/runs/musvit40k.ft.s0 (copied by Ruggero); SMB converted on hel from its LMX rows | 0.2096 | 0.1348 |
+| musvit40k.ft s1 (the start hero 1 builds on) | /data/nfs/datasets/historical-omr/runs/musvit40k.ft.s1 | 0.1752 | 0.1236 |
+| musvit40k.ft s0 | /data/nfs/datasets/historical-omr/runs/musvit40k.ft.s0 (SMB converted on hel from its LMX rows) | 0.2096 | 0.1348 |
 
-Waiting for predictions (#146): musvit40k.ft s1, both40k, combo40k, the other 40k quick tests, round C s1 and s2, the hero checkpoints.
+Hero 1 checkpoints are added as they are scored (#143).
 
 ## What the counts say
-Share of true notes read right, and the split of note mistakes (added notes included) by group:
+Share of printed true notes read right, and the split of the mistakes of the four groups (true notes and rests, plus added notes and rests; whole bars left out) by group:
 
 | model | set | notes right | Timing | Pitch | Harmony | Missing or extra | largest kinds |
 |---|---|---|---|---|---|---|---|
-| homr 0.7.1 | OLiMPiC | 93.5 % | 49 % | 25 % | 12 % | 14 % | tuplet lost 2,207, accidental from key 466 |
-| round C s0 | OLiMPiC | 86.8 % | 54 % | 15 % | 13 % | 17 % | tuplet lost 4,570, tuplet added 1,080 |
-| musvit40k.ft s1 | OLiMPiC | 87.1 % | 55 % | 16 % | 11 % | 18 % | tuplet lost 4,959, note added 1,012 |
-| musvit40k.ft s0 | OLiMPiC | 83.8 % | 56 % | 17 % | 10 % | 17 % | tuplet lost 7,498, note added 1,028 |
-| homr 0.7.1 | SMB | 89.2 % | 54 % | 14 % | 12 % | 20 % | tuplet added 2,617, note missing 825 |
-| round C s0 | SMB | 90.2 % | 36 % | 16 % | 16 % | 32 % | note added 1,301, tuplet lost 1,159 |
-| musvit40k.ft s1 | SMB | 93.7 % | 37 % | 16 % | 17 % | 31 % | tuplet lost 768, note missing 764 |
-| musvit40k.ft s0 | SMB | 92.4 % | 35 % | 20 % | 17 % | 29 % | tuplet lost 1,235, note missing 846 |
+| homr 0.7.1 | OLiMPiC | 93.6 % | 49 % | 26 % | 11 % | 14 % | tuplet lost 1,452 + 755 with no number in the truth, accidental from key 466 |
+| round C s0 | OLiMPiC | 86.8 % | 54 % | 15 % | 13 % | 17 % | tuplet lost 3,810 + 760, tuplet added 1,080 |
+| musvit40k.ft s1 | OLiMPiC | 87.1 % | 55 % | 16 % | 11 % | 18 % | tuplet lost 3,619 + 1,340, note added 966 |
+| musvit40k.ft s0 | OLiMPiC | 83.8 % | 57 % | 17 % | 10 % | 17 % | tuplet lost 4,965 + 2,533, note added 986 |
+| homr 0.7.1 | SMB | 89.2 % | 57 % | 14 % | 9 % | 21 % | tuplet added 2,617, tuplet lost 759, note missing 623 |
+| round C s0 | SMB | 90.2 % | 38 % | 16 % | 14 % | 32 % | tuplet lost 1,159, note added 1,123, tuplet added 1,026 |
+| musvit40k.ft s1 | SMB | 93.7 % | 39 % | 17 % | 13 % | 31 % | tuplet lost 768, note missing 523, note added 456 |
+| musvit40k.ft s0 | SMB | 92.4 % | 37 % | 22 % | 13 % | 28 % | tuplet lost 1,235, note missing 579, note added 421 |
 
-1. Tuplets are the largest single kind for every strong model on OLiMPiC. MuSViT s0 drops the tuplet on 7,498 true notes against 4,570 for round C s0. ops/error_anatomy.py says the same from the token side: MuSViT's gain over round C is on lines without tuplets (0.107 against 0.140 for s1), not on tuplet lines (0.340 against 0.334).
-2. On SMB dev2 MuSViT reads the most notes right of all models (s1 93.7 %, s0 92.4 %). The two MuSViT starts differ a lot on OLiMPiC (87.1 % and 83.8 % of notes right; 4,959 and 7,498 lost tuplet notes): the start matters as much as the encoder for tuplets.
-3. homr 0.7.1 writes no beams, hairpins, words, pedal or octave lines, and only 42 % of the ties on OLiMPiC; 38 % of its OMR-NED edits on OLiMPiC and 43 % on SMB are "wrong flag/beam".
+Tuplet counts are true notes and rests (e.g. MuSViT s0 on OLiMPiC: 7,312 notes and 186 rests). "No number in the truth" means the true score's tuplet has `show-number="none"` or no tuplet mark; on SMB the truth has no tuplet marks at all, so every SMB tuplet is in that kind whether or not the scan prints a number.
 
-## Where homr is right and we are wrong (true notes, homr 0.7.1 against each model, lines where both gave output)
-| set | model | its wrong true notes | of them right in homr | largest kinds among those (the model's kind) | homr wrong, model right |
+1. Tuplets are the largest single kind for every strong model on OLiMPiC. Two cautions before this is read as "the models cannot read tuplet numbers":
+   - Many of these tuplets have no number printed in the scan. In the truth 29 % of tuplet notes sit in tuplets marked `show-number="none"`; in a scan check of 12 random lines where MuSViT s0 loses truth-"shown" tuplets, 7 lines print no tuplet number at all (82 % of the lost notes in the sample). Much of "tuplet lost" is an implied tuplet (beamed in threes, no 3) that the model writes as printed, while the truth (and homr) infer the metre.
+   - The block comes from few songs. OLiMPiC tuning has 100 songs; song 4985990 (24 lines) alone holds 45 % of round C's and 47 % of s1's lost tuplet notes, and 2 songs hold half of every our model's lost tuplets. Song-level spread is large.
+2. On SMB dev2 MuSViT reads the most notes right of all models (s1 93.7 %, s0 92.4 %). The two MuSViT starts differ on OLiMPiC (87.1 % and 83.8 %; 4,959 and 7,498 lost tuplet notes and rests), but the gap comes mostly from three songs (6474359, 6389103, 4985990) and one start each: not a stable property of the encoder.
+3. homr 0.7.1 writes no beams, hairpins, words, pedal or octave lines. It writes 1,323 ties against 3,182 in the OLiMPiC truth (a count ratio of 42 %, not a recall). 38 % of its OMR-NED edits on OLiMPiC and 43 % on SMB are "wrong flag/beam".
+4. On SMB, "missing or extra" is partly placement, not dropped notes: 295 to 354 true notes per model are the right note on the other staff (kind "staff_swap"; the SMB truth puts cross-staff notes by hand). Treble/bass confusion (missing and added at the same beat and length, exactly 12 staff steps apart) is a further 59 to 231 per model (round C 231, MuSViT s0 84, s1 59 on SMB; 155, 64, 64 on OLiMPiC), counted as missing plus added.
+
+## Where homr is right and we are wrong
+True notes only (rests listed apart), lines where both gave output, homr 0.7.1 against each model. "Base rate" is homr's share of right notes on those lines: what "right in homr" would be if the two models' mistakes were independent.
+
+| set | model | wrong true notes (rests) | right in homr | homr base rate | largest kinds among those (the model's kind) | homr wrong, model right |
+|---|---|---|---|---|---|---|
+| OLiMPiC | round C s0 | 10,391 (1,389) | 7,786 (75 %) | 93.7 % | tuplet lost 2,758 + 395 with no number in the truth, tuplet added 870, chord tone missing 685, accidental 598, wrong beat 522 | 2,357 |
+| OLiMPiC | musvit40k.ft s1 | 10,198 (666) | 8,079 (79 %) | 93.7 % | tuplet lost 2,714 + 1,060, tuplet added 790, accidental 642, chord tone missing 504 | 2,843 |
+| OLiMPiC | musvit40k.ft s0 | 12,765 (749) | 10,239 (80 %) | 93.7 % | tuplet lost 3,783 + 2,056, one staff step 755, accidental 732, chord tone missing 679 | 2,436 |
+| SMB dev2 | round C s0 | 5,589 (484) | 3,316 (59 %) | 89.2 % | tuplet added 775, tuplet lost 628, note missing 330, half or double 318 | 3,877 |
+| SMB dev2 | musvit40k.ft s1 | 3,590 (449) | 1,890 (53 %) | 89.2 % | tuplet lost 403, tuplet added 293, half or double 264, note missing 223 | 4,450 |
+| SMB dev2 | musvit40k.ft s0 | 4,362 (464) | 2,411 (55 %) | 89.2 % | tuplet lost 674, note missing 302, half or double 293, one staff step 254 | 4,199 |
+
+- On OLiMPiC homr is right on three quarters of the notes our models get wrong. That is below homr's base rate (93.7 %): the mistakes are positively correlated, not complementary in the strict sense. Lost tuplets are the largest block (40 % of round C's, 47 % of s1's, 57 % of s0's notes that homr has right), and many of them are implied tuplets (point 1 above): homr gets them by inferring the metre, not by reading a printed number.
+- Where homr is wrong and we are right on OLiMPiC: tuplets again (round C 432 + 321) and accidentals from a misread key (369 to 424; homr reads a key wrong and every note follows).
+- On SMB the direction differs: homr adds tuplets (2,117 to 2,452 of its wrong notes are right in our models).
+- What a line selector could gain, measured on OMR-NED from the result files (the choice uses the truth, so these are upper bounds, not a selector result):
+
+| set | model | model alone | best of model and homr per line (oracle) | homr on every line with a tuplet in the truth | tuplet lines (n): homr / model |
 |---|---|---|---|---|---|
-| OLiMPiC | round C s0 | 11,780 | 8,731 (74 %) | tuplet lost 3,138, tuplet added 1,006, chord tone missing 689, accidental 598, wrong beat 522, note missing 474, rest missing 426, rest length 378 | 2,481 |
-| OLiMPiC | musvit40k.ft s1 | 10,864 | 8,467 (78 %) | tuplet lost 3,846, tuplet added 830, accidental 642, note missing 551, chord tone missing 515 | 3,133 |
-| OLiMPiC | musvit40k.ft s0 | 13,514 | 10,696 (79 %) | tuplet lost 6,005, one staff step 755, accidental 732, chord tone missing 699, note missing 651, wrong beat 354 | 2,712 |
-| SMB dev2 | round C s0 | 6,073 | 3,618 (60 %) | tuplet added 792, tuplet lost 639, note missing 334, half or double 318, chord tone missing 316 | 4,019 |
-| SMB dev2 | musvit40k.ft s1 | 4,039 | 2,142 (53 %) | tuplet lost 411, tuplet added 300, half or double 264, note missing 229 | 4,577 |
-| SMB dev2 | musvit40k.ft s0 | 4,826 | 2,693 (56 %) | tuplet lost 683, note missing 318, half or double 293, one staff step 254, accidental 239 | 4,341 |
+| OLiMPiC | round C s0 | 0.1967 | 0.1210 | 0.1809 | 314: 0.2785 / 0.3340 |
+| OLiMPiC | musvit40k.ft s1 | 0.1752 | 0.1117 | 0.1574 | 314: 0.2785 / 0.3402 |
+| OLiMPiC | musvit40k.ft s0 | 0.2096 | 0.1241 | 0.1603 | 314: 0.2785 / 0.4567 |
+| SMB dev2 | round C s0 | 0.1641 | 0.1310 | 0.1696 (worse) | 171: 0.2822 / 0.2572 |
+| SMB dev2 | musvit40k.ft s1 | 0.1236 | 0.1038 | 0.1430 (worse) | 171: 0.2822 / 0.1910 |
+| SMB dev2 | musvit40k.ft s0 | 0.1348 | 0.1131 | 0.1459 (worse) | 171: 0.2822 / 0.2320 |
 
-On OLiMPiC homr is right on three quarters of the notes our models get wrong, and lost tuplets are the largest block by far (6,005 of MuSViT s0's 7,498). Where homr is wrong and we are right, the largest kinds are again tuplets (755 and 664) and accidentals from a misread key (369 and 402). On SMB the overlap is smaller and homr's own tuplet mistake goes the other way (it adds tuplets: 2,557 of its wrong notes are right in MuSViT s0). Ties are not a homr strength: homr writes only 42 % of the true ties on OLiMPiC.
-
-Per-line numbers: docs/reviews/error_atlas_lines_1130.tsv (homr 0.7.1, round C s0, musvit40k.ft s0 and s1), one row per set, line and model (OMR-NED of the result file, printed true notes, true notes wrong, line failed, then the count of every kind in its unit), written by analysis/error_atlas_table.py. The homr comparison is printed by analysis/error_atlas_complement.py. Hero checkpoints are appended as rows with the same columns. The tool with its data: /data/nfs/datasets/historical-omr/shared/error_atlas_1130/index.html (open locally, needs internet once for Verovio).
+  On OLiMPiC tuplet lines the OMR-NED gap is much smaller than the note counts suggest, because 38 % of homr's edits are missing beams. A rule "homr on tuplet lines" helps on OLiMPiC and hurts on SMB.
 
 ## Limits
-- The kinds are a heuristic alignment, not the scorer. Voices are ignored.
-- Some marks of the OLiMPiC truth are not printed in the scans (about 15 % of bars with dynamics in a sample, tuplet numbers often).
-- The SMB dev2 truth has no slurs, dynamics, tuplet marks, ornaments or pedal, carries a time signature on every line, lacks the key on 14 lines and puts cross-staff notes by hand, not by print (#146 item 4). Those parts of the SMB counts are truth properties.
+- The kinds are a heuristic alignment, not the scorer. Voices, ties and marks are not compared.
+- Some marks of the OLiMPiC truth are not printed in the scans (about 15 % of bars with dynamics in a sample; tuplet numbers often, see point 1).
+- The SMB dev2 truth has no slurs, dynamics, tuplet marks, ornaments or pedal, carries a time signature on every line (`time_missed` is 851 lines for all our models, the same 58 lines print one), lacks the key on 14 lines (Beethoven sonata31_1, printed with 4 flats) and puts cross-staff notes by hand, not by print (#146 item 4). 13 SMB lines have a bar-count difference in all four models. These parts of the SMB counts are truth properties.
+- Single random starts; song-level spread is large (point 1).
+- Rests in true bars that a prediction lacks get no record and count as right (small).
 - Token classes of ops/error_anatomy.py are not valid for homr (its output linearized to LMX gives class error rates above 1).
 
-## Rebuild
-```
-python analysis/error_atlas.py OUT/build NAME=PRED_DIR [...]                        # ATLAS_MANIFEST=<manifest> for other sets
-python analysis/error_atlas_site.py OUT/build OUT/site NAME=PRED_DIR:RESULT_JSON [...]
-cp analysis/error_atlas_tool.html OUT/index.html; ln -s OUT/site/data OUT/data_olimpic   # data_smb likewise
-```
-RESULT_JSON is a result file with per-line pages (data/eval/results/... or ops/score_manifest.py output with pages).
+## Revision 2026-12-01 (stickler review, report /data/scratch/mangermaier/omr_err/stickler_final/REPORT.md)
+No critical finding; counting, invariants and every complement number reproduced. Fixed:
+- Reader: the line-start clef and key of each staff are now taken at that staff's first note or rest of bar 1. Before, a clef change at the end of bar 1 became the head clef: 82-83 of the 114-121 SMB "clef wrong" records per model were this artefact (now 29-33 per model, most of them staves the truth gives no clef in bar 1).
+- Tuplet lengths rounded by the divisions (9:8 32nds as 53/480 against 1/9) now compare equal: 98 false homr "other wrong length" notes on o1220 are gone (homr OLiMPiC 93.5 % to 93.6 %).
+- New kinds: "tuplet without a number in the true score read as plain notes" (split from "tuplet read as plain notes") and "right note written on the other staff" (a missing note and the same pitch added at the same beat of the same bar on the other staff).
+- The homr comparison now separates notes from rests and states the base rate; the earlier "true notes" numbers (e.g. 11,780 for round C) included rests. The earlier wording "tuplet numbers" is replaced by "lost tuplets, many implied".
+- Counts of "note read as a rest" and "rest read as a note" are now true notes or rests (were the larger of true and predicted).
+- The TSV flag column is renamed `no_output` (it had the same name as the kind column `line_failed`).
+- Model labels and colours for round C starts 1-2 (beat3.agerender), hero, both40k and combo40k runs.

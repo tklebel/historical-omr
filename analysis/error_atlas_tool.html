@@ -556,7 +556,7 @@ function openOverview() {
       if (!ms.some(m => count(k, m))) continue;
       const u = unitOf(k);
       const bar = (v, m) => u !== "notes" ? "" : `<span class="barcell" style="width:${(40 * v / maxv).toFixed(1)}px;background:${col(m)}"></span>`;
-      rows += `<tr><td><a data-kind="${k}">${esc(S.kinds[k].label)}</a></td><td style="color:var(--muted)">${u}</td>${ms.map(m => `<td><a data-kind="${k}" data-m="${esc(m)}">${fmt(count(k, m))}</a>${bar(count(k, m), m)}</td>`).join("")}<td>${lineLevel(k) || u === "bars" || /extra|added|as_note/.test(k) ? "–" : fmt(count(k, "both"))}</td></tr>`;
+      rows += `<tr><td><a data-kind="${k}">${esc(S.kinds[k].label)}</a></td><td style="color:var(--muted)">${u}</td>${ms.map(m => `<td><a data-kind="${k}" data-m="${esc(m)}">${fmt(count(k, m))}</a>${bar(count(k, m), m)}</td>`).join("")}<td>${lineLevel(k) || u === "bars" || /_extra$|^el_extra/.test(k) ? "–" : fmt(count(k, "both"))}</td></tr>`;
     }
   }
   const never = (m, e) => (S.never[m] || []).includes(e);
