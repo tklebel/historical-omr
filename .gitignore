@@ -39,3 +39,6 @@ docs/reviews/*
 handoff/
 docs/DATA_WE_HAVE.md
 docs/WORKFLOW_ADOPTION_historical-omr.md
+
+# local build of ops/damage_viewer.py --lab: lab-only pictures, never published
+/damage_viewer_lab.html
