@@ -1,0 +1,1 @@
+tup40k.hidden.s1 --recipe olimpic-tuplet-hidden-lmx:7874,rendered-128k-lmx:8000 --target lmx --lines 15874 --seed 1 --issue 133 --group tup40k --no-wandb --steps 40000 --age olimpic --age-share 1.0
