@@ -46,3 +46,7 @@ How to read it:
 - The CPU decode uses float32 and the GPU decode may run with bfloat16 autocast when DECODE_BF16 is set; the scanned ledger rows were not re-decoded on CPU, so a small decoder-side difference between the two columns is not excluded. A check (re-decode the scans of 100 lines on CPU and compare token by token) was not run.
 - `ops/decode_cpu.py` writes no `EXIT_CODE` line to `decode.log`; the score step's completeness check read the last line of the existing scanned `decode.log` (EXIT_CODE 0) and the row count of the new prediction file (1,392 of 1,392).
 - The four lines without a twin are left out of both columns of the comparison; the ledger column is on 1,396.
+
+## What goes wrong on the clean pictures (start 0, word by word against the true LMX)
+
+Page with pictures and five example lines: `docs/reviews/clean_drawn_anatomy_1130.html` (open the file in a browser; built by `ops/anatomy_drawn.py` then `ops/make_anatomy_html.py`). In short: 449 of 1,392 lines are word-for-word identical to the truth; the measure count is right on 1,382 lines; 1.3% of pitch words are replaced. Lines with a tuplet in the truth score 0.227, lines without 0.080 (about 0.03 of that is the format floor). 5,266 of the 15,772 tuplet words in the truth are missing from the output, the single largest error; durations follow (2,721 left out, 1,891 invented), the bar arithmetic drifting after a missed tuplet. So the picture-independent 0.11 is rhythm, mostly unnumbered tuplets, not reading the page.
