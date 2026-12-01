@@ -27,7 +27,7 @@ def blocked_tokens(seq: list[int], n: int = 8, max_repeats: int = 2) -> set[int]
 
 
 @torch.no_grad()
-def _beam_one(model, enc, w2i, max_len, beam, length_penalty, repeat_guard):
+def _beam_one(model, enc, w2i, max_len, beam, length_penalty, repeat_guard, nbest=False):
     device = enc.device
     pad, eos, bos = w2i["<pad>"], w2i["<eos>"], w2i["<bos>"]
     layers = model.decoder.decoder.layers
@@ -69,6 +69,8 @@ def _beam_one(model, enc, w2i, max_len, beam, length_penalty, repeat_guard):
         if fin.all():
             break
     final = scores / length.clamp(min=1) ** length_penalty
+    if nbest:   # every surviving hypothesis, best first: (token ids after <bos>, summed log-probability, ended with <eos>)
+        return [(out[i, 1:last + 1].tolist(), float(scores[i]), bool(fin[i])) for i in final.argsort(descending=True).tolist()]
     best = int(final.argmax())
     return out[best, :last + 1], bool(fin[best]), float(scores[best])
 
@@ -86,3 +88,10 @@ def beam_decode(model, enc, w2i, max_len, beam=4, length_penalty=0.0, repeat_gua
     if return_scores:
         return seq, finished, torch.tensor([r[2] for r in rows])
     return seq, finished
+
+
+@torch.no_grad()
+def beam_decode_nbest(model, enc, w2i, max_len, beam=8, length_penalty=0.0, repeat_guard=False):
+    """All `beam` final hypotheses of every page: a list (one per page) of [(token ids after <bos> incl. <eos>/<pad>, log-probability, finished)], best first
+    by the same score beam_decode uses. For reranking (ops/beam_rerank.py)."""
+    return [_beam_one(model, enc[i:i + 1], w2i, max_len, beam, length_penalty, repeat_guard, nbest=True) for i in range(enc.shape[0])]
