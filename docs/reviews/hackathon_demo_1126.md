@@ -84,7 +84,7 @@ Read from docs/DEMO.md: homr 0.7.1 0.2016 (one run), development lines, the seal
 
 ## Open points, none blocks the run
 - The six OLiMPiC cards were picked by hand on 11-30 from the results of another model (the 40k quick-test). The page says so; the pooled 0.117 is not a result.
-- Card o0625 (0.339): the engraved model output looks right to the eye in the earlier note, but the reason for the large score was written for the 40k model and is not re-checked for this model. DEMO.md tells the speaker to check it by eye before saying why.
+- Card o0625 (0.339): I did not look at its engraving for this model. The reason for the large score was written for the 40k model and is not re-checked for this model. DEMO.md tells the speaker to check it by eye before saying why.
 - No screen recording exists; the fallback is the printable page plus fallback_run.txt.
 - SMB cards are only in the private bundle (CC-BY-NC).
 - The 20-line test sample is a development sample: the model and the rerank rule were chosen on the 1,396 lines it comes from.
