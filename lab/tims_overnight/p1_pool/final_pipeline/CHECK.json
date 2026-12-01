@@ -1,0 +1,12 @@
+{
+ "hypothesis stats (np, bar table, converted flag) vs stored research rows": "0 mismatching rows in all five beam systems x both arms and in hero1/homrclean (both arms)",
+ "reset counts vs E13/E14": "beams 52,519 reset / 3,321 unparsed / 20,876 changed; hero1 1,320 / 76 / 400 (identical)",
+ "reset: feature columns": "241 model features; non-forced columns identical to the research frame (0 differing); pool forced log-probs bit-identical; extras' forced log-probs differ at float level (research: CPU, pipeline: GPU; max |diff| of a summed log-prob 0.298)",
+ "reset: song-CV on the pipeline frame (salts p1/p1b/p1c)": "0.0997 / 0.1024 / 0.0956 (mean 0.0992); medoid 0.1255",
+ "noreset: feature columns": "241 model features; non-forced columns identical to the research frame (0 differing); pool forced log-probs bit-identical; extras' forced log-probs differ at float level (research: CPU, pipeline: GPU; max |diff| of a summed log-prob 0.298)",
+ "noreset: song-CV on the pipeline frame (salts p1/p1b/p1c)": "0.1124 / 0.1003 / 0.1044 (mean 0.1057); medoid 0.1309",
+ "reset: frozen model md5": "9c352d22718c7e8c6956ab4234aadaaf",
+ "noreset: frozen model md5": "59223ea95b29d33494a3f54a78440927",
+ "decode stage (code/decode.py) on 3 tuning lines, rc_s0 and mv_s1, RTX PRO 6000": "8/8 hypotheses identical per line, max |logp diff| 0.0 vs the stored beam-8 n-best (data/fp_check/decode_smoke/result.json)",
+ "frozen models": "re-fitted on the pipeline's own tuning feature frames with the true labels attached (the pipeline itself never reads truth); config lrank_large fixed"
+}

@@ -1,0 +1,7 @@
+Valid. Under recipe hero1.mix50 s0/s1/s2 step 32000, padded beam-8 (ceil_h157pad) + #53 samebars rerank, LMX-plus converter (OLiMPiC scanned tuning, 1,396 lines; T chosen on SMB dev2 = inf), constrained bar beam W=128/K=32 + five-model judge (hero1 x3 padded + MuSViT 40k x2 on direction-stripped lines) + skip rule scored 0.1857 (n=3) vs matched baseline #53 rerank 0.2079 (n=3): difference -0.0223, interval [-0.0279, -0.0173] (song bootstrap, 2,000), margin 0.005. Checks: per start h0 -0.0214, h1 -0.0234, h2 -0.0220; all starts lower: True; CI excludes zero: True; above margin: True; lines without tuplets -0.0149 [-0.0206, -0.0098] (not worse: True); lines with tuplets -0.0402 [-0.0569, -0.0275]; SMB dev2 at the same T -0.0148 [-0.0195, -0.0098] (in-sample for T); conversion errors at T: tuning {'h0': 0, 'h1': 0, 'h2': 0}, SMB {'h0': 0, 'h1': 0, 'h2': 0}; baseline reproduced exactly. Cost: MUSICA Linz job 237561, one full node 4x H100, ~22 min wall; ~15 CPU-min scoring on pippi. This does not show: the effect on the confirm tier, or later hero checkpoints than step 32000
+
+Success (pre-registered rule): True
+
+
+Reset arm (P7 voice-block reset applied to both baseline and method; results/both_arms_hero): tuning 0.1894 -> 0.1764, -0.0130 [-0.0172, -0.0092], per start h0 -0.0130, h1 -0.0131, h2 -0.0129; lines without tuplets -0.0080 [-0.0122, -0.0042]; SMB 0.1287 -> 0.1189, -0.0099 [-0.0134, -0.0062].
+Secondary rows (same candidates): three-hero judge and own-model T=20 in results/hero_three_skip, results/hero_own_t20 and results/both_arms_hero.
