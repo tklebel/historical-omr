@@ -10,7 +10,20 @@ Board: https://fate-championships-resources-river.trycloudflare.com (hero sectio
     (one command: takes a run folder and a step count, writes a new run folder <PICK>.grpo ready for decode; two starts; GSC1 or Linz; weights and arm chosen tonight)
 
 ## 2. Decode path on the pick, in parallel with 1 (09:05Z-10:30Z), Tim's rule   [filled by worker beamrerank, section 2]
-    (one command: beam 8 + bar-sum rerank [+ key check if it won tonight], writes pred/ for olimpic-scanned, smb-dev2, olimpic-drawn; decode time per set from tonight's measurement)
+Decision tonight (docs/reviews/beam_rerank_1130.md, branch exp/beam-rerank): beam 8 + bar-sum rerank (Tim rule, same bar count as the beam top-1). The key check is NOT used: it added nothing (MuSViT s1 scanned 0.1576 with and without it on Alina's bar-sum; round C 0.1738 vs 0.1745).
+Measured on MuSViT s1 / round C s0, tuning: OLiMPiC scanned 0.1752 -> 0.1470 / 0.1967 -> 0.1730; SMB dev2 0.1236 -> 0.1064 / 0.1641 -> 0.1444; drawn 0.1261 -> 0.0993 (MuSViT).
+    cd /data/nfs/ruggsea/wt-beam-rerank          # branch exp/beam-rerank (merged main)
+    # put the weights at train/runs/$PICK/last.pt with manifest.json (target lmx), then:
+    ops/hero_decode.sh $PICK "2 3 0"             # one card per set, in parallel; flock per card; scores at the end
+Writes train/runs/decode.beam8rerank.$PICK/{manifest.json,decode.log,pred/<set>.tuning.jsonl} for olimpic-scanned, smb-dev2, olimpic-drawn (the layout `train/predict_smt.py score` reads), then scores each as model decode.beam8rerank.$PICK (frozen scorer, 10 GB cap, tuning rows in the ledger). Refuses to rerank an unfinished decode (line count vs manifest). Resumable: rerun the same command. The score line of each set is printed at the end; logs in logs/.
+Decode time, beam 8, one card per set (the three sets run at the same time, so the wall time is the longest set):
+| set (lines) | shared artemis card (load about 100% from other jobs) | GSC1 H200 (no other job on the card) |
+|---|---|---|
+| olimpic-scanned (1,396) | 24 min round C, 39 min MuSViT (full runs; 19 and 18 min from a 200-line timing) | about 17 min (200 lines in 144 s; greedy 12 s) |
+| smb-dev2 (909) | 16 min | 12.6 min (measured, 756 s) |
+| olimpic-drawn (1,392) | 20 min | not run, expect about 17 min |
+| rerank + scoring | about 5 s rerank, 2 to 3 min scoring per set | same, scoring stays on artemis |
+No H100 was measured. The H200 is hardly faster than a loaded artemis card: the beam loop is bound by the step-by-step Python loop, not by the card. The only speed-up is more cards: the hero decode is about 20 to 40 min wall on 3 cards, about 25 percent less if the scanned set is also split in two halves (not scripted). Do not wait for a single-card decode of all three sets (about 1 h).
     Optional homr selector [filled by worker complement, section 2b]: only if tonight's verdict is yes; one command that takes our pred/ and homr's and writes a selected pred/.
 
 ## 3. Score (10:30Z-12:30Z)
