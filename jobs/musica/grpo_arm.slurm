@@ -1,13 +1,13 @@
 #!/bin/bash
 # GPU job: one arm of the issue-138 GRPO pilot on one H100 (idle queue), then decode OLiMPiC scanned tuning with the frozen decoder.
-# usage: sbatch jobs/musica/grpo_arm.slurm <arm A|B|C> <start run name in omr-runs> <seed> [tree]   (tree default: grpo-tree = branch exp/138-grpo-pilot)
+# usage: sbatch jobs/musica/grpo_arm.slurm <arm A|B|C> <start run name in omr-runs> <seed> [tree]   (tree default: grpo-tree2 = branch exp/138-grpo-pilot2)
 # sweep cells: TAG=cw1 LR=1e-5 WEIGHTS=bar_sum=0.1,tie_pitch=0.05 TEMP=1.2 (arm C only for WEIGHTS). Output folder grpo.${TAG:-arm}.<start>.s<seed>.
 # arms: A continued supervised (train_smt, lr 1e-4, its own 16k lines), S supervised on the same fresh lines, lr and steps as B and C (grpo_smt.py --arm S), B/C GRPO. Env: FRESH=<sources>, STEPS, GPU_H.
 # A: continued supervised train_smt from the start (steps = start + SUP_STEPS, same GPU time as B and C at SUP_STEPS/30000 h);  B, C: train/grpo_smt.py --max-gpu-hours $GPU_H.
 # A preempted job is resubmitted with the same arguments: both trainers resume from last.pt of the arm's folder.
 #SBATCH -A p201276 -p zen4_0768_h100x4 --qos idle_zen4_0768_h100x4 --gres=gpu:1 -t 03:00:00
 #SBATCH -o /scratch/fs201276/rl41113/omr-runs/logs/grpo.%j.log
-arm=$1; base=$2; seed=$3; tree=${4:-grpo-tree}
+arm=$1; base=$2; seed=$3; tree=${4:-grpo-tree2}
 GPU_H=${GPU_H:-2.0}; SUP_STEPS=${SUP_STEPS:-60000}
 export PYTHONDONTWRITEBYTECODE=1 TMPDIR=/scratch/fs201276/rl41113/omr-runs/tmp; mkdir -p $TMPDIR
 source ~/musica-env.sh && source $MUSICA_VENV/bin/activate
