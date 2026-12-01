@@ -228,6 +228,32 @@ def musvit_param_groups(model, lr: float, encoder_lr: float) -> list:
     return rest + [{"params": enc, "lr": encoder_lr}]
 
 
+def protected_params(model, init_rec: dict) -> list:
+    """Issue #142 protect variant: the decoder parameters that --init-decoder loaded = every model.decoder parameter whose name is not in
+    init_rec["missing"] (with a text-only decoder that is everything except the cross-attention blocks). Names are model.decoder-relative,
+    the same names load_state_dict reported."""
+    missing = set(init_rec["missing"])
+    return [(n, p) for n, p in model.decoder.named_parameters() if n not in missing]
+
+
+def split_pretrained_group(groups: list, protected: list, pretrained_lr: float) -> list:
+    """--pretrained-lr X: move the loaded decoder tensors out of their group into a last group at lr X (same weight decay). Everything
+    else keeps its group and lr (with musvit: rest at --lr, ViT at --encoder-lr)."""
+    pids = {id(p) for _, p in protected}
+    out = [{**g, "params": [p for p in g["params"] if id(p) not in pids]} for g in groups]
+    return out + [{"params": [p for _, p in protected], "lr": pretrained_lr}]
+
+
+def set_protected_frozen(protected: list, frozen: bool, step: int):
+    """--freeze-decoder-steps N: requires_grad off on the loaded decoder tensors. With zero_grad(set_to_none=True) their .grad stays None, and
+    AdamW skips a parameter whose grad is None entirely (no Adam update, no weight decay), so they stay bit-identical. Gradients still flow
+    through them to the cross-attention and the encoder. At unfreeze AdamW starts their moments fresh (state is created on first update)."""
+    for _, p in protected:
+        p.requires_grad_(not frozen)
+    print(f"protect: step {step}: {len(protected)} loaded decoder tensors ({sum(p.numel() for _, p in protected)} parameters) "
+          f"{'frozen' if frozen else 'unfrozen, training'}", flush=True)
+
+
 def init_decoder(model, path: str) -> dict:
     """--init-decoder <.pt>: load the decoder tensors of a saved state dict (a train_smt last.pt, or a bare state dict) by name into model.decoder
     (issue #136: a decoder trained on text alone, issue #135, under the encoders). Names present must match in shape (load_state_dict raises
@@ -285,6 +311,86 @@ def code_identity() -> dict:
     return {"code_commit": commit, "code_dirty": dirty, "code_md5": md5}
 
 
+# --- text co-training (issue #142 arm 1 variant, 2026-12-01) -------------------------------------------------------------
+# --text-data <folder>: after every --text-every picture steps, one extra optimizer step on a batch of --text-batch text lines
+# (a train_textdec.py data folder: seqs.bin, index.npy, meta.json; training lines only). The text step is
+# train_textdec.text_forward: each layer's cross-attention is swapped for ZeroCross (output zero) for that one forward and
+# backward, then the real cross-attention is put back, so picture steps and the saved state dict are unchanged. Only the
+# decoder is in the text graph, so only decoder tensors get a gradient; AdamW skips tensors without one. Same optimizer, same
+# decoder group and learning rate. Text step k uses a permutation seeded by (seed, 1_000_003, epoch), k = step // text_every - 1,
+# so a resume from last.pt replays the same text batches. The picture step counter and checkpoint schedule do not see text steps.
+
+class ZeroCross(torch.nn.Module):
+    """Stands in for a layer's cross-attention during a text step (same as train_textdec.ZeroCross): its output is zero."""
+    def forward(self, query, key=None, value=None, key_padding_mask=None, return_weights=False, **kw):
+        return torch.zeros_like(query), None
+
+
+class TextLines:
+    """Training lines of a train_textdec.py data folder, in fixed batches by text step number."""
+    def __init__(self, data: Path, w2i: dict, vocab_file: Path, seed: int, bs: int):
+        self.meta = json.loads((data / "meta.json").read_text())
+        vocab_sha = __import__("hashlib").sha256(vocab_file.read_bytes()).hexdigest()
+        if self.meta.get("vocab_size") != len(w2i) or self.meta.get("vocab_sha256") != vocab_sha:
+            sys.exit(f"--text-data {data}: built with vocabulary size {self.meta.get('vocab_size')} sha256 {self.meta.get('vocab_sha256')}, "
+                     f"this run's vocabulary {vocab_file} has size {len(w2i)} sha256 {vocab_sha}; refusing")
+        self.seqs = np.frombuffer((data / "seqs.bin").read_bytes(), dtype=np.uint8)
+        if int(self.seqs.max()) >= len(w2i):
+            sys.exit(f"--text-data {data}: token id {int(self.seqs.max())} outside this run's vocabulary of {len(w2i)}; refusing")
+        self.idx = np.load(data / "index.npy")
+        self.train = np.flatnonzero(self.idx[:, 2] == 0)
+        self.bos, self.eos, self.pad = w2i["<bos>"], w2i["<eos>"], w2i["<pad>"]
+        self.seed, self.bs, self.per_epoch, self._epoch, self._order = seed, bs, len(self.train) // bs, None, None
+        self.record = {"data": str(data), "meta_sha256": __import__("hashlib").sha256((data / "meta.json").read_bytes()).hexdigest(),
+                       "vocab_sha256": vocab_sha, "train_lines": int(len(self.train)), "batch": bs,
+                       "order": "text step k = step // text_every - 1; permutation of the training lines seeded by (seed, 1000003, epoch)"}
+
+    def batch(self, k: int):
+        epoch, pos = divmod(k, self.per_epoch)
+        if epoch != self._epoch:
+            self._epoch, self._order = epoch, np.random.default_rng([self.seed, 1_000_003, epoch]).permutation(self.train)
+        rows = self._order[pos * self.bs:(pos + 1) * self.bs]
+        seqs = [[self.bos] + self.seqs[o:o + n].tolist() + [self.eos] for o, n, _, _ in self.idx[rows]]
+        y = torch.full((len(seqs), max(map(len, seqs))), self.pad, dtype=torch.long)
+        for i, s in enumerate(seqs):
+            y[i, :len(s)] = torch.tensor(s)
+        return y[:, :-1], y[:, 1:]
+
+
+def text_forward(model, di: torch.Tensor) -> torch.Tensor:
+    """train_textdec.text_forward: Decoder.forward with an empty picture; same masks as SMTModelForCausalLM.forward_decoder."""
+    b, n = di.shape
+    dummy = torch.zeros(b, 1, model.decoder.embedding.embedding_dim, device=di.device)
+    key_mask = model._generate_token_mask([n] * b, di.size(), device=di.device)
+    causal = model._generate_causal_mask(n, di.device)
+    _, logits, _ = model.decoder(decoder_input=di, encoder_output_2D=dummy, encoder_output_raw=dummy,
+                                 tgt_mask=causal, tgt_key_padding_mask=key_mask, memory_key_padding_mask=None)
+    return logits
+
+
+_ZERO = ZeroCross()
+
+
+def text_step(model, opt, di: torch.Tensor, y: torch.Tensor, dec_params: list) -> torch.Tensor:
+    """One optimizer step on text alone. The real cross-attention modules go back in place even if the step raises."""
+    layers = model.decoder.decoder.layers
+    real = [layer.cross_attn for layer in layers]
+    try:
+        for layer in layers:
+            layer.cross_attn = _ZERO
+        with torch.autocast("cuda", dtype=torch.bfloat16):
+            logits = text_forward(model, di)
+            loss = model.loss(logits.permute(0, 2, 1).contiguous(), y)
+        opt.zero_grad(set_to_none=True)
+        loss.backward()
+    finally:
+        for layer, c in zip(layers, real):
+            layer.cross_attn = c
+    torch.nn.utils.clip_grad_norm_(dec_params, 1.0)
+    opt.step()
+    return loss.detach()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--recipe", required=True)
@@ -296,6 +402,8 @@ def main():
     ap.add_argument("--encoder", default="convnext", choices=["convnext", "musvit"], help="musvit: the pretrained MuSViT ViT-B/16 (data/external/musvit, train/encoder_musvit.py) in place of the ConvNeXt from scratch")
     ap.add_argument("--encoder-lr", type=float, default=2e-5, help="musvit only: learning rate of the pretrained encoder (second parameter group); the rest trains at --lr")
     ap.add_argument("--init-decoder", default=None, help="path to a .pt whose decoder.* tensors initialise the decoder (issue #136); manifest field init_decoder (path, sha256)")
+    ap.add_argument("--freeze-decoder-steps", type=int, default=0, help="#142 protect, needs --init-decoder: for the first N steps the decoder tensors that --init-decoder loaded do not train (encoder, projection, cross-attention do); then they train. Manifest field freeze_decoder_steps")
+    ap.add_argument("--pretrained-lr", type=float, default=None, help="#142 protect, needs --init-decoder: the loaded decoder tensors get this lr for the whole run (own optimizer group); cross-attention and the rest keep --lr. Manifest field pretrained_lr")
     ap.add_argument("--log-every", type=int, default=100, help="steps between metrics.jsonl rows (100 in every real run; smaller only for smoke tests)")
     ap.add_argument("--ckpt-every", type=int, default=2000)
     ap.add_argument("--keep-every", type=int, default=0, help="N > 0: every N steps copy the fresh last.pt to step_<step>.pt in the run folder (temp + rename); 0 = keep only last.pt. Resume still reads last.pt")
@@ -309,10 +417,20 @@ def main():
     ap.add_argument("--target", default="kern", choices=["kern", "lmx", "both", "kern-lmx", "lmxplus"], help="lmxplus: LMX-plus tokens from the lmxplus field (vocab_lmxplus.json); kern-lmx: kern targets for the first --switch-frac of the steps, then LMX (vocab_both.json); lmx: LMX tokens from the lmx field (recipe source <source>-lmx, vocab_lmx.json); both: kern, <sep>, LMX (same recipe, vocab_both.json)")
     ap.add_argument("--switch-frac", type=float, default=2 / 3, help="kern-lmx only: share of the steps trained on kern targets")
     ap.add_argument("--no-wandb", action="store_true", help="log to files only; recorded in the manifest")
+    ap.add_argument("--text-data", default=None, help="text co-training: a train_textdec.py data folder; after every --text-every picture steps one extra decoder-only step on text with cross-attention output zero; manifest field text_cotrain")
+    ap.add_argument("--text-every", type=int, default=1, help="--text-data only: picture steps per text step")
+    ap.add_argument("--text-batch", type=int, default=16, help="--text-data only: text lines per text step")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    w2i = json.loads({"kern": VOCAB, "lmx": VOCAB_LMX, "both": VOCAB_BOTH, "kern-lmx": VOCAB_BOTH, "lmxplus": VOCAB_LMXPLUS}[a.target].read_text())["w2i"]
+    vocab_file = {"kern": VOCAB, "lmx": VOCAB_LMX, "both": VOCAB_BOTH, "kern-lmx": VOCAB_BOTH, "lmxplus": VOCAB_LMXPLUS}[a.target]
+    w2i = json.loads(vocab_file.read_text())["w2i"]
+    text = TextLines(Path(a.text_data), w2i, vocab_file, a.seed, a.text_batch) if a.text_data else None
+    if text:
+        if a.text_every < 1:
+            sys.exit("--text-every must be >= 1")
+        text.record["every"] = a.text_every
+        print(f"text co-training: {text.record['train_lines']} text lines from {a.text_data}, batch {a.text_batch}, one text step per {a.text_every} picture steps", flush=True)
     selected = select(a.recipe, a.lines)
     needs = ("kern", "lmx") if a.target == "kern-lmx" else (a.target,)   # kern-lmx trains on both, so a line must fit both
     rows = [r for r in selected if all(len(row_tokens(r, t)) + 2 <= MAX_LEN for t in needs)]
@@ -329,10 +447,20 @@ def main():
     dims = {"d_model": a.d_model, "dim_ff": a.dim_ff or a.d_model}
     model = model_for(w2i, encoder=a.encoder, **dims).cuda()
     init_dec = init_decoder(model, a.init_decoder) if a.init_decoder else None
-    opt = torch.optim.AdamW(musvit_param_groups(model, a.lr, a.encoder_lr) if a.encoder == "musvit" else model.parameters(), lr=a.lr, weight_decay=0.01)
+    if (a.freeze_decoder_steps or a.pretrained_lr is not None) and not init_dec:
+        sys.exit("--freeze-decoder-steps / --pretrained-lr need --init-decoder: they act on the tensors it loaded")
+    protected = protected_params(model, init_dec) if init_dec else []
+    groups = musvit_param_groups(model, a.lr, a.encoder_lr) if a.encoder == "musvit" else [{"params": list(model.parameters()), "lr": a.lr}]
+    if a.pretrained_lr is not None:
+        groups = split_pretrained_group(groups, protected, a.pretrained_lr)
+    opt = torch.optim.AdamW(groups, lr=a.lr, weight_decay=0.01)
+    for i, g in enumerate(opt.param_groups):
+        print(f"optimizer group {i}: {len(g['params'])} tensors, {sum(p.numel() for p in g['params'])} parameters, lr {g['lr']}, weight_decay {g['weight_decay']}", flush=True)
+    protect = {"freeze_decoder_steps": a.freeze_decoder_steps, "pretrained_lr": a.pretrained_lr,
+               "protected_tensors": len(protected), "protected_params": sum(p.numel() for _, p in protected)} if protected and (a.freeze_decoder_steps or a.pretrained_lr is not None) else None
     man_path, ck_path = out / "manifest.json", out / "last.pt"
     man = {"issue": a.issue, "recipe": a.recipe, "lines": a.lines, "lines_used": len(rows), "target": a.target, "switch_step": round(a.steps * a.switch_frac) if a.target == "kern-lmx" else None, "seed": a.seed,
-           "steps": a.steps, "batch": a.batch, "lr": a.lr, "encoder": a.encoder, "encoder_lr": a.encoder_lr if a.encoder == "musvit" else None, "encoder_frozen": a.encoder == "musvit" and a.encoder_lr == 0, "init_decoder": init_dec, "height": HEIGHT, "max_len": MAX_LEN,
+           "steps": a.steps, "batch": a.batch, "lr": a.lr, "encoder": a.encoder, "encoder_lr": a.encoder_lr if a.encoder == "musvit" else None, "encoder_frozen": a.encoder == "musvit" and a.encoder_lr == 0, "init_decoder": init_dec, "protect": protect, "height": HEIGHT, "max_len": MAX_LEN,
            "params": sum(p.numel() for p in model.parameters()),
            **(dims if dims != {"d_model": 256, "dim_ff": 256} else {}),   # absent = 256/256 (every run before 2026-11-30)
            **code_identity(), "smt_commit": "20d8240",
@@ -341,7 +469,12 @@ def main():
            "data_ids_sha": __import__("hashlib").sha256("\n".join(r["id"] for r in rows).encode()).hexdigest(),
            "age": a.age, "age_share": a.age_share if a.age != "none" else 0.0,
            "wandb": "off" if a.no_wandb else "on", "step": 0, "target_tokens": 0, "images": 0, "gpu_hours": 0.0, "flop_sample": [], "status": "running"}
+    if text:   # flops counts picture steps only; text_steps and text_tokens count the extra text steps
+        man |= {"text_cotrain": text.record, "text_steps": 0, "text_tokens": 0}
     if ck_path.exists():
+        saved_text = json.loads(man_path.read_text()).get("text_cotrain")
+        if saved_text != (text.record if text else None):
+            sys.exit(f"resume: saved text_cotrain {saved_text} differs from this command line; refusing")
         ck = torch.load(ck_path, map_location="cuda", weights_only=False)
         model.load_state_dict(ck["model"])
         opt.load_state_dict(ck["opt"])
@@ -352,7 +485,11 @@ def main():
                                                                                     "segments": saved.get("segments", []) + [{"job": os.environ.get("OMR_JOB"), "from_step": saved["step"], "gpu_hours_before": saved["gpu_hours"]}]}   # steps = target of THIS command (beat1.s512k said 256000 at step 512000); gpu_hours stays cumulative over the whole lineage, `segments` says how many hours were already in the manifest when each job started (hours_inherited = segments[0].gpu_hours_before when the run dir was copied from another run), so the hours of THIS run are gpu_hours minus that
         if man.get("switch_step") != (round(a.steps * a.switch_frac) if a.target == "kern-lmx" else None):
             sys.exit(f"resume: saved switch_step {man.get('switch_step')} differs from this command line; refusing")
+        if man.get("protect") != protect:
+            sys.exit(f"resume: saved protect settings {man.get('protect')} differ from this command line {protect}; refusing")
         print("resumed at step", man["step"], flush=True)
+    if a.freeze_decoder_steps and man["step"] < a.freeze_decoder_steps:
+        set_protected_frozen(protected, True, man["step"])   # a resume before step N comes back frozen; at or after N it stays trainable
     log = open(out / "metrics.jsonl", "a")
     track = tracking.start(out, {k: v for k, v in man.items() if k != "flop_sample"}, a.group, off=a.no_wandb)
     t0, step = time.time(), man["step"]
@@ -360,7 +497,11 @@ def main():
     loader = torch.utils.data.DataLoader(StepBatches(rows, w2i, a.seed, a.batch, (a.age, a.age_share), a.target, round(a.steps * a.switch_frac)), batch_size=None,
                                          sampler=range(step, a.steps), num_workers=WORKERS, prefetch_factor=4,
                                          pin_memory=True, persistent_workers=False)
+    dec_params = [p for n, p in model.named_parameters() if n.startswith("decoder.")]
+    text_sum, text_n, text_loss, text_checked = torch.zeros((), device="cuda"), 0, None, False
     for x, di, y in loader:
+        if a.freeze_decoder_steps and step == a.freeze_decoder_steps:
+            set_protected_frozen(protected, False, step)   # steps 1..N ran frozen; step N+1 is the first that updates them
         x, di, y = x.cuda(non_blocking=True), di.cuda(), y.cuda()
         sampling = len(man["flop_sample"]) < FLOP_SAMPLE
         with FlopCounterMode(display=False) if sampling else torch.enable_grad() as fc:
@@ -375,8 +516,26 @@ def main():
             man["flop_sample"].append([fc.get_total_flops(), ntok])
         step += 1
         man["step"], man["target_tokens"], man["images"] = step, man["target_tokens"] + ntok, man["images"] + len(x)
+        if text and step % a.text_every == 0:
+            tdi, ty = text.batch(step // a.text_every - 1)
+            tdi, ty = tdi.cuda(non_blocking=True), ty.cuda(non_blocking=True)
+            text_loss = text_step(model, opt, tdi, ty, dec_params)
+            if not text_checked:   # proof line, once per job: the text step reached only decoder tensors
+                text_checked = True
+                other = [n for n, p in model.named_parameters() if p.grad is not None and not n.startswith("decoder.")]
+                cross = sum(p.grad is not None for n, p in model.named_parameters() if ".cross_attn." in n)
+                print(f"text step check: {sum(p.grad is not None for p in dec_params)} decoder tensors with a gradient, {cross} cross-attention, {len(other)} outside the decoder {other[:3]}", flush=True)
+            text_sum += text_loss
+            text_n += 1
+            man["text_steps"] += 1
+            man["text_tokens"] += int((ty != w2i["<pad>"]).sum())
         if step % a.log_every == 0:
-            log.write(json.dumps({"step": step, "loss": loss.item(), "t": time.time()}) + "\n")
+            row = {"step": step, "loss": loss.item(), "t": time.time()}
+            if text:
+                row |= {"text_loss": text_loss.item() if text_loss is not None else None,
+                        "text_loss_mean": (text_sum / max(text_n, 1)).item() if text_n else None, "text_steps": man["text_steps"]}
+                text_sum, text_n = torch.zeros((), device="cuda"), 0
+            log.write(json.dumps(row) + "\n")
             log.flush()
             track.log(step, loss=loss.item(), target_tokens=man["target_tokens"], images=man["images"])
         if step % a.ckpt_every == 0 or step == a.steps:
@@ -391,7 +550,7 @@ def main():
                 tmp = out / f".step_{step}.pt.tmp"
                 shutil.copyfile(ck_path, tmp)
                 os.replace(tmp, out / f"step_{step}.pt")
-            print(f"step {step} loss {loss.item():.4f} gpu_h {man['gpu_hours']:.3f} peak_gpu_gb {torch.cuda.max_memory_allocated() / 2**30:.2f}", flush=True)
+            print(f"step {step} loss {loss.item():.4f}" + (f" text_loss {text_loss.item():.4f} text_steps {man['text_steps']}" if text_loss is not None else "") + f" gpu_h {man['gpu_hours']:.3f} peak_gpu_gb {torch.cuda.max_memory_allocated() / 2**30:.2f}", flush=True)
     man["status"] = "done"
     save(man_path, man)
     track.finish()
