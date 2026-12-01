@@ -71,3 +71,5 @@ Start 0 on SMB dev2: 0.1173 / 0.1158 / 0.1073; drawn twins: 0.1019 / 0.0997 / 0.
 | 192k | 0.1419 / 0.1155 / 0.0920 | 0.1626 / 0.1186 / 0.1151 | 0.1399 / 0.1119 / 0.1015 | 0.1481 |
 
 **PICK, decided 08:00Z: step 96,000** (tie with 128k on OLiMPiC, better on SMB, rerank done on all three starts; 192k mean 0.1481 is inside the noise and start 1 is worse there than at 96k). Shown model: start 0 (page-level, atlas and demo already on it) unless the demo can swap to start 1 (0.1186 reranked) in time.
+
+**09:25Z, Ruggero's answers (DECISIONS 3ab085a7):** confirmation part stays sealed until the RL and decode work is done after lunch and the best model is decided; the talk is not being made now; Alina's PR #145 not accepted yet; new experiment: long RL runs on the experimental models (worker rllong, issue to be filed), RL goes to the hero only if the line keeps going up and OLiMPiC + SMB improve; Hussam's decoder work reviewed for follow-up experiments (worker decoderrev). Keep training, evaluating and trying.
