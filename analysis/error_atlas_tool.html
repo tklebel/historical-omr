@@ -150,6 +150,7 @@ table.el td.add { color: var(--c-pitch); font-weight: 600; }
 .dmrows { display: grid; gap: 3px; max-height: 190px; overflow: auto; padding-right: 4px; }
 .dmrow { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 8px; align-items: center; }
 .dmrow.cur .dmlab b { text-decoration: underline; }
+.gapnote { margin-top: 6px; padding: 6px 8px; border-left: 3px solid var(--c-notation); background: var(--bg, transparent); font-size: 12.5px; color: var(--fg); }
 .dmlab { min-width: 0; } .dmlab span { white-space: nowrap; flex-shrink: 0; } .dmlab b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .dmlab { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 12px; cursor: pointer; background: none; border: 0; padding: 0; color: var(--fg); text-align: left; }
 .dmlab b { white-space: nowrap; }
@@ -358,6 +359,10 @@ function applyFilter() {
   const q = filterText.trim().toLowerCase();
   listItems = !q ? allItems.slice() : allItems.filter(it => S.lines[it.li].id.includes(q) || String(S.lines[it.li].song).includes(q) || (it.t || "").toLowerCase().includes(q));
 }
+// SMB dev2 truth gap (checked on all 909 true files, 2026-12-01): none of these marks occur in the truth, although the scans print them
+const SMB_ABSENT = ["slur", "dynamics", "hairpin", "words", "pedal", "octave line", "tuplet mark", "ornament", "arpeggio"];
+const SMB_GAP = "The SMB dev2 true scores have no slurs, dynamics, hairpins, pedal marks, text directions, octave lines, tuplet marks, ornaments or arpeggios, although the scans print them (they do have articulations, fermatas, ties, beams, grace notes, and tuplet lengths)";
+const gapNote = k => S.set !== "smb-dev2" ? "" : k.startsWith("el_extra:") && SMB_ABSENT.includes(k.slice(9)) ? `${SMB_GAP}. So every ${esc(k.slice(9))} a model writes here counts as added: a gap in the truth, not a reading error.` : k.startsWith("el_missing:") && SMB_ABSENT.includes(k.slice(11)) ? `${SMB_GAP}, so nothing can be missing here.` : k === "tuplet_lost_hidden" ? "The SMB dev2 true scores carry tuplet lengths but no tuplet marks, so every SMB tuplet falls in this kind, whether or not the scan prints a number." : k === "tuplet_lost" ? "On SMB dev2 every tuplet is in \"Tuplet without a number in the true score\": the true scores have no tuplet marks." : "";
 function openKind(k, keep) {
   const prev = keep && cur >= 0 ? listItems[cur] : null;
   view = {type: "kind", kind: k}; listShown = 200; if (!keep) filterText = "";
@@ -391,6 +396,7 @@ function drawList() {
     const places = lineLevel(view.kind) ? `${fmt(new Set(allItems.map(x => x.li)).size)} lines` : `${fmt(allItems.length)} places (bar and staff)`;
     sub = `${places} · ${fmt(tot)} ${u} · ${m === "both" ? "true notes (or marks) wrong in every model, any kind" : lab(m)}`;
     if (view.kind.startsWith("el_missing:") && m !== "both" && (S.never[m] || []).includes(view.kind.slice(11))) sub += ` · ${mName(m)} never writes this element: a format gap, not a reading error`;
+    const gn = gapNote(view.kind); if (gn) sub += `</p><p class="gapnote">${gn}`;
   } else { const mm = m === "both" ? ref : m; title = "All lines"; sub = `sorted by the line's OMR-NED for ${mName(mm)}, worst first`; }
   L.innerHTML = `<div class="listhead"><h2>${title}</h2><p>${sub}</p><div class="filter"><input id="lf" placeholder="Filter by line, song or text" value="${esc(filterText)}" aria-label="Filter"></div>${filterText ? `<p>${fmt(listItems.length)} of ${fmt(allItems.length)} shown</p>` : ""}</div><div class="rows" id="rows"></div>`;
   const R = $("#rows");
@@ -572,7 +578,7 @@ function openOverview() {
     </div>
     <div class="tbl"><table><thead><tr><th>Kind of mistake (click to open)</th><th>counted in</th>${mh}<th title="A true note wrong in every model is listed under the kind each model gave it, so this column does not add up">wrong in all ⓘ</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p style="font-size:12.5px">How to read the counts. Every wrong true note has exactly one kind per model. The column "wrong in all" lists a true note that every model gets wrong under the kind each model gave it, so it does not add up (${fmt(S.both_total)} true notes and rests are wrong in all ${ms.length} models). Added notes, rests, bars, lines and staves are counted in their own unit, so group totals mix units. Pitches are compared as encoded in MusicXML, which is the sounding pitch: a missed 8va line shows up as "Wrong octave" and as "Octave line missing". Voices are ignored. "Time signature added" is mostly homr writing a time signature on lines that print none (${fmt(S.no_time_lines)} of ${fmt(S.n_lines)} true lines have none).</p>
-    <div><h2>Notation elements</h2><p style="margin-top:6px">Thomas Klebel's count over all ${fmt(S.n_lines)} lines: how many marks of each element the true scores have, and how many each model writes (with the share of the true count). Starts are counted for spanners (slur, hairpin, tuplet mark, tie, pedal, octave line), a beam is one beam group. Counts only: whether a written mark sits on the right note is not checked. "Never" means the model's output format has no such element, so every mark of it is missing by design. ${S.set === "olimpic-scanned" ? 'Some marks in the true score are not printed in the scanned edition (an example is o0468 bar 4, where mf and f are missing from the scan), so a part of "missing" is not the model\'s fault.' : "The SMB dev2 truth has no slurs, dynamics, tuplet marks, ornaments or pedal at all, although the scans print them: every such mark a model writes counts as added."} Click a count to see the bars where that model writes fewer.</p></div>
+    <div><h2>Notation elements</h2><p style="margin-top:6px">Thomas Klebel's count over all ${fmt(S.n_lines)} lines: how many marks of each element the true scores have, and how many each model writes (with the share of the true count). Starts are counted for spanners (slur, hairpin, tuplet mark, tie, pedal, octave line), a beam is one beam group. Counts only: whether a written mark sits on the right note is not checked. "Never" means the model's output format has no such element, so every mark of it is missing by design. ${S.set === "olimpic-scanned" ? 'Some marks in the true score are not printed in the scanned edition (an example is o0468 bar 4, where mf and f are missing from the scan), so a part of "missing" is not the model\'s fault.' : `${SMB_GAP}. Every such mark a model writes counts as added, and none can be missing: these rows measure the truth, not the models.`} Click a count to see the bars where that model writes fewer.</p></div>
     <div class="tbl"><table><thead><tr><th>Element</th><th>true score</th>${mh}</tr></thead><tbody>${elRows}</tbody></table></div>
     <p style="font-size:12.5px">Each line also shows its official score classes (musicdiff, as eval/harness.py computes OMR-NED). Sources: see README. Models other than homr are single random starts at the step named. The kinds are our own analysis (analysis/error_atlas.py), not part of OMR-NED.</p>
   </div>`;
@@ -603,7 +609,7 @@ function drawDist() {
     h += `</div></div>`;
   });
   h += `</div>`;
-  h += `<div class="dlegend">${NOTE_CATS.map(c => `<button data-cat="${c}" aria-pressed="${c === distCat}"><span class="dot" style="background:var(${CAT_VAR[c]})"></span>${c}</button>`).join("")}<span>· counted per true note (added notes per predicted note); line start and notation marks are in the folders on the left</span></div></div>`;
+  h += `<div class="dlegend">${NOTE_CATS.map(c => `<button data-cat="${c}" aria-pressed="${c === distCat}"><span class="dot" style="background:var(${CAT_VAR[c]})"></span>${c}</button>`).join("")}<span>· counted per true note (added notes per predicted note); line start and notation marks are in the folders on the left${S.set === "smb-dev2" ? "; the SMB truth has no slurs, dynamics, hairpins, pedal, text directions or tuplet marks (see Notation elements)" : ""}</span></div></div>`;
   const ks2 = model === "both" ? [ref] : (ref && ref !== model ? [model, ref] : [model]);
   const kinds = Object.keys(S.kinds).filter(k => noteKind(k) && S.kinds[k].cat === distCat && ks2.some(m => S.totals[k][m]));
   kinds.sort((a, b) => Math.max(...ks2.map(m => S.totals[b][m])) - Math.max(...ks2.map(m => S.totals[a][m])));
