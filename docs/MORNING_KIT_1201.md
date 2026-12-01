@@ -1,5 +1,27 @@
-# Morning kit, 2026-12-01 (talk at 14:00Z / 15:00 Vienna). Run top to bottom from 09:00Z. Written 22:35Z 11-30.
+# Morning kit, 2026-12-01. Written 22:35Z 11-30; the day report below is kept current (last update 10:20Z, date -u).
 
+## Day report, 2026-12-01 10:20Z (what stands now; numbers one run each unless n is given; OLiMPiC = scanned tuning part, 1,396 lines, frozen scorer 47ede4e5; lower is better)
+
+**The model.** hero1.mix50: MuSViT encoder fine-tuned + 8-layer decoder, LMX-plus target, OLiMPiC synthetic share raised to 50%, scan damage, constant learning rate, trained on Linz since 11-30 evening. Picked at 08:00Z: step 96,000, three random starts.
+- OLiMPiC greedy 0.1566 / 0.1390 / 0.1618 (mean 0.1525, n=3); beam 8 + bar-sum rerank 0.1337 / 0.1186 / 0.1424 (mean 0.1316). homr 0.7.1: 0.2016. Previous best of ours: 0.1752.
+- SMB dev2 (909 lines) 0.1173 / 0.1070 / 0.1237; rerank on s2 0.1162. Drawn twins (1,392) 0.1019 / 0.1011 / 0.1145.
+- Pages: Lieder dev (24 pages) 0.1117 / 0.1152 / 0.1231; Quartets dev (82) 0.8652 / 0.8629 / 0.8787; MusiCorpus val (198) 0.7936 / 0.7970 / 0.8418. SMB dev2 pages: set being created now (221 pages), first numbers today.
+- Pool scans (200 random old pages, no truth): the page reader + pick parsed 136 of 200; of the failures looked at, 11 of 12 pages carry no music.
+- Later steps: the three-start mean is flat with noise from 96k on (128k 0.1525, 160k 0.1577, 192k 0.1481); single points swing 0.02-0.05; start 0 reads 0.1346 at 288k.
+
+**What it is (cold audit 05:10Z, PASS WITH FIXES).** A development result: the 50% mix was added after seeing early tuning scores and the step was chosen while watching the same lines. Not the registered #140 rule (that named the 6% share runs, which sit at 0.23-0.25). Not a test on fresh data: the confirmation part is sealed (Ruggero, 09:20Z: keep it sealed until the RL and decode work is done and the best model is decided). Converter outside the scorer hash (mean 0.158 without the added direction symbols). SMB dev2 not called clean. Encoder pretrained on IMSLP images. Sentence for every slide and page: "On 1,396 scanned piano lines used for development, three runs of our 50%-mix model score 0.157, 0.139 and 0.162 (lower is better) against 0.202 for homr 0.7.1. We added this mix and chose the training step while watching these lines, our originally planned runs had not met the target, and this is not yet a test on fresh data."
+
+**Running now (results today).**
+- Weight averaging (E2, #164): average of the 64k/96k/128k weights of start 0 reads 0.1349 / SMB 0.1001 / drawn 0.0852, about 0.02 better than the single weight on every set; starts 1 and 2 decoding; then rerank on top.
+- Hussam's text scorer on the rerank (E1, #165): gain about 0.001 on OLiMPiC, under its 0.005 rule; SMB pending; heading for null.
+- Long RL (#163, Alina's GRPO): arms A (control) / B / C on musvit40k.ft.s1 and beat2.agerender.s0, 30,000 steps on Linz, scored every 2,000 steps on OLiMPiC + SMB; first weights about 10:30Z. RL goes to the hero only if B or C beats A by 0.005 at two consecutive weights without losing on SMB. The short sweep (9 settings, 2k-6k steps) never beat the control.
+- Page-level and rerank fills for every model (pagelevel2); SMB pages set.
+- PR with every run's training curves (159 runs), the eval table and a prediction index, predictions copied to /data/nfs/datasets/historical-omr/runs/<model>/pred/, for Hussam, Kirill and Alina (exportlogs).
+- Ten hero runs keep training on Linz (counted starts past 318k, mix50 s0 past 291k, s1/s2 past 235k).
+
+**Done this morning.** Demo rebuilt on the pick and rehearsed (VERDICT READY; test beside it prints OMR-NED 0.0997 on 20 lines; fallback regenerated), freeze verdict FROZEN; README rewritten with the audited wording and read by two cold readers; compare tables (copista, homr, ours) and slide table; Hussam's decoder work reviewed (text pretraining never helped; 512-wide fresh decoder beat 256 at 40k, unposted); RL off for the hero after the sweep; board RL section made one table.
+
+**Open for Ruggero.** After lunch: which is the best model (single 96k weight, averaged weights, with or without rerank), then whether to open the confirmation part once. Alina's PR #145: not accepted yet (his word). Width-512 training on the mix (E3, 15-18 GPU-h) waits for his word. Talk: not being made yet (his word).
 Ruggero: "i want all of it tested, tuned and applicable on the best hero run by tomorrow morning". Four ideas; three apply to a checkpoint, one to the next training run.
 
 ## 0. Pick the checkpoint (09:00Z)
