@@ -4,7 +4,7 @@ variants: top1 (best beam score), barsum (Tim's rule, issue #53: highest share o
           barsum_nobars (same without the bar-count restriction), alina (fewest bar_sum violations of ops/lmx_rewards_145.py among same-bar-count hyps, ties logp),
           alinakey (fewest bar_sum + key_natural + key_redundant violations, same restriction)
 writes train/runs/decode.beam8[rerank|rerankkey].<base>/ with manifest.json (copy), pred/<eval_set>.<tier>.jsonl and decode.log (EXIT_CODE 0, from the n-best decode log)."""
-import json, shutil, sys
+import json, os, shutil, sys
 from collections import Counter
 from fractions import Fraction as F
 from pathlib import Path
@@ -37,7 +37,7 @@ def tim_share(hyps, ms_list):
     return out
 
 def pick(h, variant):
-    toks = [x["lmx"].split() for x in h]
+    toks = [L.strip_directions(x["lmx"].split()) for x in h]   # LMX-plus: direction marks (and the staff token after each) out before the bar rules
     nm = [len(L.parse(t)) for t in toks]
     same = [i for i in range(len(h)) if nm[i] == nm[0]]
     if variant == "top1": return 0
@@ -55,7 +55,7 @@ if __name__ == "__main__":
     run, eval_set, tier, variant = Path(sys.argv[1]), sys.argv[2], sys.argv[3], sys.argv[4]
     beam = int(sys.argv[5]) if len(sys.argv) > 5 else 8
     name = {"top1": "decode.beam%d", "barsum": "decode.beam%drerank", "barsum_nobars": "decode.beam%drerankfree", "alina": "decode.beam%drerankalina", "alinakey": "decode.beam%drerankkey"}[variant] % beam
-    dst = ROOT / "train" / "runs" / f"{name}.{run.name}"
+    dst = ROOT / "train" / "runs" / (os.environ["OUT_NAME"] if os.environ.get("OUT_NAME") else f"{name}.{run.name}")
     (dst / "pred").mkdir(parents=True, exist_ok=True)
     shutil.copy(run / "manifest.json", dst / "manifest.json")
     rows = [json.loads(l) for l in (run / "pred" / f"{eval_set}.{tier}.nbest{beam}.jsonl").read_text().splitlines()]

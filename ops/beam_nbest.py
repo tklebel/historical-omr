@@ -15,7 +15,7 @@ from train.beam_decode import beam_decode_nbest
 
 run, eval_set, tier = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
 beam = int(sys.argv[4]) if len(sys.argv) > 4 else 8
-assert run_target(run) == "lmx", "n-best reranking is written for LMX targets"
+assert run_target(run) in ("lmx", "lmxplus"), "n-best reranking is written for LMX and LMX-plus targets"
 check_height(run, HEIGHT)
 ck = torch.load(run / "last.pt", map_location="cuda", weights_only=False)
 w2i = ck["w2i"]; i2w = {i: t for t, i in w2i.items()}
