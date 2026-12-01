@@ -68,5 +68,6 @@ Start 0 on SMB dev2: 0.1173 / 0.1158 / 0.1073; drawn twins: 0.1019 / 0.0997 / 0.
 | 96k | 0.1566 / 0.1173 / 0.1019 | 0.1390 / 0.1070 / 0.1011 | 0.1618 / 0.1237 / 0.1145 | 0.1525 |
 | 128k | 0.1620 / 0.1122 / 0.1051 | 0.1334 / 0.1209 / 0.1017 | 0.1622 / 0.1242 / 0.1054 | 0.1525 |
 | 160k | 0.1417 / 0.1043 / 0.0916 | 0.1712 / 0.1138 / 0.1362 | 0.1601 / 0.1202 / 0.1139 | 0.1577 |
+| 192k | 0.1419 / 0.1155 / 0.0920 | 0.1626 / 0.1186 / 0.1151 | 0.1399 / 0.1119 / 0.1015 | 0.1481 |
 
-Proposed pick: step 96,000 (tie with 128k on OLiMPiC, better on SMB, rerank done on all three starts). Shown model: start 0 (page-level, atlas and demo already on it) unless the demo can swap to start 1 (0.1186 reranked) in time.
+**PICK, decided 08:00Z: step 96,000** (tie with 128k on OLiMPiC, better on SMB, rerank done on all three starts; 192k mean 0.1481 is inside the noise and start 1 is worse there than at 96k). Shown model: start 0 (page-level, atlas and demo already on it) unless the demo can swap to start 1 (0.1186 reranked) in time.
