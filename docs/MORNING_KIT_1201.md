@@ -32,3 +32,14 @@ homr 0.7.1 0.2016 (n=1) | round C 0.2043 (n=3) | hero pick greedy | + decode pat
 The three-arm test on #142 (his cards, tonight) decides whether the final run after the talk starts from his LMX-plus text-pretrained decoder; the morning report carries the verdict. Nothing to run here.
 
 ## 7. If something is down: docs/HERO1_RESTART.md.
+
+**Section 2 numbers, 05:04Z (one run each, 1,396 OLiMPiC tuning lines; rerank rule tuned here):**
+
+| start, step 96k | greedy | beam 8 | beam 8 + bar-sum rerank |
+|---|---|---|---|
+| mix50.s0 | 0.1566 | 0.1533 | 0.1337 |
+| mix50.s1 | 0.1390 | 0.1411 | 0.1186 |
+| mix50.s2 | 0.1618 | 0.1591 | 0.1424 |
+| mean | 0.1525 | 0.1512 | 0.1316 |
+
+Start 0 on SMB dev2: 0.1173 / 0.1158 / 0.1073; drawn twins: 0.1019 / 0.0997 / 0.0829. Beam alone does nothing; the rerank gains about 0.02 on every start and set. Decode at the talk and in the demo: beam 8 + rerank, said as "we take the eight most likely readings and keep the one whose bars add up".
