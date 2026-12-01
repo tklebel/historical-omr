@@ -6,6 +6,9 @@ Ruggero: "i want all of it tested, tuned and applicable on the best hero run by 
 Board: https://fate-championships-resources-river.trycloudflare.com (hero section). Rule (#140): per start, the last kept weight unless its OLiMPiC curve turned up; among starts (musvitplus s0/s1/s2, musvitlmx, musvitwide, musvitcombo, mix25, mix50) the lowest OLiMPiC tuning score with SMB dev2 and the drawn twins not contradicting (a start that wins OLiMPiC by 0.01 but loses SMB by 0.03 is not the pick; write the reason in DECISIONS). Weights: musica-lnz:/scratch/fs201276/rl41113/omr-runs/<run>/step_<N>.pt (+ manifest.json). Pull into the worktree as train/runs/<run>.step<N>/last.pt; the curve watcher's folders already have it for scored points.
     PICK=<run>.step<N>     # e.g. hero1.musvitplus.s1.step288000
 
+
+**Added 02:50Z (date -u), from the night:** the pick reads OLiMPiC tuning and SMB dev2 together: a checkpoint whose SMB is more than 0.02 above the run's previous point is skipped for the previous one (hero1.musvitplus.s1 at 128k: OLiMPiC 0.2277 but SMB 0.1933 from 0.1288, 0 failed lines). State of the curves at 02:45Z: hero1.mix50.s0 (OLiMPiC share 50%) 0.1566 / SMB 0.1173 at 96k, the best hero run; its two sister starts mix50.s1/.s2 are 2.5 h behind (32k: 0.2137 / 0.2386) and give the win rule its three starts if they follow; counted starts (6% share) 0.23-0.25 at 96k-128k; combo and wide 0.2163 at 96k. If mix50 is the pick, the win rule's three starts are mix50.s0/.s1/.s2 at the same step, not the counted starts; say so in the slide. RL stage: off by default (sweep: every lr >= 1e-5 cell worse than the start; GRPO at 3e-6 equals equal-time continued training), see section 1.
+
 ## 1. RL stage on the pick (09:05Z-12:00Z), Alina's recipe   [filled by worker grporeview, section 1]
     (one command: takes a run folder and a step count, writes a new run folder <PICK>.grpo ready for decode; two starts; GSC1 or Linz; weights and arm chosen tonight)
 
