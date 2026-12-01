@@ -665,6 +665,191 @@ def overview_html() -> str:
     return f"<table>{head}{body}</table>"
 
 
+HERO_V2, HERO_OLD = "hero1.musvitcombo.s0", ["hero1.musvitplus.s0", "hero1.musvitplus.s1", "hero1.musvitplus.s2"]
+EVAL_SETS = {
+    "olimpic-scanned": "OLiMPiC scanned tuning (1,396)",
+    "smb-dev2": "SMB dev2 (909)",
+    "olimpic-drawn": "drawn twins (1,392)",
+}
+
+
+def curve(run: str, eval_set: str) -> list[tuple[int, float]]:
+    """(step, OMR-NED) of every scored kept weight of a run, from data/eval/results/<run>.step<N>/."""
+    pts = []
+    for d in (ROOT / "data" / "eval" / "results").glob(f"{run}.step*"):
+        step = d.name.rsplit(".step", 1)[1]
+        files = sorted(d.glob(f"{eval_set}.tuning*.json"))
+        if step.isdigit() and files:
+            pts.append((int(step), json.loads(files[0].read_text())["omr_ned"]))
+    return sorted(pts)
+
+
+def svg_curves(series: list[tuple[str, str, list]], width: int = 460, height: int = 200) -> str:
+    """Line chart: series of (label, colour, [(x, y)]); y grows downward as OMR-NED falls (lower is better at the bottom)."""
+    xs = [x for _, _, pts in series for x, _ in pts]
+    ys = [y for _, _, pts in series for _, y in pts]
+    if not xs:
+        return "<p class=note>no scored checkpoints found</p>"
+    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+
+    def sx(x: float) -> float:
+        return 40 + (x - x0) / max(1, x1 - x0) * (width - 50)
+
+    def sy(y: float) -> float:
+        return 10 + (y1 - y) / max(1e-9, y1 - y0) * (height - 30)
+
+    out = [f'<svg width="{width}" height="{height}" style="background:#fff;border:1px solid #ddd">']
+    for y in (y0, (y0 + y1) / 2, y1):
+        out.append(f'<text x="2" y="{sy(y) + 4:.0f}" font-size="10">{y:.3f}</text>')
+    out.append(
+        f'<text x="40" y="{height - 4}" font-size="10">step {x0:,}</text><text x="{width - 80}" y="{height - 4}" font-size="10">{x1:,}</text>'
+    )
+    for label, colour, pts in series:
+        path = " ".join(f"{sx(x):.1f},{sy(y):.1f}" for x, y in pts)
+        out.append(
+            f'<polyline fill="none" stroke="{colour}" stroke-width="2" points="{path}"><title>{html.escape(label)}</title></polyline>'
+        )
+    out.append("</svg>")
+    return "".join(out)
+
+
+def bars(rows: list[tuple[str, float, str]], scale: float, fmt: str = "{:.3f}") -> str:
+    """Horizontal bars: (label, value, note)."""
+    out = ["<table class=bars>"]
+    for label, v, note in rows:
+        w = max(1, round(260 * v / scale))
+        out.append(
+            f"<tr><td>{html.escape(label)}</td><td><span style='display:inline-block;height:10px;width:{w}px;background:#444'></span> "
+            f"{fmt.format(v)}</td><td class=note>{html.escape(note)}</td></tr>"
+        )
+    return "".join(out) + "</table>"
+
+
+def median(xs: list[float]) -> float:
+    xs = sorted(xs)
+    return xs[len(xs) // 2] if xs else float("nan")
+
+
+def evidence_html(d: Path) -> str:
+    """The evidence section (--evidence): what the hero runs scored, how far each look moves a line, which v2 operations a run drew."""
+    parts = ["<h2>Evidence: what --age v2 did in training</h2>"]
+    parts.append(
+        "<h3>1. Scores of the kept weights: v2 start against the old damage</h3><p class=note>"
+        f"{HERO_V2} (red, --age v2) against {', '.join(HERO_OLD)} (grey, --age olimpic + SMT augment): same 136,749 lines, "
+        "same code, start 0 has the same seed in both runs. OMR-NED, scoring code 47ede4e5; higher on the chart is better.</p><div class=row>"
+    )
+    for es, title in EVAL_SETS.items():
+        series = [(r, "#999", curve(r, es)) for r in HERO_OLD] + [(HERO_V2, "#c22", curve(HERO_V2, es))]
+        parts.append(f"<figure><figcaption>{title}</figcaption>{svg_curves(series)}</figure>")
+    parts.append("</div>")
+    parts.append(
+        "<h3>2. Training loss</h3><p class=note>Not shown: the training logs are on the Linz cluster, which this build cannot "
+        "read (asked for on issue #140).</p>"
+    )
+    dev = json.loads((d / "deviation.json").read_text()) if (d / "deviation.json").exists() else None
+    if dev:
+        looks = dev["looks"]
+        parts.append(
+            "<h3>3. How far a training picture moves from its clean line (1 - SSIM at model height 256)</h3><p class=note>"
+            f"{len({r['line'] for r in looks})} training lines of the beat2 recipe, "
+            f"{len(looks) // 3 // len({r['line'] for r in looks})} draws per look, through train_smt.load_image.</p>"
+        )
+        parts.append(
+            bars(
+                [
+                    (lk, median([r["dev"] for r in looks if r["look"] == lk]), "median")
+                    for lk in ("none", "olimpic", "v2")
+                ],
+                0.8,
+            )
+        )
+        ops = {}
+        for r in dev["ops"]:
+            ops.setdefault(r["op"], []).append(r["dev"])
+        parts.append(
+            "<p class=note>Each v2 operation alone at its drawn sizes (median). A staff space is about 8-9 px at this height, "
+            "so ink and symbol sizes of a few hundredths of a staff space are below one pixel.</p>"
+        )
+        parts.append(bars(sorted(((op, median(v), "") for op, v in ops.items()), key=lambda t: -t[1]), 0.8))
+        keys = ["paper", "ink", "contrast", "bg_std", "sharpness", "ink_share"]
+        groups = [(f"training, --age {lk}", [r for r in looks if r["look"] == lk]) for lk in ("none", "olimpic", "v2")]
+        groups += [
+            (f"real scans, {s}", [r for r in dev["real"] if r["set"] == s]) for s in ("olimpic-scanned", "smb-dev2")
+        ]
+        head = "".join(f"<th>{k}</th>" for k in keys)
+        body = "".join(
+            f"<tr><td>{html.escape(g)}</td>"
+            + "".join(f"<td>{median([r[k] for r in rs]):.3g}</td>" for k in keys)
+            + "</tr>"
+            for g, rs in groups
+        )
+        parts.append(
+            "<h3>4. Training pictures against real scans (medians at model size)</h3><p class=note>paper = 90th percentile grey, "
+            "ink = 1st percentile, bg_std = spread of the paper pixels, sharpness = strongest edges / contrast, "
+            f"ink_share = share of ink pixels.</p><table><tr><th></th>{head}</tr>{body}</table>"
+        )
+    rep_ = json.loads((d / "replay.json").read_text()) if (d / "replay.json").exists() else None
+    if rep_:
+        n = rep_["pictures"]
+        parts.append(
+            f"<h3>5. Which v2 operations {HERO_V2} drew</h3><p class=note>Replayed from the run's seed with its own "
+            f"train/degrade.py (md5 39e51ec8) and train/train_smt.py: {n:,} training pictures, every "
+            f"{rep_['steps']['stride']}th step from 0 to {rep_['steps']['last']:,}.</p>"
+        )
+        parts.append(
+            bars(
+                [(f"{k} operations", v / n, "") for k, v in rep_["n_ops"].items()],
+                max(rep_["n_ops"].values()) / n,
+                "{:.1%}",
+            )
+        )
+        parts.append(
+            bars(
+                sorted(
+                    ((op, rep_["freq"].get(op, 0) / n, f"chance {rep_['chances'][op]:.0%}") for op in rep_["ops"]),
+                    key=lambda t: -t[1],
+                ),
+                1.0,
+                "{:.1%}",
+            )
+        )
+        ops = rep_["ops"]
+        cells = []
+        for i, a in enumerate(ops):
+            for j, b in enumerate(ops):
+                v = rep_["cooc"][i][j] / n
+                cells.append(
+                    f'<rect x="{110 + j * 14}" y="{10 + i * 14}" width="13" height="13" fill="rgb({255 - round(255 * v)},'
+                    f'{255 - round(200 * v)},{255 - round(120 * v)})"><title>{a} + {b}: {v:.1%}</title></rect>'
+                )
+            cells.append(f'<text x="0" y="{21 + i * 14}" font-size="10">{a}</text>')
+        parts.append(
+            f"<p class=note>Share of pictures with both operations (hover a cell).</p><svg width='{120 + 14 * len(ops)}' "
+            f"height='{20 + 14 * len(ops)}' style='background:#fff'>{''.join(cells)}</svg>"
+        )
+        pics = sorted((r for r in rep_["paired"] if r["look"] == "v2"), key=lambda r: r["dev"])
+        old = {(r["step"], r["k"]): r for r in rep_["paired"] if r["look"] == "olimpic"}
+        pick = pics[:3] + pics[len(pics) // 2 - 1 : len(pics) // 2 + 2] + pics[-3:]
+        parts.append(
+            "<h3>6. Real training pictures of the two runs at the same step</h3><p class=note>The lowest, middle and highest "
+            "v2 deviations among the replayed pictures. Clean line, then the v2 run's picture with its operations, then the old-damage "
+            "run's picture of the same line at the same step. Show-through and paper may differ from the run (worker memory, paper "
+            f"files: {rep_['paper_pages']} whole pages, {rep_['paper_patches']} patches here).</p>"
+        )
+        for r in pick:
+            pd = d / "pictures" / f"{r['step']}_{r['k']}"
+            o = old.get((r["step"], r["k"]), {})
+            parts.append(
+                f"<p class=note>step {r['step']:,}, {html.escape(r['source'])}, {html.escape(r['id'])}<br>v2 1-SSIM {r['dev']:.3f}: "
+                f"{html.escape(', '.join(r['ops']))}<br>old damage 1-SSIM {o.get('dev', float('nan')):.3f}</p>"
+            )
+            for name in ("clean", "v2", "olimpic"):
+                img = np.asarray(Image.open(pd / f"{name}.png").convert("L")) if (pd / f"{name}.png").exists() else None
+                if img is not None:
+                    parts.append(f"<div class='pic fit'><img alt='{name}' src='{uri(img)}'></div>")
+    return "<details open id=evidence>" + "".join(parts) + "</details>"
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Build the local damage viewer page.")
     ap.add_argument(
@@ -684,6 +869,11 @@ def main() -> None:
         "--out",
         type=Path,
         help="default docs/damage_viewer.html, or damage_viewer_lab.html with --lab",
+    )
+    ap.add_argument(
+        "--evidence",
+        type=Path,
+        help="folder with deviation.json (ops/damage_deviation.py), replay.json and pictures/ (ops/damage_replay.py)",
     )
     a = ap.parse_args()
     n_lines, draws = a.lines or (3 if a.lab else 1), a.draws or (6 if a.lab else 3)
@@ -722,6 +912,7 @@ def main() -> None:
     stamp = f"built {datetime.date.today()} from commit {commit} by ops/damage_viewer.py; model height {T.HEIGHT} px"
     page = (
         TEMPLATE.replace("%%OVERVIEW%%", overview_html())
+        .replace("%%EVIDENCE%%", evidence_html(a.evidence) if a.evidence else "")
         .replace("%%STAMP%%", html.escape(stamp))
         .replace("%%DATA%%", json.dumps(data).replace("</", "<\\/"))
     )
@@ -759,6 +950,8 @@ table{border-collapse:collapse;background:#fff;font-size:13px}
 td,th{border:1px solid #ddd;padding:4px 6px;vertical-align:top;text-align:left}
 kbd{border:1px solid #ccc;border-radius:3px;padding:0 3px;background:#fff;font-size:12px}
 footer{color:#888;font-size:12px;margin:16px}
+#evidence h2{font-size:15px}#evidence h3{font-size:13px;margin:14px 0 4px}
+.bars td{border:none;padding:1px 6px}figure{margin:0 12px 8px 0}figcaption{font-size:12px;color:#555}
 </style></head><body>
 <header>
 <h1>Damage viewer</h1>
@@ -773,6 +966,7 @@ footer{color:#888;font-size:12px;margin:16px}
 by <code>--age</code> at the stored size, resize to the model height, then the SMT augment. Every picture on this page went
 through that code. OMR-NED: OLiMPiC scanned, tuning part, 1,396 lines, scoring code 47ede4e5, lower is better.</p>
 %%OVERVIEW%%</details>
+%%EVIDENCE%%
 <div id="wrap"><nav id="nav"></nav><main>
 <div id="single"><p id="title"></p><p id="what"></p><div class="row" id="levels"></div>
 <p></p><div class="pic fit" id="pic"><img id="img" alt=""></div>
