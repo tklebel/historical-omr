@@ -121,6 +121,10 @@ The best model with complete predictions in /data/nfs/datasets/historical-omr/ru
 
 Lost tuplets stay the largest kind. A post-decode rule that infers tuplets from bar lengths (ops/tuplet_restore.py, T198, not adopted in D-2026-11-25-a) lowers this model from 0.1199 to 0.1004 on OLiMPiC and from 0.0937 to 0.0863 on SMB (tuning lines, one start, not audited; lines without tuplets 0.0633 to 0.0628 and 0.0787 to 0.0803).
 
+## Automatic refreshes
+The atlas follows the best scored model with predictions (watcher every 15 minutes).
+- 2026-12-01 12:51Z automatic refresh: best scored model hero1.mix50.s0.avgB.beam8rerank.vreset (OLiMPiC 0.0948, SMB 0.0807, result files) added to the atlas and to docs/error_atlas_olimpic.html (numbers in the sections above are not updated automatically).
+
 ## Limits
 - The kinds are a heuristic alignment, not the scorer. Voices, ties and marks are not compared.
 - Some marks of the OLiMPiC truth are not printed in the scans (about 15 % of bars with dynamics in a sample; tuplet numbers often, see point 1).
