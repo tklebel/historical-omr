@@ -22,13 +22,13 @@ Words used below. "Hero 1" is the name of our big training run. A "start" is one
 
 Caveats that go with every number in this README:
 
-- Selected on development lines. The 50% mix share and the step (96,000) were chosen on the same 1,396 lines. The confirm part (1,076 lines) has not been opened for our models.
+- Selected on development lines. The 50% mix share and the step (96,000) were chosen on the same 1,396 lines. The confirm part (1,076 lines) has not been opened for this model. One unauthorised look at it happened on 2026-12-01 for an older model (round C with the bar-sum rerank, by a collaborator's agent); it is recorded in LIMITATIONS.md and the access ledger and is not used in any claim.
 - Converter outside the scorer hash. Our output format (LMX-plus, see section 3) is turned into MusicXML by code that is not part of the frozen scorer. Without the added direction symbols the three-start mean is 0.158 instead of 0.1525.
 - Rerank is one run each, and its rule was tuned on these lines.
 - SMB dev2 is not called clean. Its exclusion files are older than the 2026-11-30 rebuild of the overlap check.
 - The picture encoder was pretrained on IMSLP images. The OLiMPiC scans come from IMSLP, so exposure of the encoder to the test pictures is not excluded. The drawn twins (below) are the control: no crawl contains them.
 - homr 0.7.1 was probably trained on our test songs (all 100 tuning songs are OpenScore Lieder works). Its 0.2016 is therefore not a clean comparison either.
-- The audit of 2026-12-01 (a second Claude that had not seen the project) confirmed the numbers. It found that the 50% mix was not the planned run, which is why the sentence above says so.
+- The audit of 2026-12-01 (a second Claude that had not seen the project) confirmed the three greedy numbers and corrected the wording (PASS WITH FIXES): the 50% mix was not the planned run and the step was chosen on these lines, which is why the sentence above calls this a development result. The reranked numbers are not audited.
 
 ## 3. The approach
 
@@ -69,7 +69,7 @@ Our model: hero1.mix50 at step 96,000, three starts, one run each. Test sets:
 
 Reading the table:
 
-- On the main test, the 50% mix is clearly below homr 0.7.1 on every start, greedy or reranked. The 6% share runs, which we planned first, end at 0.2131 and do not reach the 0.1816 target we set before training. The mix, not more training, made the difference: the mix runs at 32,000 steps were already at 0.22.
+- On the main test, the 50% mix is clearly below homr 0.7.1 on every start, greedy or reranked. The 6% share runs, which we planned first, stood at 0.2131 at their 256k point (later points 0.23 to 0.25, scored until 09:00Z) and do not reach the 0.1816 target we set before training. The mix, not more training, made the difference: the mix runs at 32,000 steps were already at 0.22.
 - Later steps do not help in a clear way. The three-start mean at 128k is 0.1525, at 160k 0.1577, at 192k 0.1481. The curve is flat inside the noise between checkpoints (swings of 0.02 to 0.05 on single starts). That is why we keep step 96,000, where the rerank was run on all three starts.
 - Beam search alone changes nothing (within 0.002). Against greedy, the rerank gains 0.019 to 0.023 on every start (0.0229, 0.0204, 0.0194). It is tuned on the same lines, so treat 0.1316 as a development number.
 - The SMB dev2 and drawn-twin scores of the planned runs are as good as those of the mix. The planned runs read other real scans and clean drawings well but not the OLiMPiC scans. A lab debug report (DECISIONS.md, 2026-12-01 00:05Z) ranks the training mix (6% OLiMPiC share) as the likely cause, supported but not proven.
@@ -135,7 +135,7 @@ CUDA_VISIBLE_DEVICES=0 OMR_DECODE_BEAM=8 python train/predict_smt.py decode RUN 
 python train/predict_smt.py score RUN olimpic-scanned tuning MODEL_NAME 0                                    # frozen scorer
 ```
 
-Other sets: `smb-dev2`, `olimpic-drawn`. The result file lands in `data/eval/results/MODEL_NAME/<set>.tuning.json`. Use `systemd-run --user --scope -p MemoryMax=10G` in front of a scoring job. The weights of the pick, start 0, are in `/data/nfs/datasets/historical-omr/runs/hero1.mix50.s0.step96000` (lab only). Beam 8 plus bar-sum rerank, then score, in one command (`ops/rerank.sh`; RUN is a folder under `train/runs/` with `last.pt` and `manifest.json`; the last number is the card): `ops/rerank.sh RUN olimpic-scanned 3`. It writes `train/runs/RUN.beam8/` and `train/runs/RUN.beam8rerank/` and the result files `data/eval/results/RUN.beam8rerank/<set>.tuning.json`. `ops/hero_decode.sh RUN` does the three sets on three cards. This is the code (ops/beam_nbest.py, ops/beam_rerank.py) that produced the `hero1.mix50.s*.step96000.beam8rerank` numbers above; `docs/DEMO.md` shows it on the pick.
+Other sets: `smb-dev2`, `olimpic-drawn`. The result file lands in `data/eval/results/MODEL_NAME/<set>.tuning.json`. Use `systemd-run --user --scope -p MemoryMax=10G` in front of a scoring job. The weights of the pick, start 0, are in `/data/nfs/datasets/historical-omr/shared/demo_1201/runs/hero1.mix50.s0.step96000` (lab only; its predictions are under `/data/nfs/datasets/historical-omr/runs/hero1.mix50.s0.step96000/pred/`). Beam 8 plus bar-sum rerank, then score, in one command (`ops/rerank.sh`; RUN is a folder under `train/runs/` with `last.pt` and `manifest.json`; the last number is the card): `ops/rerank.sh RUN olimpic-scanned 3`. It writes `train/runs/RUN.beam8/` and `train/runs/RUN.beam8rerank/` and the result files `data/eval/results/RUN.beam8rerank/<set>.tuning.json`. `ops/hero_decode.sh RUN` does the three sets on three cards. This is the code (ops/beam_nbest.py, ops/beam_rerank.py) that produced the `hero1.mix50.s*.step96000.beam8rerank` numbers above; `docs/DEMO.md` shows it on the pick.
 
 - Pick up an earlier experiment: find its row in [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md); it names the GitHub issue, and the saved model sits in `data/models/linz_runs/<run>/`.
 - Start a new experiment: open a GitHub issue from the template (`.github/ISSUE_TEMPLATE/experiment-issue.md`) before any GPU job, work on branch `exp/<issue>-<name>`, follow [docs/PROTOCOL.md](docs/PROTOCOL.md).
