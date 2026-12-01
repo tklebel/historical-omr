@@ -46,8 +46,9 @@ def label_of(m):
     m2 = re.sub(r"^smt-", "", m)
     if m2.startswith(("beat2.agerender.", "beat3.agerender.")):
         return "round C " + m2.rsplit(".", 1)[1]
-    m2, dec = (m2.split(".beam", 1)[0], " beam" + m2.split(".beam", 1)[1].replace("rerank", "+rerank").replace(".", " ")) if ".beam" in m2 else (m2, "")
+    m2, dec = (m2.split(".beam", 1)[0], " " + m2.split(".beam", 1)[1].split(".")[0].split("rerank")[0].join(["beam", ""]).replace("beam8", "rerank" if "rerank" in m2 else "beam8")) if ".beam" in m2 else (m2, "")
     m2 = re.sub(r"\.s(\d+)(?=$|\.)", r" s\1", m2)
+    m2 = re.sub(r"\.avg([A-Z])$", r" avg", m2)
     return re.sub(r"\.step(\d+)$", lambda x: f" @{int(x.group(1)) // 1000}k", m2) + dec
 
 

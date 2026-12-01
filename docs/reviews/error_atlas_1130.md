@@ -19,6 +19,7 @@ Mathias, 2026-11-30, revised 2026-12-01 after a cold stickler review (findings a
 | musvit40k.ft s0 | /data/nfs/datasets/historical-omr/runs/musvit40k.ft.s0 (SMB converted on hel from its LMX rows) | 0.2096 | 0.1348 |
 | hero1.mix50 s0 @96k (LMX-plus) | /data/nfs/datasets/historical-omr/runs/hero1.mix50.s0.step96000 (SMB converted on hel from its LMX-plus rows; 864 of 909 lines copied) | 0.1566 | 0.1173 |
 | hero1.mix50 s1 @96k, greedy and beam 8 + bar-sum rerank | /data/nfs/datasets/historical-omr/runs/hero1.mix50.s1.step96000 and ….beam8rerank.txt | 0.1390 / 0.1170 | 0.1070 / 0.0998 |
+| hero1.mix50 s0 averaged weights (avgB) | /data/nfs/datasets/historical-omr/runs/hero1.mix50.s0.avgB | 0.1199 | 0.0937 |
 
 Hero 1 checkpoints are added as they are scored (#143).
 
@@ -106,6 +107,16 @@ The lowest OLiMPiC score with predictions in /data/nfs/datasets/historical-omr/r
 - What it breaks: 162 OLiMPiC lines get worse (488 better), 24 by more than 0.05 OMR-NED. The worst are lines where the bar sum pushes a near-right line into tuplets: o0946 goes from 0.0016 to 0.7644 with 53 added tuplet notes, o0418 from 0.21 to 0.79 with 29. On 7 of the 24 lines added tuplet notes go from 67 to 210. On SMB 93 lines get worse (235 better), none by added tuplets; the worst, smb__chopin__prelude28_23__prelude28_23_2-s2, goes from 0.44 to 0.76 with 32 octave errors instead of 12.
 - homr against the rerank (notes, lines where both gave output): homr is right on 4,944 of its 6,928 wrong OLiMPiC notes (71 %, base rate 93.7 %), lost tuplets 1,415 + 429 of those; homr wrong and the rerank right 2,978. SMB: 932 of 2,440 (38 %); reverse 4,642.
 - Even after the rerank lost tuplets are the largest kind on OLiMPiC. The rerank's failure mode is the opposite one: tuplets invented to make bars add up.
+
+## Averaged weights: hero1.mix50.s0.avgB (added 2026-12-01 about 11:50Z)
+The best model with complete predictions in /data/nfs/datasets/historical-omr/runs/<model>/pred/ at 11:35Z: the average of the kept weights of hero1.mix50 start 0 (#164), greedy decode. OLiMPiC 0.1199, SMB 0.0937 (result files; the per-line table and the page reproduce both, every line equal). Its reranked version (avgB.beam8rerank, OLiMPiC 0.1019) has no predictions there yet. The page opens on this model, compared with homr 0.7.1.
+
+| set | notes right | largest kinds (true notes and rests) | homr right where it is wrong (notes) |
+|---|---|---|---|
+| OLiMPiC | 91.3 % (homr 93.6 %) | tuplet lost 3,058 + 1,262 with no number in the truth, accidental, chord tone missing | 4,876 of 6,840 (71 %, base rate 93.7 %); homr wrong and avg right 2,998 |
+| SMB dev2 | 96.4 % (homr 89.2 %) | tuplet lost 492 (no number in the truth), right note on the other staff 413, note missing 238 | 598 of 2,030 (29 %); homr wrong and avg right 4,718 |
+
+Lost tuplets stay the largest kind. A post-decode rule that infers tuplets from bar lengths (ops/tuplet_restore.py, T198, not adopted in D-2026-11-25-a) lowers this model from 0.1199 to 0.1004 on OLiMPiC and from 0.0937 to 0.0863 on SMB (tuning lines, one start, not audited; lines without tuplets 0.0633 to 0.0628 and 0.0787 to 0.0803).
 
 ## Limits
 - The kinds are a heuristic alignment, not the scorer. Voices, ties and marks are not compared.
