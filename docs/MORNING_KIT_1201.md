@@ -20,7 +20,7 @@ Board: https://fate-championships-resources-river.trycloudflare.com (hero sectio
 | cw_bar0.1 (stopped, ties -5%) | 1e-5 | 2,300 of 4,000 | 0.10 / 0.05 | 1.0 | 0.1702 | 0.1180 |
 | cw_lr1e-5 (stopped, rests +10%) | 1e-5 | 600 of 4,000 | 0.05 / 0.05 | 1.0 | 0.1821 | 0.1181 |
 | cw_bar0.025_tie0.1 (stopped, rests +5%) | 1e-5 | 200 of 4,000 | 0.025 / 0.10 | 1.0 | 0.1960 | |
-| cwd_bar0.025_tie0.1 (guard 15%) | 1e-5 | 1,750+ of 4,000 (running, pending) | 0.025 / 0.10 | 1.0 | | |
+| cwd_bar0.025_tie0.1 (guard 15%, rests +117%) | 1e-5 | 3,300 of 4,000 | 0.025 / 0.10 | 1.0 | 0.1953 | |
 | cw_lr3e-5 (stopped, rests +16%) | 3e-5 | 200 of 4,000 | 0.05 / 0.05 | 1.0 | 0.2353 | 0.1709 |
 | cwd_lr3e-5 (guard 15%, rests +133%) | 3e-5 | 500 of 4,000 | 0.05 / 0.05 | 1.0 | 0.2769 | 0.1569 |
 | cwd_t1.2 (stopped by KL 2.96) | 1e-5 | 196 of 4,000 | 0.05 / 0.05 | 1.2 | 0.1970 | 0.1250 |
