@@ -23,8 +23,10 @@ Board: https://fate-championships-resources-river.trycloudflare.com (hero sectio
 | cwd_bar0.025_tie0.1 (guard 15%, rests +117%) | 1e-5 | 3,300 of 4,000 | 0.025 / 0.10 | 1.0 | 0.1953 | |
 | cw_lr3e-5 (stopped, rests +16%) | 3e-5 | 200 of 4,000 | 0.05 / 0.05 | 1.0 | 0.2353 | 0.1709 |
 | cwd_lr3e-5 (guard 15%, rests +133%) | 3e-5 | 500 of 4,000 | 0.05 / 0.05 | 1.0 | 0.2769 | 0.1569 |
+| cw_t1.2 (stopped, rests +6%) | 1e-5 | 100 of 4,000 | 0.05 / 0.05 | 1.2 | 0.2063 | |
 | cwd_t1.2 (stopped by KL 2.96) | 1e-5 | 196 of 4,000 | 0.05 / 0.05 | 1.2 | 0.1970 | 0.1250 |
 
+Every row is compared with the one equal-time control A of its start (0.1680 here); the nine sweep rows are the nine rows from cw_lr3e-6_6k down to cwd_t1.2. **RL not applied to the hero, decision 03:10Z, sweep closed 9/9.** The pilot rows on both starts, scanned / SMB dev2 / drawn, are in #138 (comment 7297039919).
 Round C start beat2.agerender.s0, same pilot: start 0.1967, control A 0.2065 (worse: a converged run drifting), B 0.1940, C 0.1923.
 Sample-reward reading: the policy barely moved at lr 3e-6 (KL to the start 0.013 to 0.018, and 35 to 43% of the groups of 8 sampled answers had all 8 rewards equal, so they gave no signal). At higher lr it moved the wrong way: rests and ties drift, the greedy answer gets worse within a few hundred steps, and at temperature 1.2 the update breaks (KL 2.96) because it assumes temperature-1 log-probabilities.
 Exception, not run: only if an lr 3e-6 / 6,000-step cell with the guard relaxed beat 0.1680 by more than 0.005 on tuning without losing on SMB dev2 would the stage run, with an equal-time continued-training control beside it. The command below is kept for that case.
