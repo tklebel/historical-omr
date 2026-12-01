@@ -1,6 +1,6 @@
 # Morning kit, 2026-12-01. Written 22:35Z 11-30; the day report below is kept current (last update 10:20Z, date -u).
 
-## Day report, 2026-12-01 11:20Z (what stands now; numbers one run each unless n is given; lower is better)
+## Day report, 2026-12-01 09:45Z (label corrected from 11:20Z) (what stands now; numbers one run each unless n is given; lower is better)
 
 **Words.** OMR-NED: edit distance between the written-out music and the true score divided by the true length (0.15 = about 15 wrong symbols in 100). OLiMPiC: the public scanned piano test set; its tuning part (1,396 lines) is the half we may look at, the confirmation part (1,076 lines) is sealed; scorer hash 47ede4e5. homr 0.7.1 and copista: the public programs we compare with. MuSViT: a picture encoder pretrained by PRAIG on 9.7M score pages, fine-tuned by us. LMX-plus: our output text format. SMB dev2: 909 real scanned systems (PRAIG Sheet Music Benchmark) never trained on. GRPO: Alina's reinforcement learning (8 sampled readings, pushed toward the better-rewarded ones). Start: one training run from one random seed. Readable also as a page: https://claude.ai/artifact/Ng5rdEaCzxr1QUAnYh6aSe
 
