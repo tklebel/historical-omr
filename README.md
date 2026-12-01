@@ -117,7 +117,7 @@ A score near 0.2 from an earlier model (round C, page o0097): scan, true score, 
 
 ## 7. How to run it
 
-Needs Linux, `uv`, Python 3.12; decoding and training need a GPU.
+Before you start, you need: Linux; Python 3.12 and `uv` (the package tool, `pip install uv`); for decoding one NVIDIA GPU with 24 GB of memory and a CUDA 12 driver, for training an 80 GB card; about 20 GB of disk for the data sets and 1 GB per saved model. Without a lab account you can run the tests and the 20-line sample check below; the data sets and the model weights sit in the lab folder named in section 6 and need a `cs2` group account, which Ruggero grants (open an issue on this repository and say who you are).
 
 ```
 git clone https://github.com/ruggsea/historical-omr.git && cd historical-omr
@@ -148,6 +148,10 @@ Other sets: `smb-dev2`, `olimpic-drawn`. The result file lands in `data/eval/res
 - Open the confirm and sealed test parts once, for a final model only.
 - No upload of data or models to Hugging Face. No weights, saved models or logs in git.
 - Every number carries its n. A claim of being better than homr 0.7.1 needs the rule in section 5 and an audit by someone other than the author.
+
+## When you are stuck
+
+Open an issue on this repository; that is also how to reach Ruggero (`ruggsea`). The order to read: this README; then [STATE.md](STATE.md) top block (what runs now and the single next step); then [DECISIONS.md](DECISIONS.md) (grep it for the model or set name you are stuck on: every decision has its time and reason); then [LIMITATIONS.md](LIMITATIONS.md) (every known limit and every leak). Project milestones: M5 means a model of ours beats every reproduced comparison program on the confirmation part of OLiMPiC; M6 means the sealed test set is opened once and the claim table is written and audited. "Not called clean" for a set means the check that none of its pieces also appear in our training text is older than the latest rebuild of the training data; the numbers are real, the leak check is not current.
 
 ## More
 
