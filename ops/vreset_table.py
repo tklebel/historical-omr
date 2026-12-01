@@ -6,7 +6,8 @@ from collections import defaultdict
 R = "data/eval/results/"
 SETS = ["olimpic-scanned", "smb-dev2", "olimpic-drawn"]
 VARIANTS = {"greedy": ("hero1.mix50.s{n}.step96000", "hero1.mix50.s{n}.step96000.vreset"),
-            "beam8 rerank": ("hero1.mix50.s{n}.step96000.beam8rerank.shared", "hero1.mix50.s{n}.step96000.beam8rerank.vreset")}
+            "beam8 rerank": ("hero1.mix50.s{n}.step96000.beam8rerank.shared", "hero1.mix50.s{n}.step96000.beam8rerank.vreset"),
+            "averaged + rerank": ("hero1.mix50.s{n}.avgB.beam8rerank", "hero1.mix50.s{n}.avgB.beam8rerank.vreset")}
 def pages(m, s):
     f = f"{R}{m}/{s}.tuning.json"
     if not os.path.exists(f): f = f"{R}{m}/{s}.tuning.{m.split('.')[2]}.json"   # greedy starts 1 and 2 are seed-labelled files
