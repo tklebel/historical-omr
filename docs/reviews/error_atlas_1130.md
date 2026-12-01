@@ -17,6 +17,7 @@ Mathias, 2026-11-30, revised 2026-12-01 after a cold stickler review (findings a
 | round C s0 (beat2.agerender.s0) | decoded on hel from the shared last.pt | 0.1967 | 0.1641 |
 | musvit40k.ft s1 (the start hero 1 builds on) | /data/nfs/datasets/historical-omr/runs/musvit40k.ft.s1 | 0.1752 | 0.1236 |
 | musvit40k.ft s0 | /data/nfs/datasets/historical-omr/runs/musvit40k.ft.s0 (SMB converted on hel from its LMX rows) | 0.2096 | 0.1348 |
+| hero1.mix50 s0 @96k (LMX-plus) | /data/nfs/datasets/historical-omr/runs/hero1.mix50.s0.step96000 (SMB converted on hel from its LMX-plus rows; 864 of 909 lines copied) | 0.1566 | 0.1173 |
 
 Hero 1 checkpoints are added as they are scored (#143).
 
@@ -71,6 +72,19 @@ True notes only (rests listed apart), lines where both gave output, homr 0.7.1 a
 | SMB dev2 | musvit40k.ft s0 | 0.1348 | 0.1131 | 0.1459 (worse) | 171: 0.2822 / 0.2320 |
 
   "Line with a tuplet in the truth" is any `<time-modification>` (27 of the 314 OLiMPiC lines have only tremolos). On OLiMPiC tuplet lines the OMR-NED gap is much smaller than the note counts suggest, because 38 % of homr's edits are missing beams. A rule "homr on tuplet lines" helps on OLiMPiC and hurts on SMB.
+
+## Hero 1: hero1.mix50.s0 at step 96,000 (added 2026-12-01)
+Ruggero's pick of the night (#143, 02:19Z): the best hero checkpoint so far, one start, LMX-plus target (writes dynamics, hairpins, pedal). OLiMPiC predictions as copied; SMB converted on hel from its LMX-plus rows with train/predict_smt.py's converter. The copied SMB file has 864 of 909 lines; on those 864 my conversion scores 0.1151913, the same as the result file's pages. The other 45 lines (12 songs, NED 0.158 in the result file) count as "no output" in the atlas and in the per-line table until the rows are copied, so SMB numbers for hero below are on the 864 lines.
+
+| set | model | OMR-NED | notes right | Timing | Pitch | Harmony | Missing or extra | largest kinds |
+|---|---|---|---|---|---|---|---|---|
+| OLiMPiC | hero1.mix50 s0 @96k | 0.1566 | 87.9 % (s1 87.1 %) | 55 % | 17 % | 12 % | 16 % | tuplet lost 3,987 + 1,221 with no number in the truth, chord tone added 809, accidental 745 |
+| SMB dev2, 864 lines | hero1.mix50 s0 @96k | 0.1152 (all 909: 0.1173) | 95.0 % (s1 93.9 %, homr 89.2 % on the same lines) | 27 % | 23 % | 17 % | 33 % | tuplet lost 433 (no number in the truth), note missing 388, right note on the other staff 376 |
+
+- Tuplets are not better. On OLiMPiC hero loses 5,208 tuplet notes and rests against 4,915 for s1; song 4985990 holds 43 % of them. It adds far fewer tuplets (258 against 884), reads two-note tremolos (1 lost against 44) and adds fewer notes (589 against 967, no single line above 28).
+- Directions are better. On OLiMPiC the missing marks drop: dynamics 1,697 to 360 (158 added), hairpins 1,176 to 296 (94 added), pedal 1,147 to 576 (70 added). Words (646) and octave lines (69) are still all missing. The SMB truth has no dynamics, hairpins or pedal on these lines (no model has one missing there), so hero's 1,379 dynamics, 333 hairpins and 312 pedal marks on SMB count as added; homr adds 1,415 dynamics there too.
+- Where homr is right and hero is wrong (notes only, lines where both gave output): OLiMPiC 7,146 of hero's 9,503 wrong notes (75 %, homr base rate 93.7 %); lost tuplets are 3,768 of those (53 %). homr wrong and hero right: 2,605 (tuplets lost 427, accidentals from a misread key 419, half or double 314, tremolos 205). SMB (864 lines): 1,039 of 2,724 (38 %, base rate 89.2 %); homr wrong and hero right 4,203 (homr's added tuplets 2,389).
+- Line selector upper bounds as above: OLiMPiC 0.1566 alone, best of hero and homr per line 0.1034, homr on the 314 tuplet lines 0.1449 (tuplet lines: homr 0.2785, hero 0.3208). SMB (909 lines, result files) 0.1173 alone, oracle 0.1032, homr on the 171 tuplet lines 0.1381 (worse; tuplet lines homr 0.2822, hero 0.1841).
 
 ## Limits
 - The kinds are a heuristic alignment, not the scorer. Voices, ties and marks are not compared.
