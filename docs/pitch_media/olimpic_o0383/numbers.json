@@ -13,7 +13,7 @@
    "file": "homr-0.7.1/olimpic-scanned.tuning.json",
    "ed": 40,
    "gt_numsyms": 93,
-   "errors": {
+   "error_kinds": {
     "wrong note": 27,
     "wrong flag/beam": 6,
     "wrong accidental": 1,
@@ -22,7 +22,8 @@
     "wrong diminuendo": 1
    }
   },
-  "source": "harness result file"
+  "source": "harness result file",
+  "errors": 40
  },
  "ours_full_stack": {
   "model": "hero1.mix50.s0.avgB.beam8rerank + voice reset",
@@ -32,11 +33,13 @@
    "file": "hero1.mix50.s0.avgB.beam8rerank.vreset/olimpic-scanned.tuning.json",
    "ed": 3,
    "gt_numsyms": 93,
-   "errors": {
+   "error_kinds": {
     "wrong dynamic": 1,
     "wrong crescendo": 1,
     "wrong diminuendo": 1
    }
-  }
- }
+  },
+  "errors": 3
+ },
+ "errors_note": "errors = the scorer's edit distance (musicdiff); the symbol count is truth_symbols"
 }

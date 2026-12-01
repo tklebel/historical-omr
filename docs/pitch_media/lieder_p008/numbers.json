@@ -8,14 +8,16 @@
  "homr_0.7.1_whole_page": {
   "edit_distance": 122,
   "omr_ned_page": 0.2798165137614679,
-  "source": "same musicdiff call as the harness (ops/demo_page.py score_lines); homr alone was never scored on this set, so there is no result file"
+  "source": "same musicdiff call as the harness (ops/demo_page.py score_lines); homr alone was never scored on this set, so there is no result file",
+  "errors": 122
  },
  "ours_homr_cutter_plus_our_reader": {
   "model": "hero1.mix50.s0.step96000.beam8rerank.pr (no voice reset)",
   "edit_distance": 40,
   "omr_ned_page": 0.09174311926605505,
   "result_file": "data/eval/results/hero1.mix50.s0.step96000.beam8rerank.pr/openscore-lieder-camera-dev.tuning.json",
-  "errors": {
+  "check_edit_distance_same_call": 40,
+  "error_kinds": {
    "wrong note": 7,
    "wrong flag/beam": 2,
    "wrong accidental": 1,
@@ -24,7 +26,8 @@
    "wrong slur": 7,
    "wrong staff group name/abbrev": 4
   },
-  "check_edit_distance_same_call": 40
+  "errors": 40
  },
- "note": "audio is the first 25 s of the page; the svg is the first engraved page of the MusicXML"
+ "note": "audio is the first 25 s of the page; the svg is the first engraved page of the MusicXML",
+ "errors_note": "errors = the scorer's edit distance (musicdiff); the symbol count is truth_symbols"
 }

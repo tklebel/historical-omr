@@ -9,7 +9,8 @@
  "homr_0.7.1": {
   "edit_distance": 31,
   "omr_ned_line": 0.25203252032520324,
-  "source": "same musicdiff call as the harness (ops/demo_page.py score_lines); homr 0.7.1 was never scored on SMB, so there is no result file"
+  "source": "same musicdiff call as the harness (ops/demo_page.py score_lines); homr 0.7.1 was never scored on SMB, so there is no result file",
+  "errors": 31
  },
  "ours_full_stack": {
   "model": "hero1.mix50.s0.avgB.beam8rerank + voice reset",
@@ -19,10 +20,12 @@
    "file": "hero1.mix50.s0.avgB.beam8rerank.vreset/smb-dev2.tuning.json",
    "ed": 2,
    "gt_numsyms": 123,
-   "errors": {
+   "error_kinds": {
     "wrong dynamic": 1,
     "wrong slur": 1
    }
-  }
- }
+  },
+  "errors": 2
+ },
+ "errors_note": "errors = the scorer's edit distance (musicdiff); the symbol count is truth_symbols"
 }
