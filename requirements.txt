@@ -37,6 +37,7 @@ music21==10.5.0
 musicdiff @ git+https://github.com/guang-yng/efficient-musicdiff.git@646bef943f58aba093d467900908a3a455e1beed
 networkx==3.6.1
 numpy==2.5.3
+opencv-python-headless==5.0.0.93
 packaging==26.3
 pillow==12.3.0
 pluggy==1.6.0
@@ -49,6 +50,7 @@ python-dateutil==2.9.0.post0
 pywavelets==1.10.0
 pyyaml==6.0.3
 requests==2.34.2
+scikit-image==0.26.0
 scipy==1.18.1
 setuptools==78.1.0
 six==1.17.0

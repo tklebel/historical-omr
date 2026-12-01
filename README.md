@@ -127,6 +127,8 @@ python ops/score_sample.py samples/olimpic_scanned_20     # OMR-NED 0.1344 on 20
 ln -s /data/nfs/datasets/historical-omr data              # lab account only (group cs2): the shared data, read-only
 ```
 
+The LMX scorer runs through the interpreter named in `LMX_PYTHON`. The one checked in under `data/tools/lmxenv` points into a home folder, so make a private copy of the lmxenv interpreter and set `LMX_PYTHON` to it.
+
 Decode and score a saved model (RUN is a run folder with `last.pt` or a kept `step_N.pt` and its `manifest.json`; MODEL_NAME is a label you choose; the last number is the random start):
 
 ```
