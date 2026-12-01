@@ -17,5 +17,11 @@
  "licence_page_image": "Public Domain Mark 1.0",
  "licence_source_record": "In Copyright (rightsstatements.org InC)",
  "access": "public",
- "downloaded_original": "/data/nfs/datasets/historical-omr/eval-external/archives/N_V_36/N_V_36_02.tif"
+ "downloaded_original": "/data/nfs/datasets/historical-omr/eval-external/archives/N_V_36/N_V_36_02.tif",
+ "time_signature": {
+  "on_scan": "2/2 (cut time) at the start of the page",
+  "ours": "4/4",
+  "verdict": "WRONG (same bar length). ours_time2-2_by_hand.svg is the same score with the sign changed to 2/2 by hand; notes and audio unchanged",
+  "checked_by": "looked at the scan, 2026-12-01"
+ }
 }

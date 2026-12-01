@@ -18,5 +18,11 @@
  "licence_page_image": "Public Domain Mark 1.0",
  "licence_source_record": "CC BY 4.0",
  "access": "public",
- "downloaded_original": "/data/nfs/datasets/historical-omr/eval-external/archives/N_X_33/N_X_33_04.tif"
+ "downloaded_original": "/data/nfs/datasets/historical-omr/eval-external/archives/N_X_33/N_X_33_04.tif",
+ "time_signature": {
+  "on_scan": "4/4 written in pencil at bar 32, none at the page start",
+  "ours": "none",
+  "verdict": "missed",
+  "checked_by": "looked at the scan, 2026-12-01"
+ }
 }

@@ -18,5 +18,11 @@
  "licence_page_image": "Public Domain Mark 1.0",
  "licence_source_record": "Public Domain Mark 1.0",
  "access": "public",
- "downloaded_original": "/data/nfs/datasets/historical-omr/eval-external/archives/N_IV_33/N_IV_33_07.tif"
+ "downloaded_original": "/data/nfs/datasets/historical-omr/eval-external/archives/N_IV_33/N_IV_33_07.tif",
+ "time_signature": {
+  "on_scan": "C (common time, 4/4)",
+  "ours": "4/4",
+  "verdict": "right",
+  "checked_by": "looked at the scan, 2026-12-01"
+ }
 }

@@ -17,5 +17,11 @@
  "licence_page_image": "Public Domain Mark 1.0",
  "licence_source_record": "In Copyright (rightsstatements.org InC)",
  "access": "public",
- "downloaded_original": "/data/nfs/datasets/historical-omr/eval-external/archives/N_V_35/N_V_35_02.tif"
+ "downloaded_original": "/data/nfs/datasets/historical-omr/eval-external/archives/N_V_35/N_V_35_02.tif",
+ "time_signature": {
+  "on_scan": "4/4 (Sehr langsam, Adagietto)",
+  "ours": "4/4",
+  "verdict": "right",
+  "checked_by": "looked at the scan, 2026-12-01"
+ }
 }

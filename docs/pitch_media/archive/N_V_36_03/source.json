@@ -17,5 +17,11 @@
  "licence_page_image": "Public Domain Mark 1.0",
  "licence_source_record": "In Copyright (rightsstatements.org InC)",
  "access": "public",
- "downloaded_original": "/data/nfs/datasets/historical-omr/eval-external/archives/N_V_36/N_V_36_03.tif"
+ "downloaded_original": "/data/nfs/datasets/historical-omr/eval-external/archives/N_V_36/N_V_36_03.tif",
+ "time_signature": {
+  "on_scan": "none printed (continuation page)",
+  "ours": "none",
+  "verdict": "right: nothing to read",
+  "checked_by": "looked at the scan, 2026-12-01"
+ }
 }
