@@ -8,3 +8,5 @@ Snapshot 2026-12-01 about 09:30Z. Every score is OMR-NED (lower is better) from 
 - `predictions_index.csv`: one row per model and set for every prediction folder copied to the lab folder: model, weight step, set, path, number of files, sha256 of the sorted list of file names, whether the token file exists, whether the model has a result in `eval_results.csv`.
 
 The per-line scores are in the result files themselves, under the key `pages` (`page_id`, `ed` = edit distance, `gt_numsyms`, `numsyms`, `errors` by class); they are not repeated here.
+
+Notes on `predictions_index.csv`: `n_files` counts every entry in the set folder, so folders written by the decoder with a hidden helper file (`.src`) read one higher than the line count. Rows marked "tokens only" have the token file (`<set>.jsonl`, one JSON per line, key `lmx` or `ekern`) and no MusicXML folder. `transcoda-59M-tuning` holds one JSON per line from the Transcoda program. The prediction files are in `/data/nfs/datasets/historical-omr/runs/<model>/pred/` (group cs2); they are not in git.
