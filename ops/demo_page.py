@@ -247,6 +247,13 @@ def write_html(run: Path, out_dir: Path, res: list):
         (pub / name).write_text(html(m, [r for r in res if r["set"] != "smb"], pub / "panels", inline, private_omitted=True))
 
 
+AUDITED = ("On 1,396 scanned piano lines used for development, three runs of our 50%-mix model score 0.157, 0.139 and 0.162 (lower is better) against 0.202 for homr 0.7.1. "
+           "We added this mix and chose the training step while watching these lines, our originally planned runs had not met the target, and this is not yet a test on fresh data.")
+EXTRA = ("the converter from the model text to MusicXML is outside the scorer hash (mean 0.158 without the added direction symbols); "
+         "the numbers with the rerank (0.1337 / 0.1186 / 0.1424) are one run each and the rerank rule was tuned on these lines; "
+         "SMB dev2 is not called clean; the encoder was pretrained on IMSLP images.")
+
+
 def html(m, res, pdir: Path, inline: bool, private_omitted=False) -> str:
     sc = [r for r in res if r["set"] in ("olimpic", "smb")]
     tw = [r for r in res if r["set"] == "twin"]
@@ -280,6 +287,8 @@ def html(m, res, pdir: Path, inline: bool, private_omitted=False) -> str:
 <h1>Reading scanned piano lines with a small model</h1>
 <p>Model: run <b>{escape(m['_run_name'])}</b>, step {m.get('step')}, {m.get('params', 0) / 1e6:.0f} M parameters, target {escape(str(m.get('target')))}, random start (seed) {m.get('seed')}.
 Decoding: {escape(m['_decode'])}, one line at a time. Each score is OMR-NED: edits needed to turn the output into the true score, divided by the number of symbols (lower is better).</p>
+<p><b>What the numbers say.</b> {escape(AUDITED)}</p>
+<p>Also: {escape(EXTRA)}</p>
 <p><b>Labels.</b> These are {len([r for r in sc if r['set'] == 'olimpic'])} OLiMPiC lines picked by hand for variety, {len([r for r in sc if r['set'] == 'smb'])} SMB dev2 systems picked by a percentile rule, and 3 old scans with no true score. Tuning data only, never the sealed test set.
 They are a sample, not a result: OMR-NED over all {len(sc)} lines with a true score is {mean(sc):.3f} (n = {len(sc)} lines, one model start); on their {len(tw)} clean drawn twins {mean(tw):.3f}. The full-set numbers are in the table of the script. No claim of generalisation.</p>
 {note}{body}</body></html>"""

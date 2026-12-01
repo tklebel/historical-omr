@@ -1,3 +1,5 @@
+> Superseded 2026-12-01 by docs/DEMO.md: the model, table and numbers below are for the 40k quick-test model.
+
 # Demo script, 3 minutes (hackathon 2026-12-01, 15:00 Vienna)
 
 Built with the run musvit40k.ft.s1 (40,000 steps, quick test). When the hero model is ready, run `docs/demo_1201/REBUILD.sh <run_dir>`, then fill the last table row and the numbers marked FILL. Open `docs/demo_1201/page/page.html` on screen. Offline copy: `docs/demo_1201/fallback/printable.html` (one file, pictures inside, no network needed). The 3 SMB lines are only in the private copy `/data/nfs/datasets/historical-omr/shared/demo_1201/full/page_inline.html` (SMB data may not be redistributed).

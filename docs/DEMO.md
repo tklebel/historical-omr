@@ -1,19 +1,30 @@
-# Hackathon demo, interim version (2026-11-29, D-2026-11-29-f)
+# Hackathon demo on the pick (2026-12-01): hero1.mix50 step 96,000, shown start 0, beam 8 + bar-sum rerank
 
-Label on screen and in every handout: "Demo on tuning-dev scans (not new data, not pool scans). One start (start 2 of 3, the median) of the small model trained with scan damage; not the mean of three. No claim of generalisation, no comparison with homr."
+Pick: DECISIONS.md, entry "08:00Z PICK". Model shown: hero1.mix50.s0 at step 96,000 (94 M parameters, ViT encoder pretrained on IMSLP images, LMX-plus text target, 50% OLiMPiC synthetic share). Decode: beam 8, then keep the reading whose bars add up (bar-sum rerank). Weights: train/runs/hero1.mix50.s0/step_96000.pt (md5 f2d997b6b00e0d05f9d744ca96b68309, same file as on Linz). Supersedes the interim DEMO.md of 11-29 and docs/demo_1201/SCRIPT.md (written for the 40k quick-test model).
 
-## The 3-minute run (rehearsed from these steps)
-1. (0:00) What it is: a small model (10.9 M parameters) reads one line of a scanned piano score and writes the music as text; we score it against the true score. Show `results/hackathon_failure_classes.md` (generated table, n beside each row).
-2. (1:00) Show three scanned lines next to the model's text (from `data/eval/results/beat1.agepaper/` per-page rows and the stored predictions of run beat1.agepaper.s2) and say only 'what the model reads'; no line is called right or wrong without a second reader. Failures are shown as they are.
-3. (2:00) The test beside the demo: `python ops/score_sample.py samples/olimpic_scanned_20_s2` (CPU, a few seconds) must print `OMR-NED 0.1959 on 20 lines`. Say exactly: '20 lines of OLiMPiC scanned, one model start (start 2 of 3, median), harness hash 47ede4e5f495926e, n=20 lines: a sample, not comparable to the tuning-dev numbers'. The 20 lines are every 70th line of the tuning list by id order (o0000, o0071 ... o1372), not hand-picked; per-line NED runs from 0.003 to 0.841 (median 0.059); bootstrap 95% interval over the lines 0.082 to 0.343. (The older folder samples/olimpic_scanned_20 holds start 0 and prints 0.1344: not for the demo.)
-4. (2:30) The one trust check: the stated number can be recomputed by a stranger: `python ops/failure_classes.py` regenerates the table from the result files, and docs/reviews/headline_from_pages.md gives the formula (sum of edit distances over sum of symbols), checked on 95 result files.
-5. (3:00) What it does not show: homr 0.7.1 scores 0.2016 on the same lines (n=1); our best of three starts is 0.2249; the mean of three damage starts is 0.2344 against 0.2566 for the control (p = 0.025 Welch, 0.10 permutation); this is the tuning set, never the sealed test.
+## The sentence on every screen and handout (audited wording, verbatim)
+"On 1,396 scanned piano lines used for development, three runs of our 50%-mix model score 0.157, 0.139 and 0.162 (lower is better) against 0.202 for homr 0.7.1. We added this mix and chose the training step while watching these lines, our originally planned runs had not met the target, and this is not yet a test on fresh data."
+
+Four notes that go with it, on the same page:
+- The converter from model text to MusicXML is outside the scorer hash; without the added direction symbols the three-start mean is 0.158.
+- The numbers with the rerank (0.1337 / 0.1186 / 0.1424) are one run each, and the rerank rule was tuned on these lines.
+- SMB dev2 is not called clean.
+- The encoder was pretrained on IMSLP images.
+
+Not to say: "win", "beats", "SOTA"; any claim of generalisation; any score for the old library scans (no true score); any 7B number without the batch note.
+
+## The 3-minute run
+1. (0:00) What it is: a model with 94 M parameters reads one line of a scanned piano score and writes the music as text; we turn the text into a score and compare it with the true score (OMR-NED: edits needed divided by symbols, lower is better). Show `results/hackathon_failure_classes.md`: the last two rows are the 50%-mix model, greedy and with the rerank, three starts each (means 0.1525 and 0.1316), n beside each row.
+2. (1:00) Open `docs/demo_1201/page/page.html` (offline copy: `docs/demo_1201/fallback/printable.html`, one file). Each card shows scan, true score and the model's score, decoded with beam 8 + rerank, one line at a time. Show three cards and say only what the model reads: o0300 (the line nearest the median error for the 40k quick-test model; this model 0.063), o0255 (the dirtiest scan; 0.072), crop05 (an old Bavarian print, no true score, nothing is scored). The six OLiMPiC lines were picked by hand for variety before this model was decoded; their pooled score 0.117 is a sample of 6 lines, not a result. Failures are shown as they are: o0625 reads 0.339 (the large score comes from marks and tuplets; check it by eye before saying why).
+3. (2:00) The test beside the demo: `python ops/score_sample.py samples/olimpic_scanned_20_mix50` (CPU, a few seconds) must print `OMR-NED 0.0997 on 20 lines`. Say exactly: "20 lines of OLiMPiC scanned, one model start (start 0 of 3), one decode run, harness hash 47ede4e5f495926e, n=20 lines: a sample, not comparable to the full 1,396-line number (0.1337 for this start and decode)". The 20 lines are every 70th line of the tuning list by position (o0000, o0071, o0142, o0212 ... o1372), not hand-picked. Per-line NED runs from 0.000 to 0.790 (median 0.040); bootstrap 95% interval over the lines 0.040 to 0.191; one line (o0647) holds 42% of the edits. The score of the same 20 lines inside the full run is also 0.0997 (950 edits over 9,531 symbols).
+4. (2:30) The one trust check: a stranger can recompute the table with `python ops/failure_classes.py` from the result files in `data/eval/results/`, and the formula (sum of edit distances over sum of symbols) is in docs/reviews/headline_from_pages.md.
+5. (3:00) What it does not show: homr 0.7.1 scores 0.2016 on the same lines (one run); our three starts at step 96,000 score 0.1566 / 0.1390 / 0.1618 greedy and 0.1337 / 0.1186 / 0.1424 with the rerank, all on the development lines the mix and the step were chosen on. The sealed test set is untouched. Not shown: fresh data, a second-reader check of any line.
 
 ## Fallback if the machine fails
-`data/demo/fallback_run.txt` holds the recorded output of steps 3 and 4 (made 2026-11-29); `results/hackathon_failure_classes.md` is a plain file. The loose-image decode of 20 library-scan crops (job 232201, output in /scratch/fs201276/rl41113/omr-runs/demo_1129 and copied to data/demo when it ends) replaces step 2 when it has landed.
+`docs/demo_1201/fallback_run.txt` (also `data/demo/fallback_run.txt`) holds the recorded output of steps 3 and 4 (made 2026-12-01). `docs/demo_1201/fallback/printable.html` is the page of step 2 with the pictures inside, no network needed. `results/hackathon_failure_classes.md` is a plain file. The SMB cards (CC-BY-NC) are only in the private bundle `/data/nfs/datasets/historical-omr/shared/demo_1201/full/page_inline.html`.
 
-## Labels for the loose-image decode (job 232201), on every output and on the demo page
-'one start (start 2 of 3, median), not the mean of three'; 'crops of library scans, not eval data, not the pool'; 'a few crops cut a note head at the edge'; 'no score'. Show the first 5 of the 20 crops by file order (crop00 to crop04), unselected, whatever comes out. Also SHOW the 5 crops that ran to the length limit (crop07, crop08, engraved Bavarian page; crop17, crop18, crop19, handwritten galoppade; 1,511 tokens, hit_max_len true), as they are, with the line on screen: 'the model did not finish these 5 of 20 crops (repeated output up to the length limit)'. Hiding them would claim more than the run did (Manager 11-29).
+## Rebuild
+`docs/demo_1201/REBUILD.sh /data/nfs/datasets/historical-omr/shared/demo_1201/runs/hero1.mix50.s0.step96000` rebuilds page and fallback; with the saved `decoded.jsonl` in the work folder only the CPU step runs (15 s). A fresh decode needs one card with 12 GB free under the card's flock.
 
-## Not to say
-Any 7B number without the batch note (not batch-invariant); any claim over homr; any score for the 20 crops (they have no ground truth).
+## Labels for the 3 old library scans (crop00, crop05, crop10)
+"crops of library scans (Bavarian State Library, Public Domain Mark), not eval data, not the pool; first system of three different pages, chosen by rule before decoding; no score". The earlier 20-crop decode of 11-29 (data/demo/crops_1129) was made with another model (beat1.agepaper.s2); do not show it as this model.
