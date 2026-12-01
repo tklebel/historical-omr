@@ -6,6 +6,9 @@ Ruggero: "i want all of it tested, tuned and applicable on the best hero run by 
 Board: https://fate-championships-resources-river.trycloudflare.com (hero section). Rule (#140): per start, the last kept weight unless its OLiMPiC curve turned up; among starts (musvitplus s0/s1/s2, musvitlmx, musvitwide, musvitcombo, mix25, mix50) the lowest OLiMPiC tuning score with SMB dev2 and the drawn twins not contradicting (a start that wins OLiMPiC by 0.01 but loses SMB by 0.03 is not the pick; write the reason in DECISIONS). Weights: musica-lnz:/scratch/fs201276/rl41113/omr-runs/<run>/step_<N>.pt (+ manifest.json). Pull into the worktree as train/runs/<run>.step<N>/last.pt; the curve watcher's folders already have it for scored points.
     PICK=<run>.step<N>     # e.g. hero1.musvitplus.s1.step288000
 
+
+**Added 02:50Z (date -u), from the night:** the pick reads OLiMPiC tuning and SMB dev2 together: a checkpoint whose SMB is more than 0.02 above the run's previous point is skipped for the previous one (hero1.musvitplus.s1 at 128k: OLiMPiC 0.2277 but SMB 0.1933 from 0.1288, 0 failed lines). State of the curves at 02:45Z: hero1.mix50.s0 (OLiMPiC share 50%) 0.1566 / SMB 0.1173 at 96k, the best hero run; its two sister starts mix50.s1/.s2 are 2.5 h behind (32k: 0.2137 / 0.2386) and give the win rule its three starts if they follow; counted starts (6% share) 0.23-0.25 at 96k-128k; combo and wide 0.2163 at 96k. If mix50 is the pick, the win rule's three starts are mix50.s0/.s1/.s2 at the same step, not the counted starts; say so in the slide. **04:50Z: at step 96,000 the three mix50 starts read 0.1566 / 0.1390 / 0.1618 (mean 0.1525; audited 05:10Z, PASS WITH FIXES; talk sentence: "On 1,396 scanned piano lines used for development, three runs of our 50%-mix model score 0.157, 0.139 and 0.162 (lower is better) against 0.202 for homr 0.7.1. We added this mix and chose the training step while watching these lines, our originally planned runs had not met the target, and this is not yet a test on fresh data." Always add: converter outside the scorer hash (mean 0.158 without direction symbols); rerank 0.1337 is one start, tuned here; SMB not called clean; IMSLP encoder exposure not excluded): a development result chosen on these lines (NOT the registered #140 rule, whose runs are musvitplus s0-s2; audit 05:10Z); the pick chooses the common step (96k, or a later one if all three are better there and SMB does not rise), then the cold audit (section 4), then the rerank on all three (section 2). **Decision for Ruggero this morning (only he can take it): open the OLiMPiC confirmation part once, for the picked checkpoint of the three starts, so the M5 rule (beat every reproduced baseline on confirmation-dev) can be judged before the talk; without his word the talk shows tuning-set numbers only, labelled so.** RL stage: OFF, decided 03:10Z (sweep closed: no GRPO cell beats the equal-time continued-training control 0.1680; best cell 0.1678 at lr 3e-6 / 2k; lr 3e-6 / 6k 0.1717; every lr >= 1e-5 cell worse than the start). Section 1 is therefore: continue training the picked checkpoint on Linz with the same recipe for the window, and run beam-8 + bar-sum rerank at decode (section 2): measured 03:45Z on hero1.mix50.s0 step 96k: greedy 0.1566, beam 8 0.1533, beam 8 + rerank 0.1337 (results hero1.mix50.s0.step96000.beam8 / .beam8rerank). RL code stays for a later round.
+
 ## 1. RL stage on the pick (09:05Z-12:00Z), Alina's recipe   [filled by worker grporeview, section 1]
     (one command: takes a run folder and a step count, writes a new run folder <PICK>.grpo ready for decode; two starts; GSC1 or Linz; weights and arm chosen tonight)
 
@@ -35,3 +38,14 @@ homr 0.7.1 0.2016 (n=1) | round C 0.2043 (n=3) | hero pick greedy | + decode pat
 The three-arm test on #142 (his cards, tonight) decides whether the final run after the talk starts from his LMX-plus text-pretrained decoder; the morning report carries the verdict. Nothing to run here.
 
 ## 7. If something is down: docs/HERO1_RESTART.md.
+
+**Section 2 numbers, 05:04Z (one run each, 1,396 OLiMPiC tuning lines; rerank rule tuned here):**
+
+| start, step 96k | greedy | beam 8 | beam 8 + bar-sum rerank |
+|---|---|---|---|
+| mix50.s0 | 0.1566 | 0.1533 | 0.1337 |
+| mix50.s1 | 0.1390 | 0.1411 | 0.1186 |
+| mix50.s2 | 0.1618 | 0.1591 | 0.1424 |
+| mean | 0.1525 | 0.1512 | 0.1316 |
+
+Start 0 on SMB dev2: 0.1173 / 0.1158 / 0.1073; drawn twins: 0.1019 / 0.0997 / 0.0829. Beam alone does nothing; the rerank gains about 0.02 on every start and set. Decode at the talk and in the demo: beam 8 + rerank, said as "we take the eight most likely readings and keep the one whose bars add up".

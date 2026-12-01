@@ -1,0 +1,1 @@
+hero1.mix50.s2 --recipe olimpic-synthetic-lmxplus:8219,rendered-plus-verovio-lmx:4110,rendered-plus-musescore-lmx:4109 --lines 16438 --target lmxplus --seed 2 --age olimpic --encoder musvit --encoder-lr 2e-5 --issue 140 --group hero1 --no-wandb --steps 1000000 --age-share 1.0 --keep-every 32000

@@ -17,7 +17,11 @@ A cuDNN / flash-attention error ("mha_graph.execute ... is_good()") is a node hi
 ## 4. Kept weights and curves
 Weights step_<N>.pt every 32,000 steps in each run folder. Scoring: on artemis, tmux session omr-curves runs ops/curve_watch.py (pulls each step file, decodes on a card with >= 12 GB free, scores OLiMPiC tuning, SMB dev2 and the drawn twins, writes the scratchpad curves.json the run board reads). If it is dead:
     tmux new-session -d -s omr-curves
-    tmux send-keys -t omr-curves "cd /tmp/claude-1004/-data-nfs-ruggsea-historical-omr/5a63dbab-6a9d-4e7a-9d6e-6b03501f8e05/scratchpad/integ && CURVE_GPUS=0,1,2,3 /data/nfs/ruggsea/historical-omr/.venv-gpu/bin/python ops/curve_watch.py hero1.musvitplus.s0 hero1.musvitplus.s1 hero1.musvitplus.s2 hero1.musvitlmx.s0 hero1.musvitwide.s0 hero1.musvitcombo.s0 hero1.mix25.s0 hero1.mix50.s0 --sleep 600" Enter
+    # three watchers on disjoint runs (00:15Z 2026-12-01: one sequential watcher fell behind, 24 run x set items per 32k step level at ~10 min each)
+    S=/tmp/claude-1004/-data-nfs-ruggsea-historical-omr/5a63dbab-6a9d-4e7a-9d6e-6b03501f8e05/scratchpad; PY=/data/nfs/ruggsea/historical-omr/.venv-gpu/bin/python; i=1
+    for runs in "hero1.musvitplus.s0 hero1.musvitplus.s1 hero1.musvitplus.s2" "hero1.mix50.s0 hero1.mix25.s0 hero1.musvitlmx.s0" "hero1.musvitwide.s0 hero1.musvitcombo.s0"; do
+      tmux new-window -t omr-curves -n w$i; tmux send-keys -t omr-curves:w$i "cd $S/integ && CURVE_GPUS=0,1,2,3 $PY ops/curve_watch.py $runs --sleep 300 2>&1 | tee -a $S/curve_watch.w$i.log" Enter; i=$((i+1)); done
+    Check: `pgrep -f "python ops/curve_watch.py"` lists three PIDs; logs curve_watch.w1..3.log in the scratchpad. Never run two watchers on the same run (they would decode into the same folder).
 (ops/curve_watch.py is also on main after #139; the worktree above holds the curves.json the board reads.) A Linz-side decode job (jobs/musica/curve_decode.slurm, being added) produces the predictions on Linz when the network is down; score them later on artemis with train/predict_smt.py score.
 
 ## 5. The run board
