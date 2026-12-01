@@ -11,7 +11,7 @@ Four notes that go with it, on the same page:
 - SMB dev2 is not called clean.
 - The encoder was pretrained on IMSLP images.
 
-Not to say: "win", "beats", "SOTA"; any claim of generalisation; any score for the old library scans (no true score); any 7B number without the batch note.
+Not to say: any claim of superiority over homr or of a record; any claim of generalisation; any score for the old library scans (no true score); any 7B number without the batch note.
 
 ## The 3-minute run
 1. (0:00) What it is: a model with 94 M parameters reads one line of a scanned piano score and writes the music as text; we turn the text into a score and compare it with the true score (OMR-NED: edits needed divided by symbols, lower is better). Show `results/hackathon_failure_classes.md`: the last two rows are the 50%-mix model, greedy and with the rerank, three starts each (means 0.1525 and 0.1316), n beside each row.
