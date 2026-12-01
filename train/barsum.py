@@ -1,5 +1,5 @@
 """Bar-sum: do the notes of every measure of an LMX line add up to the length of the measure? One rule for the beam re-rank
-(ops/beam_rerank.py) and the RL reward (ops/lmx_rewards_145.py). Works on the measure dicts of lmx_rewards_145.parse().
+(ops/beam_rerank.py) and the RL reward (train/lmx_rewards.py). Works on the measure dicts of lmx_rewards.parse().
 
 The rules (docs/reviews/barsum_unify_1201.md has the measurements behind each choice):
  1. Duration of a note or rest = base x dots x tuplet ratio (parse). Grace notes and chord notes after the first add 0. A forward adds its
@@ -13,10 +13,10 @@ The rules (docs/reviews/barsum_unify_1201.md has the measurements behind each ch
  5. A bar is broken ("overfull") when a voice is longer than E, or ("underfull") when a staff that has a voice in the bar is shorter than E, or
     ("underfull") when the bar has no note or rest at all. A staff with no voice in the bar is not judged (voices that cross to the other
     staff leave a staff without a home voice in 4% of true bars); a whole missing staff is the job of the staves count in
-    lmx_rewards_145.check()["staffs"], not of this rule.
+    lmx_rewards.check()["staffs"], not of this rule.
  6. The first and the last bar of a line can be cut by the line edge. There, a short bar whose present staves all have the same length passes
     (pickup, cut bar). An over-full bar, or short staves that disagree, is broken as anywhere else.
- 7. Direction marks (LMX-plus) are removed before parse (lmx_rewards_145.strip_directions). Ties, slurs, accidentals, keys and pitches play no role.
+ 7. Direction marks (LMX-plus) are removed before parse (lmx_rewards.strip_directions). Ties, slurs, accidentals, keys and pitches play no role.
 Bars checked = all bars with status not None. share_ok is what the re-rank maximises, bar_frac (1 - share of ok among checked bars) is the RL penalty."""
 from collections import Counter, defaultdict
 from fractions import Fraction as F

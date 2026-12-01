@@ -6,8 +6,8 @@ bar_validity = ops/beam_rerank.tim_share (the pick's own bar rule), not Hussam's
 import json, shutil, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "ops"))
-import lmx_rewards_145 as L
+sys.path.insert(0, str(ROOT / "ops")); sys.path.insert(0, str(ROOT / "train"))
+import lmx_rewards as L
 from beam_rerank import tim_share
 
 run, eval_set, nb_dir, lm_file = sys.argv[1], sys.argv[2], Path(sys.argv[3]), Path(sys.argv[4])

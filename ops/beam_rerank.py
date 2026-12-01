@@ -1,18 +1,18 @@
 """CPU step: pick one hypothesis per line from the n-best file and write a run dir the frozen scorer reads.
 usage: python ops/beam_rerank.py <run_dir> <eval_set> <tier> <variant> [beam=8]
-variants: top1 (best beam score), barsum (the shared rule of ops/barsum.py, from Tim's #53: highest share of valid bars among hypotheses with the bar count of the top-1, ties by log-prob),
+variants: top1 (best beam score), barsum (the shared rule of train/barsum.py, from Tim's #53: highest share of valid bars among hypotheses with the bar count of the top-1, ties by log-prob),
           barsum_nobars (same without the bar-count restriction), alina (fewest bar_sum violations among same-bar-count hyps, ties logp; with the shared rule this equals barsum),
           alinakey (fewest bar_sum + key_natural + key_redundant violations, same restriction)
 writes train/runs/decode.beam8[rerank|rerankkey].<base>/ with manifest.json (copy), pred/<eval_set>.<tier>.jsonl and decode.log (EXIT_CODE 0, from the n-best decode log)."""
 import json, os, shutil, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "ops"))
+sys.path.insert(0, str(ROOT / "ops")); sys.path.insert(0, str(ROOT / "train"))
 import barsum
-import lmx_rewards_145 as L
+import lmx_rewards as L
 
 def tim_share(hyps, ms_list):
-    """Share of ok bars per hypothesis (the rule of Tim's #53, now the one shared rule of ops/barsum.py)."""
+    """Share of ok bars per hypothesis (the rule of Tim's #53, now the one shared rule of train/barsum.py)."""
     return barsum.share_ok(ms_list)
 
 def pick(h, variant):
