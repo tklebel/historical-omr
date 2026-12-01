@@ -1,0 +1,217 @@
+{
+ "starts": {
+  "s0": {
+   "lines": 909,
+   "songs": 48,
+   "ned": {
+    "greedy": 0.16407929304991642,
+    "top1": 0.16315518531409504,
+    "samebars": 0.15162854498303077,
+    "strict": 0.1533638704792335,
+    "oracle": 0.13248685928554688
+   },
+   "edits": {
+    "greedy": 78318,
+    "top1": 78283,
+    "samebars": 72735,
+    "strict": 73726,
+    "oracle": 63316
+   },
+   "delta": {
+    "greedy->samebars": -0.012450748066885647,
+    "greedy->top1": -0.0009241077358213834,
+    "top1->samebars": -0.011526640331064264,
+    "greedy->strict": -0.01071542257068292
+   },
+   "ci95": {
+    "greedy->samebars": [
+     -0.018400241967033742,
+     -0.0065072769861774515
+    ],
+    "greedy->top1": [
+     -0.005305553621038517,
+     0.003561887086609733
+    ],
+    "top1->samebars": [
+     -0.017973663302119386,
+     -0.005332076712962541
+    ],
+    "greedy->strict": [
+     -0.016541606790452995,
+     -0.004868591021119112
+    ]
+   },
+   "changed_vs_top1": {
+    "samebars": 118,
+    "strict": 159
+   },
+   "fewer_edits": {
+    "samebars": 98,
+    "strict": 108
+   },
+   "more_edits": {
+    "samebars": 15,
+    "strict": 46
+   },
+   "checks": {
+    "beam_rows_with_error": 0,
+    "greedy_rows_with_error": 0,
+    "lines_beam": 909,
+    "lines_greedy": 909,
+    "hyps_per_line": {
+     "8": 909
+    },
+    "greedy_conversion_failures": 0,
+    "top1_conversion_failures": 0
+   }
+  },
+  "s1": {
+   "lines": 909,
+   "songs": 48,
+   "ned": {
+    "greedy": 0.17157858469967302,
+    "top1": 0.1679110146958276,
+    "samebars": 0.15746200797078364,
+    "strict": 0.15781070056063412,
+    "oracle": 0.13482906163590086
+   },
+   "edits": {
+    "greedy": 81174,
+    "top1": 79569,
+    "samebars": 74634,
+    "strict": 74819,
+    "oracle": 63779
+   },
+   "delta": {
+    "greedy->samebars": -0.014116576728889385,
+    "greedy->top1": -0.003667570003845433,
+    "top1->samebars": -0.010449006725043952,
+    "greedy->strict": -0.0137678841390389
+   },
+   "ci95": {
+    "greedy->samebars": [
+     -0.01954657063299914,
+     -0.00866802404443169
+    ],
+    "greedy->top1": [
+     -0.010152261140097263,
+     0.0025818364541617678
+    ],
+    "top1->samebars": [
+     -0.01398944853761383,
+     -0.007104867975346374
+    ],
+    "greedy->strict": [
+     -0.01963614813851,
+     -0.007825849206986785
+    ]
+   },
+   "changed_vs_top1": {
+    "samebars": 113,
+    "strict": 132
+   },
+   "fewer_edits": {
+    "samebars": 93,
+    "strict": 99
+   },
+   "more_edits": {
+    "samebars": 11,
+    "strict": 25
+   },
+   "checks": {
+    "beam_rows_with_error": 0,
+    "greedy_rows_with_error": 0,
+    "lines_beam": 909,
+    "lines_greedy": 909,
+    "hyps_per_line": {
+     "8": 909
+    },
+    "greedy_conversion_failures": 0,
+    "top1_conversion_failures": 0
+   }
+  },
+  "s2": {
+   "lines": 909,
+   "songs": 48,
+   "ned": {
+    "greedy": 0.17621298934427085,
+    "top1": 0.17492316149828832,
+    "samebars": 0.16313670101847164,
+    "strict": 0.16598590936044752,
+    "oracle": 0.14334035316435598
+   },
+   "edits": {
+    "greedy": 84421,
+    "top1": 84003,
+    "samebars": 78311,
+    "strict": 80056,
+    "oracle": 68609
+   },
+   "delta": {
+    "greedy->samebars": -0.013076288325799212,
+    "greedy->top1": -0.0012898278459825274,
+    "top1->samebars": -0.011786460479816685,
+    "greedy->strict": -0.010227079983823328
+   },
+   "ci95": {
+    "greedy->samebars": [
+     -0.019275063904498874,
+     -0.006474651249979924
+    ],
+    "greedy->top1": [
+     -0.0056827560220699125,
+     0.003233716511522877
+    ],
+    "top1->samebars": [
+     -0.01633565567954573,
+     -0.007071900215202265
+    ],
+    "greedy->strict": [
+     -0.016581552322248977,
+     -0.0035887175678252503
+    ]
+   },
+   "changed_vs_top1": {
+    "samebars": 113,
+    "strict": 168
+   },
+   "fewer_edits": {
+    "samebars": 99,
+    "strict": 108
+   },
+   "more_edits": {
+    "samebars": 11,
+    "strict": 56
+   },
+   "checks": {
+    "beam_rows_with_error": 0,
+    "greedy_rows_with_error": 0,
+    "lines_beam": 909,
+    "lines_greedy": 909,
+    "hyps_per_line": {
+     "8": 909
+    },
+    "greedy_conversion_failures": 0,
+    "top1_conversion_failures": 0
+   }
+  }
+ },
+ "manifest": "/data/nfs/tims/historical-omr-errors/ceil_h53_smb/out/manifest_smb_remapped.jsonl",
+ "mean_over_starts": {
+  "lines": 909,
+  "ned": {
+   "greedy": 0.17062362236462011,
+   "top1": 0.168663120502737,
+   "samebars": 0.15740908465742867,
+   "strict": 0.1590534934667717,
+   "oracle": 0.1368854246952679
+  },
+  "delta_greedy_to_samebars": -0.013214537707191415,
+  "ci95_joint_song_bootstrap": [
+   -0.017581636356596403,
+   -0.00859812542102025
+  ],
+  "all_starts_same_sign": true,
+  "margin": 0.005
+ }
+}
