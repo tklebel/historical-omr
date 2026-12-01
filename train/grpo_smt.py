@@ -187,6 +187,9 @@ def main():
     ap.add_argument("--beta", type=float, default=0.02, help="weight of the KL to the frozen start model")
     ap.add_argument("--alpha", type=float, default=0.5, help="weight of the supervised CE on the true score")
     ap.add_argument("--heldout", type=int, default=64)
+    ap.add_argument("--weights", default="", help="arm C only: override the rule penalties, e.g. bar_sum=0.1,tie_pitch=0.025 (default lmx_rewards.PILOT_WEIGHTS)")
+    ap.add_argument("--fresh", default="", help="comma list of sources: train on THEIR lines the start model never saw (ids not in its recipe selection, nor in the "
+                    "held-out check). The start has memorised its own lines (sampled NED 0.004, 68%% of groups with equal rewards).")
     ap.add_argument("--eval-every", type=int, default=100)
     ap.add_argument("--ckpt-every", type=int, default=200)
     ap.add_argument("--kill-kl", type=float, default=0.5)
@@ -197,6 +200,10 @@ def main():
     ap.add_argument("--issue", type=int, default=138)
     ap.add_argument("--device", default="cuda", help="cuda for runs; cpu only for a smoke test of the loop (no autocast, very slow)")
     a = ap.parse_args()
+    if a.weights:
+        if a.arm != "C":
+            sys.exit("--weights only for arm C")
+        ARMS["C"] = {k: float(v) for k, v in (kv.split("=") for kv in a.weights.split(","))}
     dev = a.device
     cuda = dev.startswith("cuda")
 
@@ -233,6 +240,20 @@ def main():
         heldout, heldout_kind = rows[-a.heldout:], "seen"
     print(f"held-out check: {len(heldout)} {heldout_kind} training lines", flush=True)
 
+    train_rows = rows
+    if a.fresh:   # same pool rules as train_smt.select (leak exclusions, sorted by id), minus every line the start model trained on or the held-out check uses
+        import random
+        from train_smt import DATASETS, excluded
+        banned = seen | {r["id"] for r in heldout}
+        train_rows = []
+        for src in a.fresh.split(","):
+            skip = excluded(src.removesuffix("-lmx"))
+            pool = sorted((r for r in map(json.loads, open(DATASETS / src / "train.jsonl")) if r["id"] not in skip and r["id"] not in banned), key=lambda r: r["id"])
+            train_rows += [{**r, "source": src} for r in pool if len(row_tokens(r, target)) + 2 <= MAX_LEN]
+        random.Random(a.seed).shuffle(train_rows)
+        print(f"fresh lines: {len(train_rows)} from {a.fresh}", flush=True)
+        if not train_rows:
+            sys.exit("--fresh: no unseen lines")
     a.out.mkdir(parents=True, exist_ok=True)
     ck_path, man_path = a.out / "last.pt", a.out / "manifest.json"
     start_bytes = (a.init / a.init_ckpt).read_bytes()   # read once: md5 and weights come from the same bytes even if a running job replaces the file
@@ -258,7 +279,7 @@ def main():
         for p in enc_params:
             p.requires_grad_(False)
     opt = torch.optim.AdamW(groups, weight_decay=0.0)
-    man = {"issue": a.issue, "kind": "grpo", "arm": a.arm, "weights": ARMS[a.arm], "init": str(a.init), "init_ckpt": a.init_ckpt, "init_step": init_step,
+    man = {"issue": a.issue, "kind": "grpo", "arm": a.arm, "weights": ARMS[a.arm], "fresh": a.fresh, "fresh_lines": len(train_rows) if a.fresh else 0, "init": str(a.init), "init_ckpt": a.init_ckpt, "init_step": init_step,
            "init_md5": start_md5, "recipe": recipe, "lines": n_lines, "target": target,
            **{k: init_man[k] for k in ("encoder", "d_model", "dim_ff") if k in init_man}, "encoder_lr": enc_lr, "heldout_kind": heldout_kind,
            "height": HEIGHT, "max_len": MAX_LEN, "age": age[0], "age_share": age[1], "data_ids_sha": data_sha, "seed": a.seed,
@@ -308,7 +329,7 @@ def main():
     def drift_stop(row):
         moved = drift(man["heldout_start"], row, watched, a.max_drift, a.drift_min_count)
         return "; ".join(f"held-out {c} {x} -> {y}" for c, x, y in moved)
-    loader = torch.utils.data.DataLoader(StepBatches(rows, w2i, a.seed, a.pictures, age, target), batch_size=None,
+    loader = torch.utils.data.DataLoader(StepBatches(train_rows, w2i, a.seed, a.pictures, age, target), batch_size=None,
                                          sampler=range(step, a.steps), num_workers=WORKERS, prefetch_factor=4, pin_memory=cuda)
     t0 = time.time()
     for x, di, y in loader:
