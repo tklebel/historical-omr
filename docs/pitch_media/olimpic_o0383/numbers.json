@@ -1,0 +1,42 @@
+{
+ "example": "olimpic_o0383",
+ "set": "olimpic-scanned",
+ "line_id": "o0383",
+ "song": "6230261",
+ "source_filename": "samples/6230261/p1-s2",
+ "licence": "CC BY-SA 4.0 (OLiMPiC, UFAL Charles University)",
+ "truth_symbols": 93,
+ "homr_0.7.1": {
+  "edit_distance": 40,
+  "omr_ned_line": 0.43010752688172044,
+  "harness_result_file": {
+   "file": "homr-0.7.1/olimpic-scanned.tuning.json",
+   "ed": 40,
+   "gt_numsyms": 93,
+   "errors": {
+    "wrong note": 27,
+    "wrong flag/beam": 6,
+    "wrong accidental": 1,
+    "wrong timesig": 4,
+    "wrong crescendo": 1,
+    "wrong diminuendo": 1
+   }
+  },
+  "source": "harness result file"
+ },
+ "ours_full_stack": {
+  "model": "hero1.mix50.s0.avgB.beam8rerank + voice reset",
+  "edit_distance": 3,
+  "omr_ned_line": 0.03225806451612903,
+  "harness_result_file": {
+   "file": "hero1.mix50.s0.avgB.beam8rerank.vreset/olimpic-scanned.tuning.json",
+   "ed": 3,
+   "gt_numsyms": 93,
+   "errors": {
+    "wrong dynamic": 1,
+    "wrong crescendo": 1,
+    "wrong diminuendo": 1
+   }
+  }
+ }
+}

@@ -42,3 +42,7 @@ docs/WORKFLOW_ADOPTION_historical-omr.md
 
 # local default output of ops/damage_viewer.py --lab; the published copy is docs/damage_viewer_lab.html (D-2026-11-30-b)
 /damage_viewer_lab.html
+
+# pitch media: scratch and SMB (CC-BY-NC, not redistributed)
+docs/pitch_media/_work/
+docs/pitch_media/smb_*/

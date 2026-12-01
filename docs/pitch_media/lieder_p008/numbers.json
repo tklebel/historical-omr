@@ -1,0 +1,30 @@
+{
+ "example": "lieder_p008",
+ "set": "openscore-lieder-camera-dev",
+ "page_id": "p008",
+ "source_filename": "IMSLP page, OpenScore Lieder camera set",
+ "licence": "CC BY 4.0 (OpenScore Lieder)",
+ "truth_symbols": 436,
+ "homr_0.7.1_whole_page": {
+  "edit_distance": 122,
+  "omr_ned_page": 0.2798165137614679,
+  "source": "same musicdiff call as the harness (ops/demo_page.py score_lines); homr alone was never scored on this set, so there is no result file"
+ },
+ "ours_homr_cutter_plus_our_reader": {
+  "model": "hero1.mix50.s0.step96000.beam8rerank.pr (no voice reset)",
+  "edit_distance": 40,
+  "omr_ned_page": 0.09174311926605505,
+  "result_file": "data/eval/results/hero1.mix50.s0.step96000.beam8rerank.pr/openscore-lieder-camera-dev.tuning.json",
+  "errors": {
+   "wrong note": 7,
+   "wrong flag/beam": 2,
+   "wrong accidental": 1,
+   "wrong articulation": 18,
+   "wrong clef": 1,
+   "wrong slur": 7,
+   "wrong staff group name/abbrev": 4
+  },
+  "check_edit_distance_same_call": 40
+ },
+ "note": "audio is the first 25 s of the page; the svg is the first engraved page of the MusicXML"
+}
