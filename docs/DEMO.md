@@ -28,3 +28,5 @@ Not to say: any claim of superiority over homr or of a record; any claim of gene
 
 ## Labels for the 3 old library scans (crop00, crop05, crop10)
 "crops of library scans (Bavarian State Library, Public Domain Mark), not eval data, not the pool; first system of three different pages, chosen by rule before decoding; no score". The earlier 20-crop decode of 11-29 (data/demo/crops_1129) was made with another model (beat1.agepaper.s2); do not show it as this model.
+
+Playing the music live in the pitch: `docs/demo_1201/PLAYBACK.md`.
