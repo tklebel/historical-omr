@@ -1,0 +1,22 @@
+{
+ "item": "N_IV_33_07",
+ "archive": "ARCHE (Austrian Centre for Digital Humanities), Gustav Mahler Archive of the Internationale Gustav Mahler Gesellschaft, collection https://arche.acdh.oeaw.ac.at/browser/metadata/937837",
+ "page_url": "https://arche.acdh.oeaw.ac.at/api/965706",
+ "page_handle": [
+  "https://hdl.handle.net/21.11115/0000-0013-FE86-6"
+ ],
+ "source_title": "Symphonien Nr. 4–6 [Bearbeitungen für Klavier zu zwei Händen von Anton Fleischer]",
+ "source_record_url": "https://arche.acdh.oeaw.ac.at/api/965554",
+ "source_handle": [
+  "https://hdl.handle.net/21.11115/0000-0013-FE20-9"
+ ],
+ "archive_description_de": "Werktitel: Symphonie Nr. 4 für Sopran solo und Orchester (1899 bis 5.8.1900? [5.1.1901], revidiert bis Februar 1911) GMW 37, Symphonie Nr. 5 für Orchester (1901–1903, rev. 1904, 1905, 1911) GMW 44, Symphonie Nr. 6 für Orchester (1903–1905) GMW 46. Format: Original. Kategorie: Manuskript mit handschriftlichen Eintragungen. Bewahrungsort: Internationale Gustav Mahler Gesellschaft. Personen/Institutionen: Klavierbearbeitung: Anton Fleischer. Seiten: 260. Kommentar: Bearbeitungen der Symphonien Nr. 4, 5 und 6 für Klavier zu zwei Händen, in einem Band, eingerichtet von Anton Fleischer (1891–1945), Budapest; Manuskript; Studierziffern mit Farbstift ergänzt; N.IV.33: „4. Symphonie. in G dur von Gustav Mahler. Klavier-Bearbeitung von Anton Fleischer.“, Titelblatt und 55 paginierte Seiten, am Ende datiert „Budapest. 1934.VIII.4.“; N.V.32: „Symphonie No. 5. für grosses Orchester. von Gustav Mahler. Klavierbearbeitung von Anton Fleischer.“ Titelblatt und 99 paginierte Seiten, am Ende datiert „Oraviczabánya 1923.Aug.9“; N.VI.32: „Sechste Symphonie (a moll) von Gustav Mahler. Klavierbearbeitung von Anton Fleischer.“ Titelblatt und 90 paginierte Seiten (mit Goldrand), am Ende datiert „Judendorf[?], 1926.8.Aug.“",
+ "library_url": [
+  "https://www.gustav-mahler.org/archiv/musikalische_quellen_n/N_IV_33-N_V_32-N_VI_32.pdf",
+  "https://www.gustav-mahler.org/libraryid/13160"
+ ],
+ "licence_page_image": "Public Domain Mark 1.0",
+ "licence_source_record": "Public Domain Mark 1.0",
+ "access": "public",
+ "downloaded_original": "/data/nfs/datasets/historical-omr/eval-external/archives/N_IV_33/N_IV_33_07.tif"
+}
