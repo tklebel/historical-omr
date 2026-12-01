@@ -16,7 +16,16 @@ Measured on MuSViT s1 / round C s0, tuning: OLiMPiC scanned 0.1752 -> 0.1470 / 0
     # put the weights at train/runs/$PICK/last.pt with manifest.json (target lmx), then:
     ops/hero_decode.sh $PICK "2 3 0"             # one card per set, in parallel; flock per card; scores at the end
 Writes train/runs/decode.beam8rerank.$PICK/{manifest.json,decode.log,pred/<set>.tuning.jsonl} for olimpic-scanned, smb-dev2, olimpic-drawn (the layout `train/predict_smt.py score` reads), then scores each as model decode.beam8rerank.$PICK (frozen scorer, 10 GB cap, tuning rows in the ledger). Refuses to rerank an unfinished decode (line count vs manifest). Resumable: rerun the same command. The score line of each set is printed at the end; logs in logs/.
-Tested on the best hero so far, hero1.mix50.s0.step96000 (LMX-plus, MuSViT), OLiMPiC scanned tuning, 1,396 lines, n=1 start: greedy 0.1566, beam 8 top-1 0.1533, beam 8 + bar-sum rerank 0.1337 (model hero1.mix50.s0.step96000.beam8rerank; 146 lines changed; tuplet lines 0.321 -> 0.260, other lines 0.0892 -> 0.0812; gain over greedy +0.0229, CI +0.0129 to +0.0342). The rerank strips LMX-plus direction marks before the bar rules (ops/beam_rerank.py). Beam 8 decode took 38 min on one shared card.
+Tested on the best hero so far, hero1.mix50.s0.step96000 (LMX-plus, MuSViT, n=1 start), tuning tier. Pooled OMR-NED, models hero1.mix50.s0.step96000.beam8 and .beam8rerank (harness results in data/eval/results/<model>/<set>.tuning.json); gain = greedy minus variant, 95% song-bootstrap interval:
+| set (lines) | greedy | beam 8 top-1 | beam 8 + rerank | lines changed by rerank | tuplet lines: greedy -> rerank | other lines: greedy -> rerank | gain over greedy |
+|---|---|---|---|---|---|---|---|
+| olimpic-scanned (1,396; 314 tuplet) | 0.1566 | 0.1533 | 0.1337 | 146 | 0.3208 -> 0.2600 | 0.0892 -> 0.0812 | +0.0229 (+0.0129 to +0.0342) |
+| smb-dev2 (909; 171 tuplet) | 0.1173 | 0.1158 | 0.1073 | 68 | 0.1841 -> 0.1559 | 0.0994 -> 0.0942 | +0.0100 (+0.0041 to +0.0178) |
+| olimpic-drawn (1,392; 314 tuplet) | 0.1019 | 0.0997 | 0.0829 | 135 | 0.2132 -> 0.1613 | 0.0549 -> 0.0494 | +0.0190 (+0.0094 to +0.0295) |
+The gain holds off the OLiMPiC scan dialect (SMB dev2, the drawn twins), smaller on SMB where fewer lines have tuplets; lines without tuplets do not get worse on any set. Beam 8 top-1 alone is not significant on any set. The rerank strips LMX-plus direction marks before the bar rules (ops/beam_rerank.py).
+Morning command for one checkpoint and one set (decode, rerank, score; models <run>.beam8 and <run>.beam8rerank):
+    ops/rerank.sh <run under train/runs> <eval_set> [gpu]      # e.g. ops/rerank.sh $PICK smb-dev2 2 ; three sets at once: ops/hero_decode.sh $PICK "2 3 0"
+Wall time of this checkpoint on a shared artemis card: 37.6 min for 1,396 lines (scanned), 27.9 min for 909 (SMB), 38.9 min for 1,392 (drawn); 8 threads each.
 Decode time, beam 8, one card per set (the three sets run at the same time, so the wall time is the longest set):
 | set (lines) | shared artemis card (load about 100% from other jobs) | GSC1 H200 (no other job on the card) |
 |---|---|---|
