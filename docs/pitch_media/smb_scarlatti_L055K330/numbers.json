@@ -1,0 +1,28 @@
+{
+ "example": "smb_scarlatti_L055K330",
+ "set": "smb-dev2",
+ "line_id": "smb__scarlatti__L055K330__L055K330_1-s0",
+ "song": "scarlatti/L055K330",
+ "source_filename": "test/scarlatti/L055K330/L055K330_1.png",
+ "licence": "CC-BY-NC-4.0 (SMB; recorded only, Ruggero 2026-12-01: licence ignored for a hackathon slide)",
+ "truth_symbols": 123,
+ "homr_0.7.1": {
+  "edit_distance": 31,
+  "omr_ned_line": 0.25203252032520324,
+  "source": "same musicdiff call as the harness (ops/demo_page.py score_lines); homr 0.7.1 was never scored on SMB, so there is no result file"
+ },
+ "ours_full_stack": {
+  "model": "hero1.mix50.s0.avgB.beam8rerank + voice reset",
+  "edit_distance": 2,
+  "omr_ned_line": 0.016260162601626018,
+  "harness_result_file": {
+   "file": "hero1.mix50.s0.avgB.beam8rerank.vreset/smb-dev2.tuning.json",
+   "ed": 2,
+   "gt_numsyms": 123,
+   "errors": {
+    "wrong dynamic": 1,
+    "wrong slur": 1
+   }
+  }
+ }
+}

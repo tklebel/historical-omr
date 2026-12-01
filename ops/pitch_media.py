@@ -36,7 +36,7 @@ for ex, es, pid, homr in EXAMPLES:
     shutil.rmtree(d / "_audio")
     sc = score_lines({w: (gt, d / f"{w}.musicxml") for w in ("homr", "ours")}, WORK / f"score_{ex}")
     num = {"example": ex, "set": es, "line_id": pid, "song": man.get("song"), "source_filename": man.get("source_filename"),
-           "licence": "CC BY-SA 4.0 (OLiMPiC, UFAL Charles University)" if es.startswith("olimpic") else "CC-BY-NC-4.0 (SMB, research use, not redistributed)",
+           "licence": "CC BY-SA 4.0 (OLiMPiC, UFAL Charles University)" if es.startswith("olimpic") else "CC-BY-NC-4.0 (SMB; recorded only, Ruggero 2026-12-01: licence ignored for a hackathon slide)",
            "truth_symbols": sc["homr"][1], "homr_0.7.1": {"edit_distance": sc["homr"][0], "omr_ned_line": sc["homr"][0] / sc["homr"][1]},
            "ours_full_stack": {"model": "hero1.mix50.s0.avgB.beam8rerank + voice reset", "edit_distance": sc["ours"][0], "omr_ned_line": sc["ours"][0] / sc["ours"][1]}}
     for name, f in (("homr_0.7.1", "homr-0.7.1/olimpic-scanned.tuning.json"), ("ours_full_stack", f"hero1.mix50.s0.avgB.beam8rerank.vreset/{es}.tuning.json")):
