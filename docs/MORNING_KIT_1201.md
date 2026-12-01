@@ -6,8 +6,23 @@ Ruggero: "i want all of it tested, tuned and applicable on the best hero run by 
 Board: https://fate-championships-resources-river.trycloudflare.com (hero section). Rule (#140): per start, the last kept weight unless its OLiMPiC curve turned up; among starts (musvitplus s0/s1/s2, musvitlmx, musvitwide, musvitcombo, mix25, mix50) the lowest OLiMPiC tuning score with SMB dev2 and the drawn twins not contradicting (a start that wins OLiMPiC by 0.01 but loses SMB by 0.03 is not the pick; write the reason in DECISIONS). Weights: musica-lnz:/scratch/fs201276/rl41113/omr-runs/<run>/step_<N>.pt (+ manifest.json). Pull into the worktree as train/runs/<run>.step<N>/last.pt; the curve watcher's folders already have it for scored points.
     PICK=<run>.step<N>     # e.g. hero1.musvitplus.s1.step288000
 
-## 1. RL stage on the pick (09:05Z-12:00Z), Alina's recipe   [filled by worker grporeview, section 1]
-    (one command: takes a run folder and a step count, writes a new run folder <PICK>.grpo ready for decode; two starts; GSC1 or Linz; weights and arm chosen tonight)
+## 1. RL stage on the pick (09:05Z-12:00Z), Alina's recipe   [filled by worker grporeview, 06:00Z; numbers from tonight's sweep]
+Verdict first (musvit40k.ft.s1, OLiMPiC scanned tuning, n=1 per cell, greedy; start 0.1753, equal-time continued training A 0.1680, RL arm C at lr 3e-6 / 2,000 steps 0.1678, beam 8 + bar-sum rerank 0.1470): SWEEP_VERDICT_PLACEHOLDER
+
+Code: branch exp/138-grpo-pilot2 (Alina's PR #145 head plus `--fresh`, `--weights`, the two Linz job scripts; merged with main). Sync it to Linz once (the hero tree is not touched):
+    git archive exp/138-grpo-pilot2 | ssh musica-lnz 'mkdir -p /scratch/fs201276/rl41113/grpo-tree2 && cd /scratch/fs201276/rl41113/grpo-tree2 && tar xf - && ln -sfn /data/fs201045/rl41113/historical-omr/data data'
+    (already there since 01:00Z; repeat only if the branch changed)
+
+One command per start (run in /scratch/fs201276/rl41113/grpo-tree2 on musica-lnz; PICK_RUN = run folder in omr-runs, CKPT = the picked weights file; seeds 0 and 1 are the two starts):
+    cd /scratch/fs201276/rl41113/grpo-tree2
+    LR=3e-6 GPU_H=2.7 /opt/slurm/rocky-10.2/25-11-8-1/bin/sbatch -t 04:00:00 --export=ALL jobs/musica/grpo_stage.slurm PICK_RUN CKPT 5000 0
+    LR=3e-6 GPU_H=2.7 /opt/slurm/rocky-10.2/25-11-8-1/bin/sbatch -t 04:00:00 --export=ALL jobs/musica/grpo_stage.slurm PICK_RUN CKPT 5000 1
+    e.g. PICK_RUN=hero1.musvitplus.s1 CKPT=step_288000.pt
+Output: /scratch/fs201276/rl41113/omr-runs/<PICK_RUN>.<CKPT stem>.grpo.s<seed>/ (last.pt + manifest.json, train_smt-style). The job ends with the greedy decode of olimpic-scanned tuning (decode.log, pred/). Score it with section 3 (model name <PICK>.grpo.s<seed>), pull last.pt for smb-dev2 and drawn (ops/grpo_sets_arm.sh shows the decode + score pair).
+Settings: arm C reward (truth-match -NED_tok, bar-sum penalty 0.05, tie penalty 0.05), 8 pictures x 8 samples, temperature 1.0, beta 0.02, alpha 0.5, stops by itself at 2.7 GPU-hours, at KL 0.5, or when a held-out count (notes, rests, ties) moves more than 5% from the start (a stop is not a failure: the last saved weights are decoded). No GPU other than one H100 of the idle queue. The job resumes from last.pt if preempted: resubmit the same line.
+Cost: about 1.9 s per step on one H100 (measured on the 94M MuSViT start, LMX-plus hero step_32000 smoke: 1.6 to 2.0 s), so 5,000 steps is about 2.7 GPU-hours; memory: fits an H100 (the supervised run of the same model peaks at 27 GB; the RL job holds the model twice, plus 64 sampled answers; peak not logged). Training lines are the hero's own (its recipe takes every line of its sources, so there are no unseen lines; the script then trains on its own lines, about 13 epochs seen by 112k steps).
+Rules read LMX-plus: tested (tests/test_lmx_rewards.py, direction marks and their staff tokens are removed before the rules); the 21 appended ids do not break the bar-sum rule; checked on a hero checkpoint (40 steps, no error).
+Equal-time control: the hero's own next kept checkpoint at the same GPU time (python train/grpo_arm_a.py --start <run> --start-ckpt CKPT --grpo <the grpo folder> --hero prints which step_<N>.pt that is). RL goes on the slide only if its tuning score beats that control by more than 0.005 and it does not lose on SMB dev2.
 
 ## 2. Decode path on the pick, in parallel with 1 (09:05Z-10:30Z), Tim's rule   [filled by worker beamrerank, section 2]
     (one command: beam 8 + bar-sum rerank [+ key check if it won tonight], writes pred/ for olimpic-scanned, smb-dev2, olimpic-drawn; decode time per set from tonight's measurement)
