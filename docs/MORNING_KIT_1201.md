@@ -26,8 +26,21 @@ Frozen scorer, model names: <PICK> (greedy, already on the board), <PICK>.beam (
 Page level (homr cutter): docs/... [filled by worker pagereader, section 3b]: one command per model on smb-dev2-pages, musicorpus-val, Lieder dev, Quartets dev, results under <model>.pr.
 Cold audit: opus-auditor on the numbers that go on the slide (12:30Z-13:00Z); the auditor reads the result files, not this kit.
 
-## 4. Slide table (13:00Z), by hand from the result files, n beside every number
-homr 0.7.1 0.2016 (n=1) | round C 0.2043 (n=3) | hero pick greedy | + decode path | + RL | SMB dev2 column (copista-28m 0.1518, round C 0.1641) | drawn twins | scope line: "scanned piano music, one system at a time; multi-part format measured, next".
+## 4. Slide table (the one table for the talk slide; filled 2026-12-01 by the README worker from the result files, 6 rows; n beside every number)
+(The brief called this "section 5"; the file's section 5 is the demo, owned by worker demo, so the table is here under its original heading.)
+Lower is better, frozen scorer 47ede4e5f495926e, development lines, one decode run per start.
+
+| model | OLiMPiC scanned (1,396 lines) | SMB dev2 (909 systems) | drawn twins (1,392 lines) |
+|---|---|---|---|
+| homr 0.7.1 (n=1) | 0.202 | 0.267 | not scored |
+| copista-28m (n=1) | 0.284 | 0.152 | not scored |
+| our round C, earlier best (OLiMPiC: mean of 3; others n=1) | 0.204 | 0.164 | 0.137 |
+| our 6% share runs, step 256k (3 starts) | 0.208 / 0.199 / 0.233 | 0.115 / 0.103 / 0.126 | 0.100 / 0.094 / 0.115 |
+| our pick, 50%-mix step 96k, greedy (3 starts) | 0.157 / 0.139 / 0.162 | 0.117 / 0.107 / 0.124 | 0.102 / 0.101 / 0.115 |
+| our pick + beam 8 + bar-sum rerank (OLiMPiC 3 starts; others start 0 only, n=1) | 0.134 / 0.119 / 0.142 | 0.107 | 0.083 |
+
+Under the table, verbatim: "On 1,396 scanned piano lines used for development, three runs of our 50%-mix model score 0.157, 0.139 and 0.162 (lower is better) against 0.202 for homr 0.7.1. We added this mix and chose the training step while watching these lines, our originally planned runs had not met the target, and this is not yet a test on fresh data." Footnote: "rerank rule tuned on these lines, one run each; converter outside the scorer hash (mean 0.158 without direction symbols); SMB dev2 not called clean; encoder pretrained on IMSLP images; homr 0.7.1 probably saw our test songs." Scope line: "scanned piano music, one system at a time; multi-part format measured, next".
+Sources: data/eval/results/<model>/<set>.tuning.json; docs/reviews/hackathon_compare_1126.md has the same numbers with ci95.
 
 ## 5. Demo (13:00Z)   [filled by worker demo, section 5]
     docs/demo_1201/REBUILD.sh <run_dir>   (regenerates page + offline fallback for the pick in under 10 minutes)
