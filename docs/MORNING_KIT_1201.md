@@ -53,6 +53,11 @@ Frozen scorer, model names: <PICK> (greedy, already on the board), <PICK>.beam (
 Page level (homr cutter): docs/... [filled by worker pagereader, section 3b]: one command per model on smb-dev2-pages, musicorpus-val, Lieder dev, Quartets dev, results under <model>.pr.
 Cold audit: opus-auditor on the numbers that go on the slide (12:30Z-13:00Z); the auditor reads the result files, not this kit.
 
+Demo status (06:08Z, date -u, worker demo):
+  1. The demo runs on hero1.mix50.s0 step_96000 with beam 8 + bar-sum rerank (LMX-plus, tested end to end, 55 s): docs/demo_1201/REBUILD.sh /data/nfs/datasets/historical-omr/shared/demo_1201/runs/hero1.mix50.s0.step96000. Swap at 09:00Z: copy the picked step file to <dir>/last.pt with its manifest.json (set "step" in the copy to the step of the file: the Linz manifest holds the newest step), run REBUILD.sh <dir>; for greedy only: DEMO_DECODE_FLAG=--greedy. Then fill the last table row of docs/demo_1201/SCRIPT.md by hand.
+  2. Pool scans: the 200-crop parse count was not run (only 20 pool crops are cut, data/demo/crops_1129). On those 20, with the same decode: parsed 20 of 20 into MusicXML, 20 of 20 finished (none ran to the length limit). Not a score; there is no truth.
+  3. Prerecorded fallback: docs/demo_1201/fallback/ (printable.html = one offline file with the 15 panels inside, plus fallback/panels/*.png), rebuilt on the 96k model; SMB panels only in the private bundle /data/nfs/datasets/historical-omr/shared/demo_1201/full/page_inline.html (CC-BY-NC). No screen recording (not possible from here).
+
 ## 4. Slide table (13:00Z), by hand from the result files, n beside every number
 homr 0.7.1 0.2016 (n=1) | round C 0.2043 (n=3) | hero pick greedy | + decode path | + RL | SMB dev2 column (copista-28m 0.1518, round C 0.1641) | drawn twins | scope line: "scanned piano music, one system at a time; multi-part format measured, next".
 

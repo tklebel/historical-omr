@@ -2,7 +2,7 @@
 with Verovio, score every line with the same musicdiff call as the harness, name the failure classes with analysis/error_atlas.py, write an HTML page.
 No ledger row, no harness result file: eval/harness.py is only read (PLACEHOLDER), eval/ and data/eval/ are never written.
 
-usage: python ops/demo_page.py <run_dir> <out_dir> [--decode-only]
+usage: python ops/demo_page.py <run_dir> <out_dir> [--decode-only] [--greedy]
   run_dir: folder with manifest.json + last.pt (target lmx or lmxplus; encoder, sizes and target are read from the manifest)
   out_dir: gets decoded.jsonl, xml/, engraved/, panels/, results.json, page.html (everything), public/ (the same without the SMB panels: SMB is CC-BY-NC, no redistribution)
   Step 1 needs a GPU python (.venv-gpu) and runs alone with --decode-only; step 2 needs the CPU .venv (music21, verovio, musicdiff). docs/demo_1201/REBUILD.sh runs both.
@@ -53,15 +53,20 @@ def demo_items():
     return items
 
 
-def decode(run: Path, out_dir: Path):
-    """GPU step: greedy decode of every item, batch 1, same loading, picture preparation and decoder as train/predict_smt.py decode."""
+def decode(run: Path, out_dir: Path, greedy_only: bool = False):
+    """GPU step: decode of every item, batch 1, same loading and picture preparation as train/predict_smt.py decode. Default: beam 8, then Tim's bar-sum rerank among the
+    hypotheses (ops/beam_rerank.pick, issue #53), the decode shown at the talk. --greedy: the KV-cache greedy decoder."""
     import torch
     from predict_smt import run_dims, run_encoder, run_target
     from train.fast_decode import greedy
     from train.height_guard import check_height
     from train.train_smt import HEIGHT, MAX_LEN, load_image, model_for
+    sys.path.insert(0, str(ROOT / "ops"))
+    from beam_rerank import pick
+    from train.beam_decode import beam_decode_nbest
     check_height(run, HEIGHT)
     target = run_target(run)
+    mode = "greedy" if greedy_only else "beam 8 + bar-sum rerank"
     assert target in ("lmx", "lmxplus"), f"{run}: target {target}; the demo reads LMX or LMX-plus runs"
     ck = torch.load(run / "last.pt", map_location="cuda", weights_only=False)
     w2i = ck["w2i"]
@@ -74,11 +79,23 @@ def decode(run: Path, out_dir: Path):
             im = torch.from_numpy(load_image(it["image"]) / 255.0).float()
             x = torch.ones(1, 1, HEIGHT, im.shape[1])
             x[0, 0] = im
-            seq, finished = greedy(model, model.forward_encoder(x.cuda()), w2i, MAX_LEN)
-            toks = [i2w[t] for t in seq[0].tolist()[1:]]
+            enc = model.forward_encoder(x.cuda())
+            if greedy_only:
+                seq, finished = greedy(model, enc, w2i, MAX_LEN)
+                toks = [i2w[t] for t in seq[0].tolist()[1:]]
+                fin, k = bool(finished[0]), 0
+            else:
+                hyps = beam_decode_nbest(model, enc, w2i, MAX_LEN, beam=8)[0]
+                hs = []
+                for ids, logp, f in hyps:
+                    t = [i2w[j] for j in ids]
+                    t = t[: t.index("<eos>")] if "<eos>" in t else t
+                    hs.append({"lmx": " ".join(w for w in t if w != "<pad>"), "logp": logp, "fin": f})
+                k = pick(hs, "barsum")
+                toks, fin = hs[k]["lmx"].split(), hs[k]["fin"]
             toks = toks[: toks.index("<eos>")] if "<eos>" in toks else toks
-            rows.append({"id": it["id"], "lmx": " ".join(t for t in toks if t != "<pad>"), "n_tokens": len(toks), "hit_max_len": not bool(finished[0])})
-            print(it["id"], len(toks), "tokens", flush=True)
+            rows.append({"id": it["id"], "lmx": " ".join(t for t in toks if t != "<pad>"), "n_tokens": len(toks), "hit_max_len": not fin, "decode": mode, "pick": k})
+            print(it["id"], len(toks), "tokens", mode, "pick", k, flush=True)
     out_dir.mkdir(parents=True, exist_ok=True)
     tmp = out_dir / "decoded.jsonl.part"
     tmp.write_text("".join(json.dumps(r) + "\n" for r in rows))
@@ -141,6 +158,9 @@ def failure_classes(gt: Path, pred: Path) -> tuple[str, list]:
     if r.get("failed"):
         return f"line not read: {r['failed']}", []
     if not c:
+        el = Counter(e["k"] for e in r["errors"] for _ in range(e.get("n", 1)) if e["k"].startswith("el_"))
+        if el:   # only notation marks differ (tuplet marks, slurs, beams, ...): name them
+            return "no note-level mistake; marks differ: " + "; ".join(f"{n} x {KINDS[k][1][0].lower() + KINDS[k][1][1:]}" for k, n in el.most_common(3)), []
         return "no note-level mistake found", []
     top = [(KINDS[k][1], n) for k, n in c.most_common(4)]
     return "; ".join(f"{n} x {lab[0].lower() + lab[1:]}" for lab, n in top), [e["t"] for e in r["errors"] if not e["k"].startswith("el_")][:3]
@@ -192,7 +212,7 @@ def build(run: Path, out_dir: Path):
     res = []
     for it in items:
         i, pred = it["id"], out_dir / "xml" / f"{it['id']}.musicxml"
-        r = {**it, "convert": status[i], "n_tokens": dec[i]["n_tokens"], "hit_max_len": dec[i]["hit_max_len"], "lmx": dec[i]["lmx"]}
+        r = {**it, "convert": status[i], "n_tokens": dec[i]["n_tokens"], "decode": dec[i].get("decode", "greedy"), "hit_max_len": dec[i]["hit_max_len"], "lmx": dec[i]["lmx"]}
         r["pred_engraved"] = engrave(pred, out_dir / "engraved" / f"{i}.pred.png")
         if it["gt"]:
             r["truth_engraved"] = engrave(Path(it["gt"]), out_dir / "engraved" / f"{i}.truth.png") if it["set"] != "twin" else None
@@ -214,7 +234,7 @@ def build(run: Path, out_dir: Path):
 
 
 def write_html(run: Path, out_dir: Path, res: list):
-    m = {**json.loads((run / "manifest.json").read_text()), "_run_name": run.name}
+    m = {**json.loads((run / "manifest.json").read_text()), "_run_name": run.name, "_decode": res[0].get("decode", "greedy")}
     pub = out_dir / "public"
     shutil.rmtree(pub, ignore_errors=True)
     (pub / "panels").mkdir(parents=True)
@@ -241,6 +261,8 @@ def html(m, res, pdir: Path, inline: bool, private_omitted=False) -> str:
         if "ned" in r:
             s += f'<p><b>OMR-NED of this line: {r["ned"]:.3f}</b> ({r["ed"]} edits over {r["symbols"]} symbols)</p>'
         s += f'<p>Failure classes: {escape(r["classes"])}</p>'
+        if r.get("note"):
+            s += f'<p><i>Note: {escape(r["note"])}</i></p>'
         if r.get("examples"):
             s += "<ul>" + "".join(f"<li>{escape(t)}</li>" for t in r["examples"]) + "</ul>"
         s += img(r) + f'<p class="src">Source: {escape(r["source"])}. Licence: {escape(r["licence"])}. Output: {r["n_tokens"]} tokens, conversion {escape(r["convert"])}.</p></section>'
@@ -257,7 +279,7 @@ def html(m, res, pdir: Path, inline: bool, private_omitted=False) -> str:
 <style>body{{font-family:system-ui,sans-serif;max-width:1100px;margin:1em auto;padding:0 1em}}section{{border-top:1px solid #999;padding:.6em 0;break-inside:avoid}}small{{color:#555;font-weight:normal}}.src{{font-size:.8em;color:#444}}</style></head><body>
 <h1>Reading scanned piano lines with a small model</h1>
 <p>Model: run <b>{escape(m['_run_name'])}</b>, step {m.get('step')}, {m.get('params', 0) / 1e6:.0f} M parameters, target {escape(str(m.get('target')))}, random start (seed) {m.get('seed')}.
-Greedy decoding, one line at a time. Each score is OMR-NED: edits needed to turn the output into the true score, divided by the number of symbols (lower is better).</p>
+Decoding: {escape(m['_decode'])}, one line at a time. Each score is OMR-NED: edits needed to turn the output into the true score, divided by the number of symbols (lower is better).</p>
 <p><b>Labels.</b> These are {len([r for r in sc if r['set'] == 'olimpic'])} OLiMPiC lines picked by hand for variety, {len([r for r in sc if r['set'] == 'smb'])} SMB dev2 systems picked by a percentile rule, and 3 old scans with no true score. Tuning data only, never the sealed test set.
 They are a sample, not a result: OMR-NED over all {len(sc)} lines with a true score is {mean(sc):.3f} (n = {len(sc)} lines, one model start); on their {len(tw)} clean drawn twins {mean(tw):.3f}. The full-set numbers are in the table of the script. No claim of generalisation.</p>
 {note}{body}</body></html>"""
@@ -267,7 +289,7 @@ def main():
     a = [x for x in sys.argv[1:] if not x.startswith("--")]
     run, out_dir = Path(a[0]).resolve(), Path(a[1]).resolve()
     if "--decode-only" in sys.argv:
-        return decode(run, out_dir)
+        return decode(run, out_dir, "--greedy" in sys.argv)
     if not (out_dir / "decoded.jsonl").exists():
         sys.exit(f"{out_dir}/decoded.jsonl missing: run with --decode-only on a GPU python first (docs/demo_1201/REBUILD.sh does both)")
     build(run, out_dir)

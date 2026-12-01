@@ -1,14 +1,14 @@
 {
- "run": "/data/nfs/datasets/historical-omr/shared/demo_1201/runs/musvit40k.ft.s1",
+ "run": "/data/nfs/datasets/historical-omr/shared/demo_1201/runs/hero1.mix50.s0.step96000",
  "manifest": {
-  "issue": 136,
-  "recipe": "olimpic-synthetic-lmx:1,rendered-128k-lmx:1",
-  "lines": 16000,
-  "lines_used": 16000,
-  "target": "lmx",
+  "issue": 140,
+  "recipe": "olimpic-synthetic-lmxplus:8219,rendered-plus-verovio-lmx:4110,rendered-plus-musescore-lmx:4109",
+  "lines": 16438,
+  "lines_used": 16438,
+  "target": "lmxplus",
   "switch_step": null,
-  "seed": 1,
-  "steps": 40000,
+  "seed": 0,
+  "steps": 1000000,
   "batch": 16,
   "lr": 0.0001,
   "encoder": "musvit",
@@ -17,12 +17,12 @@
   "init_decoder": null,
   "height": 256,
   "max_len": 1512,
-  "params": 93967544,
-  "code_commit": "155b9990fd739350cd40009b0bb25e26c7cad652",
+  "params": 93978317,
+  "code_commit": "9bd8369207daa6738962b4fe0eb6e1b961d93d7f",
   "code_dirty": "unknown: the tree was synced as files from that commit; code_md5 is the proof",
   "code_md5": {
-   "train/train_smt.py": "3c7c05997072024f413b31cbb673a68c",
-   "train/degrade.py": "2a51cf7d562b5eb51f09499b5d0be585",
+   "train/train_smt.py": "cc056f98d6c8fc1363b8efde120656f4",
+   "train/degrade.py": "39e51ec81e0b4c5dcfa2d8ec935f0b46",
    "train/tracking.py": "68a48738ba1b9c28eb8215e530c7f39f",
    "train/height_guard.py": "a6f50b2b4a548a41c5ad17591fd60c8d",
    "train/kern_target.py": "aa4e72853a0dbfff9ce26665da3a6c4f",
@@ -35,103 +35,104 @@
   },
   "smt_commit": "20d8240",
   "hardware": "NVIDIA H100",
-  "host": "n3020-025",
-  "job": "236677",
-  "data_ids_sha": "191fcce6d85b0c32fe8d06a92916ac101241312945e461bda8c1f5b0e9ee9322",
+  "host": "n3021-004",
+  "job": "237165",
+  "data_ids_sha": "75b0b2c37e6126cc8f58a8c5999fa181a400037eee64d2aebbfce859e23bc899",
   "age": "olimpic",
   "age_share": 1.0,
   "wandb": "off",
-  "step": 40000,
-  "target_tokens": 155195680,
-  "images": 640000,
-  "gpu_hours": 1.6991082701418134,
+  "step": 96000,
+  "target_tokens": 813952516,
+  "images": 3296000,
+  "gpu_hours": 7.720586645073361,
   "flop_sample": [
    [
-    28271751430144,
-    3582
+    30406193823744,
+    4118
    ],
    [
-    39822625177600,
-    3276
+    38452789198848,
+    3659
    ],
    [
-    17193359474688,
-    4394
+    20378650525696,
+    4598
    ],
    [
-    34225974902784,
-    3991
+    34634384572416,
+    3771
    ],
    [
-    35348043366400,
-    4013
+    22816926474240,
+    3994
    ],
    [
-    28255473467392,
-    4367
+    31101886242816,
+    3837
    ],
    [
-    28895431458816,
-    3647
+    30999757357056,
+    3865
    ],
    [
-    27070649434112,
-    3808
+    27053556695040,
+    4349
    ],
    [
-    33061977686016,
-    4268
+    28131596492800,
+    3799
    ],
    [
-    30073811992576,
-    3829
+    34607640363008,
+    3014
    ],
    [
-    30972191145984,
-    3421
+    21163717705728,
+    4444
    ],
    [
-    17666494136320,
-    4601
+    27899438014464,
+    4138
    ],
    [
-    21985515110400,
-    4158
+    25033777143808,
+    3813
    ],
    [
-    32232584478720,
-    3530
+    36020751564800,
+    4145
    ],
    [
-    32803300933632,
-    4468
+    33056517120000,
+    3581
    ],
    [
-    17692123299840,
-    4245
+    28457727524864,
+    4032
    ],
    [
-    18953367158784,
-    3574
+    30068345405440,
+    4017
    ],
    [
-    30561344389120,
-    3214
+    21678782791680,
+    3835
    ],
    [
-    28040456273920,
-    3156
+    23698631835648,
+    3157
    ],
    [
-    17055349047296,
-    4203
+    31311196651520,
+    4018
    ]
   ],
-  "status": "done",
-  "flops": 1.098280820064261e+18,
-  "flops_method": "FlopCounterMode fwd+bwd on the first 20 steps, per target token, x all target tokens"
+  "status": "running",
+  "flops": 6.006702506865769e+18,
+  "flops_method": "FlopCounterMode fwd+bwd on the first 20 steps, per target token, x all target tokens",
+  "_manifest_step_when_copied": 206000
  },
- "last_pt_size": 1102959325,
+ "last_pt_size": 1103088989,
  "lines": [
   {
    "id": "o0930",
@@ -143,6 +144,7 @@
    "licence": "CC BY-SA (UFAL, Charles University)",
    "convert": "ok",
    "n_tokens": 178,
+   "decode": "beam 8 + bar-sum rerank",
    "hit_max_len": false,
    "pred_engraved": "ok",
    "truth_engraved": "ok",
@@ -163,6 +165,7 @@
    "licence": "CC BY-SA (UFAL, Charles University)",
    "convert": "ok",
    "n_tokens": 178,
+   "decode": "beam 8 + bar-sum rerank",
    "hit_max_len": false,
    "pred_engraved": "ok",
    "truth_engraved": null,
@@ -181,14 +184,15 @@
    "source": "OLiMPiC scanned tuning line, samples/6805149/p1-s2",
    "licence": "CC BY-SA (UFAL, Charles University)",
    "convert": "ok",
-   "n_tokens": 398,
+   "n_tokens": 425,
+   "decode": "beam 8 + bar-sum rerank",
    "hit_max_len": false,
    "pred_engraved": "ok",
    "truth_engraved": "ok",
-   "ned": 0.03367875647668394,
-   "ed": 26,
-   "symbols": 772,
-   "classes": "no note-level mistake found; the 26 remaining edits are marks such as slurs, beams, ornaments or text",
+   "ned": 0.022900763358778626,
+   "ed": 18,
+   "symbols": 786,
+   "classes": "no note-level mistake; marks differ: 5 x dynamics missing; 1 x pedal missing; 1 x hairpin missing",
    "examples": []
   },
   {
@@ -201,38 +205,37 @@
    "source": "OLiMPiC synthetic picture of the same line",
    "licence": "CC BY-SA (UFAL, Charles University)",
    "convert": "ok",
-   "n_tokens": 424,
+   "n_tokens": 437,
+   "decode": "beam 8 + bar-sum rerank",
    "hit_max_len": false,
    "pred_engraved": "ok",
    "truth_engraved": null,
-   "ned": 0.03225806451612903,
-   "ed": 25,
-   "symbols": 775,
-   "classes": "no note-level mistake found; the 25 remaining edits are marks such as slurs, beams, ornaments or text",
+   "ned": 0.008827238335435058,
+   "ed": 7,
+   "symbols": 793,
+   "classes": "no note-level mistake; marks differ: 5 x dynamics missing; 1 x pedal added",
    "examples": []
   },
   {
    "id": "o0625",
    "set": "olimpic",
    "why": "tuplets: 63 notes inside tuplets plus 33 chord tones",
+   "note": "Read the engraving: the truth draws tuplet brackets without a number, the model writes explicit 3-in-the-time-of-2 tuplets. The notes and chords are the same; the large OMR-NED comes from how the tuplets are written (checked by eye on the engraving, not by a separate script).",
    "image": "/data/nfs/datasets/historical-omr/calibration/olimpic-scanned-calib/images/o0625.png",
    "gt": "/data/nfs/datasets/historical-omr/calibration/olimpic-scanned-calib/gt/o0625.musicxml",
    "source": "OLiMPiC scanned tuning line, samples/6474359/p9-s2",
    "licence": "CC BY-SA (UFAL, Charles University)",
    "convert": "ok",
-   "n_tokens": 406,
+   "n_tokens": 349,
+   "decode": "beam 8 + bar-sum rerank",
    "hit_max_len": false,
    "pred_engraved": "ok",
    "truth_engraved": "ok",
-   "ned": 0.21717791411042944,
-   "ed": 177,
-   "symbols": 815,
-   "classes": "6 x note or chord missing; 5 x note or chord added; 2 x rest missing; 1 x number of bars wrong",
-   "examples": [
-    "2 bars read as 3",
-    "a bar added after bar 1",
-    "beat 3: rest 8th (3:2) not read"
-   ]
+   "ned": 0.3385416666666667,
+   "ed": 260,
+   "symbols": 768,
+   "classes": "no note-level mistake; marks differ: 2 x hairpin missing",
+   "examples": []
   },
   {
    "id": "o0625.twin",
@@ -244,19 +247,16 @@
    "source": "OLiMPiC synthetic picture of the same line",
    "licence": "CC BY-SA (UFAL, Charles University)",
    "convert": "ok",
-   "n_tokens": 360,
+   "n_tokens": 343,
+   "decode": "beam 8 + bar-sum rerank",
    "hit_max_len": false,
    "pred_engraved": "ok",
    "truth_engraved": null,
-   "ned": 0.5013054830287206,
-   "ed": 384,
-   "symbols": 766,
-   "classes": "5 x note or chord missing; 2 x rest missing; 2 x note or chord added; 1 x number of bars wrong",
-   "examples": [
-    "2 bars read as 3",
-    "a bar added after bar 1",
-    "beat 3: rest 8th (3:2) not read"
-   ]
+   "ned": 0.007853403141361256,
+   "ed": 6,
+   "symbols": 764,
+   "classes": "no note-level mistake; marks differ: 4 x articulation missing; 2 x hairpin missing",
+   "examples": []
   },
   {
    "id": "o0255",
@@ -267,18 +267,19 @@
    "source": "OLiMPiC scanned tuning line, samples/6589315/p2-s2",
    "licence": "CC BY-SA (UFAL, Charles University)",
    "convert": "ok",
-   "n_tokens": 312,
+   "n_tokens": 310,
+   "decode": "beam 8 + bar-sum rerank",
    "hit_max_len": false,
    "pred_engraved": "ok",
    "truth_engraved": "ok",
-   "ned": 0.5221088435374149,
-   "ed": 307,
-   "symbols": 588,
-   "classes": "17 x half or double length (one flag or beam); 3 x rest with wrong length; 1 x one staff step off (line or space)",
+   "ned": 0.07180385288966724,
+   "ed": 41,
+   "symbols": 571,
+   "classes": "4 x wrong sharp, flat or natural; 1 x one staff step off (line or space)",
    "examples": [
-    "beat 1: rest 8th read as rest dotted 8th",
-    "beat 1.75: D6 16th read as D6 32nd",
-    "beat 2: E6 16th read as E6 32nd"
+    "beat 2.5: E4 8th read as E#4 8th",
+    "beat 3: E4 quarter read as E#4 quarter",
+    "beat 4: A5 8th read as Ab5 8th"
    ]
   },
   {
@@ -291,14 +292,15 @@
    "source": "OLiMPiC synthetic picture of the same line",
    "licence": "CC BY-SA (UFAL, Charles University)",
    "convert": "ok",
-   "n_tokens": 308,
+   "n_tokens": 316,
+   "decode": "beam 8 + bar-sum rerank",
    "hit_max_len": false,
    "pred_engraved": "ok",
    "truth_engraved": null,
-   "ned": 0.027874564459930314,
-   "ed": 16,
-   "symbols": 574,
-   "classes": "no note-level mistake found; the 16 remaining edits are marks such as slurs, beams, ornaments or text",
+   "ned": 0.026041666666666668,
+   "ed": 15,
+   "symbols": 576,
+   "classes": "no note-level mistake; marks differ: 2 x ornament missing; 2 x articulation missing; 1 x words missing",
    "examples": []
   },
   {
@@ -310,14 +312,15 @@
    "source": "OLiMPiC scanned tuning line, samples/6264558/p2-s3",
    "licence": "CC BY-SA (UFAL, Charles University)",
    "convert": "ok",
-   "n_tokens": 209,
+   "n_tokens": 211,
+   "decode": "beam 8 + bar-sum rerank",
    "hit_max_len": false,
    "pred_engraved": "ok",
    "truth_engraved": "ok",
-   "ned": 0.06631299734748011,
-   "ed": 25,
-   "symbols": 377,
-   "classes": "no note-level mistake found; the 25 remaining edits are marks such as slurs, beams, ornaments or text",
+   "ned": 0.06349206349206349,
+   "ed": 24,
+   "symbols": 378,
+   "classes": "no note-level mistake; marks differ: 6 x pedal missing",
    "examples": []
   },
   {
@@ -330,14 +333,15 @@
    "source": "OLiMPiC synthetic picture of the same line",
    "licence": "CC BY-SA (UFAL, Charles University)",
    "convert": "ok",
-   "n_tokens": 209,
+   "n_tokens": 211,
+   "decode": "beam 8 + bar-sum rerank",
    "hit_max_len": false,
    "pred_engraved": "ok",
    "truth_engraved": null,
-   "ned": 0.06631299734748011,
-   "ed": 25,
-   "symbols": 377,
-   "classes": "no note-level mistake found; the 25 remaining edits are marks such as slurs, beams, ornaments or text",
+   "ned": 0.06349206349206349,
+   "ed": 24,
+   "symbols": 378,
+   "classes": "no note-level mistake; marks differ: 6 x pedal missing",
    "examples": []
   },
   {
@@ -350,17 +354,18 @@
    "licence": "CC BY-SA (UFAL, Charles University)",
    "convert": "ok",
    "n_tokens": 356,
+   "decode": "beam 8 + bar-sum rerank",
    "hit_max_len": false,
    "pred_engraved": "ok",
    "truth_engraved": "ok",
-   "ned": 0.2407108239095315,
-   "ed": 149,
-   "symbols": 619,
-   "classes": "14 x plain notes read as a tuplet",
+   "ned": 0.09849749582637729,
+   "ed": 59,
+   "symbols": 599,
+   "classes": "3 x plain notes read as a tuplet",
    "examples": [
-    "beat 3: A3 8th read as A3 8th (3:2)",
-    "beat 3: F4 8th read as F4 8th (3:2)",
-    "beat 3: A4 8th read as A4 8th (3:2)"
+    "beat 1: C3 8th read as C3 8th (3:2)",
+    "beat 1.5: C3 quarter read as C3 quarter (3:2)",
+    "beat 2.5: C3 8th read as C3 8th (3:2)"
    ]
   },
   {
@@ -373,17 +378,18 @@
    "source": "OLiMPiC synthetic picture of the same line",
    "licence": "CC BY-SA (UFAL, Charles University)",
    "convert": "ok",
-   "n_tokens": 341,
+   "n_tokens": 350,
+   "decode": "beam 8 + bar-sum rerank",
    "hit_max_len": false,
    "pred_engraved": "ok",
    "truth_engraved": null,
-   "ned": 0.09427609427609428,
-   "ed": 56,
-   "symbols": 594,
-   "classes": "2 x plain notes read as a tuplet",
+   "ned": 0.005076142131979695,
+   "ed": 3,
+   "symbols": 591,
+   "classes": "2 x tuplet read as plain notes",
    "examples": [
-    "beat 1: C3 8th read as C3 8th (3:2)",
-    "beat 1.5: C3 quarter read as C3 quarter (3:2)"
+    "beat 2.33: F4 quarter (3:2) read as F4 quarter",
+    "beat 2.33: A4 quarter (3:2) read as A4 quarter"
    ]
   },
   {
@@ -395,7 +401,8 @@
    "source": "https://api.digitale-sammlungen.de/iiif/image/v2/bsb00001259_00030/full/full/0/default.jpg (box [335, 284, 3229, 803])",
    "licence": "PDM-1.0 (Bavarian State Library), no true score",
    "convert": "ok",
-   "n_tokens": 267,
+   "n_tokens": 266,
+   "decode": "beam 8 + bar-sum rerank",
    "hit_max_len": false,
    "pred_engraved": "ok",
    "classes": "no true score for an old scan: nothing is scored"
@@ -409,7 +416,8 @@
    "source": "https://api.digitale-sammlungen.de/iiif/image/v2/bsb00001797_00005/full/full/0/default.jpg (box [164, 438, 2264, 913])",
    "licence": "PDM-1.0 (Bavarian State Library), no true score",
    "convert": "ok",
-   "n_tokens": 266,
+   "n_tokens": 256,
+   "decode": "beam 8 + bar-sum rerank",
    "hit_max_len": false,
    "pred_engraved": "ok",
    "classes": "no true score for an old scan: nothing is scored"
@@ -423,7 +431,8 @@
    "source": "https://archive.org/download/turnpikegatecomi00mazz/page/n167_w2000.jpg (box [248, 660, 2992, 1172])",
    "licence": "IMSLP-page-PD-claim (Bavarian State Library), no true score",
    "convert": "ok",
-   "n_tokens": 89,
+   "n_tokens": 80,
+   "decode": "beam 8 + bar-sum rerank",
    "hit_max_len": false,
    "pred_engraved": "ok",
    "classes": "no true score for an old scan: nothing is scored"

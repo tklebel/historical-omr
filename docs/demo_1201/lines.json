@@ -3,7 +3,7 @@
  "lines": [
   {"id": "o0930", "set": "olimpic", "why": "easy: a plain two-hand line with 19 chord tones, read without a single error by the 40k model"},
   {"id": "o0474", "set": "olimpic", "why": "dense chords: 77 chord tones in 399 symbols"},
-  {"id": "o0625", "set": "olimpic", "why": "tuplets: 63 notes inside tuplets plus 33 chord tones"},
+  {"id": "o0625", "set": "olimpic", "why": "tuplets: 63 notes inside tuplets plus 33 chord tones", "note": "Read the engraving: the truth draws tuplet brackets without a number, the model writes explicit 3-in-the-time-of-2 tuplets. The notes and chords are the same; the large OMR-NED comes from how the tuplets are written (checked by eye on the engraving, not by a separate script)."},
   {"id": "o0255", "set": "olimpic", "why": "dirty scan: grey paper and the most speckle noise in the tuning list; the model fails here"},
   {"id": "o0300", "set": "olimpic", "why": "typical: the line closest to the median per-line error of the set (about 0.066)"},
   {"id": "o1135", "set": "olimpic", "why": "hard: about 0.3 in the full evaluation run, tuplets and chords on a long line (the same line the 11-29 check used)"},

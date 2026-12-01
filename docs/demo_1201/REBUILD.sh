@@ -21,7 +21,7 @@ if [ ! -f "$WORK/decoded.jsonl" ]; then
     for g in 2 3 0 1; do
       used=$(nvidia-smi -i $g --query-gpu=memory.used --format=csv,noheader,nounits); tot=$(nvidia-smi -i $g --query-gpu=memory.total --format=csv,noheader,nounits)
       [ $((tot - used)) -ge 12000 ] || continue
-      if flock -n /tmp/curve_watch_gpu$g.lock env CUDA_VISIBLE_DEVICES=$g "$GPUPY" ops/demo_page.py "$RUN" "$WORK" --decode-only; then done_=1; break; fi
+      if flock -n /tmp/curve_watch_gpu$g.lock env CUDA_VISIBLE_DEVICES=$g "$GPUPY" ops/demo_page.py "$RUN" "$WORK" --decode-only ${DEMO_DECODE_FLAG:-}; then done_=1; break; fi
     done
     [ $done_ = 1 ] || sleep 20
   done
