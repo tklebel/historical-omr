@@ -123,8 +123,7 @@ Lost tuplets stay the largest kind. A post-decode rule that infers tuplets from 
 
 ## Automatic refreshes
 The atlas follows the best scored model with predictions (watcher every 15 minutes).
-- 2026-12-01 12:51Z automatic refresh: best scored model hero1.mix50.s0.avgB.beam8rerank.vreset (OLiMPiC 0.0948, SMB 0.0807, result files) added to the atlas and to docs/error_atlas_olimpic.html (numbers in the sections above are not updated automatically).
-- 2026-12-01 12:56Z automatic refresh: best scored model hero1.mix50.s0.avgB.beam8rerank.vreset (OLiMPiC 0.0948, SMB 0.0807, result files) added to the atlas and to docs/error_atlas_olimpic.html (numbers in the sections above are not updated automatically).
+- 2026-12-01 12:56Z automatic refresh (the voice-reset label fixed after a first run at 12:51Z): best scored model hero1.mix50.s0.avgB.beam8rerank.vreset (OLiMPiC 0.0948, SMB 0.0807, result files) added to the atlas and to docs/error_atlas_olimpic.html (numbers in the sections above are not updated automatically).
 
 ## Limits
 - The kinds are a heuristic alignment, not the scorer. Voices, ties and marks are not compared.
