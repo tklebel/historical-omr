@@ -1,7 +1,7 @@
 #!/bin/bash
 # GPU job: one arm of the issue-138 GRPO pilot on one H100 (idle queue), then decode OLiMPiC scanned tuning with the frozen decoder.
 # usage: sbatch jobs/musica/grpo_arm.slurm <arm A|B|C> <start run name in omr-runs> <seed> [tree]   (tree default: grpo-tree2 = branch exp/138-grpo-pilot2)
-# sweep cells: TAG=cw1 LR=1e-5 WEIGHTS=bar_sum=0.1,tie_pitch=0.05 TEMP=1.2 (arm C only for WEIGHTS). Output folder grpo.${TAG:-arm}.<start>.s<seed>.
+# sweep cells (DRIFT=0.15 relaxes the 5% held-out drift stop): TAG=cw1 LR=1e-5 WEIGHTS=bar_sum=0.1,tie_pitch=0.05 TEMP=1.2 (arm C only for WEIGHTS). Output folder grpo.${TAG:-arm}.<start>.s<seed>.
 # arms: A continued supervised (train_smt, lr 1e-4, its own 16k lines), S supervised on the same fresh lines, lr and steps as B and C (grpo_smt.py --arm S), B/C GRPO. Env: FRESH=<sources>, STEPS, GPU_H.
 # A: continued supervised train_smt from the start (steps = start + SUP_STEPS, same GPU time as B and C at SUP_STEPS/30000 h);  B, C: train/grpo_smt.py --max-gpu-hours $GPU_H.
 # A preempted job is resubmitted with the same arguments: both trainers resume from last.pt of the arm's folder.
@@ -23,7 +23,7 @@ if [ "$arm" = A ]; then
     --steps $((n + SUP_STEPS)) --age $age --target $target --no-wandb --issue 138 --out $out >> $out/train.log 2>&1; rc=$?
 else
   mkdir -p $out
-  python train/grpo_smt.py --init $start --arm $arm --seed $seed --steps ${STEPS:-3000} --max-gpu-hours $GPU_H ${FRESH:+--fresh $FRESH} ${LR:+--lr $LR} ${WEIGHTS:+--weights $WEIGHTS} ${TEMP:+--temperature $TEMP} --out $out >> $out/train.log 2>&1; rc=$?
+  python train/grpo_smt.py --init $start --arm $arm --seed $seed --steps ${STEPS:-3000} --max-gpu-hours $GPU_H ${FRESH:+--fresh $FRESH} ${LR:+--lr $LR} ${WEIGHTS:+--weights $WEIGHTS} ${TEMP:+--temperature $TEMP} ${DRIFT:+--max-drift $DRIFT} --out $out >> $out/train.log 2>&1; rc=$?
 fi
 echo "EXIT_CODE $rc" >> $out/train.log
 [ $rc -eq 0 ] || exit $rc
