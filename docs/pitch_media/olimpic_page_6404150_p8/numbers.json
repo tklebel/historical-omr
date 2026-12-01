@@ -52,5 +52,16 @@
  },
  "ours": "hero1.mix50.s0.avgB.beam8rerank + voice reset (harness result file data/eval/results/hero1.mix50.s0.avgB.beam8rerank.vreset); homr 0.7.1 (data/eval/results/homr-0.7.1); per-line numbers are the harness's, the summed NED is the sum of edits over the sum of symbols",
  "note": "only the systems of this page that are in the tuning set are included (the others of the page are in other tiers); no source page image is in the OLiMPiC data, scan.png stacks the line crops; audio capped at 60 s",
- "errors_note": "errors = the scorer's edit distance (musicdiff); the symbol count is truth_symbols"
+ "errors_note": "errors = the scorer's edit distance (musicdiff); the symbol count is truth_symbols",
+ "homr_marks": {
+  "errors_marked": 58,
+  "missing_marked_in_truth": 58,
+  "diff_cost_check": 392
+ },
+ "ours_marks": {
+  "errors_marked": 6,
+  "missing_marked_in_truth": 6,
+  "diff_cost_check": 24
+ },
+ "marked_note": "errors_marked: notes and rests drawn red in <who>_marked.svg: wrong or extra notes and notes whose length, articulation or other decoration differs (musicdiff mark_diffs, same diff as the error count); missing_marked_in_truth: notes red in truth_missing_vs_<who>.svg (missing in the prediction). Errors on slurs, dynamics, clefs, barlines are in errors but are not coloured notes. Whole page: diff run on the concatenated score, so its cost can differ by a few from the sum of the line costs."
 }

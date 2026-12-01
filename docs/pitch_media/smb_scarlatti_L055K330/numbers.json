@@ -10,7 +10,10 @@
   "edit_distance": 31,
   "omr_ned_line": 0.25203252032520324,
   "source": "same musicdiff call as the harness (ops/demo_page.py score_lines); homr 0.7.1 was never scored on SMB, so there is no result file",
-  "errors": 31
+  "errors": 31,
+  "errors_marked": 21,
+  "missing_marked_in_truth": 21,
+  "diff_cost_check": 31
  },
  "ours_full_stack": {
   "model": "hero1.mix50.s0.avgB.beam8rerank + voice reset",
@@ -25,7 +28,11 @@
     "wrong slur": 1
    }
   },
-  "errors": 2
+  "errors": 2,
+  "errors_marked": 0,
+  "missing_marked_in_truth": 0,
+  "diff_cost_check": 2
  },
- "errors_note": "errors = the scorer's edit distance (musicdiff); the symbol count is truth_symbols"
+ "errors_note": "errors = the scorer's edit distance (musicdiff); the symbol count is truth_symbols",
+ "marked_note": "errors_marked: notes and rests drawn red in <who>_marked.svg: wrong or extra notes and notes whose length, articulation or other decoration differs (musicdiff mark_diffs, same diff as the error count); missing_marked_in_truth: notes red in truth_missing_vs_<who>.svg (missing in the prediction). Errors on slurs, dynamics, clefs, barlines are in errors but are not coloured notes. Whole page: diff run on the concatenated score, so its cost can differ by a few from the sum of the line costs."
 }

@@ -23,7 +23,10 @@
    }
   },
   "source": "harness result file",
-  "errors": 76
+  "errors": 76,
+  "errors_marked": 11,
+  "missing_marked_in_truth": 11,
+  "diff_cost_check": 76
  },
  "ours_full_stack": {
   "model": "hero1.mix50.s0.avgB.beam8rerank + voice reset",
@@ -35,7 +38,11 @@
    "gt_numsyms": 101,
    "error_kinds": {}
   },
-  "errors": 0
+  "errors": 0,
+  "errors_marked": 0,
+  "missing_marked_in_truth": 0,
+  "diff_cost_check": 0
  },
- "errors_note": "errors = the scorer's edit distance (musicdiff); the symbol count is truth_symbols"
+ "errors_note": "errors = the scorer's edit distance (musicdiff); the symbol count is truth_symbols",
+ "marked_note": "errors_marked: notes and rests drawn red in <who>_marked.svg: wrong or extra notes and notes whose length, articulation or other decoration differs (musicdiff mark_diffs, same diff as the error count); missing_marked_in_truth: notes red in truth_missing_vs_<who>.svg (missing in the prediction). Errors on slurs, dynamics, clefs, barlines are in errors but are not coloured notes. Whole page: diff run on the concatenated score, so its cost can differ by a few from the sum of the line costs."
 }
