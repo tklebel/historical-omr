@@ -1,0 +1,21 @@
+{
+ "item": "N_V_36_03",
+ "archive": "ARCHE (Austrian Centre for Digital Humanities), Gustav Mahler Archive of the Internationale Gustav Mahler Gesellschaft, collection https://arche.acdh.oeaw.ac.at/browser/metadata/937837",
+ "page_url": "https://arche.acdh.oeaw.ac.at/api/973406",
+ "page_handle": [
+  "https://hdl.handle.net/21.11115/0000-0017-54EC-F"
+ ],
+ "source_title": "Der Trauermarsch der V. Symphonie [handschriftliche Bearbeitung für Klavier zu zwei Händen]",
+ "source_record_url": "https://arche.acdh.oeaw.ac.at/api/973403",
+ "source_handle": [
+  "https://hdl.handle.net/21.11115/0000-0014-0FE3-A"
+ ],
+ "archive_description_de": "Werktitel: Symphonie Nr. 5 für Orchester (1901–1903, rev. 1904, 1905, 1911) GMW 44. Format: Kopie. Kategorie: Manuskript. Bewahrungsort: Internationale Gustav Mahler Gesellschaft. Personen/Institutionen: Bearbeitung: Enguerrand Friedrich Lühl. Seiten: 10. Kommentar: Kopie einer handschriftlichen Bearbeitung zu des ersten Satzes der Fünften Symphonie für Klavier zu zwei Händen, eingerichtet von Enguerrand Friedrich Lühl; paginiert S. 152–162; aus Lühl Werkverzeichnis (LWV) 46 (August 1996).",
+ "library_url": [
+  "https://www.gustav-mahler.org/libraryid/12382"
+ ],
+ "licence_page_image": "Public Domain Mark 1.0",
+ "licence_source_record": "In Copyright (rightsstatements.org InC)",
+ "access": "public",
+ "downloaded_original": "/data/nfs/datasets/historical-omr/eval-external/archives/N_V_36/N_V_36_03.tif"
+}

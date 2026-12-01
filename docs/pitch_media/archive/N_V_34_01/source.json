@@ -1,0 +1,21 @@
+{
+ "item": "N_V_34_01",
+ "archive": "ARCHE (Austrian Centre for Digital Humanities), Gustav Mahler Archive of the Internationale Gustav Mahler Gesellschaft, collection https://arche.acdh.oeaw.ac.at/browser/metadata/937837",
+ "page_url": "https://arche.acdh.oeaw.ac.at/api/973379",
+ "page_handle": [
+  "https://hdl.handle.net/21.11115/0000-0017-54DD-0"
+ ],
+ "source_title": "Death in Venice [gekürzte Bearbeitung des „Adagietto“ für Klavier zu zwei Händen]",
+ "source_record_url": "https://arche.acdh.oeaw.ac.at/api/973380",
+ "source_handle": [
+  "https://hdl.handle.net/21.11115/0000-0014-0FE1-C"
+ ],
+ "archive_description_de": "Werktitel: Symphonie Nr. 5 für Orchester (1901–1903, rev. 1904/05, 1911), 4. Adagietto. Sehr langsam (1902?) GMW 44d. Format: Kopie. Kategorie: Druckerzeugnis mit handschriftlichen Eintragungen. Bewahrungsort: Internationale Gustav Mahler Gesellschaft. Personen/Institutionen: Bearbeitung: Matthew Oxford.  Portland Publications. Seiten: 2. Kommentar: Kopie einer gekürzten Bearbeitung des vierten Satzes des Fünften Symphonie (Adagietto) für Klavier zu zwei Händen; eingerichtet von Matthew Oxford; Portland Publications; Sammlung „Pop go the Classics Vol. 2. Great Movie Themes arranged for Piano“.",
+ "library_url": [
+  "https://www.gustav-mahler.org/libraryid/12379"
+ ],
+ "licence_page_image": "Public Domain Mark 1.0",
+ "licence_source_record": "In Copyright (rightsstatements.org InC)",
+ "access": "public",
+ "downloaded_original": "/data/nfs/datasets/historical-omr/eval-external/archives/N_V_34/N_V_34_01.tif"
+}

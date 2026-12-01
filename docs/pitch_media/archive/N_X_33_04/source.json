@@ -1,0 +1,22 @@
+{
+ "item": "N_X_33_04",
+ "archive": "ARCHE (Austrian Centre for Digital Humanities), Gustav Mahler Archive of the Internationale Gustav Mahler Gesellschaft, collection https://arche.acdh.oeaw.ac.at/browser/metadata/937837",
+ "page_url": "https://arche.acdh.oeaw.ac.at/api/981813",
+ "page_handle": [
+  "https://hdl.handle.net/21.11115/0000-0014-2089-B"
+ ],
+ "source_title": "X. Mahler [Manuskript einer unvollständigen Bearbeitung des 1. Satzes für Klavier zu zwei Händen]",
+ "source_record_url": "https://arche.acdh.oeaw.ac.at/api/981809",
+ "source_handle": [
+  "https://hdl.handle.net/21.11115/0000-0014-4249-E"
+ ],
+ "archive_description_de": "Werktitel: Symphonie Nr. 10 für Orchester (1910) GMW F58, Symphonie Nr. 10 für Orchester (1910), 1. Adagio GMW F58a. Format: Original. Kategorie: Manuskript. Bewahrungsort: Internationale Gustav Mahler Gesellschaft.   . Seiten: 5. Kommentar: Manuskript einer Bearbeitung des ersten Satzes (Adagio) für Klavier zu zwei Händen (Bleistift); von Beginn bis inkl. Takt 111; nicht genannt/e Bearbeiter*in, vermutlich von Erwin Ratz.",
+ "library_url": [
+  "https://www.gustav-mahler.org/archiv/musikalische_quellen_n/N_X_33.pdf",
+  "https://www.gustav-mahler.org/libraryid/14515"
+ ],
+ "licence_page_image": "Public Domain Mark 1.0",
+ "licence_source_record": "CC BY 4.0",
+ "access": "public",
+ "downloaded_original": "/data/nfs/datasets/historical-omr/eval-external/archives/N_X_33/N_X_33_04.tif"
+}

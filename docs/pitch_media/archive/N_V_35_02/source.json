@@ -1,0 +1,21 @@
+{
+ "item": "N_V_35_02",
+ "archive": "ARCHE (Austrian Centre for Digital Humanities), Gustav Mahler Archive of the Internationale Gustav Mahler Gesellschaft, collection https://arche.acdh.oeaw.ac.at/browser/metadata/937837",
+ "page_url": "https://arche.acdh.oeaw.ac.at/api/973390",
+ "page_handle": [
+  "https://hdl.handle.net/21.11115/0000-0017-54E3-8"
+ ],
+ "source_title": "Adagietto der V. Symphonie [handschriftliche Bearbeitung für Klavier zu zwei Händen]",
+ "source_record_url": "https://arche.acdh.oeaw.ac.at/api/973389",
+ "source_handle": [
+  "https://hdl.handle.net/21.11115/0000-0014-0FE2-B"
+ ],
+ "archive_description_de": "Werktitel: Symphonie Nr. 5 für Orchester (1901–1903, rev. 1904/05, 1911), 4. Adagietto. Sehr langsam (1902?) GMW 44d. Format: Original. Kategorie: Manuskript. Bewahrungsort: Internationale Gustav Mahler Gesellschaft. Personen/Institutionen: Bearbeitung: Enguerrand Friedrich Lühl. Seiten: 5. Kommentar: Kopie einer handschriftlichen Bearbeitung des vierten Satzes der Fünften Symphonie (Adagietto) für Klavier zu zwei Händen, eingerichtet von Enguerrand Friedrich Lühl; auf dem Deckblatt Vermerk mit Bleistift „s. Bf 11.5.1998“; paginiert S. 130–134; datiert Paris 16–19.1.1996.",
+ "library_url": [
+  "https://www.gustav-mahler.org/libraryid/12381"
+ ],
+ "licence_page_image": "Public Domain Mark 1.0",
+ "licence_source_record": "In Copyright (rightsstatements.org InC)",
+ "access": "public",
+ "downloaded_original": "/data/nfs/datasets/historical-omr/eval-external/archives/N_V_35/N_V_35_02.tif"
+}
