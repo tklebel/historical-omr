@@ -1,0 +1,6 @@
+{
+ "v2 run on tuning from stored n-best (8 systems)": "candidate union identical to E19; hyp stats, reset, extras, distances recomputed by the v2 code",
+ "forced log-probs": "reused from E19 (five-beam pool: GPU arrays of the v1 check; P8-only strings: pippi CPU); forced.py is the unchanged v1 module (bit-identical on GPU in the v1 check)",
+ "reset: frame vs E19 training frame": "rows equal True; 0 of 256 model features differ; frozen-model picks equal on 1396/1396; pipeline rerank stage equals direct scoring on 1396/1396",
+ "noreset: frame vs E19 training frame": "rows equal True; 0 of 256 model features differ; frozen-model picks equal on 1396/1396; pipeline rerank stage equals direct scoring on 1396/1396"
+}
