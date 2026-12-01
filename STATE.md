@@ -30,6 +30,8 @@ THE SINGLE NEXT STEP (2026-12-01T09:30Z, date -u): read the first long-RL weight
 ENDS WHEN: M5 (a model beats every reproduced baseline on confirmation-dev) and M6 (sealed test opened once, claim table generated and audited).
 
 
+docs-refresh 2026-12-01: pickup test before 2.4, after 2.9, 5 readers, 3 rounds (rounds 3.0, 3.2, 2.9; below the 4.0 bar; lowest marks ask for a setup that works without the lab data and a person to call, which the README cannot promise; contradictions between README and STATE were removed). Day report page: 2.7, 2.7, 2.8 over 3 rounds.
+
 ## HISTORY: dated entries up to 2026-11-27 are in STATE_LOG_20261127.md; older ones in STATE_ARCHIVE.md. New dated entries go below this line (newest first).
 
 ### Moved from the top block on 2026-12-01T09:00Z (older DOING NOW lines and done items, newest first)
