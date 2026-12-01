@@ -190,7 +190,7 @@ def decode(a):
     run = Path(a.run)
     check_height(run, HEIGHT)
     target = run_target(run)
-    assert target in ("lmx", "kern"), f"target {target} not wired in the page reader (lmx or kern)"
+    assert target in ("lmx", "lmxplus", "kern"), f"target {target} not wired in the page reader (lmx, lmxplus or kern)"
     manifest = read_jsonl(a.manifest)
     systems = json.loads(Path(a.systems).read_text())
     out = Path(a.out)
@@ -216,7 +216,7 @@ def decode(a):
             for (k, _), s, fi in zip(chunk, seq.tolist(), fin.tolist()):
                 toks = [i2w[t] for t in s[1:]]
                 toks = toks[: toks.index("<eos>")] if "<eos>" in toks else toks
-                text = {"lmx": " ".join(t for t in toks if t != "<pad>")} if target == "lmx" else {"ekern": detokenize(toks)}
+                text = {"lmx": " ".join(t for t in toks if t != "<pad>")} if target != "kern" else {"ekern": detokenize(toks)}
                 f.write(json.dumps({"key": k, **text, "n_tokens": len(toks), "hit_max_len": not fi}) + "\n")
             f.flush()
             print(f"{b + len(chunk)} / {len(jobs)}", flush=True)
@@ -267,7 +267,7 @@ def join(a):
     from train.predict_smt import convert_lines, run_target
     run = Path(a.run)
     target = run_target(run)
-    key = "lmx" if target == "lmx" else "ekern"
+    key = "ekern" if target == "kern" else "lmx"
     systems = json.loads(Path(a.systems).read_text())
     preds = {r["key"]: r for r in read_jsonl(a.preds)}
     out = Path(a.out)

@@ -8,6 +8,7 @@
 # A set whose data/eval/<set>/manifest.jsonl does not exist yet is scored with the manifest scorer only (no result file). Decodes use any artemis card 0-3 with
 # >= 12 GB free (one process per card, flock /tmp/curve_watch_gpu<i>.lock), else CPU.
 set -u
+export OMP_NUM_THREADS=8   # threads capped at 8
 RUN=$(readlink -f "$1"); MODEL=$2; SEED=$3
 ROOT=$(cd "$(dirname "$0")/.." && pwd); cd "$ROOT"
 MAIN=/data/nfs/ruggsea/historical-omr
@@ -25,14 +26,14 @@ decode_gpu_or_cpu() {   # args: manifest systems crops out
       if [ "$free" -ge 12000 ]; then
         exec 9>/tmp/curve_watch_gpu$i.lock
         if flock -n 9; then
-          echo "  decode on GPU $i"; CUDA_VISIBLE_DEVICES=$i run $PYG -I ops/page_reader.py decode "$RUN" "$@" | tail -n 1; return
+          echo "  decode on GPU $i"; OMP_NUM_THREADS=8 CUDA_VISIBLE_DEVICES=$i run $PYG -I ops/page_reader.py decode "$RUN" "$@" | tail -n 1; return
         fi
         exec 9>&-
       fi
     done
     sleep 20
   done
-  echo "  decode on CPU (no free card)"; CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=16 run $PYG -I ops/page_reader.py decode "$RUN" "$@" | tail -n 1
+  echo "  decode on CPU (no free card)"; CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=8 run $PYG -I ops/page_reader.py decode "$RUN" "$@" | tail -n 1
 }
 
 for set in $SETS; do
