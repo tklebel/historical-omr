@@ -148,7 +148,7 @@ def read(path: Path) -> dict:
         el = Counter()
         signs = set()
         ends = defaultdict(Fraction)
-        for child in meas:
+        for ci, child in enumerate(meas):
             if child.tag == "attributes":
                 d = _t(child, "divisions")
                 if d:
@@ -162,7 +162,7 @@ def read(path: Path) -> dict:
                     for s in ([int(num)] if num else range(1, max(n_staves, 2) + 1)):
                         cur["key"][s] = int(f) if f is not None else 0
                         if mi == 0:
-                            key_ev[s].append((pos, cur["key"][s]))
+                            key_ev[s].append((pos, ci, cur["key"][s]))
                 tm = child.find("time")
                 if tm is not None:
                     cur["time"] = f"{_t(tm, 'beats')}/{_t(tm, 'beat-type')}"
@@ -172,7 +172,7 @@ def read(path: Path) -> dict:
                         el["clef change"] += 1
                     cur["clef"][s] = f"{_t(clef, 'sign')}{_t(clef, 'line', '')}"
                     if mi == 0:
-                        clef_ev[s].append((pos, cur["clef"][s]))
+                        clef_ev[s].append((pos, ci, cur["clef"][s]))
             elif child.tag == "backup":
                 pos = max(Fraction(0), pos - Fraction(_t(child, "duration", "0")) / divs.get(child.get("_src", "0"), Fraction(1)))
             elif child.tag == "forward":
@@ -231,7 +231,8 @@ def read(path: Path) -> dict:
                             stop_tup.add(tkey)
                 tup_shown = open_tup.get(tkey) if tup else None     # True number printed, False show-number="none", None no tuplet mark
                 if mi == 0 and not grace and child.get("print-object") != "no":
-                    min_on[staff] = min(min_on.get(staff, on), on)
+                    if staff not in min_on or on < min_on[staff][0]:     # earliest onset and the file position of its first note
+                        min_on[staff] = (on, ci)
                 if nots is not None:      # one mark per printed sign: chord notes that repeat a sign add nothing
                     sv = (staff, _t(child, "voice", "1"), on)
                     for tp in nots.findall("tuplet"):
@@ -266,7 +267,7 @@ def read(path: Path) -> dict:
                     continue                     # not printed (filler rests and notes): time advances, nothing to read
                 info = {"id": child.get("id"), "on": on, "dur": dur, "staff": staff, "voice": voice,
                         "type": ty, "dots": len(child.findall("dot")), "tup": tup, "tup_shown": tup_shown, "shift": shift[staff],
-                        "trem": nots is not None and nots.find("ornaments/tremolo") is not None}
+                        "trem": nots is not None and any(x.get("type") in ("start", "stop") for x in nots.findall("ornaments/tremolo"))}
                 ends[(staff, voice)] = max(ends[(staff, voice)], on + dur)
                 if child.find("rest") is not None:
                     rests.append(info)
@@ -280,14 +281,15 @@ def read(path: Path) -> dict:
                     info.update(step=step, oct=octv, alter=alter, dia=octv * 7 + STEPS.index(step),
                                 midi=12 * (octv + 1) + [0, 2, 4, 5, 7, 9, 11][STEPS.index(step)] + alter)
                 notes.append(info)
-        for kind_, _, _ in signs:
+        for kind_, _, _ in sorted(signs, key=repr):
             el[kind_] += 1
         if head is None:
             head = {"key": dict(cur["key"]), "time": cur["time"], "clef": dict(cur["clef"])}
         elif mi == 0:   # each staff's own head: its clef and key at its first note or rest; a clef change later in bar 1 is not the head
             def at_start(ev, fs, s_):   # the last clef or key set at or before the staff's earliest onset
                 if s_ in min_on:
-                    ok = [v for p_, v in ev.get(s_, []) if p_ <= min_on[s_]]
+                    o0, c0 = min_on[s_]   # set before that onset, or at it but before its first note in the file
+                    ok = [v for p_, c_, v in ev.get(s_, []) if p_ < o0 or (p_ == o0 and c_ < c0)]
                     if ok:
                         return ok[-1]
                 return fs.get(s_)
