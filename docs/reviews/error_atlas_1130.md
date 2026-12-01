@@ -92,7 +92,7 @@ Hero is a 96,000-step checkpoint of a running job (a later checkpoint will be pi
 - In the per-line table the hero rows sit after each set's block of the other models (not at the end of the file); the other rows and all columns are unchanged.
 - Cold review of this section: /data/scratch/mangermaier/omr_err/stickler_hero/REPORT.md (no critical; the corrections above are from it). It also found the older sentence "136 of s1's 967 added notes from o0621" should read 148.
 
-## Best decode: hero1.mix50.s1 at step 96,000, greedy against beam 8 + bar-sum rerank (added 2026-12-01 11:30Z)
+## Best decode: hero1.mix50.s1 at step 96,000, greedy against beam 8 + bar-sum rerank (added 2026-12-01 about 11:00Z)
 The lowest OLiMPiC score with predictions in /data/nfs/datasets/historical-omr/runs/<model>/pred/ (#166) is hero1.mix50.s1.step96000.beam8rerank.txt: OLiMPiC 0.1170, SMB 0.0998. The best mean over both sets, the averaged weights hero1.mix50.s0.avgB (0.1199 / 0.0937), has no predictions there yet. To show what the decode changes, the same start's greedy output (hero1.mix50.s1.step96000: 0.1390 / 0.1070) is in the atlas too. One start, rule tuned on these lines ("txt" is the text-scorer variant of #165, about 0.001 from the plain rerank).
 
 | set | model | OMR-NED | notes right | Timing | Pitch | Harmony | Missing or extra |
