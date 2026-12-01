@@ -361,7 +361,7 @@ def _move_symbols(sym, lab, stats, rng, dy_max, dx_max):
         dy, dx = dys[k], dxs[k]
         if dy or dx:
             ty, tx = y + dy - 1, x + dx - 1
-            inside = 0 <= ty and 0 <= tx and ty + h + 2 <= lab.shape[0] and tx + w + 2 <= lab.shape[1]
+            inside = ty >= 0 and tx >= 0 and ty + h + 2 <= lab.shape[0] and tx + w + 2 <= lab.shape[1]
             if inside:
                 near = cv2.dilate(np.pad(own, 1).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
                 other = lab[ty : ty + h + 2, tx : tx + w + 2]
@@ -461,7 +461,7 @@ def degrade_v2(img: np.ndarray, rng: np.random.Generator, plan: dict | None = No
         alpha = alpha * (1 - s["mottle"] * _noise(rng, h, w, 0.25 * sp))
     if "bleed" in plan:
         s = plan["bleed"]
-        dout = cv2.distanceTransform(1 - (alpha > 0.5).astype(np.uint8), cv2.DIST_L2, 3)
+        dist_out = cv2.distanceTransform(1 - (alpha > 0.5).astype(np.uint8), cv2.DIST_L2, 3)
         k = np.zeros((max(3, int(0.25 * sp)) | 1,) * 2, np.float32)
         k[k.shape[0] // 2] = 1
         centre = (k.shape[1] / 2 - 0.5, k.shape[0] / 2 - 0.5)
@@ -469,8 +469,8 @@ def degrade_v2(img: np.ndarray, rng: np.random.Generator, plan: dict | None = No
         k = cv2.warpAffine(k, turn[0], k.shape[::-1]) + cv2.warpAffine(k, turn[1], k.shape[::-1])
         fibre = cv2.filter2D(rng.random((h, w), dtype=np.float32), -1, np.asarray(k / max(1e-6, float(k.sum())), np.float32))
         fibre = np.clip((fibre - fibre.mean()) / (fibre.std() + 1e-6) * 0.5 + 0.5, 0, 1)
-        halo = s["strength"] * np.exp(-dout / (s["reach"] * sp)) * np.clip((fibre - 0.45) * 4, 0, 1)
-        alpha = np.maximum(alpha, halo * (dout > 0))
+        halo = s["strength"] * np.exp(-dist_out / (s["reach"] * sp)) * np.clip((fibre - 0.45) * 4, 0, 1)
+        alpha = np.maximum(alpha, halo * (dist_out > 0))
 
     paper = np.ones((h, w), np.float32)
     if "paper" in plan:
