@@ -1,3 +1,4 @@
+# Counts with the rule BEFORE the unification (Tim, #53; barsum_measure_1124.md). The one shared rule is ops/barsum.py; ops/barsum_compare.py counts both.
 import json,sys,os
 from collections import Counter
 from fractions import Fraction as F
