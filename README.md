@@ -18,7 +18,7 @@ A test picture (OLiMPiC scanned, CC BY-SA, UFAL Charles University). The model m
 
 On 1,396 scanned piano lines used for development, three runs of our 50%-mix model score 0.157, 0.139 and 0.162 (lower is better) against 0.202 for homr 0.7.1. We added this mix and chose the training step while watching these lines, our originally planned runs had not met the target, and this is not yet a test on fresh data.
 
-Words used below. "Hero 1" is the name of our big training run. A "start" is one training run that differs from the others only in the random seed. "50%-mix" means half of the training lines of each pass are OLiMPiC synthetic lines and half are our own drawn lines. "Planned runs" are the three starts we set up first, which used only 6% OLiMPiC lines; the target we had set for them before training was a mean of at most 0.1816. "Round C" is our earlier model, an SMT. The headline numbers are the greedy ones (the plain decode); the decode path of the talk adds beam search and a rerank (section 3) and reads lower, see section 4.
+Words used below. "Hero 1" is the name of our big training run. A "start" is one training run that differs from the others only in the random seed. "50%-mix" means half of the training lines of each pass are OLiMPiC synthetic lines and half are our own drawn lines. "Planned runs" are the three starts we set up first, which used only 6% OLiMPiC lines; the target we had set for them before training was a mean of at most 0.1816. "Round C" is our earlier model, an SMT. The headline numbers are the greedy ones (the plain decode); the decode path of the talk adds beam search and a rerank (section 3). The best development numbers so far come from stacking three decode steps on the same models: averaged weights, rerank, a voice-block reset, then a per-line vote among the three starts (0.0897 on the 1,396 scanned lines, table in section 4; not audited, three decodes per line) and reads lower, see section 4.
 
 Caveats that go with every number in this README:
 
@@ -61,6 +61,8 @@ Our model: hero1.mix50 at step 96,000, three starts, one run each. Test sets:
 | ours, mix50 step 96k, greedy, start 0 / 1 / 2 | 0.1566 / 0.1390 / 0.1618 (mean 0.1525) | 0.1173 / 0.1070 / 0.1237 (mean 0.1160) | 0.1019 / 0.1011 / 0.1145 (mean 0.1058) |
 | same, beam 8, start 0 / 1 / 2 | 0.1533 / 0.1411 / 0.1591 (mean 0.1512) | start 0 only: 0.1158 | start 0 only: 0.0997 |
 | same, beam 8 + bar-sum rerank, start 0 / 1 / 2 | 0.1337 / 0.1186 / 0.1424 (mean 0.1316) | start 0 only: 0.1073 | start 0 only: 0.0829 |
+| **best so far:** averaged weights (96k to 256k) + beam 8 rerank + voice reset, start 0 / 1 / 2 (development result, not audited) | 0.0948 / 0.0937 / 0.0982 (mean 0.0955) | 0.0807 / 0.0859 / 0.0827 (mean 0.0831) | 0.0677 / 0.0698 / 0.0679 (mean 0.0685) |
+| **best decoding approach:** the same, then per line the output of the three starts closest to the other two (3 decodes per line; one system, one number; development result, not audited) | 0.0897 | 0.0805 | 0.0656 |
 | ours, 6% share runs (the planned ones), step 256k, their last point, start 0 / 1 / 2 | 0.2075 / 0.1994 / 0.2325 (mean 0.2131) | 0.1151 / 0.1031 / 0.1261 (mean 0.1148) | 0.1003 / 0.0940 / 0.1154 (mean 0.1032) |
 | ours, round C (SMT), 3 starts | mean 0.2043 (0.1967, 0.1998, 0.2164) | start 0 only: 0.1641 | start 0 only: 0.1372 |
 | ours, MuSViT 40,000-step quick test, 2 starts | 0.2096 and 0.1752 (previous best of ours before the 50% mix) | 0.1348 and 0.1236 | 0.1261 (start 1) |
