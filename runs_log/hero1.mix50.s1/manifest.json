@@ -1,0 +1,131 @@
+{
+ "issue": 140,
+ "recipe": "olimpic-synthetic-lmxplus:8219,rendered-plus-verovio-lmx:4110,rendered-plus-musescore-lmx:4109",
+ "lines": 16438,
+ "lines_used": 16438,
+ "target": "lmxplus",
+ "switch_step": null,
+ "seed": 1,
+ "steps": 1000000,
+ "batch": 16,
+ "lr": 0.0001,
+ "encoder": "musvit",
+ "encoder_lr": 2e-05,
+ "encoder_frozen": false,
+ "init_decoder": null,
+ "height": 256,
+ "max_len": 1512,
+ "params": 93978317,
+ "code_commit": "9bd8369207daa6738962b4fe0eb6e1b961d93d7f",
+ "code_dirty": "unknown: the tree was synced as files from that commit; code_md5 is the proof",
+ "code_md5": {
+  "train/train_smt.py": "cc056f98d6c8fc1363b8efde120656f4",
+  "train/degrade.py": "39e51ec81e0b4c5dcfa2d8ec935f0b46",
+  "train/tracking.py": "68a48738ba1b9c28eb8215e530c7f39f",
+  "train/height_guard.py": "a6f50b2b4a548a41c5ad17591fd60c8d",
+  "train/kern_target.py": "aa4e72853a0dbfff9ce26665da3a6c4f",
+  "train/lmx_target.py": "5fdbbf130ab224b846a03f993c5774db",
+  "train/encoder_musvit.py": "0d09c5e9d5ead8d5c2a01c42a56d6cda",
+  "train/vocab_bekern.json": "d0ad39dcd061706add7ffae1df899cc1",
+  "train/vocab_lmx.json": "499c831165d8fe0ac6f8dfe3b5b6a784",
+  "train/vocab_both.json": "f04af1d46222dae885ca4390606f4241",
+  "eval/harness.py": "10ed3e16fa0efc67529733c0fd1483d5"
+ },
+ "smt_commit": "20d8240",
+ "hardware": "NVIDIA H100",
+ "host": "n3020-033",
+ "job": "237294",
+ "data_ids_sha": "75b0b2c37e6126cc8f58a8c5999fa181a400037eee64d2aebbfce859e23bc899",
+ "age": "olimpic",
+ "age_share": 1.0,
+ "wandb": "off",
+ "step": 242000,
+ "target_tokens": 956198482,
+ "images": 3872000,
+ "gpu_hours": 9.01829802936978,
+ "flop_sample": [
+  [
+   28412445818880,
+   3817
+  ],
+  [
+   21518004142080,
+   4328
+  ],
+  [
+   32595688120320,
+   4362
+  ],
+  [
+   36768940474368,
+   3512
+  ],
+  [
+   35039326076928,
+   3273
+  ],
+  [
+   27886160150528,
+   4179
+  ],
+  [
+   28721593491456,
+   3412
+  ],
+  [
+   31733909176320,
+   3836
+  ],
+  [
+   23718250070016,
+   4123
+  ],
+  [
+   28261121376256,
+   4084
+  ],
+  [
+   31715845668864,
+   4464
+  ],
+  [
+   29610612203520,
+   3643
+  ],
+  [
+   32346205749248,
+   4314
+  ],
+  [
+   32884990132224,
+   3630
+  ],
+  [
+   24655805227008,
+   4244
+  ],
+  [
+   28378874322944,
+   4004
+  ],
+  [
+   29074344091648,
+   4156
+  ],
+  [
+   35070849982464,
+   4285
+  ],
+  [
+   28500542259200,
+   3757
+  ],
+  [
+   35192369758208,
+   4380
+  ]
+ ],
+ "status": "running",
+ "flops": 7.214184966190572e+18,
+ "flops_method": "FlopCounterMode fwd+bwd on the first 20 steps, per target token, x all target tokens"
+}

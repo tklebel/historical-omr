@@ -1,0 +1,113 @@
+{
+ "issue": 34,
+ "recipe": "olimpic-synthetic-lmx:1",
+ "lines": 8000,
+ "lines_used": 8000,
+ "target": "kern-lmx",
+ "switch_step": 26667,
+ "seed": 1,
+ "steps": 40000,
+ "batch": 16,
+ "lr": 0.0001,
+ "height": 256,
+ "max_len": 1512,
+ "params": 11024336,
+ "code_commit": "f3be6527865acf145dff2f154ec54bd6835b15e8",
+ "smt_commit": "20d8240",
+ "hardware": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+ "host": "hel",
+ "job": "hel:0:525772",
+ "data_ids_sha": "9e34c9dc8e15ed136e2b3eb54faef3fea15594dda0bd8bb1a17d277e77485f4f",
+ "age": "none",
+ "age_share": 0.0,
+ "wandb": "on",
+ "step": 40000,
+ "target_tokens": 195056275,
+ "images": 640000,
+ "gpu_hours": 0.7561964777443145,
+ "flop_sample": [
+  [
+   3941078204416,
+   4852
+  ],
+  [
+   4077002948608,
+   5215
+  ],
+  [
+   3938002927616,
+   5202
+  ],
+  [
+   4594611257344,
+   4995
+  ],
+  [
+   4497760059392,
+   5112
+  ],
+  [
+   4140510281728,
+   5155
+  ],
+  [
+   3607558946816,
+   5108
+  ],
+  [
+   4082082578432,
+   4443
+  ],
+  [
+   4169573662720,
+   5353
+  ],
+  [
+   4114530697216,
+   5531
+  ],
+  [
+   4056200249344,
+   4618
+  ],
+  [
+   3976374845440,
+   5468
+  ],
+  [
+   4425303523328,
+   4662
+  ],
+  [
+   4660618592256,
+   5358
+  ],
+  [
+   4031976308736,
+   5287
+  ],
+  [
+   4648852062208,
+   5508
+  ],
+  [
+   3841793785856,
+   4693
+  ],
+  [
+   4743812612096,
+   5190
+  ],
+  [
+   4430928084992,
+   5575
+  ],
+  [
+   4255551913984,
+   5109
+  ]
+ ],
+ "status": "done",
+ "flops": 1.6039981223124467e+17,
+ "flops_method": "FlopCounterMode fwd+bwd on the first 20 steps, per target token, x all target tokens"
+}
