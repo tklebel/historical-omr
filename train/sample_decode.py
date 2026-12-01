@@ -9,7 +9,7 @@ from fast_decode import _cross_kv, _step
 
 
 @torch.no_grad()
-def sample(model, enc, w2i, max_len, temperature=1.0, generator=None):
+def sample(model, enc, w2i, max_len, temperature=1.0, generator=None, prefix=None):
     """Returns (seq, finished, logp): seq (B, <=max_len) starts with <bos>, <pad> after <eos>; finished (B,) bool; logp (B,) the sum of
     the log-probabilities (at temperature 1) of the drawn tokens up to and including <eos>, for ranking answers."""
     b, device = enc.shape[0], enc.device
@@ -32,6 +32,8 @@ def sample(model, enc, w2i, max_len, temperature=1.0, generator=None):
             nxt = logits.argmax(-1)
         else:
             nxt = torch.multinomial(torch.softmax(logits / temperature, -1), 1, generator=generator)[:, 0]
+        if prefix is not None and t + 1 < prefix.shape[1]:   # issue #170: rows with prefix[:, t+1] >= 0 take that token instead of the drawn one
+            nxt = torch.where(prefix[:, t + 1] >= 0, prefix[:, t + 1], nxt)
         logp += torch.where(fin, torch.zeros_like(logp), lp.gather(1, nxt[:, None])[:, 0])
         nxt = torch.where(fin, torch.full_like(nxt, pad), nxt)
         out[:, t + 1] = nxt

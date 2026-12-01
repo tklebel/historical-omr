@@ -46,7 +46,8 @@ sys.path[:0] = [str(ROOT / "train")]
 from lmx_rewards import PILOT_WEIGHTS, RULES, reward   # noqa: E402
 from sample_decode import sample   # noqa: E402
 
-ARMS = {"B": {}, "C": PILOT_WEIGHTS, "S": {}}   # S: no sampling, no reward: cross-entropy on the same rows, lr and steps (the matched supervised control)
+ARMS = {"B": {}, "C": PILOT_WEIGHTS, "S": {}, "T1": {**PILOT_WEIGHTS, "tuplet": 0.10}}   # T1 (issue #170): C plus 0.10 x (1 - tuplet F1)
+RATIO_WORD = __import__("re").compile(r"^\d+in\d+$")   # S: no sampling, no reward: cross-entropy on the same rows, lr and steps (the matched supervised control)
 TARGETS = {"lmx": "lmx", "lmxplus": "lmxplus"}   # target -> field of a data row holding its text
 
 
@@ -78,6 +79,19 @@ def group_advantages(rewards: torch.Tensor, g: int, eps: float = 1e-4) -> torch.
     return ((r - r.mean(1, keepdim=True)) / (std + eps) * (std > 1e-8)).view(-1)
 
 
+def group_advantages_forced(rewards: torch.Tensor, g: int, forced: torch.Tensor, eps: float = 1e-4, clip: float = 3.0) -> torch.Tensor:
+    """Issue #170. As group_advantages, but the group mean and std come from the free answers only, so the forced answers (which copy
+    true tokens and so score higher) do not push the free answers down. A forced answer is measured against the free ones of its
+    picture and clipped to +-clip (the free std can be tiny). A group without forced answers gets exactly group_advantages."""
+    r, f = rewards.view(-1, g), forced.view(-1, g).float()
+    n = (1 - f).sum(1, keepdim=True).clamp(min=1)
+    mean = (r * (1 - f)).sum(1, keepdim=True) / n
+    std = (((r - mean) ** 2 * (1 - f)).sum(1, keepdim=True) / n).sqrt()
+    adv = (r - mean) / (std + eps)
+    adv = torch.where(f > 0, adv.clamp(-clip, clip), adv * (std > 1e-8))
+    return adv.view(-1)
+
+
 def token_logprobs(model, enc, seq: torch.Tensor) -> torch.Tensor:
     """log p of every token after <bos>: seq (N, T) -> (N, T-1), from one teacher-forced pass of the decoder over enc (N, ...)."""
     logits = model.forward_decoder(enc, seq[:, :-1]).logits.float()
@@ -91,7 +105,7 @@ def answer_mask(seq: torch.Tensor, eos: int) -> torch.Tensor:
     return (after == 0).float()
 
 
-def grpo_loss(model, ref, enc, enc_ref, seq, adv, eos, beta):
+def grpo_loss(model, ref, enc, enc_ref, seq, adv, eos, beta, pg_mask=None):
     """Policy-gradient term and KL to the frozen start model, both averaged over all answer tokens of the batch."""
     lp = token_logprobs(model, enc, seq)
     mask = answer_mask(seq, eos)
@@ -100,7 +114,7 @@ def grpo_loss(model, ref, enc, enc_ref, seq, adv, eos, beta):
     d = lp_ref - lp
     kl = (torch.exp(d) - d - 1) * mask   # k3 estimator, >= 0, unbiased for KL(model || ref) under the model's samples
     n = mask.sum().clamp(min=1)
-    pg = -(adv[:, None] * lp * mask).sum() / n
+    pg = -(adv[:, None] * lp * (mask if pg_mask is None else mask * pg_mask)).sum() / n   # pg_mask (#170): 0 on the copied true tokens before a forced tuplet word
     return pg + beta * kl.sum() / n, pg.detach(), (kl.sum() / n).detach()
 
 
@@ -131,6 +145,8 @@ def summary(infos, truths, prefix=""):
     return {**{f"{prefix}rate_{k}": float(np.mean([bool(i[k]) for i in infos])) for k in RULES},
             f"{prefix}bar_frac": float(np.mean([i["bar_frac"] for i in infos])),
             f"{prefix}ned_tok": float(np.mean([i["ned_tok"] for i in infos])),
+            f"{prefix}tuplet_f1": (float(np.mean([i["tuplet_f1"] for i in infos if i.get("true_tuplets")])) if any(i.get("true_tuplets") for i in infos) else None),
+            f"{prefix}tuplet_right_count": (float(np.mean([i["n_tuplets"] == i["true_tuplets"] for i in infos if i.get("true_tuplets")])) if any(i.get("true_tuplets") for i in infos) else None),
             **{f"{prefix}{k[2:]}_ratio": ratio(sum(i[k] for i in infos), sum(x[k] for x in gt)) for k in ("n_notes", "n_rests", "n_tuplets")}}
 
 
@@ -168,6 +184,10 @@ def main():
     ap.add_argument("--heldout", type=int, default=64)
     ap.add_argument("--fresh", default="", help="comma list of sources: train on THEIR lines the start model never saw (ids not in its recipe selection, nor in the held-out check), "
                     "in a seeded order. The start model has memorised its 16,000 lines (sampled answers 0.004 NED, 68%% of groups with equal rewards), so on them there is little to learn.")
+    ap.add_argument("--force", type=int, default=0, help="issue #170: on a picture whose true score has tuplets, this many of the G answers copy the true tokens up to and "
+                    "including the first tuplet word, then sample freely. The copied tokens before that word get no policy gradient.")
+    ap.add_argument("--tuplet-share", type=float, default=0.0, help="issue #170: share of training lines with tuplets after oversampling (0 = leave the lines as they are)")
+    ap.add_argument("--keep-every", type=int, default=0, help="also keep step_<N>.pt every N steps")
     ap.add_argument("--eval-every", type=int, default=100)
     ap.add_argument("--ckpt-every", type=int, default=200)
     ap.add_argument("--kill-kl", type=float, default=0.5)
@@ -225,6 +245,15 @@ def main():
         print(f"fresh lines: {len(train_rows)} from {a.fresh} (none seen by the start model)", flush=True)
         if not train_rows:
             sys.exit("--fresh: no unseen lines")
+    natural_share = float(np.mean([any(RATIO_WORD.match(t) for t in row_tokens(r, target)) for r in train_rows]))
+    if a.tuplet_share:   # same number of lines; tuplet lines repeated (in order) up to the share, the rest filled with the first non-tuplet lines
+        import random
+        tup = [r for r in train_rows if any(RATIO_WORD.match(t) for t in row_tokens(r, target))]
+        non = [r for r in train_rows if not any(RATIO_WORD.match(t) for t in row_tokens(r, target))]
+        n_t = round(a.tuplet_share * len(train_rows))
+        train_rows = [tup[i % len(tup)] for i in range(n_t)] + non[: len(train_rows) - n_t]
+        random.Random(a.seed + 170).shuffle(train_rows)
+    print(f"tuplet lines: natural share {natural_share:.3f}, asked {a.tuplet_share}, training lines {len(train_rows)}", flush=True)
     a.out.mkdir(parents=True, exist_ok=True)
     ck_path, man_path = a.out / "last.pt", a.out / "manifest.json"
     start_bytes = (a.init / a.init_ckpt).read_bytes()   # read once: md5 and weights come from the same bytes even if a running job replaces the file
@@ -253,7 +282,7 @@ def main():
     man = {"issue": a.issue, "kind": "grpo", "arm": a.arm, "weights": ARMS[a.arm], "init": str(a.init), "init_ckpt": a.init_ckpt, "init_step": init_step,
            "init_md5": start_md5, "recipe": recipe, "lines": n_lines, "target": target,
            **{k: init_man[k] for k in ("encoder", "d_model", "dim_ff") if k in init_man}, "encoder_lr": enc_lr, "heldout_kind": heldout_kind,
-           "fresh": a.fresh, "fresh_lines": len(train_rows) if a.fresh else 0, "height": HEIGHT, "max_len": MAX_LEN, "age": age[0], "age_share": age[1], "data_ids_sha": data_sha, "seed": a.seed,
+           "fresh": a.fresh, "fresh_lines": len(train_rows) if a.fresh else 0, "force": a.force, "tuplet_share": a.tuplet_share, "tuplet_share_natural": natural_share, "height": HEIGHT, "max_len": MAX_LEN, "age": age[0], "age_share": age[1], "data_ids_sha": data_sha, "seed": a.seed,
            "steps": a.steps, "pictures": a.pictures, "g": a.g, "temperature": a.temperature, "lr": a.lr, "beta": a.beta, "alpha": a.alpha,
            **code_identity(), "hardware": torch.cuda.get_device_name() if cuda else "cpu", "host": os.uname().nodename,
            "job": os.environ.get("SLURM_JOB_ID") or os.environ.get("OMR_JOB", ""), "step": 0, "gpu_hours": 0.0, "status": "running"}
@@ -267,6 +296,7 @@ def main():
         man = saved | {"status": "running", "steps": a.steps, "resumed_at": saved.get("resumed_at", []) + [saved["step"]]}
         print("resumed at step", man["step"], flush=True)
     log = open(a.out / "metrics.jsonl", "a")
+    ratio_ids = torch.tensor([i for t, i in w2i.items() if RATIO_WORD.match(t)], device=dev)
     model.eval()   # dropout off: the update's log-probabilities are those of the sampling policy
     gen = torch.Generator(device=dev)
 
@@ -330,7 +360,17 @@ def main():
             continue
         with torch.no_grad(), amp():
             enc0 = model.forward_encoder(x)
-            seq, fin, _ = sample(model, enc0.repeat_interleave(a.g, 0), w2i, MAX_LEN, temperature=a.temperature, generator=gen)
+            prefix = plen = None
+            if a.force:   # y[b] = the true tokens after <bos>; j = index of its first tuplet word; forced rows copy y[b, :j+1]
+                is_t = torch.isin(y, ratio_ids)
+                has, j = is_t.any(1), is_t.float().argmax(1)
+                prefix = torch.full((y.shape[0] * a.g, int(j.max()) + 2), -1, dtype=torch.long, device=dev)
+                plen = torch.zeros(y.shape[0] * a.g, dtype=torch.long, device=dev)
+                for b in torch.nonzero(has)[:, 0].tolist():
+                    for k in range(a.force):
+                        prefix[b * a.g + k, 1: int(j[b]) + 2] = y[b, : int(j[b]) + 1]
+                        plen[b * a.g + k] = int(j[b]) + 1
+            seq, fin, _ = sample(model, enc0.repeat_interleave(a.g, 0), w2i, MAX_LEN, temperature=a.temperature, generator=gen, prefix=prefix)
             enc_ref = ref.forward_encoder(x).repeat_interleave(a.g, 0)
         sync()
         t_sampled = time.time()
@@ -338,10 +378,11 @@ def main():
         rep_truths = [t for t in truths for _ in range(a.g)]
         rs, infos = score_answers(answers, rep_truths, fin.tolist(), ARMS[a.arm])
         r = torch.tensor(rs, device=dev)
-        adv = group_advantages(r, a.g)
+        adv = group_advantages(r, a.g) if plen is None else group_advantages_forced(r, a.g, plen > 0)
         with amp():
             enc = model.forward_encoder(x)
-            loss, pg, kl = grpo_loss(model, ref, enc.repeat_interleave(a.g, 0), enc_ref, seq, adv, eos, a.beta)
+            pg_mask = None if plen is None else (torch.arange(seq.shape[1] - 1, device=dev)[None] >= (plen[:, None] - 1)).float()
+            loss, pg, kl = grpo_loss(model, ref, enc.repeat_interleave(a.g, 0), enc_ref, seq, adv, eos, a.beta, pg_mask)
             ce = torch.nn.functional.cross_entropy(model.forward_decoder(enc, di).logits.float().permute(0, 2, 1), y, ignore_index=w2i["<pad>"])
             loss = loss + a.alpha * ce
         opt.zero_grad(set_to_none=True)
@@ -355,12 +396,22 @@ def main():
                "answer_tokens": int(answer_mask(seq, eos).sum()), "reward": float(r.mean()), "pg": float(pg), "kl": float(kl), "ce": float(ce.detach()),
                "finished": float(fin.float().mean()), "zero_adv_groups": float((adv.view(-1, a.g).abs().sum(1) == 0).float().mean()),
                **summary(infos, rep_truths)}
+        if plen is not None:   # forced answers: their share, their mean advantage, and how the free and the forced answers of tuplet lines do
+            forced = (plen > 0).cpu().numpy()
+            tl = np.array([bool(i.get("true_tuplets")) for i in infos])
+            f1 = np.array([i.get("tuplet_f1", 0.0) for i in infos])
+            row.update(forced_share=float(forced.mean()), forced_adv=float(adv.cpu().numpy()[forced].mean()) if forced.any() else None,
+                       forced_reward=float(np.array(rs)[forced].mean()) if forced.any() else None,
+                       free_reward_tuplet_lines=float(np.array(rs)[tl & ~forced].mean()) if (tl & ~forced).any() else None,
+                       forced_tuplet_f1=float(f1[forced].mean()) if forced.any() else None,
+                       free_tuplet_f1=float(f1[tl & ~forced].mean()) if (tl & ~forced).any() else None)
         log.write(json.dumps(row) + "\n")
         if step % 10 == 0 or step <= 10:   # every one of the first 10 steps: the step time the run plan asks for
             log.flush()
             print(f"step {step} {row['sec_step']:.1f}s (sampling {row['sec_sample']:.1f}s) reward {row['reward']:.4f} ned_tok {row['ned_tok']:.4f} "
                   f"kl {row['kl']:.4f} ce {row['ce']:.4f} bar {row['rate_bar_sum']:.3f} tie {row['rate_tie_pitch']:.3f} "
-                  f"notes {fmt(row['notes_ratio'])} rests {fmt(row['rests_ratio'])} tuplets {fmt(row['tuplets_ratio'])}", flush=True)
+                  f"notes {fmt(row['notes_ratio'])} rests {fmt(row['rests_ratio'])} tuplets {fmt(row['tuplets_ratio'])} "
+                  f"tupF1 {fmt(row.get('tuplet_f1'))} forced_adv {fmt(row.get('forced_adv'))}", flush=True)
         if step % a.eval_every == 0:
             heldout_eval(step)
         hours = man["gpu_hours"] + (time.time() - t0) / 3600
@@ -369,6 +420,8 @@ def main():
             man["gpu_hours"], t0 = hours, time.time()
             save(ck_path, {"model": model.state_dict(), "opt": opt.state_dict(), "w2i": w2i, "step": step})
             save(man_path, man)
+        if a.keep_every and step % a.keep_every == 0:
+            save(a.out / f"step_{step}.pt", {"model": model.state_dict(), "w2i": w2i, "step": step})
         if stop:
             man["status"] = f"stopped: kl {row['kl']:.3f} > {a.kill_kl}" if row["kl"] > a.kill_kl else f"stopped: {a.max_gpu_hours} GPU-hours"
             save(man_path, man)

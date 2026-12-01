@@ -265,6 +265,30 @@ def ned_tok(pred, truth) -> float:
     return levenshtein(p, t) / max(1, len(p) + len(t))
 
 
+def tuplet_bars(tokens) -> list:
+    """Per bar, a Counter of the tuplet ratio words (3in2, 6in4, ...): one word = one note or rest inside a tuplet."""
+    toks = tokens.split() if isinstance(tokens, str) else tokens
+    bars = [Counter()]
+    for t in toks:
+        if t == "measure":
+            bars.append(Counter())
+        elif RATIO.match(t):
+            bars[-1][t] += 1
+    return bars
+
+
+def tuplet_f1(pred, truth) -> tuple[float, int, int]:
+    """Issue #170: F1 of the tuplet notes of an answer against the true score, matched per bar (by bar order) and per ratio.
+    Returns (f1, tuplet notes in the answer, tuplet notes in the truth). No tuplets on either side = 1.0; on one side only = 0.0,
+    so writing tuplets where there are none costs as much as missing them."""
+    p, t = tuplet_bars(pred), tuplet_bars(truth)
+    n_p, n_t = sum(sum(c.values()) for c in p), sum(sum(c.values()) for c in t)
+    if not n_p and not n_t:
+        return 1.0, 0, 0
+    tp = sum(sum((a & b).values()) for a, b in zip(p, t))
+    return (2 * tp / (n_p + n_t)), n_p, n_t
+
+
 def reward(pred, truth=None, finished: bool = True, weights: dict = PILOT_WEIGHTS) -> tuple[float, dict]:
     """GRPO reward of one sampled answer: -ned_tok to the truth (if given) minus the weighted rule penalties. An answer that never
     ended (hit the length limit) or is not well formed gets -1. Returns (reward, info) with every rule's result for logging."""
@@ -274,9 +298,10 @@ def reward(pred, truth=None, finished: bool = True, weights: dict = PILOT_WEIGHT
         info = {"well_formed": False, "error": repr(e), "n_measures": 0, "n_notes": 0, "n_rests": 0, "n_tuplets": 0, "has_time": False,
                 "bar_frac": 0.0, **{k: [] for k in RULES}}
     info["ned_tok"] = ned_tok(pred, truth) if truth is not None else None
+    info["tuplet_f1"], _, info["true_tuplets"] = tuplet_f1(pred, truth) if truth is not None else (1.0, 0, 0)
     if not finished or not info["well_formed"]:
         return -1.0, info
     r = -info["ned_tok"] if truth is not None else 0.0
     for rule, lam in weights.items():
-        r -= lam * (info["bar_frac"] if rule == "bar_sum" else float(bool(info[rule])))
+        r -= lam * (info["bar_frac"] if rule == "bar_sum" else 1.0 - info["tuplet_f1"] if rule == "tuplet" else float(bool(info[rule])))
     return r, info
