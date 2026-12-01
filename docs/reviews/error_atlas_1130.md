@@ -76,6 +76,8 @@ True notes only (rests listed apart), lines where both gave output, homr 0.7.1 a
   "Line with a tuplet in the truth" is any `<time-modification>` (27 of the 314 OLiMPiC lines have only tremolos). On OLiMPiC tuplet lines the OMR-NED gap is much smaller than the note counts suggest, because 38 % of homr's edits are missing beams. A rule "homr on tuplet lines" helps on OLiMPiC and hurts on SMB.
 
 ## Hero 1: hero1.mix50.s0 at step 96,000 (added 2026-12-01)
+**Update 2026-12-01 11:45Z:** the full SMB file (909 rows, converted folder) is now copied. The 864 lines converted on hel give byte-identical atlas records; the 45 new lines replace the "no output" rows (only those 45 rows of the per-line table changed). On all 909 SMB lines hero reads 94.8 % of the notes right; homr is right on 1,247 of its 2,993 wrong notes (42 %, base rate 89.2 %), and homr wrong where hero is right 4,404. The 864-line numbers below stay as written.
+
 Ruggero's pick of the night (#143, 02:19Z): the best hero checkpoint so far, one start, LMX-plus target (writes dynamics, hairpins, pedal). OLiMPiC predictions as copied; SMB converted on hel from its LMX-plus rows with train/predict_smt.py's converter (a cold review re-converted and re-scored both sets: byte-identical files, every page equal to the result file). The copied SMB file has 864 of 909 lines; on those 864 my conversion scores 0.1151913, the same as the result file's pages. The other 45 lines (12 songs, pooled OMR-NED 0.155 in the result file) are missing. In the per-line table and on the page they show as "no output" with every note wrong, although the model gave output; their omr_ned column is the result file's value. Until the rows are copied, every SMB hero number below is on the 864 lines, and the comparison models are given on the same 864 lines.
 
 Hero is a 96,000-step checkpoint of a running job (a later checkpoint will be picked), chosen as best so far on these same tuning sets, with a different data mix and target than musvit40k.ft. One start each: the two musvit40k.ft starts (s0, s1) show how far one start can move.
@@ -108,7 +110,7 @@ The lowest OLiMPiC score with predictions in /data/nfs/datasets/historical-omr/r
 - homr against the rerank (notes, lines where both gave output): homr is right on 4,944 of its 6,928 wrong OLiMPiC notes (71 %, base rate 93.7 %), lost tuplets 1,415 + 429 of those; homr wrong and the rerank right 2,978. SMB: 932 of 2,440 (38 %); reverse 4,642.
 - Even after the rerank lost tuplets are the largest kind on OLiMPiC. The rerank's failure mode is the opposite one: tuplets invented to make bars add up.
 
-## Averaged weights: hero1.mix50.s0.avgB (added 2026-12-01 about 11:50Z)
+## Averaged weights: hero1.mix50.s0.avgB (added 2026-12-01 about 11:40Z)
 The best model with complete predictions in /data/nfs/datasets/historical-omr/runs/<model>/pred/ at 11:35Z: the average of the kept weights of hero1.mix50 start 0 (#164), greedy decode. OLiMPiC 0.1199, SMB 0.0937 (result files; the per-line table and the page reproduce both, every line equal). Its reranked version (avgB.beam8rerank, OLiMPiC 0.1019) has no predictions there yet. The page opens on this model, compared with homr 0.7.1.
 
 | set | notes right | largest kinds (true notes and rests) | homr right where it is wrong (notes) |
