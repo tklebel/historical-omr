@@ -1,0 +1,45 @@
+{
+ "example": "olimpic_page_6404150_p8",
+ "set": "olimpic-scanned tuning",
+ "page": "samples/6404150/p8",
+ "licence": "CC BY-SA 4.0 (OLiMPiC, UFAL Charles University)",
+ "lines_in_page_order": [
+  {
+   "line_id": "o0072",
+   "system": "s1",
+   "truth_symbols": 147,
+   "homr_edits": 109,
+   "ours_edits": 15
+  },
+  {
+   "line_id": "o0051",
+   "system": "s2",
+   "truth_symbols": 122,
+   "homr_edits": 81,
+   "ours_edits": 1
+  },
+  {
+   "line_id": "o0049",
+   "system": "s3",
+   "truth_symbols": 101,
+   "homr_edits": 76,
+   "ours_edits": 0
+  },
+  {
+   "line_id": "o0055",
+   "system": "s4",
+   "truth_symbols": 149,
+   "homr_edits": 128,
+   "ours_edits": 8
+  }
+ ],
+ "summed": {
+  "truth_symbols": 519,
+  "homr_edits": 394,
+  "homr_ned": 0.7591522157996147,
+  "ours_edits": 24,
+  "ours_ned": 0.046242774566473986
+ },
+ "ours": "hero1.mix50.s0.avgB.beam8rerank + voice reset (harness result file data/eval/results/hero1.mix50.s0.avgB.beam8rerank.vreset); homr 0.7.1 (data/eval/results/homr-0.7.1); per-line numbers are the harness's, the summed NED is the sum of edits over the sum of symbols",
+ "note": "only the systems of this page that are in the tuning set are included (the others of the page are in other tiers); no source page image is in the OLiMPiC data, scan.png stacks the line crops; audio capped at 60 s"
+}
