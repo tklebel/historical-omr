@@ -148,8 +148,9 @@ table.el td.add { color: var(--c-pitch); font-weight: 600; }
 .dist h3 .btn { text-transform: none; letter-spacing: 0; font-weight: 500; padding: 2px 8px; font-size: 12px; }
 .dm { display: grid; gap: 4px; align-content: start; min-width: 0; }
 .dmrows { display: grid; gap: 3px; max-height: 190px; overflow: auto; padding-right: 4px; }
-.dmrow { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 8px; align-items: center; }
+.dmrow { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 8px; align-items: center; }
 .dmrow.cur .dmlab b { text-decoration: underline; }
+.dmlab { min-width: 0; } .dmlab span { white-space: nowrap; flex-shrink: 0; } .dmlab b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .dmlab { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 12px; cursor: pointer; background: none; border: 0; padding: 0; color: var(--fg); text-align: left; }
 .dmlab b { white-space: nowrap; }
 .dmlab b { font-weight: 600; } .dmlab span { color: var(--muted); font: 12px var(--mono); font-variant-numeric: tabular-nums; }
@@ -653,7 +654,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "ArrowDown" || e.key === "j") { e.preventDefault(); select(Math.min(cur + 1, listItems.length - 1)); }
   if (e.key === "ArrowUp" || e.key === "k") { e.preventDefault(); select(Math.max(cur - 1, 0)); }
 });
-loadScript(`${DATA}/summary.js`).then(() => { $("#setlabel").textContent = `${S.set_label || "OLiMPiC scanned · tuning"} · ${fmt(S.n_lines)} lines`; document.title = `OMR Error Atlas · ${S.set_label || "OLiMPiC"}`; model = S.models.includes(QM) || QM === "both" ? QM : (S.models.find(x => x.startsWith("smt")) || S.models[S.models.length - 1]); ref = S.models.includes(QR) && QR !== model ? QR : S.models[0] === model ? S.models[1] : S.models[0]; setModel(model, true); drawDist(); openOverview(); verovioReady().catch(() => {}); })
+loadScript(`${DATA}/summary.js`).then(() => { $("#setlabel").textContent = `${S.set_label || "OLiMPiC scanned · tuning"} · ${fmt(S.n_lines)} lines`; document.title = `OMR Error Atlas · ${S.set_label || "OLiMPiC"}`; model = S.models.includes(QM) || QM === "both" ? QM : S.models[S.models.length - 1]; ref = S.models.includes(QR) && QR !== model ? QR : S.models[0] === model ? S.models[1] : S.models[0]; setModel(model, true); drawDist(); openOverview(); verovioReady().catch(() => {}); })
   .catch(() => { $("#right").innerHTML = `<div class="empty">${DATA}/summary.js not found. Keep the data folders next to index.html.</div>`; });
 </script>
 </body>
