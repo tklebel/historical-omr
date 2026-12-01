@@ -93,7 +93,7 @@
      "source": "data/eval/results/hero1.mix50.s0.step96000.beam8rerank.pr/openscore-lieder-camera-dev.tuning.json",
      "like_for_like": true,
      "ours": true,
-     "bold": false
+     "bold": true
     },
     "quartets_pages": {
      "status": "number",
@@ -258,23 +258,63 @@
      "bold": false
     },
     "smb_dev2": {
-     "status": "not run",
-     "text": "not run",
+     "status": "number",
+     "value": 0.2668,
+     "n": 909,
+     "unit": "systems",
+     "ci95": [
+      0.23906860267426366,
+      0.2925929484903051
+     ],
+     "harness": "47ede4e5",
+     "text": "0.2668, n=909 systems, 1 run, ci95 0.239 to 0.293; our run, not audited",
+     "source": "data/eval/results/homr-0.7.1/smb-dev2.tuning.json",
+     "like_for_like": true,
      "bold": false
     },
     "drawn": {
-     "status": "not run",
-     "text": "not run",
+     "status": "number",
+     "value": 0.1855,
+     "n": 1392,
+     "unit": "lines",
+     "ci95": [
+      0.16727014268855273,
+      0.2036543259509761
+     ],
+     "harness": "47ede4e5",
+     "text": "0.1855, n=1,392 lines, 1 run, ci95 0.167 to 0.204; our run, not audited",
+     "source": "data/eval/results/homr-0.7.1/olimpic-drawn.tuning.json",
+     "like_for_like": true,
      "bold": false
     },
     "lieder_pages": {
-     "status": "not run",
-     "text": "not run",
+     "status": "number",
+     "value": 0.2221,
+     "n": 24,
+     "unit": "pages",
+     "ci95": [
+      0.16230512249443207,
+      0.27257552996160905
+     ],
+     "harness": "47ede4e5",
+     "text": "0.2221, n=24 pages, 1 run, ci95 0.162 to 0.273; our run on our 24 development pages, its own cutter and reader",
+     "source": "data/eval/results/homr-0.7.1/openscore-lieder-camera-dev.tuning.json",
+     "like_for_like": true,
      "bold": false
     },
     "quartets_pages": {
-     "status": "not run",
-     "text": "not run",
+     "status": "number",
+     "value": 0.2038,
+     "n": 82,
+     "unit": "pages",
+     "ci95": [
+      0.17650058805774416,
+      0.2264444884363461
+     ],
+     "harness": "47ede4e5",
+     "text": "0.2038, n=82 pages, 1 run, ci95 0.177 to 0.226; our run on our 82 development pages",
+     "source": "data/eval/results/homr-0.7.1/openscore-quartets-camera-dev.tuning.json",
+     "like_for_like": true,
      "bold": false
     },
     "imslp_piano": {
@@ -330,18 +370,48 @@
      "bold": false
     },
     "drawn": {
-     "status": "not run",
-     "text": "not run",
+     "status": "number",
+     "value": 0.1909,
+     "n": 1392,
+     "unit": "lines",
+     "ci95": [
+      0.15406872516573392,
+      0.23005867720556353
+     ],
+     "harness": "47ede4e5",
+     "text": "0.1909, n=1,392 lines, 1 run, ci95 0.154 to 0.230; our run, not audited",
+     "source": "data/eval/results/copista-28m-1.3.4/olimpic-drawn.tuning.json",
+     "like_for_like": true,
      "bold": false
     },
     "lieder_pages": {
-     "status": "not run",
-     "text": "not run",
+     "status": "number",
+     "value": 0.1615,
+     "n": 24,
+     "unit": "pages",
+     "ci95": [
+      0.10942452043369474,
+      0.18326859045504995
+     ],
+     "harness": "47ede4e5",
+     "text": "0.1615, n=24 pages, 1 run, ci95 0.109 to 0.183; our run on our 24 development pages",
+     "source": "data/eval/results/copista-28m-1.3.4/openscore-lieder-camera-dev.tuning.json",
+     "like_for_like": true,
      "bold": false
     },
     "quartets_pages": {
-     "status": "not run",
-     "text": "not run",
+     "status": "number",
+     "value": 0.1001,
+     "n": 82,
+     "unit": "pages",
+     "ci95": [
+      0.08588109089408755,
+      0.11161649758855813
+     ],
+     "harness": "47ede4e5",
+     "text": "0.1001, n=82 pages, 1 run, ci95 0.086 to 0.112; our run on our 82 development pages",
+     "source": "data/eval/results/copista-28m-1.3.4/openscore-quartets-camera-dev.tuning.json",
+     "like_for_like": true,
      "bold": false
     },
     "imslp_piano": {
