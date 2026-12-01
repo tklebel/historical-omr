@@ -16,7 +16,7 @@ All numbers are manifest scoring (pinned efficient-musicdiff 646bef94, project c
 
 ## Relation to main (added at merge, 2026-12-01)
 
-The scripts here are a record of what ran in Tim's folder; they do not rerun elsewhere. Main has the same idea as `ops/beam_rerank.py` (variant `barsum`) working on LMX tokens, with no conversion of the 8 hypotheses. Since 2026-12-01 it uses one rule shared with the RL reward, `ops/barsum.py`. That rule is the rule of `s0_first_run/select.py` with three changes: a staff without a voice in the bar is not judged, a short last bar whose staves agree passes like the first bar, an empty bar is broken. Measurements, rule table and examples: `docs/reviews/barsum_unify_1201.md`.
+The scripts here are a record of what ran in Tim's folder; they do not rerun elsewhere. Main has the same idea as `ops/beam_rerank.py` (variant `barsum`) working on LMX tokens, with no conversion of the 8 hypotheses. Since 2026-12-01 it uses one rule shared with the RL reward, `train/barsum.py`. That rule is the rule of `s0_first_run/select.py` with three changes: a staff without a voice in the bar is not judged, a short last bar whose staves agree passes like the first bar, an empty bar is broken. Measurements, rule table and examples: `docs/reviews/barsum_unify_1201.md`.
 
 Same checkpoints, OLiMPiC scanned tuning, OMR-NED (this folder against the main-tree rerank before the unification):
 

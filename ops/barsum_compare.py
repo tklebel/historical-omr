@@ -1,8 +1,8 @@
 """Count broken measures under the three bar-sum rules on the same inputs (docs/reviews/barsum_unify_1201.md).
 usage: python ops/barsum_compare.py [PRED.jsonl]   (default: greedy answers of hero1.mix50.s0.step96000 on OLiMPiC scanned tuning, and the true scores)
   tim    = ops/beam_rerank.py before the unification (Tim, #53): every bar, a staff absent from the bar counts 0, pickup only in the first bar
-  alina  = ops/lmx_rewards_145.py before the unification (#138): inner bars only, mode over inner bars of the longest voice
-  shared = ops/barsum.py
+  alina  = train/lmx_rewards.py before the unification (#138): inner bars only, mode over inner bars of the longest voice
+  shared = train/barsum.py
 The two old rules are copied here unchanged, only so that the counts can be reproduced."""
 import json
 import os
@@ -12,9 +12,9 @@ from fractions import Fraction as F
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "ops"))
+sys.path.insert(0, str(ROOT / "ops")); sys.path.insert(0, str(ROOT / "train"))
 import barsum  # noqa: E402
-import lmx_rewards_145 as L  # noqa: E402
+import lmx_rewards as L  # noqa: E402
 
 RAW = ROOT / "data/datasets/olimpic-synthetic/raw/olimpic-1.0-synthetic"
 DEFAULT_PRED = "/data/nfs/datasets/historical-omr/runs/hero1.mix50.s0.step96000/pred/olimpic-scanned.tuning.jsonl"

@@ -1,9 +1,9 @@
-# Counts with the rule BEFORE the unification (Tim, #53; barsum_measure_1124.md). The one shared rule is ops/barsum.py; ops/barsum_compare.py counts both.
+# Counts with the rule BEFORE the unification (Tim, #53; barsum_measure_1124.md). The one shared rule is train/barsum.py; ops/barsum_compare.py counts both.
 import json,sys,os
 from collections import Counter
 from fractions import Fraction as F
-sys.path.insert(0,'ops')
-import lmx_rewards_145 as L
+sys.path.insert(0,'train')
+import lmx_rewards as L
 N='hero1.mix50.s0.step96000'
 man=[json.loads(l) for l in open('data/eval/olimpic-scanned/manifest.jsonl')]; man=[m for m in man if m['tier']=='tuning']
 RAW='data/datasets/olimpic-synthetic/raw/olimpic-1.0-synthetic/'

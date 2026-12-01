@@ -1,11 +1,11 @@
-"""ops/barsum.py: the one bar-sum rule of the beam re-rank and the RL reward. CPU only."""
+"""train/barsum.py: the one bar-sum rule of the beam re-rank and the RL reward. CPU only."""
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path[:0] = [str(ROOT), str(ROOT / "ops")]
+sys.path[:0] = [str(ROOT), str(ROOT / "train")]
 import barsum  # noqa: E402
-import lmx_rewards_145 as L  # noqa: E402
+import lmx_rewards as L  # noqa: E402
 
 HEAD = "measure key:fifths:0 {time}clef:G2 staff:1 clef:F4 staff:2 "
 T44 = "time beats:4 beat-type:4 "

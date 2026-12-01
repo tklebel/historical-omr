@@ -4,7 +4,7 @@ Pure Python + numpy, no MusicXML and no music21, so a reward costs about a milli
 
 Rules (each check returns a list of violations; empty = pass). False-alarm rates measured 2026-11-30 on the 14,390 true scores of
 olimpic-synthetic-lmx (ops/lmx_rule_rates.py):
-  bar_sum       (rule 1)  the notes of every bar add up to the bar length (shared rule, stated in ops/barsum.py: each staff that has a voice
+  bar_sum       (rule 1)  the notes of every bar add up to the bar length (shared rule, stated in train/barsum.py: each staff that has a voice
                                 in the bar is full, no voice overflows, a whole-bar rest fills the bar, a short first or last bar whose
                                 staves agree is a cut bar; bar length = the time signature, else the line's most common staff length).
                                 Measured false-alarm rate on true scores: docs/reviews/barsum_unify_1201.md (before the unification: 2.7%).
@@ -28,7 +28,7 @@ from fractions import Fraction as F
 
 import numpy as np
 
-from barsum import bar_frac, bar_sum, staff_lengths, voice_lengths   # one bar-sum rule for the reward and the re-rank (ops/barsum.py)
+from barsum import bar_frac, bar_sum, staff_lengths, voice_lengths   # one bar-sum rule for the reward and the re-rank (train/barsum.py)
 
 TYPES = {"breve": F(8), "whole": F(4), "half": F(2), "quarter": F(1), "eighth": F(1, 2), "16th": F(1, 4), "32nd": F(1, 8),
          "64th": F(1, 16), "128th": F(1, 32), "256th": F(1, 64), "512th": F(1, 128), "1024th": F(1, 256)}

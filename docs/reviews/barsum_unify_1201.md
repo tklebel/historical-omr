@@ -7,7 +7,7 @@ Question: do the notes of each measure add up to the length of the measure? Tim 
 
 ## 1. The rules, side by side
 
-| Rule | Tim (re-rank, before) | Alina (reward, before) | Shared (`ops/barsum.py`) |
+| Rule | Tim (re-rank, before) | Alina (reward, before) | Shared (`train/barsum.py`) |
 |---|---|---|---|
 | Note length | base x dots x tuplet ratio, dot before ratio | same code | same |
 | Grace note, chord note | 0 | 0 | 0 |
@@ -88,7 +88,7 @@ Two more that matter for the decision: pred o1137 bar 1 (three voices of 3 beats
 
 ## 4. Decision
 
-One module, `ops/barsum.py`, with the rules stated in its docstring. Both users import it: `ops/beam_rerank.py` (`tim_share` is now a thin wrapper, `text_rerank.py` still imports it) and `ops/lmx_rewards_145.py` (`bar_sum`, `bar_frac`, `voice_lengths`, `staff_lengths` come from it, so `check()` keeps its keys). The shared rule is Tim's rule with three changes, each measured above:
+One module, `train/barsum.py`, with the rules stated in its docstring. Both users import it: `ops/beam_rerank.py` (`tim_share` is now a thin wrapper, `text_rerank.py` still imports it) and `ops/lmx_rewards_145.py` (`bar_sum`, `bar_frac`, `voice_lengths`, `staff_lengths` come from it, so `check()` keeps its keys). The shared rule is Tim's rule with three changes, each measured above:
 1. A staff without a voice in the bar is not judged (removes 238 of 321 false alarms on true bars; no signal lost, predictions break it on fewer bars than the truth does).
 2. A short last bar whose staves agree passes, like the first bar (a cut bar).
 3. An empty bar counts as broken (1 predicted bar, 0 true bars).
@@ -123,8 +123,8 @@ Not judging the first and last bar costs 0.012 to 0.014 on every start. That is 
 - `bar_frac` is now broken bars over all checked bars (was: over inner bars). The penalty weight 0.05 in `PILOT_WEIGHTS` is unchanged; a broken bar costs a little less in a line with many bars, as before.
 - Lines of 1 or 2 bars are no longer free of the penalty.
 - Share of true lines flagged is 5.7 percent instead of 2.7 percent. Bar-level false alarms are 1.6 percent. If a later reward test wants a lower line rate, the bar length of lines with a time-signature change (about 2 percent of true lines, they have a first bar longer than the rest) is the next thing to fix.
-- Running reward jobs already in flight (the GRPO long runs, #163) use their own code tree and are not changed by this commit.
-- PR #145 (`tests/test_lmx_rewards.py`): two tests would fail against the shared rule (checked by running the PR's test file against `ops/lmx_rewards_145.py`: 21 of 24 pass, the third failure is only the old module name `lmx_rewards` in a monkeypatch): the missing-beat example expects `bar_frac == 0.5` (now 0.25, one broken bar of four), and the false-alarm test limits the line rate to 3 percent (now 5.66 percent, measured on all 14,390 scores). The reward code on main was byte-identical to the PR file before this change, so when #145 is accepted its copy must be replaced by an import of `ops/barsum.py` and these expectations updated. Not done here: my brief covered the rule and #147. DECISIONS (2026-12-01 10:10Z) lifts the hold on #145 and gives its reconciliation with main (the two n-best functions in `train/beam_decode.py`, the duplicate reward file, these two test expectations) to this worker; it is still to do.
+- Running reward jobs already in flight (the GRPO long runs, #163) use their own code tree and are not changed by this commit (see section 6).
+- PR #145 (`tests/test_lmx_rewards.py`): two tests would fail against the shared rule (checked by running the PR's test file against `ops/lmx_rewards_145.py`: 21 of 24 pass, the third failure is only the old module name `lmx_rewards` in a monkeypatch): the missing-beat example expects `bar_frac == 0.5` (now 0.25, one broken bar of four), and the false-alarm test limits the line rate to 3 percent (now 5.66 percent, measured on all 14,390 scores). The reward code on main was byte-identical to the PR file before this change, so when #145 is accepted its copy must be replaced by an import of `train/barsum.py` and these expectations updated. Done in section 6.
 
 ### Open
 - Bar length without a time signature is still wrong for about 5 percent of predicted lines (0.2 percent of true lines): lines with a meter change inside the line, and tuplet-heavy lines (examples 4 and 5). Not fixed here.
@@ -139,5 +139,17 @@ Merge: `gh pr merge 147 --squash` run at the end of this work; commit 25483174 o
 
 Added to the PR folder: README section "Relation to main" (how the rule and the numbers relate to main and to the shared rule). Dropped: nothing, all three result sets are positive and none is on main.
 
-VERDICT: Tim's rule is the better base (finds the bar length more often and judges the line ends, which are worth 0.012 OMR-NED); with Alina's idea of not judging a staff that has no voice in the bar it is one shared rule in ops/barsum.py, the rerank is the same or slightly better on all 3 starts, and PR #147 is merged as a results record.
+## 6. PR #145 reconciliation (Alina's GRPO), 2026-12-01
+
+Branch `exp/145-reconcile` = main + the head of `exp/138-grpo` (merge commit) + the changes below. Ruggero, 2026-12-01: "I told you to reconcile Tim's reranking, Alina's thing and then the Alina conflict with main. Can you try to reconcile all of this and merge the PRs for the thing."
+
+- **One n-best function: main's `beam_decode_nbest`.** It returns the same hypotheses as Alina's `beam_candidates` (all final beams, best first by the same score, summed log-probability, finished flag) as Python lists, and is what `ops/beam_nbest.py`, `ops/beam_rerank.py` and `ops/text_rerank.py` already read. Alina's returned tensors and kept the `<bos>` column; nothing she did is lost. `train/beam_decode.py` is therefore main's file unchanged. `train/grpo_gate.py` now calls `beam_decode_nbest` (ids after `<bos>`, so its text step skips nothing), and its test became `test_nbest_first_row_is_the_beam_answer` (same assertions: best first, row 0 equals the beam answer and its score). No behaviour change.
+- **One reward file, one import path: `train/lmx_rewards.py`** (the path the GRPO trainer, gate, arm planner, rule-rate script and tests already use). `ops/lmx_rewards_145.py` is gone (moved, git history kept). `ops/beam_rerank.py`, `ops/text_rerank.py`, `ops/barsum_compare.py`, `ops/barsum_counts.py` and the tests now import `lmx_rewards` with `train/` on the path.
+- **One bar-sum module: `train/barsum.py`** (moved from `ops/`), imported by `train/lmx_rewards.py` (so `check()`, `reward()` and the GRPO trainer use it) and by the re-rank. `train/grpo_smt.py` lists it in `CODE_FILES`, so its hash goes into the manifest of every run.
+- **Tests:** the two expectations named in section 4 were updated (`bar_frac` 0.25; bar-sum line rate limit 6 percent, measured 5.66 percent). 24 of 24 tests in `tests/test_lmx_rewards.py` pass; with `tests/test_grpo.py`, `tests/test_beam_decode.py`, `tests/test_init_decoder_partial.py`, `tests/test_barsum.py` 52 pass (run with `.venv-gpu`, which has `transformers`). The rerank picks of the three starts are byte-identical to the picks scored in section 4 when run from the new paths.
+- **Behaviour change a reader must know (the one judgement call):** the RL penalty `bar_sum` now follows the shared rule, as section 4 says (first and last bar judged, `bar_frac` over all checked bars). Any GRPO run started from main after the merge sees it; the six long runs of #163 do not.
+- **Frozen files:** `eval/harness.py`, `ir/`, `data/eval` and the converters are not in the diff against main; `harness_hash` is 47ede4e5f495926e before and after.
+- **Linz long runs (#163):** launched from the separate tree `/scratch/fs201276/rl41113/grpo-long-tree` on branch `exp/grpo-long` (DECISIONS 09:00Z). `ops/grpo_long_watch.py` only pulls weights with rsync and scores them with the frozen scorer on this machine. A merge on main touches neither. Read, not tested by a run.
+
+VERDICT: Tim's rule is the better base (finds the bar length more often and judges the line ends, which are worth 0.012 OMR-NED); with Alina's idea of not judging a staff that has no voice in the bar it is one shared rule in train/barsum.py, the rerank is the same or slightly better on all 3 starts, and PR #147 is merged as a results record.
 COUNTS: truth bars broken 321 of 5,304 (Tim), 34 of 2,525 inner (Alina), 83 of 5,304 (shared); predicted bars broken 909 of 5,330 (Tim), 307 of 2,542 inner (Alina), 717 of 5,330 (shared); OMR-NED rerank s0/s1/s2 before 0.1337/0.1186/0.1424, after 0.1337/0.1174/0.1416.
