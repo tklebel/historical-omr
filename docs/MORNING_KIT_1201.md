@@ -1,6 +1,8 @@
 # Morning kit, 2026-12-01. Written 22:35Z 11-30; the day report below is kept current (last update 10:20Z, date -u).
 
-## Day report, 2026-12-01 10:20Z (what stands now; numbers one run each unless n is given; OLiMPiC = scanned tuning part, 1,396 lines, frozen scorer 47ede4e5; lower is better)
+## Day report, 2026-12-01 11:20Z (what stands now; numbers one run each unless n is given; lower is better)
+
+**Words.** OMR-NED: edit distance between the written-out music and the true score divided by the true length (0.15 = about 15 wrong symbols in 100). OLiMPiC: the public scanned piano test set; its tuning part (1,396 lines) is the half we may look at, the confirmation part (1,076 lines) is sealed; scorer hash 47ede4e5. homr 0.7.1 and copista: the public programs we compare with. MuSViT: a picture encoder pretrained by PRAIG on 9.7M score pages, fine-tuned by us. LMX-plus: our output text format. SMB dev2: 909 real scanned systems (PRAIG Sheet Music Benchmark) never trained on. GRPO: Alina's reinforcement learning (8 sampled readings, pushed toward the better-rewarded ones). Start: one training run from one random seed. Readable also as a page: https://claude.ai/artifact/Ng5rdEaCzxr1QUAnYh6aSe
 
 **The model.** hero1.mix50: MuSViT encoder fine-tuned + 8-layer decoder, LMX-plus target, OLiMPiC synthetic share raised to 50%, scan damage, constant learning rate, trained on Linz since 11-30 evening. Picked at 08:00Z: step 96,000, three random starts.
 - OLiMPiC greedy 0.1566 / 0.1390 / 0.1618 (mean 0.1525, n=3); beam 8 + bar-sum rerank 0.1337 / 0.1186 / 0.1424 (mean 0.1316). homr 0.7.1: 0.2016. Previous best of ours: 0.1752.
@@ -19,7 +21,7 @@
 - PR with every run's training curves (159 runs), the eval table and a prediction index, predictions copied to /data/nfs/datasets/historical-omr/runs/<model>/pred/, for Hussam, Kirill and Alina (exportlogs).
 - Ten hero runs keep training on Linz (counted starts past 318k, mix50 s0 past 291k, s1/s2 past 235k).
 
-**Done this morning.** Demo rebuilt on the pick and rehearsed (VERDICT READY; test beside it prints OMR-NED 0.0997 on 20 lines; fallback regenerated), freeze verdict FROZEN; README rewritten with the audited wording and read by two cold readers; compare tables (copista, homr, ours) and slide table; Hussam's decoder work reviewed (text pretraining never helped; 512-wide fresh decoder beat 256 at 40k, unposted); RL off for the hero after the sweep; board RL section made one table.
+**Done this morning.** Demo rebuilt on the pick and rehearsed (VERDICT READY; test beside it prints OMR-NED 0.0997 on 20 lines; fallback regenerated), freeze verdict FROZEN; README rewritten with the audited wording and read by two cold readers; compare tables (copista, homr, ours) and slide table; Hussam's decoder work reviewed (text pretraining never helped; 512-wide fresh decoder beat 256 at 40k, unposted); RL not applied to the hero after the short sweep (the long runs #163 test it again); board RL section made one table.
 
 **Open for Ruggero.** After lunch: which is the best model (single 96k weight, averaged weights, with or without rerank), then whether to open the confirmation part once. Alina's PR #145: not accepted yet (his word). Width-512 training on the mix (E3, 15-18 GPU-h) waits for his word. Talk: not being made yet (his word).
 Ruggero: "i want all of it tested, tuned and applicable on the best hero run by tomorrow morning". Four ideas; three apply to a checkpoint, one to the next training run.
