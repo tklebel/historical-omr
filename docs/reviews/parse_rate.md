@@ -9,7 +9,7 @@ parsed 136 of 200
 - Page reader (`ops/page_reader.py`, branch exp/page-reader, commit d3f0bad8): homr finds the systems on the page (every system cut, whatever its staff count), our model reads each system, the systems are joined into one MusicXML per page.
 - Model: hero1.mix50.s0 step 96,000 (weights md5 f2d997b6b00e0d05f9d744ca96b68309). Decode: greedy, as the page reader does; not the beam 8 + rerank of the talk.
 - "Parsed" = at least one system found and read, and the joined MusicXML loads with music21 (the loader the scorer uses). It says the pipeline produced a valid file, not that the music is right.
-- homr: version 0.7.1 from PyPI in a fresh environment (`/data/nfs/datasets/historical-omr/shared/demo_1201/pool200/homr-venv`); the staff net (segnet_308, 57 MB) was downloaded on 2026-12-01 from the homr release page, because no installed copy was known to me. Whether it is byte-identical to the copy the page-level results of the other workers used is not checked.
+- homr: version 0.7.1 from PyPI in a fresh environment (`/data/nfs/datasets/historical-omr/shared/demo_1201/pool200/homr-venv`); the staff net (segnet_308, 57 MB) was downloaded on 2026-12-01 from the homr release page, because no installed copy was known to me. The pagereader worker replied afterwards: their finder runs the fp16 segnet (HOMR_GPU=1, venv data/tmp_t37/venv) and only that copy is installed there, while mine ran the fp32 net on the CPU. The two can find slightly different systems, so the page-level SMB and Lieder rows and this pool count are not strictly the same finder; the pool count was not repeated with the fp16 net.
 - Counts script: `ops/pool_parse_rate.py`; per-page rows: `docs/reviews/parse_rate_rows.json`.
 
 ## Result
