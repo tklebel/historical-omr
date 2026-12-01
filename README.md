@@ -18,6 +18,8 @@ A test picture (OLiMPiC scanned, CC BY-SA, UFAL Charles University). The model m
 
 On 1,396 scanned piano lines used for development, three runs of our 50%-mix model score 0.157, 0.139 and 0.162 (lower is better) against 0.202 for homr 0.7.1. We added this mix and chose the training step while watching these lines, our originally planned runs had not met the target, and this is not yet a test on fresh data.
 
+Words used below. "Hero 1" is the name of our big training run. A "start" is one training run that differs from the others only in the random seed. "50%-mix" means half of the training lines of each pass are OLiMPiC synthetic lines and half are our own drawn lines. "Planned runs" are the three starts we set up first, which used only 6% OLiMPiC lines; the target we had set for them before training was a mean of at most 0.1816. "Round C" is our earlier model, an SMT. The headline numbers are the greedy ones (the plain decode); the decode path of the talk adds beam search and a rerank (section 3) and reads lower, see section 4.
+
 Caveats that go with every number in this README:
 
 - Selected on development lines. The 50% mix share and the step (96,000) were chosen on the same 1,396 lines. The confirm part (1,076 lines) has not been opened for our models.
@@ -25,7 +27,7 @@ Caveats that go with every number in this README:
 - Rerank is one run each, and its rule was tuned on these lines.
 - SMB dev2 is not called clean. Its exclusion files are older than the 2026-11-30 rebuild of the overlap check.
 - The picture encoder was pretrained on IMSLP images. The OLiMPiC scans come from IMSLP, so exposure of the encoder to the test pictures is not excluded. The drawn twins (below) are the control: no crawl contains them.
-- homr 0.7.1 was probably trained on our test songs (all 100 tuning songs are OpenScore Lieder works). Its 0.2016 is therefore not a clean bar either.
+- homr 0.7.1 was probably trained on our test songs (all 100 tuning songs are OpenScore Lieder works). Its 0.2016 is therefore not a clean comparison either.
 - The audit of 2026-12-01 (a second Claude that had not seen the project) confirmed the numbers. It found that the 50% mix was not the planned run, which is why the sentence above says so.
 
 ## 3. The approach
@@ -35,9 +37,9 @@ The model is a picture-to-text network. An image encoder reads the picture and a
 - **Encoder:** MuSViT, a ViT-B/16 (85 million parameters, a vision transformer) pretrained on 9.7 million IMSLP page images. We fine-tune it, learning rate 2e-5. Weights are CC BY-NC-SA.
 - **Decoder:** 8 layers, learning rate 1e-4, constant. Input height 256 px, batch 16.
 - **Target text:** LMX-plus. LMX is a one-line text version of MusicXML, for example `measure key:fifths:-1 clef:G2 staff:1 clef:F4 staff:2 D4 voice:1 quarter`. LMX-plus adds symbols for directions such as dynamics and hairpins (`ops/relabel_lmxplus.py`, `train/lmxplus_target.py`).
-- **Training lines:** pictures drawn by computer from digital scores, each with its true score. The 50% mix takes 8,219 OLiMPiC synthetic lines and 8,219 of our own drawn lines for each pass (16,438 lines per pass). The planned runs took 6% OLiMPiC synthetic lines and 94% of our drawn lines (136,749 lines).
+- **Training lines:** pictures drawn by computer from digital scores, each with its true score. The 50% mix trains on 8,219 OLiMPiC synthetic lines and 8,219 of our own drawn lines (16,438 lines in all). The planned runs trained on 136,749 lines, of which 8,219 (6%) are OLiMPiC synthetic.
 - **Old damage:** the drawn pictures are damaged to look scanned (shifts, tilt, ink changes, paper texture; our implementation of the OLiMPiC paper's operation list, `--age olimpic`).
-- **Step and starts:** weights kept every 32,000 steps. We pick step 96,000. Three random starts (runs that differ only in the random seed): `hero1.mix50.s0`, `.s1`, `.s2`.
+- **Step and starts:** weights kept every 32,000 steps. We pick step 96,000: it ties 128k on the three-start mean (0.1525), has lower SMB scores, and is the step where the rerank was run on all three starts (details in DECISIONS.md, 2026-12-01 07:00Z and 08:00Z). Three random starts (runs that differ only in the random seed): `hero1.mix50.s0`, `.s1`, `.s2`.
 - **Decode:** greedy (one word at a time, the most likely), or beam 8 plus a bar-sum rerank: take the eight most likely readings and keep the one whose bars add up to the time signature. The talk and the demo use beam 8 plus rerank.
 
 <img src="docs/img/damage_before_after.png" width="560" alt="Top: a clean drawn piano line. Bottom: the same line after our scan damage, with shifted ink, specks and a paper texture">
@@ -69,17 +71,17 @@ Reading the table:
 
 - On the main test, the 50% mix is clearly below homr 0.7.1 on every start, greedy or reranked. The 6% share runs, which we planned first, end at 0.2131 and do not reach the 0.1816 target we set before training. The mix, not more training, made the difference: the mix runs at 32,000 steps were already at 0.22.
 - Later steps do not help in a clear way. The three-start mean at 128k is 0.1525, at 160k 0.1577, at 192k 0.1481. The curve is flat inside the noise between checkpoints (swings of 0.02 to 0.05 on single starts). That is why we keep step 96,000, where the rerank was run on all three starts.
-- Beam search alone changes nothing (within 0.002). The rerank gains 0.019 to 0.023 on every start. It is tuned on the same lines, so treat 0.1316 as a development number.
+- Beam search alone changes nothing (within 0.002). Against greedy, the rerank gains 0.019 to 0.023 on every start (0.0229, 0.0204, 0.0194). It is tuned on the same lines, so treat 0.1316 as a development number.
 - The SMB dev2 and drawn-twin scores of the planned runs are as good as those of the mix. The planned runs read other real scans and clean drawings well but not the OLiMPiC scans. A lab debug report (DECISIONS.md, 2026-12-01 00:05Z) ranks the training mix (6% OLiMPiC share) as the likely cause, supported but not proven.
 - Page level (a staff cutter from homr in front of our line reader, start 0, one run): OpenScore Lieder development pages 0.1117 (24 pages, round C 0.1968), MusiCorpus validation pages 0.7936 (198 handwritten pages). Quartets development pages 0.8652 (82 pages): four parts do not fit the piano format, shown for honesty.
 - Tuplets (triplets and similar) are still the largest single error: 55% of the OLiMPiC error of the pick ([docs/reviews/error_atlas_1130.md](docs/reviews/error_atlas_1130.md)).
 
-Sources: `data/eval/results/hero1.mix50.s{0,1,2}.step96000[.beam8|.beam8rerank]/`, `hero1.musvitplus.s{0,1,2}.step256000/`, DECISIONS.md entries of 2026-12-01 (05:04Z, 07:00Z, 08:00Z). Slide table for the talk: [docs/MORNING_KIT_1201.md](docs/MORNING_KIT_1201.md), section 5.
+Sources (lab paths, which outsiders cannot open; the numbers are copied from them): `data/eval/results/hero1.mix50.s{0,1,2}.step96000[.beam8|.beam8rerank]/`, `hero1.musvitplus.s{0,1,2}.step256000/`, DECISIONS.md entries of 2026-12-01 (05:04Z, 07:00Z, 08:00Z). Slide table for the talk: [docs/MORNING_KIT_1201.md](docs/MORNING_KIT_1201.md), section 5.
 
 ## 5. How we measure
 
 - **Score:** OMR-NED. The edits (insert, delete, change of a symbol) that turn the answer into the true score, divided by the number of symbols in both scores together. 0 is perfect. The scoring code is `eval/harness.py`, frozen; its fingerprint is 47ede4e5f495926e. Never edit it: a score under another fingerprint cannot be compared.
-- **Bar:** homr 0.7.1 scores 0.2016 on the OLiMPiC scanned tuning part (confirm part 0.2049). The target we set before the hero run: mean of 3 starts at most 0.1816 (the bar minus 0.020), every start below 0.2016, and the 95% interval of the gain (resampling songs) excluding zero. Rule: [docs/RECIPE.md](docs/RECIPE.md).
+- **Score to compare with:** homr 0.7.1 scores 0.2016 on the OLiMPiC scanned tuning part (confirm part 0.2049). The target we set before the hero run: mean of 3 starts at most 0.1816 (the score of homr 0.7.1 minus a margin of 0.020), every start below 0.2016, and the 95% interval of the gain (resampling songs) excluding zero. Rule: [docs/RECIPE.md](docs/RECIPE.md).
 - **Splits:** "tuning" (to choose models), "confirm" (opened once per final model), "sealed" (the other collections, opened once at the end). Lieder and Quartets camera are development sets since 2026-11-30 and have been looked at.
 - **Audit:** a second Claude that had never seen the project recomputes the number from the raw outputs and tries to break it. The 05:10Z audit of the pick is in DECISIONS.md.
 - Never compare with numbers from other papers (other metrics): [docs/RESULTS_AND_RUNBOOK.md](docs/RESULTS_AND_RUNBOOK.md) note N5.
@@ -133,7 +135,7 @@ CUDA_VISIBLE_DEVICES=0 OMR_DECODE_BEAM=8 python train/predict_smt.py decode RUN 
 python train/predict_smt.py score RUN olimpic-scanned tuning MODEL_NAME 0                                    # frozen scorer
 ```
 
-Other sets: `smb-dev2`, `olimpic-drawn`. The result file lands in `data/eval/results/MODEL_NAME/<set>.tuning.json`. Use `systemd-run --user --scope -p MemoryMax=10G` in front of a scoring job. The weights of the pick, start 0, are in `/data/nfs/datasets/historical-omr/runs/hero1.mix50.s0.step96000` (lab only). The bar-sum rerank step is not on `main`; its command is in [docs/MORNING_KIT_1201.md](docs/MORNING_KIT_1201.md) section 2 once the author of the rerank fills it, and its code is on the hero integration branch.
+Other sets: `smb-dev2`, `olimpic-drawn`. The result file lands in `data/eval/results/MODEL_NAME/<set>.tuning.json`. Use `systemd-run --user --scope -p MemoryMax=10G` in front of a scoring job. The weights of the pick, start 0, are in `/data/nfs/datasets/historical-omr/runs/hero1.mix50.s0.step96000` (lab only). The bar-sum rerank step is not on `main`; ask Ruggero for it; its command is meant to go into [docs/MORNING_KIT_1201.md](docs/MORNING_KIT_1201.md) section 2, and its code sits in the lab's hero integration work tree, not in this repository yet.
 
 - Pick up an earlier experiment: find its row in [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md); it names the GitHub issue, and the saved model sits in `data/models/linz_runs/<run>/`.
 - Start a new experiment: open a GitHub issue from the template (`.github/ISSUE_TEMPLATE/experiment-issue.md`) before any GPU job, work on branch `exp/<issue>-<name>`, follow [docs/PROTOCOL.md](docs/PROTOCOL.md).
@@ -145,7 +147,7 @@ Other sets: `smb-dev2`, `olimpic-drawn`. The result file lands in `data/eval/res
 - Never edit `eval/harness.py` (the scoring code).
 - Open the confirm and sealed test parts once, for a final model only.
 - No upload of data or models to Hugging Face. No weights, saved models or logs in git.
-- Every number carries its n. A claim over the bar needs the rule in section 5 and an audit by someone other than the author.
+- Every number carries its n. A claim of being better than homr 0.7.1 needs the rule in section 5 and an audit by someone other than the author.
 
 ## More
 
