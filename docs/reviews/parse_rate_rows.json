@@ -1,0 +1,1306 @@
+{
+ "n_pages": 200,
+ "parsed": 136,
+ "classes": {
+  "parsed": 136,
+  "finder_failed": 61,
+  "joined_xml_not_loadable": 2,
+  "no_system_converted": 1
+ },
+ "parsed_pages_with_some_system_at_length_limit": 4,
+ "by_library": {
+  "bsb_mdz": {
+   "pages": 72,
+   "parsed": 49
+  },
+  "internet_archive": {
+   "pages": 71,
+   "parsed": 42
+  },
+  "mzk-kramerius": {
+   "pages": 57,
+   "parsed": 45
+  }
+ },
+ "systems_per_parsed_page_median": 4,
+ "rows": [
+  {
+   "page_id": "bsb_mdz__bsb00031197__p254",
+   "library": "bsb_mdz",
+   "systems": 5,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00029034__p22",
+   "library": "bsb_mdz",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "internet_archive__SongsOfTheChildWorld__p68",
+   "library": "internet_archive",
+   "systems": 3,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00022871__p64",
+   "library": "bsb_mdz",
+   "systems": 3,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__WeeberKraussLiedersammlungAuflage1870s__p77",
+   "library": "internet_archive",
+   "systems": 4,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__the-golden-book-of-favorite-songs__p126",
+   "library": "internet_archive",
+   "systems": 6,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00007737__p133",
+   "library": "bsb_mdz",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "internet_archive__fantasia-on-irish-airs-no.-5-herbert-j.-ellis__p6",
+   "library": "internet_archive",
+   "systems": 5,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00006462__p22",
+   "library": "bsb_mdz",
+   "class": "finder_failed: Exception: No noteheads or clefs found"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00017013__p43",
+   "library": "bsb_mdz",
+   "systems": 1,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__LinnarzBoescheAuswahlLiederSchuleHeft41900__p162",
+   "library": "internet_archive",
+   "systems": 3,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__prize-banjo-instructor-jean-white__p47",
+   "library": "internet_archive",
+   "systems": 10,
+   "systems_hit_max_len": 1,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00031201__p171",
+   "library": "bsb_mdz",
+   "systems": 1,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__HauerSchulzLiedertempel2Aufl10BerlinNd__p33",
+   "library": "internet_archive",
+   "systems": 5,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__DerTeutscheMerkur178812__p157",
+   "library": "internet_archive",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00023257__p23",
+   "library": "bsb_mdz",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:b929d911-baf5-4a34-95d7-b35b7b98e44a__p0",
+   "library": "mzk-kramerius",
+   "systems": 3,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__HerderVolkslieder177892Bde__p284",
+   "library": "internet_archive",
+   "systems": 1,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00026591__p139",
+   "library": "bsb_mdz",
+   "systems": 2,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__NeueMusikZeitung12Jg1891__p121",
+   "library": "internet_archive",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "internet_archive__MooreIrishMelodies17__p304",
+   "library": "internet_archive",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "internet_archive__UrsinusBalladen1777__p249",
+   "library": "internet_archive",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "internet_archive__writingonwall00winfgoog__p25",
+   "library": "internet_archive",
+   "class": "finder_failed: Exception: No noteheads or clefs found"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:a6106320-3ddd-11ea-bdb1-005056827e52__p6",
+   "library": "mzk-kramerius",
+   "systems": 7,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:b1945d91-f76b-451e-9953-7b47c98ce6c0__p69",
+   "library": "mzk-kramerius",
+   "systems": 1,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00006109__p126",
+   "library": "bsb_mdz",
+   "systems": 2,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__ErkLiederschatz31879__p170",
+   "library": "internet_archive",
+   "systems": 3,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__NeueMusikZeitung15Jg1894__p141",
+   "library": "internet_archive",
+   "systems": 6,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:aa02edda-23d8-48c2-928d-b563610a1d80__p153",
+   "library": "mzk-kramerius",
+   "systems": 12,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00006380__p99",
+   "library": "bsb_mdz",
+   "systems": 5,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb10209039__p334",
+   "library": "bsb_mdz",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00032091__p55",
+   "library": "bsb_mdz",
+   "systems": 11,
+   "systems_hit_max_len": 1,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:a4c67108-dc71-47da-a31f-c23d18854ce1__p4",
+   "library": "mzk-kramerius",
+   "systems": 13,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__PassionOfOurLordAccordingToStMatthew__p56",
+   "library": "internet_archive",
+   "systems": 8,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__BliedVaterRheinAufl21897__p65",
+   "library": "internet_archive",
+   "systems": 5,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00033170__p28",
+   "library": "bsb_mdz",
+   "systems": 5,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__Dowling41008__p111",
+   "library": "internet_archive",
+   "systems": 4,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:929777d1-1010-4fd6-b852-2cec58b7d075__p47",
+   "library": "mzk-kramerius",
+   "systems": 1,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__W.A.HuntleysCompleteSchoolOfHarmony__p53",
+   "library": "internet_archive",
+   "systems": 5,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:d1dd62af-8d10-4bca-a10d-3a7019a79a61__p72",
+   "library": "mzk-kramerius",
+   "systems": 2,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00031196__p301",
+   "library": "bsb_mdz",
+   "systems": 5,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__kol-jacob-matz__p43",
+   "library": "internet_archive",
+   "systems": 3,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__ScottishSongs46571__p1",
+   "library": "internet_archive",
+   "systems": 5,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:02636110-aad4-4118-bc5f-da8c4bcef115__p33",
+   "library": "mzk-kramerius",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "internet_archive__morleys-banjo-tutor-edmund-forman__p3",
+   "library": "internet_archive",
+   "systems": 3,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00016917__p38",
+   "library": "bsb_mdz",
+   "systems": 7,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:acb8b0d4-aee4-47eb-b8f7-810821631685__p16",
+   "library": "mzk-kramerius",
+   "systems": 1,
+   "systems_hit_max_len": 1,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00006203__p166",
+   "library": "bsb_mdz",
+   "systems": 7,
+   "systems_hit_max_len": 0,
+   "class": "joined_xml_not_loadable: ZeroDivisionError"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00010059__p12",
+   "library": "bsb_mdz",
+   "systems": 3,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:0133338c-e52b-4327-844d-6f64d8e98de5__p55",
+   "library": "mzk-kramerius",
+   "systems": 16,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:1270f0ee-ca04-4ec7-bd8d-91aac8ec06db__p8",
+   "library": "mzk-kramerius",
+   "systems": 10,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:dbaf936e-aa78-46ff-9501-e6b620ef3275__p0",
+   "library": "mzk-kramerius",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00033709__p8",
+   "library": "bsb_mdz",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:a7614b26-0890-4fad-8933-7081a990bf44__p34",
+   "library": "mzk-kramerius",
+   "systems": 1,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__NeueMusikZeitung48Jg1927__p62",
+   "library": "internet_archive",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "internet_archive__turners-march-album-no.-10__p24",
+   "library": "internet_archive",
+   "systems": 6,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:9a662ea1-1a2a-47d2-9bec-567d60a25ca0__p5",
+   "library": "mzk-kramerius",
+   "systems": 4,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__TaeglichsbeckBuchDerLieder184951__p146",
+   "library": "internet_archive",
+   "systems": 4,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__Musikalisch-literarischerMonatsbericht1901__p53",
+   "library": "internet_archive",
+   "class": "finder_failed: Exception: No noteheads or clefs found"
+  },
+  {
+   "page_id": "internet_archive__MerkelLiefland17989__p376",
+   "library": "internet_archive",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00028441__p34",
+   "library": "bsb_mdz",
+   "systems": 6,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__schire-jeschurun-japhet__p80",
+   "library": "internet_archive",
+   "systems": 4,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:cc5577e9-30c6-4f22-8991-d7bd1b54c097__p42",
+   "library": "mzk-kramerius",
+   "systems": 5,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__Musikalisch-literarischerMonatsbericht1909__p192",
+   "library": "internet_archive",
+   "class": "finder_failed: Exception: No noteheads or clefs found"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00029033__p142",
+   "library": "bsb_mdz",
+   "systems": 5,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00033637__p33",
+   "library": "bsb_mdz",
+   "systems": 6,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00015144__p0",
+   "library": "bsb_mdz",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00010003__p124",
+   "library": "bsb_mdz",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "internet_archive__folio_188411-partial__p22",
+   "library": "internet_archive",
+   "systems": 5,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00021749_00304_u001__p0",
+   "library": "bsb_mdz",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "bsb_mdz__bsb10132137__p84",
+   "library": "bsb_mdz",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "internet_archive__HeimSammlungVgfMcAufl10Zuerich1863__p108",
+   "library": "internet_archive",
+   "systems": 3,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00006375__p76",
+   "library": "bsb_mdz",
+   "systems": 3,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00013300__p84",
+   "library": "bsb_mdz",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "internet_archive__GodeysV100JanJun1880__p224",
+   "library": "internet_archive",
+   "class": "finder_failed: Exception: No noteheads or clefs found"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00031494__p9",
+   "library": "bsb_mdz",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "internet_archive__repertoriumderg08unkngoog__p382",
+   "library": "internet_archive",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:11fc8f45-31f3-4024-90ef-39e071a2ca0e__p93",
+   "library": "mzk-kramerius",
+   "systems": 14,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00010474__p34",
+   "library": "bsb_mdz",
+   "systems": 5,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00016990__p179",
+   "library": "bsb_mdz",
+   "systems": 4,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00026503__p26",
+   "library": "bsb_mdz",
+   "systems": 1,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00016943__p22",
+   "library": "bsb_mdz",
+   "systems": 3,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__SeringConcordiaAuswahlMgMagdeburgNd__p112",
+   "library": "internet_archive",
+   "systems": 6,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00023263__p5",
+   "library": "bsb_mdz",
+   "class": "finder_failed: Exception: No noteheads or clefs found"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00007737__p214",
+   "library": "bsb_mdz",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "internet_archive__WerckmeisterDeutschesLautenliedAufl2Berlin1917__p199",
+   "library": "internet_archive",
+   "systems": 4,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:6fa0924c-17a5-4a36-9a54-ae3df525e373__p24",
+   "library": "mzk-kramerius",
+   "systems": 5,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00026899__p7",
+   "library": "bsb_mdz",
+   "systems": 10,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__PfeilLiederschatzMC1891__p147",
+   "library": "internet_archive",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:59a0d9f2-1e5c-4fa4-8dac-079130c2e4e9__p25",
+   "library": "mzk-kramerius",
+   "systems": 1,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00030940__p1",
+   "library": "bsb_mdz",
+   "systems": 1,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:08113eef-357e-4eee-a395-e063d8249d80__p123",
+   "library": "mzk-kramerius",
+   "class": "finder_failed: Exception: No noteheads or clefs found"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:8b962370-5e65-4e4c-81b0-e9a5883a1ccc__p5",
+   "library": "mzk-kramerius",
+   "systems": 5,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00001894__p61",
+   "library": "bsb_mdz",
+   "systems": 4,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:1ffb3cc3-5a33-4d4b-8d1e-6155e44505aa__p0",
+   "library": "mzk-kramerius",
+   "systems": 6,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__VexillaRegis1893__p0",
+   "library": "internet_archive",
+   "systems": 1,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00031198__p234",
+   "library": "bsb_mdz",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:855c8566-7806-4dd8-b0e6-77ab74f32b3f__p19",
+   "library": "mzk-kramerius",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00028150__p282",
+   "library": "bsb_mdz",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:db302606-78fb-4ec4-91e7-6496f610126e__p130",
+   "library": "mzk-kramerius",
+   "systems": 10,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00016990__p67",
+   "library": "bsb_mdz",
+   "systems": 2,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00006207__p23",
+   "library": "bsb_mdz",
+   "systems": 11,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:7c68068c-fd79-4720-8460-b0807d891b82__p111",
+   "library": "mzk-kramerius",
+   "systems": 1,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00016767__p20",
+   "library": "bsb_mdz",
+   "systems": 5,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00022188__p8",
+   "library": "bsb_mdz",
+   "systems": 7,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__WeeberKraussLiedersammlungNeuaufl190104__p71",
+   "library": "internet_archive",
+   "systems": 7,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__SchlegelReisen56718302__p6",
+   "library": "internet_archive",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "internet_archive__Wright52262__p191",
+   "library": "internet_archive",
+   "systems": 5,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__KuehnoldBlaetterBluetenBerlin1904__p96",
+   "library": "internet_archive",
+   "systems": 4,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__NeueMusikZeitung12Jg1891__p252",
+   "library": "internet_archive",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "internet_archive__BlueCoatsQuadrilles__p2",
+   "library": "internet_archive",
+   "systems": 5,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00001800__p0",
+   "library": "bsb_mdz",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "internet_archive__AndreasBarnerLiedersammlungToechterschulenHeft3Aufl5Karlsruhe1909__p222",
+   "library": "internet_archive",
+   "systems": 5,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__HamiltonsBanjoFolio__p3",
+   "library": "internet_archive",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "internet_archive__Musikalisch-literarischerMonatsbericht1907__p60",
+   "library": "internet_archive",
+   "class": "finder_failed: Exception: No noteheads or clefs found"
+  },
+  {
+   "page_id": "internet_archive__AndreasBarnerLiedersammlungToechterschulenHeft2Aufl5Karlsruhe1902__p149",
+   "library": "internet_archive",
+   "systems": 3,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:cc582206-71b2-49f1-b02e-eb9d2147538f__p310",
+   "library": "mzk-kramerius",
+   "systems": 6,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00033708__p35",
+   "library": "bsb_mdz",
+   "systems": 1,
+   "systems_hit_max_len": 0,
+   "class": "no_system_converted"
+  },
+  {
+   "page_id": "internet_archive__Bruch12SchottVL1864__p22",
+   "library": "internet_archive",
+   "systems": 2,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__WettigDLiederschatzLeipzigNd__p46",
+   "library": "internet_archive",
+   "systems": 3,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__BoehmeVtLieder1895__p346",
+   "library": "internet_archive",
+   "systems": 7,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00031633__p137",
+   "library": "bsb_mdz",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "internet_archive__F.F.F.__p59",
+   "library": "internet_archive",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:ad3a4da4-f41e-4af5-8c59-406129b825c4__p5",
+   "library": "mzk-kramerius",
+   "systems": 3,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:b3036410-c192-11e8-bbaa-005056827e52__p23",
+   "library": "mzk-kramerius",
+   "systems": 5,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00002669__p0",
+   "library": "bsb_mdz",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00028664__p100",
+   "library": "bsb_mdz",
+   "systems": 2,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:4e1a2c90-e22e-11e6-8a71-005056827e52__p1",
+   "library": "mzk-kramerius",
+   "systems": 5,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__HamiltonsBanjoFolio__p46",
+   "library": "internet_archive",
+   "systems": 3,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__SverigesHistoriskaOchPolitiskaVisor1853__p239",
+   "library": "internet_archive",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "internet_archive__FamousComposersAndTheirWorksV4__p17",
+   "library": "internet_archive",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:da4d90c5-5929-4e8b-a16d-3ddad4edc246__p41",
+   "library": "mzk-kramerius",
+   "systems": 1,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00018113__p149",
+   "library": "bsb_mdz",
+   "systems": 2,
+   "systems_hit_max_len": 1,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:26f921d9-c27b-4261-91cf-8e8d9fdeb08e__p26",
+   "library": "mzk-kramerius",
+   "systems": 3,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:72e82b29-654d-4bf9-bb57-354494c8f660__p79",
+   "library": "mzk-kramerius",
+   "systems": 10,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__NationalBanjoMethodGeoDobson__p35",
+   "library": "internet_archive",
+   "systems": 9,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:c95ef8e0-4d91-11e6-a5c5-005056827e51__p14",
+   "library": "mzk-kramerius",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00030459__p18",
+   "library": "bsb_mdz",
+   "systems": 15,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:8d3865da-154e-4cc9-856a-25998b3a765d__p236",
+   "library": "mzk-kramerius",
+   "systems": 8,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:ba715b5b-1e69-4eea-98a5-cc27ac67cdda__p104",
+   "library": "mzk-kramerius",
+   "systems": 14,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:cc5577e9-30c6-4f22-8991-d7bd1b54c097__p12",
+   "library": "mzk-kramerius",
+   "systems": 4,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__Musikalisch-literarischerMonatsbericht1920__p105",
+   "library": "internet_archive",
+   "class": "finder_failed: Exception: No noteheads or clefs found"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:3a3bc980-5ef4-11eb-b4d1-005056827e51__p155",
+   "library": "mzk-kramerius",
+   "systems": 4,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00016992__p41",
+   "library": "bsb_mdz",
+   "systems": 5,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00026531__p5",
+   "library": "bsb_mdz",
+   "systems": 2,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00005838__p93",
+   "library": "bsb_mdz",
+   "systems": 7,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:1701ce45-07de-4918-a3e0-58cbf87563d3__p0",
+   "library": "mzk-kramerius",
+   "systems": 8,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:9757f7a8-71f0-42f4-8cdc-5157984f1111__p122",
+   "library": "mzk-kramerius",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:82ddb460-4ffd-11eb-9496-005056827e52__p1",
+   "library": "mzk-kramerius",
+   "systems": 5,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00016913__p39",
+   "library": "bsb_mdz",
+   "systems": 7,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:a2f0b114-00ce-48ad-b448-aebfa22a4e18__p4",
+   "library": "mzk-kramerius",
+   "systems": 6,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__LiederschatzPetersNe1870s__p64",
+   "library": "internet_archive",
+   "systems": 4,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:3bdfd8b0-3e34-11ec-a74c-005056827e52__p7",
+   "library": "mzk-kramerius",
+   "systems": 4,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00019847__p54",
+   "library": "bsb_mdz",
+   "systems": 5,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:0902d1ef-b440-4515-926a-0b86a612f0e0__p13",
+   "library": "mzk-kramerius",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00016902__p16",
+   "library": "bsb_mdz",
+   "systems": 3,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:df4a432a-855d-489a-9a16-4abaf7fb1714__p39",
+   "library": "mzk-kramerius",
+   "systems": 4,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__imslp-104723-pmlp-03667-ravel-bolero-cropped__p49",
+   "library": "internet_archive",
+   "systems": 2,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:231d49dc-6039-47e8-8bb7-25bf7f458d6b__p6",
+   "library": "mzk-kramerius",
+   "systems": 3,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:afbea6d5-989b-404d-98e6-059ff4c4407b__p359",
+   "library": "mzk-kramerius",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:adde3ba0-3de1-11ea-a6ff-005056827e51__p0",
+   "library": "mzk-kramerius",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:adddf797-49a9-4e54-afac-6e2c2e8b737c__p36",
+   "library": "mzk-kramerius",
+   "systems": 10,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__kol-jacob-matz__p65",
+   "library": "internet_archive",
+   "systems": 3,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__GodeysLadysBookAugust1864__p37",
+   "library": "internet_archive",
+   "class": "finder_failed: Exception: No noteheads or clefs found"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:225fb1a0-5ef4-11eb-b4d1-005056827e51__p52",
+   "library": "mzk-kramerius",
+   "systems": 1,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:b998dc1c-e319-4fdb-9f60-880e992682b3__p38",
+   "library": "mzk-kramerius",
+   "systems": 1,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00004789__p17",
+   "library": "bsb_mdz",
+   "systems": 5,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:cc7e623a-59e7-4e8f-9ad9-688951f1a4a0__p4",
+   "library": "mzk-kramerius",
+   "systems": 8,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00031110__p179",
+   "library": "bsb_mdz",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "internet_archive__MassInD1893__p90",
+   "library": "internet_archive",
+   "systems": 2,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__HauerSchulzLiedertempel3Aufl9BerlinNd__p110",
+   "library": "internet_archive",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00028439__p22",
+   "library": "bsb_mdz",
+   "systems": 1,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00016945__p164",
+   "library": "bsb_mdz",
+   "systems": 7,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00001999__p58",
+   "library": "bsb_mdz",
+   "systems": 2,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00011082__p229",
+   "library": "bsb_mdz",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00026143__p137",
+   "library": "bsb_mdz",
+   "systems": 10,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00023241__p106",
+   "library": "bsb_mdz",
+   "systems": 2,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00026533__p17",
+   "library": "bsb_mdz",
+   "systems": 3,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__repertoriumderg08unkngoog__p110",
+   "library": "internet_archive",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:b6ad3adf-1e86-42a3-b357-f62f7ee414b7__p20",
+   "library": "mzk-kramerius",
+   "systems": 2,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__inmemoriamrevwle00mooniala__p147",
+   "library": "internet_archive",
+   "class": "finder_failed: Exception: No noteheads or clefs found"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:08113eef-357e-4eee-a395-e063d8249d80__p137",
+   "library": "mzk-kramerius",
+   "class": "finder_failed: Exception: No noteheads or clefs found"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00004786__p8",
+   "library": "bsb_mdz",
+   "systems": 5,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__CatholicHymnal__p292",
+   "library": "internet_archive",
+   "systems": 4,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00016911__p68",
+   "library": "bsb_mdz",
+   "systems": 4,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:75bd5dc7-6967-4d92-8efc-e3e9214b04a3__p157",
+   "library": "mzk-kramerius",
+   "systems": 1,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__etrichmarsch00scho__p2",
+   "library": "internet_archive",
+   "systems": 10,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00026622__p96",
+   "library": "bsb_mdz",
+   "systems": 1,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:dbb61b59-14b3-4b36-b5b3-2ef4b9b37c43__p4",
+   "library": "mzk-kramerius",
+   "systems": 14,
+   "systems_hit_max_len": 0,
+   "class": "joined_xml_not_loadable: ZeroDivisionError"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:8ad6849a-cdd1-4a97-bff0-9ed6678aa866__p29",
+   "library": "mzk-kramerius",
+   "systems": 1,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:72e82b29-654d-4bf9-bb57-354494c8f660__p199",
+   "library": "mzk-kramerius",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "internet_archive__RubensBeranger3Bde183941__p360",
+   "library": "internet_archive",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "internet_archive__NeueMusikZeitung10Jg1889__p141",
+   "library": "internet_archive",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "mzk-kramerius__uuid:32c8a660-685c-11e7-b92d-005056827e51__p10",
+   "library": "mzk-kramerius",
+   "systems": 5,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__HupelTopogrNachr21777__p230",
+   "library": "internet_archive",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00028597__p86",
+   "library": "bsb_mdz",
+   "systems": 7,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__NAVMC2643__p67",
+   "library": "internet_archive",
+   "class": "finder_failed: Exception: No staffs found"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00018173__p155",
+   "library": "bsb_mdz",
+   "systems": 10,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "bsb_mdz__bsb00032626__p267",
+   "library": "bsb_mdz",
+   "systems": 2,
+   "systems_hit_max_len": 0,
+   "class": "parsed"
+  },
+  {
+   "page_id": "internet_archive__SchlegelReisen56718302__p73",
+   "library": "internet_archive",
+   "class": "finder_failed: Exception: No staffs found"
+  }
+ ]
+}
