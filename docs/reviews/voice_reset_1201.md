@@ -27,6 +27,17 @@ Merged (squash). Review: 420 files, all under `lab/tims_overnight/`, +21,785 lin
 
 Reading it. Every cell is lower after the reset: 18 of 18 start-by-set cells. On the lines, 1,585 changed and 1,569 got fewer edits, 16 got more. About 5 percent of the files (about 75 per set and start) could not be parsed by the reset and pass through unchanged. The gain is 0.0088 on the reranked pick, in line with the review's inferred 0.004 to 0.010, and larger than the 0.005 rule. The reset is smaller on the drawn twins (0.0047) than on scanned, so part of the gain is repair of the scan-specific errors, not only of the format.
 
+## Added row set: averaged weights + rerank + reset (candidate stack)
+Predictions of `train/runs/hero1.mix50.sN.avgB.beam8rerank` (decodeexp), converted MusicXML read as it stands in `pred/<set>.tuning/`, reset applied, scored into `hero1.mix50.sN.avgB.beam8rerank.vreset`. Same layout as above.
+
+| decode | set | s0 | s1 | s2 | mean of 3 | 95% song bootstrap | lines changed (better / worse) |
+|---|---|---|---|---|---|---|---|
+| averaged + rerank | OLiMPiC scanned | 0.1019 > 0.0948 (-0.0071) | 0.1001 > 0.0937 (-0.0064) | 0.1042 > 0.0982 (-0.0060) | 0.1021 > 0.0955 (-0.0065) | [-0.0087, -0.0047] | 256 of 4188 (253 / 3) |
+| averaged + rerank | SMB dev2 | 0.0847 > 0.0807 (-0.0040) | 0.0903 > 0.0859 (-0.0044) | 0.0856 > 0.0827 (-0.0029) | 0.0869 > 0.0831 (-0.0038) | [-0.0065, -0.0017] | 84 of 2727 (84 / 0) |
+| averaged + rerank | OLiMPiC drawn | 0.0701 > 0.0677 (-0.0024) | 0.0734 > 0.0698 (-0.0036) | 0.0731 > 0.0679 (-0.0052) | 0.0722 > 0.0685 (-0.0037) | [-0.0053, -0.0023] | 118 of 4176 (117 / 1) |
+
+The reset still passes the 0.005 rule on OLiMPiC scanned (0.0065) with no set worse, but the gain is smaller than on the unaveraged rerank (0.0088) because the averaged model already writes fewer bad bars. The stack averaged + rerank + reset reads 0.0955 on OLiMPiC scanned, 0.0831 on SMB dev2 and 0.0685 on drawn (tuning, three starts, not audited).
+
 ## Caveats to carry
 - Tuning only, three starts of one model, no seed variation beyond the starts. Not audited; an opus-auditor pass is needed before a paper number.
 - The reset runs after the converter, so the harness hash is unchanged, but a result with it is a different pipeline from the one behind every number in the README. Report both, with and without, and add a LIMITATIONS entry when it is adopted in a table.
