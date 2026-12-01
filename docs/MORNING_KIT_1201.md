@@ -23,6 +23,14 @@ Tested on the best hero so far, hero1.mix50.s0.step96000 (LMX-plus, MuSViT, n=1 
 | smb-dev2 (909; 171 tuplet) | 0.1173 | 0.1158 | 0.1073 | 68 | 0.1841 -> 0.1559 | 0.0994 -> 0.0942 | +0.0100 (+0.0041 to +0.0178) |
 | olimpic-drawn (1,392; 314 tuplet) | 0.1019 | 0.0997 | 0.0829 | 135 | 0.2132 -> 0.1613 | 0.0549 -> 0.0494 | +0.0190 (+0.0094 to +0.0295) |
 The gain holds off the OLiMPiC scan dialect (SMB dev2, the drawn twins), smaller on SMB where fewer lines have tuplets; lines without tuplets do not get worse on any set. Beam 8 top-1 alone is not significant on any set. The rerank strips LMX-plus direction marks before the bar rules (ops/beam_rerank.py).
+The three 50% mix starts at step 96,000, OLiMPiC scanned tuning (1,396 lines, 314 with tuplets), n=3 starts:
+| start | greedy | beam 8 top-1 | beam 8 + rerank | lines changed | tuplet lines: greedy -> rerank | other lines: greedy -> rerank | gain over greedy (95% CI) |
+|---|---|---|---|---|---|---|---|
+| s0 | 0.1566 | 0.1533 | 0.1337 | 146 | 0.3208 -> 0.2600 | 0.0892 -> 0.0812 | +0.0229 (+0.0129 to +0.0342) |
+| s1 | 0.1390 | 0.1411 | 0.1186 | 157 | 0.2623 -> 0.2037 | 0.0878 -> 0.0827 | +0.0205 (+0.0093 to +0.0340) |
+| s2 | 0.1618 | 0.1591 | 0.1424 | 166 | 0.3441 -> 0.2942 | 0.0873 -> 0.0798 | +0.0194 (+0.0097 to +0.0333) |
+| mean | 0.1525 | 0.1512 | 0.1316 | | | | +0.0209 |
+All three starts gain by about 0.02 and keep the order (s1 best, s0, s2); the start with the best greedy stays best after rerank. Beam 8 alone is -0.002 to +0.003 (s1 got worse by 0.002). Beam 8 decode took 19.4 min per start on an empty card.
 Morning command for one checkpoint and one set (decode, rerank, score; models <run>.beam8 and <run>.beam8rerank):
     ops/rerank.sh <run under train/runs> <eval_set> [gpu]      # e.g. ops/rerank.sh $PICK smb-dev2 2 ; three sets at once: ops/hero_decode.sh $PICK "2 3 0"
 Wall time of this checkpoint on a shared artemis card: 37.6 min for 1,396 lines (scanned), 27.9 min for 909 (SMB), 38.9 min for 1,392 (drawn); 8 threads each.
