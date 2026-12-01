@@ -43,3 +43,13 @@ The three-arm test on #142 (his cards, tonight) decides whether the final run af
 | mean | 0.1525 | 0.1512 | 0.1316 |
 
 Start 0 on SMB dev2: 0.1173 / 0.1158 / 0.1073; drawn twins: 0.1019 / 0.0997 / 0.0829. Beam alone does nothing; the rerank gains about 0.02 on every start and set. Decode at the talk and in the demo: beam 8 + rerank, said as "we take the eight most likely readings and keep the one whose bars add up".
+
+**Pick table, 07:00Z (three mix50 starts, greedy, OLiMPiC / SMB / drawn):**
+
+| step | s0 | s1 | s2 | mean OLiMPiC |
+|---|---|---|---|---|
+| 96k | 0.1566 / 0.1173 / 0.1019 | 0.1390 / 0.1070 / 0.1011 | 0.1618 / 0.1237 / 0.1145 | 0.1525 |
+| 128k | 0.1620 / 0.1122 / 0.1051 | 0.1334 / 0.1209 / 0.1017 | 0.1622 / 0.1242 / 0.1054 | 0.1525 |
+| 160k | 0.1417 / 0.1043 / 0.0916 | 0.1712 / 0.1138 / 0.1362 | 0.1601 / 0.1202 / 0.1139 | 0.1577 |
+
+Proposed pick: step 96,000 (tie with 128k on OLiMPiC, better on SMB, rerank done on all three starts). Shown model: start 0 (page-level, atlas and demo already on it) unless the demo can swap to start 1 (0.1186 reranked) in time.
