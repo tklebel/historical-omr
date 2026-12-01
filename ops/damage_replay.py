@@ -144,13 +144,15 @@ def pictures(step: int) -> list[dict]:
                 if pic.shape != clean.shape
                 else pic
             )
+            ssim = structural_similarity(clean, cmp, data_range=255)
+            assert isinstance(ssim, float)
             rec = {
                 "step": step,
                 "k": k,
                 "id": r["id"],
                 "source": r["source"],
                 "look": age,
-                "dev": 1.0 - float(structural_similarity(clean, cmp, data_range=255)),
+                "dev": 1.0 - ssim,
                 **stats(pic),
             }
             if age == "v2":
@@ -179,7 +181,12 @@ def main():
     sha = hashlib.sha256("\n".join(r["id"] for r in rows).encode()).hexdigest()
     assert sha == DATA_SHA, f"rows differ from the runs: {sha}"
     ROWS = rows
-    print("degrade.py:", D.__file__, f"{len(rows)} rows, sha matches the manifests", flush=True)
+    print(
+        "degrade.py:",
+        D.__file__,
+        f"{len(rows)} rows, sha matches the manifests",
+        flush=True,
+    )
     steps = list(range(0, LAST_STEP, STRIDE))
     chunks = [steps[i::WORKERS] for i in range(WORKERS)]
     pic_steps = [int(s) for s in np.linspace(1000, 287000, PICTURE_STEPS)]

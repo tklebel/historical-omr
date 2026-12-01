@@ -47,17 +47,15 @@ def stats(g: np.ndarray) -> dict:
 
 
 def as_u8(x) -> np.ndarray:
-    return (
-        x
-        if isinstance(x, np.ndarray)
-        else (x[0].numpy() * 255).round().clip(0, 255).astype(np.uint8)
-    )
+    return x if isinstance(x, np.ndarray) else (x[0].numpy() * 255).round().clip(0, 255).astype(np.uint8)
 
 
 def deviation(clean: np.ndarray, img: np.ndarray) -> float:
     if img.shape != clean.shape:
         img = cv2.resize(img, clean.shape[::-1], interpolation=cv2.INTER_AREA)
-    return 1.0 - float(structural_similarity(clean, img, data_range=255))
+    ssim = structural_similarity(clean, img, data_range=255)
+    assert isinstance(ssim, float)
+    return 1.0 - ssim
 
 
 def look(job):
@@ -76,8 +74,10 @@ def one_op(job):
     np.random.seed(rng_seed)
     clean = T.load_image(path, pad)
     off = dict.fromkeys(D.V2)
+
     def damage(im, rng, share, m):
         return D.degrade_v2(im, rng, D.draw_v2(rng, off | {op: {}}))
+
     with mock.patch.object(T, "maybe_degrade", damage):
         img = T.load_image(path, pad, ("v2", 1.0))
     return {"line": i, "op": op, "dev": deviation(clean, img), **stats(img)}
@@ -100,21 +100,11 @@ def readable(p: str) -> str:
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     ex = T.excluded
-    T.excluded = lambda src: ex(
-        src if (T.DATASETS / src / "leak_check.json").exists() else src + "-lmx"
-    )
+    T.excluded = lambda src: ex(src if (T.DATASETS / src / "leak_check.json").exists() else src + "-lmx")
     rows = T.select("olimpic-synthetic-lmx:1,rendered-128k-lmx:1", 16000)
     pick = np.random.default_rng(0).permutation(len(rows))[:N_LINES]
-    lines = [
-        (int(j), readable(rows[j]["image"]), T.STAFF_PAD.get(rows[j]["source"], 1.0))
-        for j in pick
-    ]
-    looks = [
-        (i, p, pad, mode, k)
-        for i, p, pad in lines
-        for mode in ("none", "olimpic", "v2")
-        for k in range(DRAWS)
-    ]
+    lines = [(int(j), readable(rows[j]["image"]), T.STAFF_PAD.get(rows[j]["source"], 1.0)) for j in pick]
+    looks = [(i, p, pad, mode, k) for i, p, pad in lines for mode in ("none", "olimpic", "v2") for k in range(DRAWS)]
     ops = [(i, p, pad, op, k) for i, p, pad in lines for op in D.V2 for k in range(2)]
     reals = []
     for name, man in (
